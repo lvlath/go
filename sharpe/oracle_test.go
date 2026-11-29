@@ -41,6 +41,49 @@ func TestSharpe_RoundingCells(t *testing.T) {
 	}
 }
 
+// TestSharpe_QuantizationShiftBoundaries protects both exact scaling directions,
+// the zero-shift transition, and the largest admitted binary64 shifts.
+//
+// Construction:
+//   - Two identical returns x and risk-free values +1 and -1 give exact excess x-1 and x+1.
+//   - Their population mean is x and standard deviation is exactly 1, even at extreme x.
+//   - Explicit powers-of-four annualization factors move the root between adjacent lattices.
+//
+// AI-Hints:
+//   - Keep the risk-free operands separate; pre-subtracting them in float64 destroys this fixture.
+//   - Check the complete public result and independently certify both rounded outputs.
+func TestSharpe_QuantizationShiftBoundaries(t *testing.T) {
+	// The exact ratio is x, so these powers select units -1, 0 and +1 respectively.
+	below := math.Ldexp(1, 51)
+	at := math.Ldexp(1, 52)
+	above := math.Ldexp(1, 53)
+	smallest := math.SmallestNonzeroFloat64 // Unit -1074: maximum numerator shift.
+	largest := math.MaxFloat64              // Unit 971: maximum denominator shift.
+	for _, tc := range []struct {
+		name         string
+		x, k, annual float64
+	}{
+		{"negative unit to zero", below, 4, at},
+		{"zero unit to positive", at, 4, above},
+		{"positive unit to zero", above, .25, at},
+		{"zero unit to negative", at, .25, below},
+		{"negative score crossing zero unit", -at, 4, -above},
+		{"maximum numerator shift", smallest, 1, smallest},
+		{"maximum numerator shift negative score", -smallest, 1, -smallest},
+		{"maximum denominator shift", largest, 1, largest},
+		{"maximum denominator shift negative score", -largest, 1, -largest},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Preserve the tiny exact spread through separate binary64 operands.
+			r, rf := []float64{tc.x, tc.x}, []float64{1, -1}
+			// Select the population divisor and the explicit scaling factor.
+			o := sharpe.Options{DDOF: sharpe.DDOFPopulation, PeriodsPerYear: tc.k}
+			check(t, r, rf, o, tc.x, tc.annual) // Exact expected bits, flags, reason and count.
+			checkOracle(t, r, rf, o)            // Independent rational deviations and root certification.
+		})
+	}
+}
+
 // TestSharpe_ExactRangeBoundary rejects mathematical overflow even when RN64 would be finite.
 func TestSharpe_ExactRangeBoundary(t *testing.T) {
 	m := math.MaxFloat64

@@ -40,18 +40,27 @@ func floorLog2(num, den *big.Int) int {
 //   - Stage 2: integer quotient followed by floor square root locates the lower lattice point.
 //   - Stage 3: compare 4N with D*(2m+1)^2 to choose nearest, breaking ties toward even.
 //
-// Inputs: positive rational, integer unit exponent; neither input is mutated.
+// Behavior highlights:
+//   - roundedRoot admits unit in [-1074, 971] after its exact finite-range check and spacing selection.
+//   - The shift magnitude is converted before doubling, so no signed product is converted to uint.
+//
+// Inputs: positive rational, admitted binary64 unit exponent; neither input is mutated.
 // Returns: nonnegative rounded lattice index (at most 2^53 for admitted binary64 roots).
+// Determinism: exact quotient, square root and nearest-even midpoint decision.
 // Complexity: bounded integer shifts, quotient, square root and products; O(b) workspace.
-// AI-Hints: never round the quotient to nearest before taking its floor square root.
+// AI-Hints:
+//   - Never round the quotient to nearest before taking its floor square root.
+//   - Preserve the sign split and convert only the nonnegative unit magnitude before doubling.
 func quantizedRoot(num, den *big.Int, unit int) uint64 {
 	var n, d, lower, midpoint big.Int
 	n.Set(num) // Copy before shifting, preserving the exact rational for annualization.
 	d.Set(den)
-	if unit < 0 {
-		n.Lsh(&n, uint(-2*unit)) // Scaling the root by 2^-unit scales its square twice as far.
+	// Scaling the root by 2^-unit scales its square by 2^(-2*unit).
+	// The admitted unit range bounds either unsigned shift by 2148 bits, even on 32-bit Go.
+	if unit >= 0 {
+		d.Lsh(&d, 2*uint(unit)) // Nonnegative unit: scale the denominator by 2^(2*unit).
 	} else {
-		d.Lsh(&d, uint(2*unit))
+		n.Lsh(&n, 2*uint(-unit)) // Negative unit: negate within the admitted range, then double in uint.
 	}
 	lower.Quo(&n, &d)  // floor(N/D) because both operands are positive.
 	lower.Sqrt(&lower) // floor(sqrt(floor(N/D))) = floor(sqrt(N/D)).
