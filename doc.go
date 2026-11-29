@@ -3,7 +3,7 @@
 
 // Package main documents lvlath, a deterministic, contract-driven Go toolkit for
 // graph topology, routing, optimization, dense algebra, time-series analysis,
-// statistical inference, stochastic simulation, econometrics, causal indicators and sampled equity risk.
+// statistical inference, stochastic simulation, econometrics, causal indicators, sampled equity risk and excess-return performance.
 // This is a repository overview, not a re-exporting algorithm facade. Import the
 // owning subpackage (for example github.com/lvlath/go/dtw).
 //
@@ -98,7 +98,7 @@
 //   - arima: Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal
 //     innovation variance.
 //
-// E. Indicators: readiness, arithmetic and recovery (11 packages)
+// E. Indicators and risk metrics: readiness, arithmetic and recovery (12 packages)
 //
 //   - ema: Exact affine exponential levels with explicit SMA or First seed and recoverable streams.
 //   - atr: Exact signed-candle True Range and Wilder ATR with independent readiness and replay.
@@ -109,6 +109,7 @@
 //   - sessionlevels: Previous completed session high, low and final close over explicit
 //     observed-index partitions, with a shared readiness mask.
 //   - drawdown: Correctly rounded sampled equity Depth, exact maximum witness and first recovery.
+//   - sharpe: Exact-input excess-return ratio, explicit DDOF and independent IID-scaled annualization.
 //   - rsi: Wilder gain/loss oscillator over ordered finite positive prices, batch and checkpointable
 //     stream.
 //   - macd: SMA-seeded fast/slow Appel EMAs, signed Line/Signal/Histogram and separate masks.
@@ -191,7 +192,7 @@
 //   - arima: Fit depends on order, observations and optimizer; forecast horizon memory is linear,
 //     not a dense covariance guarantee.
 //
-// E. Indicators: readiness, arithmetic and recovery
+// E. Indicators and risk metrics: readiness, arithmetic and recovery
 //
 //   - ema: Two linear batch passes, O(n) output, fixed 34-limb Push with no internal heap
 //     allocation; snapshot serialization separate.
@@ -205,6 +206,8 @@
 //     workspace; four independent output buffers, no per-session allocation.
 //   - drawdown: At most two linear scans, O(n) owning Depth and O(1) auxiliary space;
 //     scalar projections delegate to the full batch and retain its transient output cost.
+//   - sharpe: One O(n) paired scan, O(1) bounded-width workspace and output; exact integer moments,
+//     rational normalization and root rounding have bit-dependent costs.
 //   - rsi: Linear batch and fixed-state Push; no internal heap allocation in documented hot path.
 //   - macd: Linear batch, fixed-state streaming; no hidden history retention.
 //   - mfi: Linear total window updates with periodic rebasing and O(P) rolling state where
@@ -309,7 +312,7 @@
 //     clipping or exact diffuse MLE claim. Preserve historical anchors; variance excludes parameter
 //     uncertainty.
 //
-// E. Indicators: readiness, arithmetic and recovery
+// E. Indicators and risk metrics: readiness, arithmetic and recovery
 //
 //   - ema: Finite signed values, 1<=P<MaxInt, no default; SMA ready at P-1, First at 0. Exact seed
 //     and RN64(((P-1)*prev+2*x)/(P+1)); P1 canonical +0. Keep bounded exact SeedSum; never
@@ -333,6 +336,10 @@
 //     unrecovered, witness 0/0/0 without loss. Context/shape/row-order errors, finite
 //     before sign in each row. All failures nil for Compute; scalar wrappers +0/error.
 //     Cashflows, intrabar equity, thresholds, durations and Stream/Snapshot are external.
+//   - sharpe: Equal-length finite per-period return/funding fractions; nil/empty at length zero.
+//     DDOF 0/1, finite K>=0. Insufficient or constant excess returns undefined +0/false and reason.
+//     Exact excess, variance and independently rounded roots; strict final range; all errors nil Result.
+//     K>0 records iid_scaling_assumed externally. No implicit rates, calendar or Stream/Snapshot.
 //   - rsi: Period counts changes, not candles; warmup mask is not an oscillator zero. Keep shared
 //     batch/stream recurrence and flat-price convention; reject invalid rows without state advance.
 //   - macd: Signal starts from ready Line, not warmup zeros; preserve signed outputs and distinct
@@ -369,6 +376,11 @@
 // Snapshot serialization, JSON, custom context and I/O costs are distinct from
 // internal allocation claims. No allocation arithmetic check guarantees physical
 // memory availability or hard real-time latency.
+//
+// Sharpe also has no stream/snapshot. Its full-window ratio is retrospective.
+// Prepare matched simple return/funding fractions externally, retain DDOF/K
+// and the IID scaling convention, and inspect both validity flags. Do not
+// annualize the rounded Value or treat an undefined score as a numeric zero.
 //
 // # Where to go next
 //

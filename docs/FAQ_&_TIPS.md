@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -34,6 +34,7 @@
     - Exact anchored VWAP, positive-weight readiness, rejected-reset rollback and authenticated source-bound continuation.
     - Previous completed session levels, manifest admission, independent day/week readiness, exact selection and causal correction replay.
     - Sampled equity drawdown, exact rational witness ordering, rounded thresholds and censored recovery.
+    - Exact excess-return Sharpe, undefined statuses, independent annualization and matched rate conversion.
     - Wilder RSI warmup masks, deterministic batch/stream semantics, state rollback and checkpoint boundaries.
     - MACD SMA-seeded EMAs, signed features, three readiness masks, checkpoint identity and hot-path ownership.
     - MFI fixed-transition OHLCV windows, zero-volume retention, compensated rebasing and checkpoint authentication.
@@ -108,6 +109,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
     13y. [VWAP FAQ](#13y-vwap-faq-anchors-exact-means-and-continuation)
     13z. [SessionLevels FAQ](#13z-sessionlevels-faq-manifests-readiness-and-causality)
     13aa. [Drawdown FAQ](#13aa-drawdown-faq-exact-witness-and-nav-boundaries)
+    13ab. [Sharpe FAQ](#13ab-sharpe-faq-undefined-scores-and-scaling)
 14. [Builder and gridgraph tips](#14-builder-and-gridgraph-tips)
 15. [Errors and diagnostics](#15-errors-and-diagnostics)
 16. [Determinism and concurrency](#16-determinism-and-concurrency)
@@ -154,6 +156,7 @@ Start with the question, not the algorithm name.
 | "How do I calculate an exact price-volume mean from explicit session/news origins?"                           | `vwap.ComputeDefault` / `NewDefault`                      | Exact binary-input weights/products, positive-weight readiness, transactional reset and bounded continuation. |
 | "How do I compare against a previous completed trading day or week?"                                          | `sessionlevels.ComputeDaily` / `ComputeWeekly`            | Caller-prepared intervals, exact prior H/L/last close and shared readiness.                                   |
 | "How large was the observed equity loss from its peak, and when did it recover?"                              | `drawdown.Compute`                                        | Correctly rounded profile and exact witness, no inferred cashflows.                                           |
+| "How does average excess return compare with total variability?"                                              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`  | Exact-input ratio, separate undefined states and explicit IID annualization.                                  |
 | “How strong are smoothed up/down changes in an ordered positive price feed?”                                  | `rsi.ComputePeriod` / `Stream.Push`                       | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence.                           |
 | “How do fast and slow price trends diverge and how does that separation change?”                              | `macd.ComputeDefault` / `NewDefault`                      | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream.               |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?”                    | `mfi.ComputeDefault` / `NewDefault`                       | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint.         |
@@ -201,6 +204,7 @@ select an observed prior-bar range     -> DONCHIAN ComputeExcludeCurrent (not a 
 compute explicit-origin weighted price -> VWAP ComputeDefault / Stream.Push (not rolling, HLC3 or a calendar)
 fixed previous session H/L/last close  -> SESSIONLEVELS ComputeDefault / ComputeDaily / ComputeWeekly
 sampled equity risk / witness          -> DRAWDOWN Compute / ComputeMaximum / ComputeCurrentDepth
+risk-adjusted excess-return report     -> SHARPE Compute / ComputeSample / ComputePopulation (explicit K)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -6204,6 +6208,81 @@ change the witness law to obtain a desired coverage number.
 
 ---
 
+## 13ab. Sharpe FAQ: Undefined Scores and Scaling
+
+### Q13ab.1. Why is constant positive excess not an infinite Sharpe?
+
+Standard deviation is exactly zero, so the ratio is undefined. `Compute` returns
+`Result` with `Valid=false`, `AnnualizedValid=false`, canonical +0 payloads and
+`ReasonZeroVariance`; error is nil. The same holds for constant negative or zero
+excess. A constant series may be a cash control or a stale valuation, but this
+status alone does not establish the cause. Exclude the row from numeric ranking.
+
+### Q13ab.2. Why do fewer than two observations still have validation errors?
+
+Context, options and shape are checked first. Every pair is checked for finite
+values even at n=1. Equal-length nil/empty slices are admitted; one nil slice
+with a nonempty counterpart is `ErrShape`, not `ErrNilInput` or implied funding.
+An admitted n<2 returns `ReasonInsufficient` without error. Use `errors.Is`.
+
+### Q13ab.3. Which estimator and annualization wrapper should I use?
+
+| Call                            | Policy                            |
+|---------------------------------|-----------------------------------|
+| `ComputeDefault(ctx,r,rf)`      | Population, K=0.                  |
+| `ComputePopulation(ctx,r,rf,K)` | Population divisor n, explicit K. |
+| `ComputeSample(ctx,r,rf,K)`     | Sample divisor n-1, explicit K.   |
+| `Compute(ctx,r,rf,opts)`        | Caller-provided policy.           |
+
+Every wrapper returns the complete result. K is finite and nonnegative, and
+positive fractional values are legal. Zero disables scaling; no default 252,
+365 or 12. Preserve `AnnualizationIIDScaling` (`iid_scaling_assumed`) in external
+metadata when K>0. This is not a correction for autocorrelation or an unbiased
+Sharpe estimator; inspect the observation and model assumptions separately.
+
+### Q13ab.4. Why not precompute excess and call a generic SD function?
+
+An exact excess can exceed MaxFloat64, yet the ratio is finite. A large mean
+can also hide a small spread if excess or moments are rounded before division.
+Sharpe preserves exact binary64 operands and centered moments in a bounded
+integer scale. Only required outputs exceeding MaxFloat64 trigger ErrOverflow;
+strict range is checked even if a normal float rounding would yield MaxFloat64.
+
+### Q13ab.5. Can Value be zero while annualization is nonzero?
+
+Yes. `Valid=true` and `Value=0` may mean exact zero mean or a rounded-to-zero
+nonzero ratio. The annualized magnitude is rounded from the unrounded ratio
+multiplied by sqrt(K); it can remain representable. Do not recalculate it as
+`Value*math.Sqrt(K)`. With K=0 its field is +0 and flag false. If requested
+annualization overflows, the entire call returns nil and ErrOverflow.
+
+### Q13ab.6. Does Sharpe accept SOFR/Fed Funds percentage quotes directly?
+
+No. Convert to matched per-period funding fractions outside the package using
+the actual interval and product convention. A simple ACT/360 proxy is not a
+compounded overnight index. Historical monthly averages are retrospective;
+never assume they were known at the beginning of each month. Use consistent
+net/gross return, fee, currency, source and sampling policy across mandates.
+
+### Q13ab.7. Is Sharpe a substitute for drawdown, Calmar or dependence tests?
+
+No. Drawdown uses admitted NAV and captures path-dependent loss. Calmar uses
+annualized return, not annualized Sharpe, over maximum drawdown. ACF/PACF can
+diagnose dependence but do not establish an IID result. A high Sharpe can
+coexist with unacceptable drawdown, tail risk or stale prices. Keep allocation,
+source provenance, thresholds and statistical uncertainty external.
+
+### Q13ab.8. Can I recover a calculation from a stream or snapshot?
+
+No. Sharpe is batch-only with one paired scan, bounded exact workspace and no
+retained input. Independent calls may run concurrently on stable slices; caller
+mutation during computation is unsupported. Cancellation polls at most 1024
+observations apart and before publication. Any error returns nil; IsNil checks
+pointer presence, not validity. Use explicit as-of windows and recompute revised
+history. See [SHARPE.md](SHARPE.md) and [the examples](../sharpe/example_test.go).
+
+---
+
 ## 14. Builder and gridgraph tips
 
 ### Q14.1. When should I use `builder`?
@@ -6849,6 +6928,17 @@ Maximum and the exact witness. Map indices to original mark IDs, check -1 before
 reporting recovery duration, and keep the causal Depth profile for charts and
 as-of analysis. Do not use raw deposit-inflated balances as a return-adjusted
 NAV or equate sampled MDD with intrabar execution risk. See [DRAWDOWN.md](DRAWDOWN.md).
+
+---
+
+### Recipe X. Compare portfolio mandates on the same completed return horizon
+
+Admit paired net return and funding fractions with source revision, identical
+period IDs and a stated day-count rule. Call `sharpe.ComputeSample` with explicit
+K (or zero for a per-period report). Check error and then both flags. Preserve
+Count, machine reason and `AnnualizationIIDScaling`; rank only defined scores
+with comparable horizons. Keep drawdown, dependence, fees and release policy
+separate. See [SHARPE.md](SHARPE.md) and [the standalone ledger report](../examples/sharpe/main.go).
 
 ---
 

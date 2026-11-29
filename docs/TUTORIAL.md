@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including sampled equity drawdown and recovery, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including sampled equity drawdown and recovery, exact excess-return Sharpe and conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -25,7 +25,7 @@
 
 > **hard math on an easy level**
 
-Welcome to **lvlath**, a deterministic Go library for graph algorithms, dense graph algebra, flows, routing, tours, fixtures, exact time grids, causal series primitives, fractional PAA, symbolic SAX encoding, stable statistical reductions, fitted feature scaling, covariance PCA, exact affine EMA, causal Donchian ranges, exact anchored VWAP, previous completed session levels, sampled equity drawdown, causal Wilder RSI, SMA-seeded MACD, rolling Money Flow Index, compensated On-Balance Volume, Chaikin A/D, reproducible parallel Monte Carlo, exact-lognormal GBM paths, stationary asymmetric GJR-GARCH conditional variance, fixed-order conditional Gaussian ARIMA, frozen LSTM forward inference, time-series alignment, and research-only DTW-versus-SAX retrieval audits.
+Welcome to **lvlath**, a deterministic Go library for graph algorithms, dense graph algebra, flows, routing, tours, fixtures, exact time grids, causal series primitives, fractional PAA, symbolic SAX encoding, stable statistical reductions, fitted feature scaling, covariance PCA, exact affine EMA, causal Donchian ranges, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe, causal Wilder RSI, SMA-seeded MACD, rolling Money Flow Index, compensated On-Balance Volume, Chaikin A/D, reproducible parallel Monte Carlo, exact-lognormal GBM paths, stationary asymmetric GJR-GARCH conditional variance, fixed-order conditional Gaussian ARIMA, frozen LSTM forward inference, time-series alignment, and research-only DTW-versus-SAX retrieval audits.
 
 This tutorial is the beginning of the learning path. It introduces the objects and ideas that most packages share: graphs, matrices, options, result artifacts, error contracts, and deterministic algorithm execution.
 
@@ -73,6 +73,7 @@ This tutorial is the beginning of the learning path. It introduces the objects a
     11z. [VWAP Foundations: Exact Weights, Explicit Anchors, and Replay](#11z-vwap-foundations-exact-weights-explicit-anchors-and-replay)
     11aa. [SessionLevels Foundations: Previous Completed Session Levels](#11aa-sessionlevels-foundations-previous-completed-session-levels)
     11ab. [Drawdown Foundations: Sampled Equity Risk and Recovery](#11ab-drawdown-foundations-sampled-equity-risk-and-recovery)
+    11ac. [Sharpe Foundations: Excess Returns and Annualization](#11ac-sharpe-foundations-excess-returns-and-annualization)
 12. [Algorithm Selection Guide](#12-algorithm-selection-guide)
 13. [Professional Best Practices](#13-professional-best-practices)
 14. [Where To Go Next](#14-where-to-go-next)
@@ -113,6 +114,7 @@ The library covers:
 * `vwap` exact represented-input price-volume means with explicit anchors, positive-weight readiness, transactional streams and bounded exact-sum continuation;
 * `sessionlevels` exact previous completed session high, low and final close over explicit partitions, with one aligned readiness mask and no calendar inference;
 * `drawdown` nearest-even sampled equity depth with an exact maximum witness and first full recovery; no cashflow or intrabar inference;
+* `sharpe` exact-input excess-return ratios with population/sample denominators, independent conditional annualization and explicit undefined states;
 * `rsi` causal Wilder gain/loss smoothing, index-aligned readiness masks, zero-allocation streaming and versioned scalar checkpoints;
 * `macd` SMA-seeded Appel EMAs with signed Line/Signal/Histogram, separate readiness masks, transactional streaming and detached restart state;
 * `mfi` compensated rolling typical-price money flow over OHLCV, transition-counted zero volumes, batch/stream parity and detached replay state;
@@ -165,6 +167,7 @@ observed rolling range     *donchian.Result            Upper / Middle / Lower / 
 exact anchored price mean  *vwap.Result                Values / Valid; explicit resets and positive-weight readiness
 prior completed session    *sessionlevels.Result       PreviousHigh / PreviousLow / PreviousClose / shared Valid
 sampled equity risk        *drawdown.Result            Depth / Maximum / exact peak, trough and first recovery
+excess-return performance  *sharpe.Result              Value / Annualized / independent flags / Reason / Count
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -211,6 +214,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 * Did a VWAP consumer assume a first anchor, lose a small product through cancellation, reset on a rejected row, or mistake Count for the persisted source cursor?
 * Did a prior-session feature use a developing current-session extreme, mark an incomplete predecessor complete, or confuse a trading session with a UTC day?
 * Did a risk report feed raw balances containing cashflows, pick a rounded argmax instead of the exact drawdown witness, or use final recovery at an earlier decision time?
+* Did a performance report interpret undefined Sharpe as numeric zero, subtract funding prematurely, or annualize a rounded ratio under an inferred calendar?
 * Did a market-data loader drop a legitimate zero-volume candle and change the MFI rolling window?
 * Did an OBV calculation add the very first candle's volume, lose Neumaier correction, or reuse a mismatched feed cursor after Restore?
 * Did an A/D calculation accidentally discard the first contribution, form 2*Close, divide by a flat spread, or authenticate a public Config digest?
@@ -290,6 +294,7 @@ Read these files as a learning path. `doc.go` files define implemented package c
 | 8z   | [`VWAP.md`](VWAP.md)                       | Exact products/weights, explicit first anchors, zero-weight phases, error-atomic restart and source-bound replay.              |
 | 8aa  | [`SESSIONLEVELS.md`](SESSIONLEVELS.md)     | Explicit day/week manifests, causal reference levels, exact selection, readiness and replay.                                   |
 | 8ab  | [`DRAWDOWN.md`](DRAWDOWN.md)               | Observed NAV depth, exact witness ordering, first recovery, errors and caller-side risk audit.                                 |
+| 8ac  | [`SHARPE.md`](SHARPE.md)                   | Exact excess-return moments, independent nearest-even roots, explicit DDOF/K and reporting boundaries.                         |
 | 9    | [`DTW.md`](DTW.md)                         | `Align`, `AlignCostMatrix`, `AlignMatrix`, `AlignBounded`, exact `Search`, numeric and path artifacts.                         |
 | 9a   | [`DTW_SEARCH.md`](DTW_SEARCH.md)           | Fixed-length exact top-K, certified LB_Keogh, workers, budgets, and partial-result law.                                        |
 | 10   | [`TSP.md`](TSP.md)                         | Matrix-backed tours, exact regimes, Christofides, Blossom matching, local search, timeouts.                                    |
@@ -327,6 +332,7 @@ Working on numeric/time-series workflows:
   admitted price/quantity/reset -> VWAP.ComputeDefault -> owning weighted levels + mask
   admitted H/L/C + day/week partitions -> SESSIONLEVELS.ComputeDaily / ComputeWeekly -> prior triples + shared masks
   caller ledger + admitted NAV -> DRAWDOWN.Compute -> causal Depth + retrospective maximum witness
+  aligned simple returns + funding -> SHARPE.ComputeSample -> defined/undefined report + optional IID scaling
   source admission -> VWAP.NewDefault -> Push -> exact Snapshot + separate source cursor
   SERIES -> RSI.ComputePeriod / Stream.Push -> causal price-strength factors
   SERIES -> MACD.Compute / Stream.Push -> signed trend-separation features and masks
@@ -6239,6 +6245,80 @@ backtest reporting, trailing review, stress recovery and precision certification
 
 ---
 
+## 11ac. Sharpe Foundations: Excess Returns and Annualization
+
+An investment committee comparing two completed return histories needs matched
+funding returns, identical interval conventions, and the same DDOF policy.
+Sharpe describes mean excess return divided by total excess-return standard
+deviation; it does not measure the worst capital loss or certify a strategy.
+
+```text
+admitted period returns + matched funding -> sharpe.Compute
+    -> Value, Valid, Reason, Count
+    -> Annualized, AnnualizedValid (only when explicitly requested)
+admitted NAV -> drawdown.Compute -> independent path-dependent risk evidence
+```
+
+These are caller-side data flows, not Go dependencies. Prepare simple returns
+from levels through `series` when appropriate; preserve its validity and index
+alignment before pairing the funding series. Convert annual percentage quotes
+using an explicit accrual or compounded-index convention. Do not pass prices,
+log returns, annual quotes or missing funding rows as if they were simple returns.
+
+### Complete example: a six-month evaluation report
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+
+    "github.com/lvlath/go/sharpe"
+)
+
+func main() {
+    returns := []float64{0.012, -0.008, 0.016, 0.006, -0.011, 0.013}
+    funding := []float64{0.0032, 0.0031, 0.0032, 0.0031, 0.0030, 0.0029}
+    result, err := sharpe.ComputeSample(context.Background(), returns, funding, 12)
+    if err != nil {
+        fmt.Println("failed:", err)
+        return
+    }
+    if !result.Valid {
+        fmt.Printf("n=%d score=NA (%s)\n", result.Count, result.Reason)
+        return
+    }
+    fmt.Printf("n=%d per-period=%.4f\n", result.Count, result.Value)
+    if result.AnnualizedValid {
+        fmt.Printf("annual=%.4f convention=%s\n", result.Annualized, sharpe.AnnualizationIIDScaling)
+    }
+}
+```
+
+`ComputeDefault` selects population variance and K=0; `ComputePopulation`
+selects population variance with explicit K; `ComputeSample` selects sample
+variance with explicit K. All call the same `Compute` kernel. n<2 and exact
+constant excess yield non-error undefined results, never NaN or infinity.
+Validate all inputs even for these short/constant histories. Check errors before
+status, and never use the zero payload to rank an undefined estimate.
+
+The kernel decodes exact binary64 operands in a common integer scale, accumulates
+centered moments and rounds each requested signed root directly to binary64.
+In particular, extreme opposite excesses can cancel exactly in the mean and a
+large common offset cannot erase true variance. Annualization uses the unrounded
+ratio and sqrt(K), not the published Value. K is a reporting convention, not a
+calendar or rate conversion; preserve `iid_scaling_assumed` alongside options.
+No serial-dependence adjustment, stream or snapshot is supplied.
+
+Use [the guide](SHARPE.md) for the exact rounding proof and
+[the five examples](../sharpe/example_test.go) for daily cost review, manager
+ranking, stale/control data, onboarding and estimator-policy comparison.
+The monthly scenario uses historical 2025 FEDFUNDS quotes as a documented simple
+proxy; investment returns and daily SOFR-like funding are illustrative.
+
+---
+
 ## 12. Algorithm Selection Guide
 
 ### If the input is a graph
@@ -6294,6 +6374,7 @@ backtest reporting, trailing review, stress recovery and precision certification
 | Exact price-volume mean within explicit segments              | `vwap.ComputeDefault` / `NewDefault` / `Stream.Push`          | Owning Values/Valid, positive-weight readiness, exact products and recoverable state; no rolling period.      |
 | Fixed previous completed trading day/week H/L/close           | `sessionlevels.ComputeDaily` / `ComputeWeekly`                | Explicit partitions, one mask, exact selected extrema and final close; no calendar or stream.                 |
 | Observed equity/NAV loss from running peak                    | `drawdown.Compute` / `ComputeMaximum` / `ComputeCurrentDepth` | Owning exact-rounded Depth and maximum witness; no warmup, no intrabar model.                                 |
+| Mean excess return relative to total variability              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`      | Detached ratio with independent flags and optional explicit IID scaling.                                      |
 | Causal Wilder price-strength oscillator                       | `rsi.ComputePeriod` / `rsi.NewPeriod`                         | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset.                              |
 | SMA-seeded MACD and trend separation                          | `macd.ComputeDefault` / `macd.NewDefault`                     | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push.            |
 | Volume-weighted OHLCV price direction and rolling MFI         | `mfi.ComputeDefault` / `mfi.NewDefault`                       | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots.                           |
@@ -6336,33 +6417,34 @@ backtest reporting, trailing review, stress recovery and precision certification
 ### 13.1. Start from the objective, not the function name
 
 ```text
-min hops                              -> bfs
-post-order / cycle / DAG order        -> dfs
-min non-negative route cost           -> dijkstra
-min acyclic full backbone cost        -> mst.Kruskal / mst.Prim
-approx terminal-only backbone         -> mst.SteinerTree
-cover all edges of a given tree       -> mst.SteinerWalk
-max feasible throughput               -> flow
-all-pairs distances                   -> matrix metric closure
-previous-bar high/low range           -> donchian.ComputeExcludeCurrent (not an inclusive overlay)
-explicit-origin price-volume mean     -> vwap.ComputeDefault / Stream.Push (not a rolling estimator)
-previous completed session H/L/close  -> sessionlevels.ComputeDefault / ComputeDaily / ComputeWeekly
-sampled NAV risk and recovery         -> drawdown.Compute (not raw cashflow balance or OHLC)
-dense topology/covariance             -> matrix
-streaming mean/variance               -> stats.Moments / stats.Summarize
-train-only standardization            -> stats.FitStandardizer
-frozen orthogonal compression         -> pca.FitWithComponents
-exact timestamp grid / causal arrays  -> series
-symbolic Euclidean screening          -> sax
-fixed-window sample autocorrelation   -> acf.ComputeDefault / acf.Compute
-causal volume-weighted OHLCV flow     -> mfi.ComputeDefault / mfi.NewDefault
-cumulative signed close-to-close flow -> obv.ComputeCandles / obv.New
-cumulative candle close-location flow -> ad.ComputeCandles / ad.New
-time-warped sequence similarity       -> dtw
-causal asymmetric volatility          -> gjrgarch.Filter / Step / ForecastVariance
-frozen IFGO recurrent features        -> lstm.Import / Model.InferSequence / InferChunk
-constrained Gaussian QMLE             -> gjrgarch.Fit (explicit Initial, release gate)
-closed tour cost                      -> tsp
+min hops                               -> bfs
+post-order / cycle / DAG order         -> dfs
+min non-negative route cost            -> dijkstra
+min acyclic full backbone cost         -> mst.Kruskal / mst.Prim
+approx terminal-only backbone          -> mst.SteinerTree
+cover all edges of a given tree        -> mst.SteinerWalk
+max feasible throughput                -> flow
+all-pairs distances                    -> matrix metric closure
+previous-bar high/low range            -> donchian.ComputeExcludeCurrent (not an inclusive overlay)
+explicit-origin price-volume mean      -> vwap.ComputeDefault / Stream.Push (not a rolling estimator)
+previous completed session H/L/close   -> sessionlevels.ComputeDefault / ComputeDaily / ComputeWeekly
+sampled NAV risk and recovery          -> drawdown.Compute (not raw cashflow balance or OHLC)
+risk-adjusted excess-return evaluation -> sharpe.ComputeSample (explicit K; no inferred calendar)
+dense topology/covariance              -> matrix
+streaming mean/variance                -> stats.Moments / stats.Summarize
+train-only standardization             -> stats.FitStandardizer
+frozen orthogonal compression          -> pca.FitWithComponents
+exact timestamp grid / causal arrays   -> series
+symbolic Euclidean screening           -> sax
+fixed-window sample autocorrelation    -> acf.ComputeDefault / acf.Compute
+causal volume-weighted OHLCV flow      -> mfi.ComputeDefault / mfi.NewDefault
+cumulative signed close-to-close flow  -> obv.ComputeCandles / obv.New
+cumulative candle close-location flow  -> ad.ComputeCandles / ad.New
+time-warped sequence similarity        -> dtw
+causal asymmetric volatility           -> gjrgarch.Filter / Step / ForecastVariance
+frozen IFGO recurrent features         -> lstm.Import / Model.InferSequence / InferChunk
+constrained Gaussian QMLE              -> gjrgarch.Fit (explicit Initial, release gate)
+closed tour cost                       -> tsp
 ```
 
 ### 13.2. Model graph capabilities honestly
@@ -6528,6 +6610,15 @@ When recovery is absent, retain the report cutoff instead of inventing a duratio
 Use current Depth for an as-of rounded threshold and final Maximum for a
 historical audit; neither supplies a trade, a risk-model approval or execution evidence.
 
+### Audit risk-adjusted performance without calendar or availability bias
+
+Check aligned return and funding observations, fees, coverage, time units and
+source revision before evaluating a common retrospective horizon. Preserve the
+independent validity flags and machine reason; request K only under an explicit
+scaling convention, record DDOF/K, and review serial dependence and drawdown
+separately. A complete result cannot prove that its observations were available
+at an earlier decision time. Recompute the admitted window after a correction.
+
 ## 14. Where To Go Next
 
 Use this tutorial as the entry point, then move into package-specific material:
@@ -6535,6 +6626,10 @@ Use this tutorial as the entry point, then move into package-specific material:
 > For sampled capital risk and exact recovery evidence:
 >
 >   [`DRAWDOWN.md`](DRAWDOWN.md) -> [`drawdown/example_test.go`](../drawdown/example_test.go) -> [Drawdown FAQ](FAQ_%26_TIPS.md#13aa-drawdown-faq-exact-witness-and-nav-boundaries)
+
+> For matched excess-return performance and conditional annualization:
+>
+>   [`SHARPE.md`](SHARPE.md) -> [`sharpe/example_test.go`](../sharpe/example_test.go) -> [Sharpe FAQ](FAQ_%26_TIPS.md#13ab-sharpe-faq-undefined-scores-and-scaling)
 
 > For previous completed trading-day/week references:
 >
