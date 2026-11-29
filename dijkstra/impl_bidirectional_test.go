@@ -483,3 +483,358 @@ func TestBidirectional_ThreeTermCutoffRational(t *testing.T) {
 		t.Fatalf("out-of-cutoff complete crossing wrongly admitted or rejected: witnessed=%t err=%v", witnessed, err)
 	}
 }
+
+// TestBidirectional_NumericFailuresInBothDirections separates crossing and relaxation errors.
+// Each route fixture forces the designated frontier to encounter an inexact original-cost sum.
+//
+// Implementation:
+//   - Stage 1: Build two-edge fractional routes or disjoint competing frontiers.
+//   - Stage 2: Use strictly unequal positive minima to determine which direction expands.
+//   - Stage 3: Require the original numeric sentinel and no partial result from public Search.
+//
+// Behavior highlights:
+//   - An error in a complete crossing and an error in an ordinary relaxation remain errors.
+//   - Both directions must enforce the same exact original-cost policy.
+//
+// Inputs:
+//   - t: test scope; the represented binary values 0.1 and 0.9 have an inexact sum.
+//
+// Returns:
+//   - None; any accepted inexact cost or lost sentinel fails the test.
+//
+// Errors:
+//   - ErrInexactArithmetic through the direction-specific wrapping boundary.
+//
+// Determinism:
+//   - A competing frontier cost of two exceeds the first fractional label.
+//
+// Complexity:
+//   - Constant graph size, actual two-frontier search and snapshot work per case.
+//
+// Notes:
+//   - The disconnected relaxation fixtures intentionally prevent earlier complete joins.
+//
+// AI-Hints:
+//   - Do not use equal minima when a test must specifically reach the backward kernel.
+func TestBidirectional_NumericFailuresInBothDirections(t *testing.T) {
+	const smallerCost, largerCost, competingCost = 0.1, 0.9, 2.0
+	for _, tc := range []struct {
+		name              string
+		reverse, crossing bool
+	}{
+		{"forward crossing", false, true},
+		{"backward crossing", true, true},
+		{"forward relaxation", false, false},
+		{"backward relaxation", true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			graph := searchTestGraph(t, core.WithDirected(true))
+			switch {
+			case tc.crossing && !tc.reverse:
+				searchTestEdge(t, graph, "S", "A", "prefix", smallerCost)
+				searchTestEdge(t, graph, "A", "T", "suffix", largerCost)
+			case tc.crossing && tc.reverse:
+				searchTestEdge(t, graph, "S", "A", "prefix", largerCost)
+				searchTestEdge(t, graph, "A", "T", "suffix", smallerCost)
+			case !tc.reverse:
+				// The bad extension is unrelated to every target-side certificate.
+				searchTestEdge(t, graph, "S", "A", "prefix", smallerCost)
+				searchTestEdge(t, graph, "A", "B", "extension", largerCost)
+				searchTestEdge(t, graph, "C", "T", "competing", competingCost)
+			default:
+				// Reverse relaxation accumulates the original B->A->T suffix.
+				searchTestEdge(t, graph, "S", "C", "competing", competingCost)
+				searchTestEdge(t, graph, "B", "A", "extension", largerCost)
+				searchTestEdge(t, graph, "A", "T", "suffix", smallerCost)
+			}
+			result, err := dijkstra.Bidirectional(graph, "S", "T")
+			mustBalancedError(t, result, err, dijkstra.ErrInexactArithmetic)
+		})
+	}
+}
+
+// TestBidirectionalAStar_DirectionalPriorityRefusal isolates heap-key arithmetic failures.
+// The original one-edge distances are exact; only their normalized priority loses one unit.
+//
+// Implementation:
+//   - Stage 1: Create disjoint directional branches with exact integer weights.
+//   - Stage 2: Supply a signed consistent heuristic producing an exact 2^53 offset.
+//   - Stage 3: Require the selected directional key calculation to reject 2^53+1.
+//
+// Behavior highlights:
+//   - No incumbent exists when the priority fails, avoiding an earlier join-key error.
+//   - The opposite frontier remains numerically harmless.
+//
+// Inputs:
+//   - t: external test scope with finite heuristic values and anchored terminal estimates.
+//
+// Returns:
+//   - None; a result or wrong error identity fails the test.
+//
+// Errors:
+//   - ErrInexactArithmetic for the unrepresentable normalized heap priority.
+//
+// Determinism:
+//   - The source root is expanded first; the backward root follows a positive forward key.
+//
+// Complexity:
+//   - Constant topology; real balanced preparation and heap admission are executed.
+//
+// Notes:
+//   - All half-differences and offsets are exactly representable before relaxation.
+//
+// AI-Hints:
+//   - A direct S->T edge may fail at incumbent-key creation before the desired heap-key guard.
+func TestBidirectionalAStar_DirectionalPriorityRefusal(t *testing.T) {
+	const doubledBoundary = 1 << 54
+	for _, reverse := range []bool{false, true} {
+		name := "forward"
+		if reverse {
+			name = "backward"
+		}
+		t.Run(name, func(t *testing.T) {
+			graph := searchTestGraph(t, core.WithDirected(true))
+			// Disjoint branches forbid any completed crossing between their roots.
+			searchTestEdge(t, graph, "S", "A", "outgoing", 1)
+			searchTestEdge(t, graph, "B", "T", "incoming", 1)
+			ht := func(id string) (float64, error) {
+				if !reverse && id == "S" {
+					return -doubledBoundary, nil
+				}
+				return 0, nil
+			}
+			hs := func(id string) (float64, error) {
+				if reverse && id == "T" {
+					return -doubledBoundary, nil
+				}
+				return 0, nil
+			}
+			result, err := dijkstra.BidirectionalAStar(graph, "S", "T", ht, hs)
+			mustBalancedError(t, result, err, dijkstra.ErrInexactArithmetic)
+		})
+	}
+}
+
+// TestBidirectional_CrossingRejectsInvalidCertificates checks bridge shape and join failures.
+// Defensive probes isolate invalid internal states that valid graph ingestion cannot construct.
+//
+// Implementation:
+//   - Stage 1: Offer a misoriented bridge or no bridge between distinct certified roots.
+//   - Stage 2: Seed two exact one-edge labels at a common vertex with an inexact total.
+//   - Stage 3: Expand each direction independently and require no installed incumbent.
+//
+// Behavior highlights:
+//   - A malformed crossing cannot publish a complete witness.
+//   - A common-vertex numeric failure propagates before scanning additional arcs.
+//
+// Inputs:
+//   - t: external test scope; test-only bridges expose the real crossing operation.
+//
+// Returns:
+//   - None; any accepted invalid join or lost error fails the test.
+//
+// Errors:
+//   - ErrNoPath for invalid bridges; ErrInexactArithmetic for the complete sum.
+//
+// Determinism:
+//   - Explicit dense certificate indices and one clean active-vertex expansion.
+//
+// Complexity:
+//   - Constant fixtures, O(V+E+A) test-state construction plus graph preparation.
+//
+// Notes:
+//   - The common-vertex probe deliberately bypasses earlier crossing offers.
+//
+// AI-Hints:
+//   - Do not claim an injected private state can arise in a valid full run.
+func TestBidirectional_CrossingRejectsInvalidCertificates(t *testing.T) {
+	const source, target = 0, 2
+	const absentBridge, wrongBridge = -1, 0
+	for _, tc := range []struct {
+		name   string
+		bridge int
+	}{
+		{"wrong endpoints", wrongBridge},
+		{"missing bridge", absentBridge},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			witness, err := dijkstra.SearchTestOfferRootJoin(searchWitnessFixture(), source, target, tc.bridge)
+			mustErrorIs(t, err, dijkstra.ErrNoPath)
+			if witness {
+				t.Fatal("invalid crossing installed an incumbent")
+			}
+		})
+	}
+	graph := searchTestGraph(t, core.WithDirected(true))
+	searchTestEdge(t, graph, "S", "A", "prefix", 0.9)
+	searchTestEdge(t, graph, "A", "T", "suffix", 0.1)
+	for _, reverse := range []bool{false, true} {
+		witness, err := dijkstra.SearchTestExpandSharedVertex(graph, "S", "A", "T", reverse)
+		mustErrorIs(t, err, dijkstra.ErrInexactArithmetic)
+		if witness {
+			t.Fatalf("inexact shared-vertex join installed an incumbent, reverse=%t", reverse)
+		}
+	}
+}
+
+// TestReconstructBidirectionalPath_RejectsInvalidJoinAndChains exercises each certificate boundary.
+// The real reconstructor must reject unfinalized endpoints, malformed bridges and corrupt suffix links.
+//
+// Implementation:
+//   - Stage 1: Create independent forward and backward certificates over original arc indices.
+//   - Stage 2: Vary the certified endpoints, prefix, bridge or suffix while keeping other fields valid.
+//   - Stage 3: Require ErrNoPath and nil arcs, then verify common-vertex and bridge controls.
+//
+// Behavior highlights:
+//   - A successor loop cannot escape the cycle guard or produce a partial route.
+//   - Original arc orientation is preserved for every backward link.
+//
+// Inputs:
+//   - t: external test scope; deliberately malformed private states use a test-only bridge.
+//
+// Returns:
+//   - None; any malformed publication or incorrect successful arc order fails the test.
+//
+// Errors:
+//   - ErrNoPath for each independent malformed chain or crossing.
+//
+// Determinism:
+//   - All original arc indices and fixture mutations are explicit.
+//
+// Complexity:
+//   - Time and Space O(V+E+A+k) per materialized test fixture and reconstruction.
+//
+// Notes:
+//   - Both roots use valid dense indices; malformed links, not arbitrary invalid root inputs,
+//     are the target of these tests.
+//
+// AI-Hints:
+//   - Keep a valid prefix when testing a damaged suffix so the earlier guard cannot mask it.
+func TestReconstructBidirectionalPath_RejectsInvalidJoinAndChains(t *testing.T) {
+	const source, middle, target = 0, 1, 2
+	const missingArc = -1
+	validForward := dijkstra.SearchTestChain{Settled: []int{middle}, Links: []int{missingArc, 0, missingArc}}
+	validBackward := dijkstra.SearchTestChain{Settled: []int{middle}, Links: []int{missingArc, 1, missingArc}}
+	missingPrefix := dijkstra.SearchTestChain{Settled: []int{middle}}
+	wrongSuffix := dijkstra.SearchTestChain{Settled: []int{middle}, Links: []int{missingArc, 0, missingArc}}
+	cyclicSuffix := dijkstra.SearchTestChain{Settled: []int{middle}, Links: []int{0, 3, missingArc}}
+	for _, tc := range []struct {
+		name              string
+		forward, backward dijkstra.SearchTestChain
+		from, to, bridge  int
+		mutate            func(*dijkstra.SearchTestWitnessFixture)
+	}{
+		{"uncertified prefix", dijkstra.SearchTestChain{}, validBackward, middle, middle, missingArc, nil},
+		{"uncertified suffix", validForward, dijkstra.SearchTestChain{}, middle, middle, missingArc, nil},
+		{"damaged prefix", missingPrefix, validBackward, middle, middle, missingArc, nil},
+		{"negative bridge", validForward, validBackward, source, middle, -2, nil},
+		{"bridge outside catalog", validForward, validBackward, source, middle, 3, nil},
+		{"wrong bridge orientation", validForward, validBackward, source, middle, 1, nil},
+		{"missing bridge", validForward, validBackward, source, middle, missingArc, nil},
+		{"missing suffix", validForward, dijkstra.SearchTestChain{Settled: []int{middle}}, source, middle, 0, nil},
+		{"wrong suffix orientation", validForward, wrongSuffix, source, middle, 0, nil},
+		{"foreign successor", validForward, validBackward, source, middle, 0, func(f *dijkstra.SearchTestWitnessFixture) { f.Arcs[1].To = len(f.IDs) }},
+		{"cyclic suffix", validForward, cyclicSuffix, source, middle, 0, func(f *dijkstra.SearchTestWitnessFixture) {
+			// A->S->A loops without reaching the target, using valid dense indices.
+			f.Edges = append(f.Edges, core.Edge{ID: "cycle", From: "A", To: "S", Directed: true})
+			f.Arcs = append(f.Arcs, dijkstra.SearchTestArc{From: middle, To: source, Edge: 3})
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fixture := searchWitnessFixture()
+			if tc.mutate != nil {
+				tc.mutate(&fixture)
+			}
+			arcs, err := dijkstra.SearchTestReconstructJoin(fixture, source, target, tc.forward, tc.backward, tc.from, tc.to, tc.bridge)
+			mustErrorIs(t, err, dijkstra.ErrNoPath)
+			if arcs != nil {
+				t.Fatalf("malformed join returned partial arcs: %v", arcs)
+			}
+		})
+	}
+	for _, tc := range []struct {
+		name             string
+		from, to, bridge int
+	}{
+		{"shared middle", middle, middle, missingArc},
+		{"forward bridge", source, middle, 0},
+		{"backward bridge", middle, target, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			arcs, err := dijkstra.SearchTestReconstructJoin(searchWitnessFixture(), source, target, validForward, validBackward, tc.from, tc.to, tc.bridge)
+			if err != nil || !slices.Equal(arcs, []int{0, 1}) {
+				t.Fatalf("valid join control: arcs=%v err=%v", arcs, err)
+			}
+		})
+	}
+}
+
+// TestBidirectional_CancellationAcrossEngineStages checks entry, loop, expansion and exit guards.
+// The caller's cause must survive every synchronous checkpoint of the shared engine.
+//
+// Implementation:
+//   - Stage 1: Build a direct route whose incumbent is certified on the first forward expansion.
+//   - Stage 2: Cancel at each named engine checkpoint before publication.
+//   - Stage 3: Use disjoint branches to force one backward arc scan and cancel there.
+//
+// Behavior highlights:
+//   - A completed incumbent is discarded on cancellation before reconstruction/publication.
+//   - The backward scan must check cancellation independently from the forward scan.
+//
+// Inputs:
+//   - t: test scope, two small directed graphs and a synchronous cancel-cause context.
+//
+// Returns:
+//   - None; missing cancellation identities, missed checkpoints or a partial result fail.
+//
+// Errors:
+//   - context.Canceled and the caller's separate cause.
+//
+// Determinism:
+//   - One-edge graph certifies the stopping bound after the first forward pop.
+//   - Disjoint two-edge graph forces the backward root to expand second.
+//
+// Complexity:
+//   - Constant graph size and number of cases; actual engine work is retained.
+//
+// Notes:
+//   - Checkpoint indices are fixture-specific and intentionally do not depend on timeouts.
+//
+// AI-Hints:
+//   - Test cancellation after finding an incumbent, not just before graph preparation.
+func TestBidirectional_CancellationAcrossEngineStages(t *testing.T) {
+	direct := searchTestGraph(t, core.WithDirected(true))
+	searchTestEdge(t, direct, "S", "T", "direct", 1)
+	const graphChecks = 6
+	const (
+		engineEntry = graphChecks + iota + 1
+		loopEntry
+		forwardEntry
+		forwardArc
+		stoppingCheck
+		engineCompletion
+	)
+	for _, tc := range []struct {
+		name string
+		stop int
+	}{
+		{"engine entry", engineEntry}, {"loop entry", loopEntry},
+		{"forward entry", forwardEntry}, {"forward arc", forwardArc},
+		{"stopping loop", stoppingCheck}, {"after stopping", engineCompletion},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := newSearchCheckpointContext(t, tc.stop, errors.New("two-frontier request canceled"))
+			result, err := dijkstra.Bidirectional(direct, "S", "T", dijkstra.WithSearchContext(ctx))
+			mustSearchCanceled(t, result, err, ctx)
+		})
+	}
+	disjoint := searchTestGraph(t, core.WithDirected(true))
+	searchTestEdge(t, disjoint, "S", "A", "outgoing", 2)
+	searchTestEdge(t, disjoint, "B", "T", "incoming", 1)
+	// Two edges add one check to each preparation scan; six engine observations
+	// precede the first backward arc checkpoint.
+	const twoEdgePreparationChecks, backwardArcCheck = 8, 7
+	ctx := newSearchCheckpointContext(t, twoEdgePreparationChecks+backwardArcCheck, errors.New("reverse scan canceled"))
+	result, err := dijkstra.Bidirectional(disjoint, "S", "T", dijkstra.WithSearchContext(ctx))
+	mustSearchCanceled(t, result, err, ctx)
+}

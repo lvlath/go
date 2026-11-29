@@ -549,3 +549,69 @@ func TestAStar_StableEqualKeyWitness(t *testing.T) {
 		t.Fatalf("equal priority changed stable witness: first=%+v second=%+v", first, second)
 	}
 }
+
+// TestAStar_CancellationAcrossHeuristicStages checks preprocessing cancellation boundaries.
+// An explicit callback cause must survive before evaluation, after evaluation and during validation.
+//
+// Implementation:
+//   - Stage 1: Build a single directed edge and use a consistent zero estimate.
+//   - Stage 2: Trigger cancellation at each preprocessing stage independently.
+//   - Stage 3: Require nil publication and verify the number of completed callbacks.
+//
+// Behavior highlights:
+//   - Offset normalization and consistency scans remain cooperatively cancelable.
+//
+// Inputs:
+//   - t: test scope and a fixed two-vertex topology.
+//
+// Returns:
+//   - None; assertions report any missing guard or partial result.
+//
+// Errors:
+//   - context.Canceled, caller cause and ErrNilHeuristic from direct preparation.
+//
+// Determinism:
+//   - Fixed lexical callback order and synchronous Err checkpoints.
+//
+// Complexity:
+//   - O(V*H+A) preprocessing per case, excluding common snapshot work.
+//
+// Notes:
+//   - Public option validation handles nil earlier; the private preparation
+//     guard is independently checked through the existing test-only bridge.
+//
+// AI-Hints:
+//   - Do not use wall-clock deadlines to target individual synchronous stages.
+func TestAStar_CancellationAcrossHeuristicStages(t *testing.T) {
+	graph := searchTestGraph(t, core.WithDirected(true))
+	searchTestEdge(t, graph, "S", "T", "direct", 1)
+	const (
+		graphChecks      = 6
+		beforeCallback   = graphChecks + 1
+		afterCallback    = beforeCallback + 1
+		firstConsistency = graphChecks + 4 + 1
+		firstOffset      = firstConsistency + 1
+	)
+	cause := errors.New("heuristic preparation canceled")
+	for _, tc := range []struct {
+		name            string
+		stop, callbacks int
+	}{
+		{"before callback", beforeCallback, 0},
+		{"after callback", afterCallback, 1},
+		{"consistency scan", firstConsistency, 2},
+		{"offset scan", firstOffset, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := newSearchCheckpointContext(t, tc.stop, cause)
+			calls := 0
+			zero := func(string) (float64, error) { calls++; return 0, nil }
+			result, err := dijkstra.AStar(graph, "S", "T", zero, dijkstra.WithSearchContext(ctx))
+			mustSearchCanceled(t, result, err, ctx)
+			if calls != tc.callbacks {
+				t.Fatalf("callbacks=%d want=%d", calls, tc.callbacks)
+			}
+		})
+	}
+	mustErrorIs(t, dijkstra.SearchTestValidateAStar(graph, "S", "T", nil), dijkstra.ErrNilHeuristic)
+}

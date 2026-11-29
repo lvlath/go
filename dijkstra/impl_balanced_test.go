@@ -578,3 +578,136 @@ func TestBidirectionalAStar_BalancedPotentialRationalOracle(t *testing.T) {
 		}
 	}
 }
+
+// TestBidirectionalAStar_ExactOffsetRefusal distinguishes the three normalization stages.
+// Finite, directionally consistent heuristics can still require an unrepresentable offset.
+//
+// Implementation:
+//   - Stage 1: Build one valid directed route plus a disconnected vertex.
+//   - Stage 2: Select dyadic potentials whose half-differences are individually exact.
+//   - Stage 3: Require the precise error for endpoint, forward or backward subtraction.
+//
+// Behavior highlights:
+//   - The isolated vertex must still be evaluated and normalized before traversal.
+//   - Inexact keys and overflow are errors, never successful unreachability.
+//
+// Inputs:
+//   - t: test scope; signed heuristic values are in original edge-cost units.
+//
+// Returns:
+//   - None; a published result or incorrect sentinel fails the test.
+//
+// Errors:
+//   - ErrInexactArithmetic and ErrSearchKeyOverflow for exact-storage failures.
+//
+// Determinism:
+//   - The lexical middle vertex is processed before source and target offsets.
+//
+// Complexity:
+//   - Constant fixture size; actual preparation performs O(V*H+A) work.
+//
+// Notes:
+//   - Endpoint anchors remain zero, and all admitted arc inequalities hold exactly.
+//   - A magnitude of 2^53 cannot retain a unit increment in binary64.
+//
+// AI-Hints:
+//   - Keep the half-differences exact so the intended offset stage owns the failure.
+func TestBidirectionalAStar_ExactOffsetRefusal(t *testing.T) {
+	graph := searchTestGraph(t, core.WithDirected(true))
+	searchTestEdge(t, graph, "S", "T", "direct", 1)
+	if err := graph.AddVertex("A"); err != nil {
+		t.Fatal(err)
+	}
+	const doubledBoundary = 1 << 54
+	for _, tc := range []struct {
+		name                 string
+		toTarget, fromSource map[string]float64
+		want                 error
+	}{
+		// p(S)=-2^53 and p(T)=1: the endpoint shift loses one unit.
+		{"endpoint shift", map[string]float64{"S": -doubledBoundary}, map[string]float64{"T": -2}, dijkstra.ErrInexactArithmetic},
+		// p(A)=1, p(S)=-2^53 and p(T)=0: only the forward A offset is inexact.
+		{"forward offset", map[string]float64{"S": -doubledBoundary, "A": 2}, nil, dijkstra.ErrInexactArithmetic},
+		// p(A)=-1, p(S)=0 and p(T)=2^53: only the backward A offset is inexact.
+		{"backward offset", map[string]float64{"A": -2}, map[string]float64{"T": -doubledBoundary}, dijkstra.ErrInexactArithmetic},
+		// Opposite maximal estimates give p(A)=MaxFloat64; subtracting p(S) overflows.
+		{"forward offset overflow", map[string]float64{"S": -math.MaxFloat64, "A": math.MaxFloat64}, map[string]float64{"A": -math.MaxFloat64}, dijkstra.ErrSearchKeyOverflow},
+		// p(A)=-MaxFloat64 and p(T)=MaxFloat64/2: backward subtraction overflows.
+		{"backward offset overflow", map[string]float64{"A": -math.MaxFloat64}, map[string]float64{"A": math.MaxFloat64, "T": -math.MaxFloat64}, dijkstra.ErrSearchKeyOverflow},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Missing map entries are exact zero estimates; neither callback mutates state.
+			ht := func(id string) (float64, error) { return tc.toTarget[id], nil }
+			hs := func(id string) (float64, error) { return tc.fromSource[id], nil }
+			result, err := dijkstra.BidirectionalAStar(graph, "S", "T", ht, hs)
+			mustBalancedError(t, result, err, tc.want)
+		})
+	}
+}
+
+// TestBidirectionalAStar_CancellationAfterHeuristicFreeze checks balanced preparation guards.
+// Cancellation must still be observed after both user callbacks finish successfully.
+//
+// Implementation:
+//   - Stage 1: Build one directed edge with two vertices and two zero callbacks.
+//   - Stage 2: Cancel independently during potential construction, offset construction and completion.
+//   - Stage 3: Verify both causes, nil publication and exactly four completed callback invocations.
+//
+// Behavior highlights:
+//   - Numeric preparation cannot bypass cancellation just because callbacks are done.
+//
+// Inputs:
+//   - t: test scope with a synchronous context checkpoint instrument.
+//
+// Returns:
+//   - None; missed checkpoints or callback re-evaluation fail the test.
+//
+// Errors:
+//   - context.Canceled and the independent caller cause.
+//
+// Determinism:
+//   - One edge, two vertices, two complete lexical callback passes.
+//
+// Complexity:
+//   - O(V*H+A) preparation per case, with a fixed two-vertex fixture.
+//
+// Notes:
+//   - Six facade/snapshot checks, eight callback checks and two consistency
+//     checks precede the balanced-potential stage in this specific topology.
+//
+// AI-Hints:
+//   - Cancellation during callback evaluation alone does not cover these later guards.
+func TestBidirectionalAStar_CancellationAfterHeuristicFreeze(t *testing.T) {
+	graph := searchTestGraph(t, core.WithDirected(true))
+	searchTestEdge(t, graph, "S", "T", "direct", 1)
+	const (
+		graphChecks       = 6
+		callbackChecks    = 8
+		consistencyChecks = 2
+		vertexCount       = 2
+		firstPotential    = graphChecks + callbackChecks + consistencyChecks + 1
+		firstOffset       = firstPotential + vertexCount
+		finalPreparation  = firstOffset + vertexCount
+		expectedCallbacks = 2 * vertexCount
+	)
+	cause := errors.New("balanced preparation canceled")
+	for _, tc := range []struct {
+		name string
+		stop int
+	}{
+		{"potential pass", firstPotential},
+		{"offset pass", firstOffset},
+		{"final preparation check", finalPreparation},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := newSearchCheckpointContext(t, tc.stop, cause)
+			calls := 0
+			zero := func(string) (float64, error) { calls++; return 0, nil }
+			result, err := dijkstra.BidirectionalAStar(graph, "S", "T", zero, zero, dijkstra.WithSearchContext(ctx))
+			mustSearchCanceled(t, result, err, ctx)
+			if calls != expectedCallbacks {
+				t.Fatalf("callbacks=%d want=%d before balanced cancellation", calls, expectedCallbacks)
+			}
+		})
+	}
+}

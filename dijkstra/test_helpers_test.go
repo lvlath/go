@@ -4,8 +4,10 @@
 package dijkstra_test
 
 import (
+	"context"
 	"errors"
 	"math"
+	"sync"
 	"testing"
 
 	"github.com/lvlath/go/core"
@@ -541,5 +543,194 @@ func mustBalancedWitness(t *testing.T, graph *core.Graph, result *dijkstra.PathR
 	vertices, edgeIDs, err := result.Path()
 	if err != nil || len(vertices) != len(result.Vertices) || len(edgeIDs) != len(result.EdgeIDs) {
 		t.Fatalf("Path did not reproduce validated witness: vertices=%v edges=%v err=%v", vertices, edgeIDs, err)
+	}
+}
+
+// searchCheckpointContext is a synchronous cancellation fixture for target-search tests.
+// It triggers a real context.CancelCauseFunc at a chosen Err checkpoint, not at a wall-clock time.
+//
+// Behavior highlights:
+//   - After the trigger, Err, Done and context.Cause expose a normal canceled context.
+//   - The counter is synchronized; all tests observe its value after a synchronous query.
+//
+// Complexity:
+//   - Space O(1) and O(1) overhead per Err call.
+//
+// AI-Hints:
+//   - Use only for deterministic tests of cancellation checkpoints, never as a production context.
+type searchCheckpointContext struct {
+	mu              sync.Mutex              // Serializes the observation counter and cancellation trigger.
+	context.Context                         // Real cancel-cause context; delegates Deadline, Done and Value.
+	cancel          context.CancelCauseFunc // Cancels the underlying context exactly once.
+	cause           error                   // Caller-defined cancellation reason.
+	stopAt          int                     // One-based Err checkpoint at which cancellation becomes observable.
+	calls           int                     // Number of synchronous Err observations.
+}
+
+// Err cancels the embedded context on the designated observation.
+// All subsequent calls delegate to the same monotonically canceled context.
+//
+// Implementation:
+//   - Stage 1: Increment the synchronous checkpoint counter.
+//   - Stage 2: Trigger the real cancel function exactly at stopAt.
+//   - Stage 3: Return the underlying context's standard error.
+//
+// Behavior highlights:
+//   - No sleeps, background goroutines or fake context error values are used.
+//
+// Inputs:
+//   - Receiver: private test context, used synchronously by one invocation.
+//
+// Returns:
+//   - error: nil before cancellation, context.Canceled afterward.
+//
+// Errors:
+//   - context.Canceled; the separate cause is observable through context.Cause.
+//
+// Determinism:
+//   - Identical stopAt and identical kernel checkpoint order give identical outcomes.
+//
+// Complexity:
+//   - Time O(1), Space O(1) beyond normal context cancellation bookkeeping.
+//
+// Notes:
+//   - Calls are synchronized; the tests use one synchronous query to fix checkpoint order.
+//
+// AI-Hints:
+//   - Prefer an ordinary WithCancelCause context for concurrent integration tests.
+func (ctx *searchCheckpointContext) Err() error {
+	ctx.mu.Lock()
+	defer ctx.mu.Unlock()
+	ctx.calls++
+	if ctx.calls == ctx.stopAt {
+		ctx.cancel(ctx.cause)
+	}
+	return ctx.Context.Err()
+}
+
+// newSearchCheckpointContext constructs an owned, deterministically cancelable test context.
+// The test cleanup releases the underlying context regardless of the result.
+//
+// Implementation:
+//   - Stage 1: Allocate a real cancel-cause context and register its cleanup.
+//   - Stage 2: Associate a positive checkpoint number and caller error.
+//
+// Behavior highlights:
+//   - The cause is preserved by the same stdlib mechanism used by real callers.
+//
+// Inputs:
+//   - t: owning test scope; stopAt: positive one-based checkpoint; cause: non-nil reason.
+//
+// Returns:
+//   - *searchCheckpointContext: fresh synchronous checkpoint instrument.
+//
+// Errors:
+//   - Fatal test setup failure on a nonpositive checkpoint or nil cause.
+//
+// Determinism:
+//   - Cancellation depends only on synchronous Err observation order.
+//
+// Complexity:
+//   - Time O(1), Space O(1).
+//
+// Notes:
+//   - Do not reuse the returned context across search calls or subtests.
+//
+// AI-Hints:
+//   - Assert the expected checkpoint was reached and both cancellation identities survived.
+func newSearchCheckpointContext(t *testing.T, stopAt int, cause error) *searchCheckpointContext {
+	t.Helper()
+	if stopAt <= 0 || cause == nil {
+		t.Fatal("invalid cancellation fixture")
+	}
+	ctx, cancel := context.WithCancelCause(context.Background())
+	t.Cleanup(func() { cancel(nil) })
+	return &searchCheckpointContext{Context: ctx, cancel: cancel, cause: cause, stopAt: stopAt}
+}
+
+// mustSearchCanceled checks the no-partial-result and joined cancellation error contracts.
+// Both context.Canceled and the supplied cause must remain observable via errors.Is.
+//
+// Implementation:
+//   - Stage 1: Check nil publication and the standard and custom sentinel identities.
+//   - Stage 2: Confirm the expected synchronous cancellation boundary was reached.
+//
+// Behavior highlights:
+//   - A normal unreachable result cannot stand in for a canceled query.
+//
+// Inputs:
+//   - t: test scope; result, err: actual search return; ctx: the checkpoint instrument.
+//
+// Returns:
+//   - None; a contract mismatch fails the test.
+//
+// Errors:
+//   - Fatal on a nonnil result, missing cancellation identity or missing checkpoint.
+//
+// Determinism:
+//   - Checks observable state rather than timing.
+//
+// Complexity:
+//   - Time O(1) for fixed joined errors; Space O(1).
+//
+// Notes:
+//   - The custom cause is independent of context.Canceled.
+//
+// AI-Hints:
+//   - Never match cancellation by an error message or by testing just Done.
+func mustSearchCanceled(t *testing.T, result *dijkstra.PathResult, err error, ctx *searchCheckpointContext) {
+	t.Helper()
+	mustErrorIs(t, err, context.Canceled)
+	mustErrorIs(t, err, ctx.cause)
+	if result != nil || ctx.calls != ctx.stopAt {
+		t.Fatalf("canceled search published state or missed checkpoint: result=%+v calls=%d want=%d", result, ctx.calls, ctx.stopAt)
+	}
+}
+
+// searchWitnessFixture returns a fresh original-edge certificate fixture for private path tests.
+// A reverse cycle edge is included so both predecessor and successor cycle guards can be exercised.
+//
+// Implementation:
+//   - Stage 1: Allocate three lexical-independent dense vertex IDs.
+//   - Stage 2: Define two valid forward edges and one reverse edge with unique identities.
+//   - Stage 3: Supply original orientation indices without running a shortest-path solver.
+//
+// Behavior highlights:
+//   - Each call owns its slices; one case cannot corrupt another case's graph.
+//
+// Inputs:
+//   - None; all vertices and edges belong to a fixed, tiny test graph.
+//
+// Returns:
+//   - dijkstra.SearchTestWitnessFixture: ordered S, A, T records and arcs.
+//
+// Errors:
+//   - None; malformed variants are created explicitly by the consuming test.
+//
+// Determinism:
+//   - Arc 0 is S->A, arc 1 is A->T, arc 2 is T->A.
+//
+// Complexity:
+//   - Time O(1), Space O(1) for the fixed three-vertex fixture.
+//
+// Notes:
+//   - This bypasses snapshot preparation only to isolate private witness guards.
+//
+// AI-Hints:
+//   - Keep the arc and original edge index aligned unless testing their mismatch.
+func searchWitnessFixture() dijkstra.SearchTestWitnessFixture {
+	const source, middle, target = 0, 1, 2
+	return dijkstra.SearchTestWitnessFixture{
+		IDs: []string{"S", "A", "T"},
+		Edges: []core.Edge{
+			{ID: "start", From: "S", To: "A", Weight: 1, Directed: true},
+			{ID: "finish", From: "A", To: "T", Weight: 2, Directed: true},
+			{ID: "back", From: "T", To: "A", Weight: 0, Directed: true},
+		},
+		Arcs: []dijkstra.SearchTestArc{
+			{From: source, To: middle, Edge: 0},
+			{From: middle, To: target, Edge: 1},
+			{From: target, To: middle, Edge: 2},
+		},
 	}
 }
