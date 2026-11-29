@@ -96,3 +96,35 @@ func TestSortino_NegativeBoundAndTargetOnlyShortfalls(t *testing.T) {
 	}
 	mustResult(t, excess(t, values, 1), sortino.Result{Value: -1, Annualized: -1, Valid: true, AnnualizedValid: true, Count: len(values)})
 }
+
+// TestSortino_GridUnitSignTransition certifies midpoint rounding where the
+// root lattice switches from a fractional quantum to an integer quantum.
+// The four-pair construction has n*B=1, so its exact ratio is p+delta.
+func TestSortino_GridUnitSignTransition(t *testing.T) {
+	const firstIntegerGridExponent = 52 // Binary64 spacing becomes one at 2^52.
+	for exponent := firstIntegerGridExponent - 1; exponent <= firstIntegerGridExponent+1; exponent++ {
+		p := math.Ldexp(1, exponent)                  // Even lower significand at the binade origin.
+		spacing := math.Nextafter(p, math.Inf(1)) - p // Exact local binary64 spacing.
+		for _, tc := range []struct {
+			name        string
+			delta, want float64
+		}{
+			{"even midpoint", spacing / 2, p},
+			{"odd midpoint", 3 * spacing / 2, p + 2*spacing},
+			{"above midpoint", 3 * spacing / 4, p + spacing},
+		} {
+			// Keep the residual separate from p so the input does not pre-round the tie.
+			r := []float64{-.5, .5, p, tc.delta}
+			// K=1 preserves the exact ratio and exercises both requested outputs.
+			got := excess(t, r, 1)
+			mustBits(t, got.Value, tc.want, tc.name)
+			mustResult(t, got, sortino.Result{Value: tc.want, Annualized: tc.want, Valid: true, AnnualizedValid: true, Count: len(r)})
+			checkOracle(t, r, make([]float64, len(r)), 1)
+		}
+		// K=4 moves the unrounded root into the next binade. In particular,
+		// exponent=51 crosses from a fractional base grid to an integer annual grid.
+		r := []float64{-.5, .5, p, spacing / 2}
+		mustResult(t, excess(t, r, 4), sortino.Result{Value: p, Annualized: 2 * p, Valid: true, AnnualizedValid: true, Count: len(r)})
+		checkOracle(t, r, make([]float64, len(r)), 4)
+	}
+}

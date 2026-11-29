@@ -3,7 +3,7 @@
 
 // Package main documents lvlath, a deterministic, contract-driven Go toolkit for
 // graph topology, routing, optimization, dense algebra, time-series analysis,
-// statistical inference, stochastic simulation, econometrics, causal indicators, sampled equity risk and excess-return performance.
+// statistical inference, stochastic simulation, econometrics, causal indicators, sampled equity risk, excess-return performance and target-relative downside risk.
 // This is a repository overview, not a re-exporting algorithm facade. Import the
 // owning subpackage (for example github.com/lvlath/go/dtw).
 //
@@ -98,7 +98,7 @@
 //   - arima: Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal
 //     innovation variance.
 //
-// E. Indicators and risk metrics: readiness, arithmetic and recovery (12 packages)
+// E. Indicators and risk metrics: readiness, arithmetic and recovery (13 packages)
 //
 //   - ema: Exact affine exponential levels with explicit SMA or First seed and recoverable streams.
 //   - atr: Exact signed-candle True Range and Wilder ATR with independent readiness and replay.
@@ -110,6 +110,7 @@
 //     observed-index partitions, with a shared readiness mask.
 //   - drawdown: Correctly rounded sampled equity Depth, exact maximum witness and first recovery.
 //   - sharpe: Exact-input excess-return ratio, explicit DDOF and independent IID-scaled annualization.
+//   - sortino: Exact-input target-relative downside RMS over all periods; independent IID-scaled annualization.
 //   - rsi: Wilder gain/loss oscillator over ordered finite positive prices, batch and checkpointable
 //     stream.
 //   - macd: SMA-seeded fast/slow Appel EMAs, signed Line/Signal/Histogram and separate masks.
@@ -208,6 +209,8 @@
 //     scalar projections delegate to the full batch and retain its transient output cost.
 //   - sharpe: One O(n) paired scan, O(1) bounded-width workspace and output; exact integer moments,
 //     rational normalization and root rounding have bit-dependent costs.
+//   - sortino: One O(n) paired scan, O(1) bounded-width workspace and scalar result; exact lower
+//     moments, shifts and rational-root rounding have bit-dependent costs.
 //   - rsi: Linear batch and fixed-state Push; no internal heap allocation in documented hot path.
 //   - macd: Linear batch, fixed-state streaming; no hidden history retention.
 //   - mfi: Linear total window updates with periodic rebasing and O(P) rolling state where
@@ -340,6 +343,10 @@
 //     DDOF 0/1, finite K>=0. Insufficient or constant excess returns undefined +0/false and reason.
 //     Exact excess, variance and independently rounded roots; strict final range; all errors nil Result.
 //     K>0 records iid_scaling_assumed externally. No implicit rates, calendar or Stream/Snapshot.
+//   - sortino: Matched finite return/MAR fractions, K>=0 finite; no DDOF or implicit target.
+//     Empty is insufficient; exact zero downside is undefined; a negative singleton is valid -1.
+//     All n normalize downside; exact strict output range and independent annualization.
+//     Nil/nonempty matches ErrShape and ErrNilInput; all failures nil Result. No Stream/Snapshot.
 //   - rsi: Period counts changes, not candles; warmup mask is not an oscillator zero. Keep shared
 //     batch/stream recurrence and flat-price convention; reject invalid rows without state advance.
 //   - macd: Signal starts from ready Line, not warmup zeros; preserve signed outputs and distinct
@@ -381,6 +388,12 @@
 // Prepare matched simple return/funding fractions externally, retain DDOF/K
 // and the IID scaling convention, and inspect both validity flags. Do not
 // annualize the rounded Value or treat an undefined score as a numeric zero.
+//
+// Sortino is also batch-only and retrospective. It uses the same target in both
+// mean excess and lower moment, not the negative-subset standard deviation or
+// Sharpe DDOF. Preserve the full admitted count, target provenance, K and
+// conditional scaling convention; never rank an undefined score as zero or
+// infinity. Release eligibility, time alignment and tail stress remain external.
 //
 // # Where to go next
 //

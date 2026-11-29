@@ -108,10 +108,13 @@ func roundRootRatio(num, den *big.Int, negative bool) (float64, error) {
 	var a, b big.Int
 	a.Set(num) // Detach scratch from the read-only exact ratio.
 	b.Set(den)
-	if unit < 0 {
-		a.Lsh(&a, uint(-2*unit)) // Divide the root by a fractional grid unit.
+	// Scaling the root by 2^-unit scales its square by 2^(-2*unit).
+	// The admitted grid [-1074, 971] bounds the unsigned shift by 2148 bits,
+	// including on 32-bit Go. Convert only the nonnegative magnitude before doubling.
+	if unit >= 0 {
+		b.Lsh(&b, 2*uint(unit)) // Scale the denominator by 2^(2*unit).
 	} else {
-		b.Lsh(&b, uint(2*unit)) // Divide the root by an integer grid unit.
+		a.Lsh(&a, 2*uint(-unit)) // Negation is safe in the admitted grid; scale the numerator.
 	}
 	if exponent == maxBinaryExponent { // Only the highest finite binade needs this exact endpoint test.
 		var limit big.Int

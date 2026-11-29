@@ -7,7 +7,7 @@
   Purpose:
     This README is the public face of lvlath. It presents the library as a
     deterministic, contract-driven Go toolkit for graph algorithms, flow networks,
-    dense graph algebra, routing, exact timestamp grids, causal time-series primitives, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and conditional annualization, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
+    dense graph algebra, routing, exact timestamp grids, causal time-series primitives, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
     symbolic SAX encoding, research-only TFSAX exact-DTW/SAX retrieval audits, dependent-data block-index resampling, path-indexed parallel Monte Carlo simulation, exact-in-distribution GBM and Merton jump-diffusion paths, causal GJR-GARCH volatility, fixed-order conditional Gaussian ARIMA with anchored forecasts, frozen IFGO LSTM recurrent inference, alignment, and reproducible algorithm engineering. It should give a new reader immediate confidence in
     what lvlath can solve, how packages compose, where the formal contracts live,
     and why this repository is engineered beyond ad-hoc algorithm snippets.
@@ -48,7 +48,7 @@
 
 # lvlath
 
-**lvlath** is a pure-Go algorithm engineering library for graphs, flows, dense graph algebra, routing, exact timestamp grids, causal series transforms, fractional PAA, symbolic SAX time-series signatures, TFSAX research-only retrieval comparisons, stable statistical moments, fitted feature scaling, sample autocorrelation and partial autocorrelation, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and conditional annualization, Wilder RSI, SMA-seeded MACD, compensated OHLCV Money Flow Index, cumulative On-Balance Volume, Chaikin Accumulation/Distribution, covariance PCA, causal Hidden Markov Models, version-pinned PCG-DXSM stochastic streams, time-series alignment, reproducible parallel Monte Carlo drivers, exact-in-distribution geometric Brownian motion and Merton jump-diffusion paths, asymmetric stationary GJR-GARCH conditional volatility, fixed-order conditional Gaussian ARIMA level forecasts, deterministic single-layer IFGO LSTM inference, and reproducible test fixtures.
+**lvlath** is a pure-Go algorithm engineering library for graphs, flows, dense graph algebra, routing, exact timestamp grids, causal series transforms, fractional PAA, symbolic SAX time-series signatures, TFSAX research-only retrieval comparisons, stable statistical moments, fitted feature scaling, sample autocorrelation and partial autocorrelation, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, Wilder RSI, SMA-seeded MACD, compensated OHLCV Money Flow Index, cumulative On-Balance Volume, Chaikin Accumulation/Distribution, covariance PCA, causal Hidden Markov Models, version-pinned PCG-DXSM stochastic streams, time-series alignment, reproducible parallel Monte Carlo drivers, exact-in-distribution geometric Brownian motion and Merton jump-diffusion paths, asymmetric stationary GJR-GARCH conditional volatility, fixed-order conditional Gaussian ARIMA level forecasts, deterministic single-layer IFGO LSTM inference, and reproducible test fixtures.
 
 It is built for people who need algorithmic tools they can explain in a code review, trust in CI, compose across packages, and debug from deterministic artifacts instead of guessing why an answer changed.
 
@@ -61,6 +61,8 @@ For fixed prior-day or prior-week high/low/final-close references, see the [Sess
 For observed equity risk, see the [Drawdown guide](docs/DRAWDOWN.md) and [five executable scenarios](drawdown/example_test.go).
 
 For matched excess-return performance reports, see the [Sharpe guide](docs/SHARPE.md) and [five executable scenarios](sharpe/example_test.go).
+
+For minimum-return mandates and asymmetric shortfall risk, see the [Sortino guide](docs/SORTINO.md), [five executable scenarios](sortino/example_test.go) and [standalone audit](examples/sortino/main.go).
 
 **The core promise:**
 
@@ -80,6 +82,7 @@ For matched excess-return performance reports, see the [Sharpe guide](docs/SHARP
 * `sessionlevels` selects the previous completed session's high, low and exact last close over caller-supplied intervals, with one aligned readiness mask and no calendar inference;
 * `drawdown` measures each observed equity loss from its running peak, rounds depth once, selects the exact maximum witness and finds its first recovery;
 * `sharpe` computes exact-input population/sample Sharpe and independently rounded optional IID-scaled annualization; insufficient data and constant excess are explicit undefined states;
+* `sortino` computes exact target-relative mean excess over full-count downside RMS, including singleton losses; exact zero downside is undefined and optional annualization is independently rounded;
 * `paa` compresses every sample of a finite series into exact fractional equal-duration averages, without dropped tails or padding;
 * `sax` quantizes fractional PAA to compatible symbolic words with Euclidean MINDIST; it never promotes that bound to a DTW pruning certificate;
 * `tfsax` supplies an **unapproved research gate** for independent exact-DTW versus classical SAX TopM retrieval evaluation, synthetic stress data and temporal leakage audits; it does **not** supply a new TFSAX encoder or proven DTW pruning;
@@ -138,6 +141,7 @@ The common failures are familiar:
 * Previous-session levels leak future information if current-session totals are broadcast backward, if a partial predecessor is labeled complete, or if fixed UTC bins replace the supplied trading calendar.
 * Drawdown becomes misleading when cashflows are treated as investment performance, rounded depth ties replace exact witness selection, or an unrecovered episode is reported as a duration.
 * Sharpe becomes misleading when a missing funding series is assumed zero, rounded excess destroys variance, constant excess is ranked as infinity, or a calendar is silently imposed.
+* Sortino becomes misleading when only loss periods enter the divisor, MAR is applied to only one moment, a zero-downside sample is ranked as infinity, or a later-published target leaks into a historical decision.
 * RSI warmup placeholders are read as genuine oscillator zeros, invalid quotes advance stream state, or a config hash is mistaken for checkpoint authentication;
 * MACD is seeded from the first price instead of initial SMA, Signal is seeded with invalid Line zeros, or a checkpoint is replayed from the wrong source offset.
 * a zero-volume MFI bar is dropped, shifting the rolling window, or a configuration hash is mistaken for authenticating mutable checkpoint content.
@@ -266,6 +270,15 @@ The common failures are familiar:
     exact ratio and optional K-scaled ratio separately. Never infer a calendar,
     rate conversion or IID evidence from the result.
 
+28. **Asymmetric downside risk uses every admitted period**
+
+    `sortino` evaluates matched finite simple returns and target fractions. Its
+    lower partial moment divides by all n, never just the number of shortfalls
+    or n-1. A singleton negative excess is defined and equals -1; no negative
+    excess yields `zero_downside`. Defined zero, unavailable values and failure
+    remain distinct. Square-root scaling is caller-selected and independently
+    rounded from the exact ratio; it does not establish IID behavior.
+
 ---
 
 ## Installation
@@ -299,6 +312,7 @@ lvlath/
 ├── sessionlevels/         # prior completed session H/L/last close and shared readiness
 ├── drawdown/              # observed equity depth, exact maximum witness and recovery
 ├── sharpe/                # exact excess-return ratio, explicit DDOF/K and undefined reasons
+├── sortino/               # exact full-count downside RMS ratio, explicit MAR and K
 ├── paa/                   # fractional PAA, exact rational geometry, detached averages
 ├── sax/                   # symbolic PAA words, SHA-256 policy identity, Euclidean MINDIST
 ├── tfsax/                 # research-only exact-DTW/SAX comparison; no TFSAX encoder or certified pruning
@@ -346,6 +360,7 @@ lvlath/
 │   ├── SESSIONLEVELS.md
 │   ├── DRAWDOWN.md
 │   ├── SHARPE.md
+│   ├── SORTINO.md
 │   ├── DONCHIAN.md
 │   ├── STATS.md
 │   ├── OLS.md
@@ -553,6 +568,8 @@ Composition rule:
    over explicit partitions; calendars, coverage evidence and decision policy stay external.
  - drawdown owns sampled equity Depth and exact maximum witness; a caller ledger
    admits cashflow-adjusted NAV, marks, timestamps and revision policy. No graph or price-feature import.
+ - sortino owns exact target-relative lower moments and independent ratio rounding;
+   the caller admits matched net returns, MAR, period identity and availability. No graph or stats dependency.
  - sharpe owns exact-input excess-return moments, explicit denominator and conditional
    annualization; rate conversion, source alignment and performance decisions are external.
  - vwap owns exact cumulative price-volume means over explicit segments, positive-weight
@@ -695,6 +712,7 @@ approves risk-model deployment. Details follow in the
 | `sessionlevels` | PreviousHigh/PreviousLow/PreviousClose and shared Valid; batch-only.                                                                           | Explicit half-open partitions; earliest equal extrema, exact final close, O(n+s) time/O(1) auxiliary state.                | Opening-risk references, holiday-week levels, causal replay and signed spreads.                                |
 | `drawdown`      | Owning positive-relative Depth, rounded Maximum and exact peak/trough/recovery witness.                                                        | Correct nearest-even binary64 depths, exact ties, O(n) time/O(1) workspace.                                                | NAV risk audits, stress-path comparisons and sampled trailing reviews.                                         |
 | `sharpe`        | Exact-input per-period excess-return Sharpe, explicit DDOF and independently rounded IID scaling.                                              | O(n) bounded-width work, O(1) workspace, no floating excess or variance loss.                                              | Manager screening, net-cost strategy review, treasury risk reports.                                            |
+| `sortino`       | Exact-input mean excess over full-count downside RMS, explicit MAR and optional independently rounded scaling.                                 | O(n) bounded-width work, O(1) workspace; singleton losses valid, zero downside undefined.                                  | Downside-focused mandate comparison, inflation audits and options risk review.                                 |
 | `rsi`           | Deterministic Wilder RSI over finite-positive prices: batch mask, streaming Push and snapshot continuation.                                    | One shared scalar recurrence, explicit warmup, atomic failed Push, detached checkpoints, no signal thresholds.             | Portfolio momentum-factor extraction, feed monitoring, authenticated hot-failover analytics.                   |
 | `macd`          | SMA-seeded fast/slow EMAs, signed Line/Signal/Histogram, batch and single-owner streaming.                                                     | Shared kernel, separate warmup masks, bitwise batch/stream parity and detached state snapshots.                            | Trend-feature pipelines, bar-feed monitoring, replayable analytics failover.                                   |
 | `mfi`           | Volume-weighted typical-price Money Flow Index over a fixed transition window.                                                                 | Neumaier ring, deterministic rebase, zero-volume retention, atomic Push and detached snapshots.                            | OHLCV research features, market-feed reconciliation and checkpointed streaming analytics.                      |
@@ -1932,6 +1950,39 @@ See [SHARPE.md](docs/SHARPE.md), [tutorial](docs/TUTORIAL.md#11ac-sharpe-foundat
 [FAQ](docs/FAQ_%26_TIPS.md#13ab-sharpe-faq-undefined-scores-and-scaling),
 [package charter](sharpe/doc.go), and [standalone report](examples/sharpe/main.go).
 
+### Sortino: minimum-return mandates and asymmetric downside risk
+
+Import `github.com/lvlath/go/sortino` for matched finite simple period returns and
+minimum acceptable returns (MAR), both as fractions. The target may vary by
+period; the same target enters both the arithmetic mean excess and downside.
+
+| Need                   | Public API                                                  |
+|------------------------|-------------------------------------------------------------|
+| Explicit report policy | `sortino.Compute(ctx, returns, target, opts)`               |
+| Per-period score       | `sortino.ComputeDefault(ctx, returns, target)`              |
+| Optional annualization | `sortino.ComputeWithAnnualization(ctx, returns, target, K)` |
+
+```go
+result, err := sortino.ComputeWithAnnualization(ctx, returns, target, 12)
+```
+
+For exact excess e, Sortino is `sum(e)/sqrt(n*sum(min(e,0)^2))`. All n periods
+enter the normalization. Unlike Sharpe, no centered variance or DDOF is used;
+a negative singleton yields -1. Unlike drawdown, the score is invariant under
+paired permutations. Empty input returns `insufficient`; a nonempty sample with
+no negative exact excess returns `zero_downside`. Neither is a numeric ranking
+score. A defined zero remains valid. Every error returns a nil result.
+
+One exact dyadic scan and integer midpoint comparisons avoid premature floating
+subtraction, overflow and double rounding. K=0 disables scaling; K>0 uses the
+unrounded ratio times sqrt(K), subject to the strict finite-output range. Preserve
+`sortino.AnnualizationIIDScaling`, K, the period IDs and the target convention in
+report metadata. No calendar, inferred target, Stream or Snapshot is provided.
+
+See [SORTINO.md](docs/SORTINO.md), [tutorial](docs/TUTORIAL.md#11ad-sortino-foundations-target-relative-downside-risk),
+[FAQ](docs/FAQ_%26_TIPS.md#13ac-sortino-faq-full-count-downside-and-reporting),
+[package charter](sortino/doc.go), [examples](sortino/example_test.go) and
+[standalone report](examples/sortino/main.go).
 ### RSI: one Wilder recurrence for batch factors and online price streams
 
 `github.com/lvlath/go/rsi` computes **Wilder Relative Strength Index** over
@@ -3129,6 +3180,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Previous completed session levels | [`docs/SESSIONLEVELS.md`](docs/SESSIONLEVELS.md) | Explicit manifests, causal H/L/final close, exact selection, readiness, errors and correction replay.                            |
 | Sampled equity drawdown           | [`docs/DRAWDOWN.md`](docs/DRAWDOWN.md)           | Exact rounded depth, witness ordering, recovery, cashflow boundary and audits.                                                   |
 | Excess-return Sharpe              | [`docs/SHARPE.md`](docs/SHARPE.md)               | Exact moments, nearest-even roots, undefined status, IID scaling and report workflows.                                           |
+| Target-relative Sortino           | [`docs/SORTINO.md`](docs/SORTINO.md)             | Full-count lower moment, exact rounding, undefined scores, explicit MAR and independent scaling.                                 |
 | Wilder RSI                        | [`docs/RSI.md`](docs/RSI.md)                     | Stable ratio math, exact seed/warmup, batch/stream equivalence, sentinels and checkpoint ABI.                                    |
 | SMA-seeded MACD                   | [`docs/MACD.md`](docs/MACD.md)                   | Appel EMA seed/recurrence, signed values, aligned masks, batch/stream parity, checkpoint safety.                                 |
 | Compensated MFI                   | [`docs/MFI.md`](docs/MFI.md)                     | Typical-price OHLCV flow, transition windows, Neumaier rebase, warmup masks and versioned state.                                 |
@@ -3567,6 +3619,7 @@ Determinism is not "sort something at the end." It is a cross-package contract.
 * `sessionlevels` selects earliest equal extrema and copies the final close bit for bit; a valid correction within a session affects at most its immediate successor with fixed segmentation.
 * `drawdown` retains the earliest equal exact trough, never selects a witness from rounded Depth, and preserves every valid prefix depth under extension.
 * `sharpe` preserves exact centered variance and exact paired-permutation invariance; annualization is rounded independently of Value.
+* `sortino` preserves exact paired-permutation invariance and full-count lower squares; no epsilon suppresses small nonzero downside, and annualization is independently rounded.
 * `ols` validates rows and features ascending, inherits QR deterministic pivot tie rules and predicts with original columns in the given order.
 * `dtw` runs row-major DP and backtracks ties as diagonal, then vertical/up, then horizontal/left.
 * `series` scans samples in index order, reports gaps and ranges in that order, and preserves length and validity masks.
@@ -3623,6 +3676,7 @@ Exact price-volume mean from explicit origin?  vwap.ComputeDefault / vwap.NewDef
 Fixed prior completed day/week H/L/close?      sessionlevels.ComputeDaily / ComputeWeekly
 Sampled NAV drawdown and recovery?             drawdown.Compute / ComputeMaximum / ComputeCurrentDepth
 Risk-adjusted excess-return performance?       sharpe.Compute / ComputeSample / ComputePopulation
+Target-relative downside performance?          sortino.Compute / ComputeDefault / ComputeWithAnnualization
 Symbolic Euclidean screening of windows?       sax
 Temporal alignment with phase drift?           dtw
 Closed tour through every vertex?              tsp
@@ -3644,6 +3698,7 @@ Important distinctions:
 * `sessionlevels` consumes admitted H/L/C with explicit non-overlapping sessions; use separate partitions for day and week, preserve source availability and do not infer finality from a bar count.
 * `drawdown` consumes admitted equity/NAV, not H/L/C or returns; keep sampling and cashflow policy outside the metric and distinguish current depth from historical MDD.
 * `sharpe` consumes paired finite per-period fractions, not prices or annual interest quotes; check validity flags and retain DDOF, K and the funding convention.
+* `sortino` consumes matched per-period simple return/MAR fractions, including an explicit zero target; inspect both flags, retain K and target provenance, and distinguish sample validity from release eligibility.
 * `stats` aggregates finite observations and transforms features with parameters learned on training data only; it does not interpret series validity masks or refit.
 * `ols` uses pivoted QR to fit finite, full-rank linear models and returns frozen original-unit coefficients; it never substitutes normal equations, drops rank-deficient factors or refits at inference.
 * `ridge` uses loss-preserving augmented QR with mandatory positive Lambda and no intercept penalty; its physical Model remains immutable even when the original design is collinear or wide.
@@ -3698,6 +3753,7 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How do I compare with the last completed day or week?"                                        | `sessionlevels.ComputeDaily` / `ComputeWeekly`                     | Explicit session partition and fixed previous H/L/last close; no current-session data in its reference. |
 | "How deep was the worst sampled capital loss, and did it recover?"                             | `drawdown.Compute`                                                 | Owning profile, exact witness and first recovery; no inferred cashflows or intrabar path.               |
 | "How does excess return compare with total variability?"                                       | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`           | Exact-input ratio and optional independent annualization; undefined is NA.                              |
+| "How does mean excess compare with target-relative downside?"                                  | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization`  | Full-count RMS, valid negative singleton, explicit undefined scores and optional scaling.               |
 | "How do I compute Wilder relative strength on an ordered positive price feed?"                 | `rsi.ComputePeriod` / `rsi.NewPeriod`                              | Aligned Values+Valid or single-owner zero-allocation streaming; caller handles gaps.                    |
 | "How do fast and slow price trends diverge, and what is their smoothed separation?"            | `macd.ComputeDefault` / `macd.NewDefault`                          | Three signed aligned series with readiness masks and transactional single-owner streaming.              |
 | "Which typical-price directions received more traded volume in the last P transitions?"        | `mfi.ComputeDefault` / `mfi.NewDefault`                            | Bounded OHLCV MFI, explicit warmup validity and compensated rolling state.                              |
@@ -3809,6 +3865,7 @@ symmetric **metric** TSP matrix; matching alone does not establish metricity.
 | A previous-session threshold uses current-session totals or an unverified predecessor          | `sessionlevels` selects only the completed predecessor; validate the manifest and source availability upstream. |
 | Rounded equal drawdowns choose the wrong trough, or an unrecovered loss is shown as a duration | Use `drawdown.Compute` witness, handle RecoveryIndex=-1, and do not argmax rounded Depth.                       |
 | Sharpe is infinite for constant excess or annualization was derived from rounded Value         | Check Valid and AnnualizedValid; request K in the canonical call and preserve undefined reason.                 |
+| Sortino ranks an all-above-target sample as zero/infinity or uses only loss periods            | Preserve `zero_downside` as NA; pass all matched periods to the canonical call and check both validity flags.   |
 | A failed EMA event is counted or replayed twice                                                | Check errors before advancing source offsets; persist the exact Snapshot and offset together.                   |
 | Missing timestamps silently treated as samples                                                 | `series.Validate` reports whole-slot gaps; no values or time slots are synthesized.                             |
 | PAA fractional remainder dropped or padded with zeros                                          | `paa.Transform` uses integer exact-overlap geometry; neither truncation nor padding occurs.                     |
@@ -3891,6 +3948,9 @@ Run `go test ./drawdown -run '^Example' -count=1` and `go run ./examples/drawdow
 
 For Sharpe, follow [`sharpe/doc.go`](sharpe/doc.go) -> [`docs/SHARPE.md`](docs/SHARPE.md) -> [`sharpe/example_test.go`](sharpe/example_test.go).
 Run `go test ./sharpe -run '^Example' -count=1` and `go run ./examples/sharpe`.
+
+For Sortino, follow [`sortino/doc.go`](sortino/doc.go) -> [`docs/SORTINO.md`](docs/SORTINO.md) -> [`sortino/example_test.go`](sortino/example_test.go).
+Run `go test ./sortino -run '^Example' -count=1` and `go run ./examples/sortino`.
 
 For ATR, follow [`atr/doc.go`](atr/doc.go) -> [`docs/ATR.md`](docs/ATR.md) ->
 [`atr/example_test.go`](atr/example_test.go), with bounded CSV replay in
