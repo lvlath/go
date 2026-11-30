@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -75,6 +75,7 @@ This tutorial is the beginning of the learning path. It introduces the objects a
     11ab. [Drawdown Foundations: Sampled Equity Risk and Recovery](#11ab-drawdown-foundations-sampled-equity-risk-and-recovery)
     11ac. [Sharpe Foundations: Excess Returns and Annualization](#11ac-sharpe-foundations-excess-returns-and-annualization)
     11ad. [Sortino Foundations: Target-Relative Downside Risk](#11ad-sortino-foundations-target-relative-downside-risk)
+    11ae. [Profit Factor Foundations: Exact Realized Trade Performance](#11ae-profit-factor-foundations-exact-realized-trade-performance)
 12. [Algorithm Selection Guide](#12-algorithm-selection-guide)
 13. [Professional Best Practices](#13-professional-best-practices)
 14. [Where To Go Next](#14-where-to-go-next)
@@ -117,6 +118,7 @@ The library covers:
 * `drawdown` nearest-even sampled equity depth with an exact maximum witness and first full recovery; no cashflow or intrabar inference;
 * `sharpe` exact-input excess-return ratios with population/sample denominators, independent conditional annualization and explicit undefined states;
 * `sortino` exact target-relative ratios over full-count downside RMS with independent conditional annualization and explicit undefined states;
+* `profitfactor` exact completed-cycle monetary aggregation, nearest-even ratio and explicit undefined states;
 * `rsi` causal Wilder gain/loss smoothing, index-aligned readiness masks, zero-allocation streaming and versioned scalar checkpoints;
 * `macd` SMA-seeded Appel EMAs with signed Line/Signal/Histogram, separate readiness masks, transactional streaming and detached restart state;
 * `mfi` compensated rolling typical-price money flow over OHLCV, transition-counted zero volumes, batch/stream parity and detached replay state;
@@ -171,6 +173,7 @@ prior completed session    *sessionlevels.Result       PreviousHigh / PreviousLo
 sampled equity risk        *drawdown.Result            Depth / Maximum / exact peak, trough and first recovery
 excess-return performance  *sharpe.Result              Value / Annualized / independent flags / Reason / Count
 target-relative downside   *sortino.Result             Value / Annualized / independent flags / Reason / Count
+closed-cycle profit factor *profitfactor.Result        Value / Valid / Reason / exact decimal sums / Wins / Losses / Flat
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -300,6 +303,7 @@ Read these files as a learning path. `doc.go` files define implemented package c
 | 8ab  | [`DRAWDOWN.md`](DRAWDOWN.md)               | Observed NAV depth, exact witness ordering, first recovery, errors and caller-side risk audit.                                 |
 | 8ac  | [`SHARPE.md`](SHARPE.md)                   | Exact excess-return moments, independent nearest-even roots, explicit DDOF/K and reporting boundaries.                         |
 | 8ad  | [`SORTINO.md`](SORTINO.md)                 | Full-count lower partial moment, exact roots, explicit target, undefined states and reporting boundaries.                      |
+| 8ae  | [`PROFITFACTOR.md`](PROFITFACTOR.md)       | Exact closed-cycle net PnL, integer/rational arithmetic, undefined statuses and reconciliation.                                |
 | 9    | [`DTW.md`](DTW.md)                         | `Align`, `AlignCostMatrix`, `AlignMatrix`, `AlignBounded`, exact `Search`, numeric and path artifacts.                         |
 | 9a   | [`DTW_SEARCH.md`](DTW_SEARCH.md)           | Fixed-length exact top-K, certified LB_Keogh, workers, budgets, and partial-result law.                                        |
 | 10   | [`TSP.md`](TSP.md)                         | Matrix-backed tours, exact regimes, Christofides, Blossom matching, local search, timeouts.                                    |
@@ -339,6 +343,7 @@ Working on numeric/time-series workflows:
   caller ledger + admitted NAV -> DRAWDOWN.Compute -> causal Depth + retrospective maximum witness
   aligned simple returns + funding -> SHARPE.ComputeSample -> defined/undefined report + optional IID scaling
   aligned simple returns + MAR -> SORTINO.Compute -> target-relative report + optional IID scaling
+  settled comparable net PnL -> profitfactor.Compute -> exact monetary sums + realized PF/status
   source admission -> VWAP.NewDefault -> Push -> exact Snapshot + separate source cursor
   SERIES -> RSI.ComputePeriod / Stream.Push -> causal price-strength factors
   SERIES -> MACD.Compute / Stream.Push -> signed trend-separation features and masks
@@ -6431,6 +6436,57 @@ all five executable scenarios; see [Sortino FAQ](FAQ_%26_TIPS.md#13ac-sortino-fa
 and run `go run ./examples/sortino` for the offline review workflow.
 
 ---
+
+## 11ae. Profit Factor Foundations: Exact Realized Trade Performance
+
+Profit Factor compares the sum of winning closed-cycle net PnL with the
+absolute sum of losing closed-cycle net PnL. It is not a price indicator,
+return volatility measure or equity-path risk metric. Group fills, settle
+fees/funding and admit one signed int64 per completed cycle in the same currency
+and fixed unit outside the algorithm. Keep open marks in the NAV workflow.
+
+```text
+settled ledger -> complete cycles + common units -> profitfactor.Compute
+                                                    |-- exact P / L and counts
+                                                    `-- rounded PF or NA reason
+```
+
+For P=sum(positive net PnL), L=sum(abs(negative net PnL)), PF is P/L only if
+L>0. The magnitude is formed after widening, so MinInt64 is safe; exact big.Int
+sums and big.Rat.Float64 avoid machine overflow and double rounding. For nil or
+empty data the reason is `no_trades`; for a nonempty loss-free journal it is
+`no_losses`. Both are successful undefined reports (+0, Valid=false); loss-only
+has valid +0. Error results are always nil.
+
+```go
+report, err := profitfactor.Compute(ctx, []int64{200, -100, 0}) // USD cents
+if err != nil {
+    return err
+}
+if report.Valid {
+    fmt.Printf("PF=%.2f P=%s L=%s\n", report.Value, report.GrossProfitUnits, report.GrossLossUnits)
+} else {
+    fmt.Println("PF unavailable:", report.Reason)
+}
+```
+
+This fragment assumes an error-returning function with context, fmt and
+`github.com/lvlath/go/profitfactor` imported. It prints PF=2.00 P=200 L=100.
+For a complete runnable program use `go run ./examples/profitfactor`.
+
+Compare disjoint cohorts using their exact monetary evidence. In the 10,000-cycle
+example, the candidate wins 70% of cycles but PF=0.7545; the incumbent wins 40%
+with PF=1.2308. The pooled PF=0.9845 is calculated from pooled trades, not averaged
+ratios. A loss-free cohort contributes its exact profit to the pooled numerator.
+For an exact break-even decision compare parsed P and L, because rounded PF=1 can
+hide a small signed monetary difference. Minimum sample count, timestamps,
+source revision, cost policy and release eligibility remain caller metadata.
+
+Read [PROFITFACTOR.md](PROFITFACTOR.md), [five checked examples](../profitfactor/example_test.go)
+and [Profit Factor FAQ](FAQ_%26_TIPS.md#13ad-profit-factor-faq-exact-money-and-undefined-states).
+Use chronological admitted NAV for drawdown and matched period returns for Sharpe/Sortino.
+
+---
 ## 12. Algorithm Selection Guide
 
 ### If the input is a graph
@@ -6488,6 +6544,7 @@ and run `go run ./examples/sortino` for the offline review workflow.
 | Observed equity/NAV loss from running peak                    | `drawdown.Compute` / `ComputeMaximum` / `ComputeCurrentDepth`     | Owning exact-rounded Depth and maximum witness; no warmup, no intrabar model.                                 |
 | Mean excess return relative to total variability              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`          | Detached ratio with independent flags and optional explicit IID scaling.                                      |
 | Mean excess relative to a target downside moment              | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization` | Full-count downside, explicit MAR, independent flags and optional scaling.                                    |
+| Realized completed-cycle profit versus absolute loss          | `profitfactor.Compute`                                            | Exact decimal sums, nearest-even ratio, counts and explicit undefined reasons.                                |
 | Causal Wilder price-strength oscillator                       | `rsi.ComputePeriod` / `rsi.NewPeriod`                             | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset.                              |
 | SMA-seeded MACD and trend separation                          | `macd.ComputeDefault` / `macd.NewDefault`                         | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push.            |
 | Volume-weighted OHLCV price direction and rolling MFI         | `mfi.ComputeDefault` / `mfi.NewDefault`                           | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots.                           |
@@ -6544,6 +6601,7 @@ previous completed session H/L/close   -> sessionlevels.ComputeDefault / Compute
 sampled NAV risk and recovery          -> drawdown.Compute (not raw cashflow balance or OHLC)
 risk-adjusted excess-return evaluation -> sharpe.ComputeSample (explicit K; no inferred calendar)
 target-relative downside evaluation    -> sortino.ComputeDefault / ComputeWithAnnualization (explicit MAR and K)
+closed-cycle monetary performance      -> profitfactor.Compute (not prices, returns or open marks)
 dense topology/covariance              -> matrix
 streaming mean/variance                -> stats.Moments / stats.Summarize
 train-only standardization             -> stats.FitStandardizer
@@ -6748,6 +6806,10 @@ Use this tutorial as the entry point, then move into package-specific material:
 > For target-relative downside performance and mandate review:
 >
 >   [`SORTINO.md`](SORTINO.md) -> [`sortino/example_test.go`](../sortino/example_test.go) -> [Sortino FAQ](FAQ_%26_TIPS.md#13ac-sortino-faq-full-count-downside-and-reporting)
+
+> For realized monetary performance and exact ledger reconciliation:
+>
+>   [`PROFITFACTOR.md`](PROFITFACTOR.md) -> [`profitfactor/example_test.go`](../profitfactor/example_test.go) -> [Profit Factor FAQ](FAQ_%26_TIPS.md#13ad-profit-factor-faq-exact-money-and-undefined-states)
 
 > For previous completed trading-day/week references:
 >

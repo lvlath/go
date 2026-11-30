@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -36,6 +36,7 @@
     - Sampled equity drawdown, exact rational witness ordering, rounded thresholds and censored recovery.
     - Exact excess-return Sharpe, undefined statuses, independent annualization and matched rate conversion.
     - Exact full-count Sortino, variable MAR, undefined downside, independent rounding and minimum-history policy.
+    - Exact realized Profit Factor, closed-cycle accounting, undefined states and pooled monetary reports.
     - Wilder RSI warmup masks, deterministic batch/stream semantics, state rollback and checkpoint boundaries.
     - MACD SMA-seeded EMAs, signed features, three readiness masks, checkpoint identity and hot-path ownership.
     - MFI fixed-transition OHLCV windows, zero-volume retention, compensated rebasing and checkpoint authentication.
@@ -112,6 +113,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
     13aa. [Drawdown FAQ](#13aa-drawdown-faq-exact-witness-and-nav-boundaries)
     13ab. [Sharpe FAQ](#13ab-sharpe-faq-undefined-scores-and-scaling)
     13ac. [Sortino FAQ](#13ac-sortino-faq-full-count-downside-and-reporting)
+    13ad. [Profit Factor FAQ](#13ad-profit-factor-faq-exact-money-and-undefined-states)
 14. [Builder and gridgraph tips](#14-builder-and-gridgraph-tips)
 15. [Errors and diagnostics](#15-errors-and-diagnostics)
 16. [Determinism and concurrency](#16-determinism-and-concurrency)
@@ -160,6 +162,7 @@ Start with the question, not the algorithm name.
 | "How large was the observed equity loss from its peak, and when did it recover?"                              | `drawdown.Compute`                                                | Correctly rounded profile and exact witness, no inferred cashflows.                                           |
 | "How does average excess return compare with total variability?"                                              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`          | Exact-input ratio, separate undefined states and explicit IID annualization.                                  |
 | "How does average excess return compare with target-relative downside?"                                       | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization` | Full-count lower moment, explicit MAR, negative singleton and independent scaling.                            |
+| "How do I compare realized winning and losing monetary outcomes?"                                             | `profitfactor.Compute`                                            | Exact closed-cycle net PnL totals and ratio with explicit undefined reasons.                                  |
 | “How strong are smoothed up/down changes in an ordered positive price feed?”                                  | `rsi.ComputePeriod` / `Stream.Push`                               | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence.                           |
 | “How do fast and slow price trends diverge and how does that separation change?”                              | `macd.ComputeDefault` / `NewDefault`                              | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream.               |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?”                    | `mfi.ComputeDefault` / `NewDefault`                               | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint.         |
@@ -209,6 +212,7 @@ fixed previous session H/L/last close  -> SESSIONLEVELS ComputeDefault / Compute
 sampled equity risk / witness          -> DRAWDOWN Compute / ComputeMaximum / ComputeCurrentDepth
 risk-adjusted excess-return report     -> SHARPE Compute / ComputeSample / ComputePopulation (explicit K)
 target-relative downside report        -> SORTINO Compute / ComputeDefault / ComputeWithAnnualization (explicit MAR, K)
+closed-cycle monetary performance      -> profitfactor.Compute (one settled net amount per cycle)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -6378,6 +6382,63 @@ See [SORTINO.md](SORTINO.md), [five checked examples](../sortino/example_test.go
 and [the standalone report](../examples/sortino/main.go).
 
 ---
+
+## 13ad. Profit Factor FAQ: Exact Money and Undefined States
+
+### Q13ad.1. What does gross mean when inputs are net of fees?
+
+GrossProfitUnits sums strictly positive net closed-cycle outcomes and
+GrossLossUnits sums absolute negative outcomes. They do not exclude fees.
+The caller's ledger groups fills, settles fees/funding, converts to a common
+currency and fixed unit, and excludes open positions before Compute.
+
+### Q13ad.2. Why not return infinity if no trade lost money?
+
+The denominator is zero, so the ratio is undefined. Empty returns `no_trades`;
+nonempty without losses (including all flat) returns `no_losses`. Both are
+non-nil successful reports with Valid=false and Value=+0. A loss-only report
+has Valid=true and Value=+0. Check errors, then Valid and Reason before ranking.
+
+### Q13ad.3. Why use long integers and exact rational division?
+
+MinInt64 cannot be negated in int64; widening before subtraction preserves its
+magnitude. Totals can exceed uint64 even for short journals. Separate floating
+conversion of the totals may cause double rounding. Compute uses exact integers
+and one nearest-even rational conversion; decimal sums preserve the audit evidence.
+
+### Q13ad.4. Does PF=1 prove a zero net balance?
+
+No. Three MaxInt64 wins and three MinInt64 losses produce a ratio rounded to
+1 but exact net PnL=-3. Parse the canonical strings and compare P with L, or
+compare exact cross-products for rational policy thresholds. Value is not money.
+
+### Q13ad.5. Can I average weekly or strategy PFs?
+
+No. Pool disjoint comparable raw closed cycles, or aggregate exact profit/loss
+integers before dividing. A loss-free cohort still contributes its profit to
+the pooled numerator. Same-sign subdivision preserves sums and ratio but changes
+counts; mixed-sign splitting can change PF. Avoid overlapping or unlike units.
+
+### Q13ad.6. Is Valid a signal to approve a strategy?
+
+No. Valid means positive gross loss; it makes no sample-size, completeness,
+uncertainty or release claim. Preserve external window/revision metadata and
+minimum-count policy. Use drawdown on NAV and Sharpe/Sortino on matched returns
+for separate risk questions. Profit Factor is retrospective, not a forecast.
+
+### Q13ad.7. What happens on cancellation or invalid context?
+
+A nil interface returns ErrNilContext. A usable canceled context returns its
+error; polls occur every 1024 observations including index zero and immediately
+before publication. All failures return nil, no partial report. ErrOverflow is
+a defensive exact range guard unreachable for an addressable int64 slice.
+Use errors.Is. IsNil checks pointer presence only. No stream/snapshot or input
+retention; independent calls on read-only slices may run concurrently.
+
+See [PROFITFACTOR.md](PROFITFACTOR.md), [five checked examples](../profitfactor/example_test.go)
+and [standalone review](../examples/profitfactor/main.go).
+
+---
 ## 14. Builder and gridgraph tips
 
 ### Q14.1. When should I use `builder`?
@@ -7046,6 +7107,12 @@ Call `sortino.ComputeDefault` for a per-period score, or
 appropriate. Check error, both flags, Count and Reason; exclude undefined or
 insufficient-policy candidates. Keep target construction, release policy and
 stress evidence outside Sortino. See [SORTINO.md](SORTINO.md).
+
+For completed-cycle monetary audits, admit comparable settled net PnL, then call
+`profitfactor.Compute`. Preserve exact strings, counts, Valid and Reason; pool
+raw disjoint cycles and compare exact totals for break-even. Keep open marks,
+release eligibility, currency and accounting provenance outside the metric.
+See [PROFITFACTOR.md](PROFITFACTOR.md).
 
 ---
 ## Final rule
