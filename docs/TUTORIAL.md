@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -79,6 +79,7 @@ This tutorial is the beginning of the learning path. It introduces the objects a
     11af. [BBands Foundations: Exact Dispersion and Independent Masks](#11af-bbands-foundations-exact-dispersion-and-independent-masks)
     11ag. [Keltner Foundations: Composed Volatility and Joint Readiness](#11ag-keltner-foundations-composed-volatility-and-joint-readiness)
     11ah. [VolumeProfile Foundations: Exact Executed Volume and Value Area](#11ah-volumeprofile-foundations-exact-executed-volume-and-value-area)
+    11ai. [CVD Foundations: Classified Flow and Completeness](#11ai-cvd-foundations-classified-flow-and-completeness)
 12. [Algorithm Selection Guide](#12-algorithm-selection-guide)
 13. [Professional Best Practices](#13-professional-best-practices)
 14. [Where To Go Next](#14-where-to-go-next)
@@ -125,6 +126,7 @@ The library covers:
 * `sortino` exact target-relative ratios over full-count downside RMS with independent conditional annualization and explicit undefined states;
 * `profitfactor` exact completed-cycle monetary aggregation, nearest-even ratio and explicit undefined states;
 * `volumeprofile` exact executed-volume histogram, deterministic POC and contiguous VA on an explicit integer grid;
+* `cvd` exact per-record signed volume and anchored prefixes, independent unknown quantity and classifier provenance;
 * `rsi` causal Wilder gain/loss smoothing, index-aligned readiness masks, zero-allocation streaming and versioned scalar checkpoints;
 * `macd` SMA-seeded Appel EMAs with signed Line/Signal/Histogram, separate readiness masks, transactional streaming and detached restart state;
 * `mfi` compensated rolling typical-price money flow over OHLCV, transition-counted zero volumes, batch/stream parity and detached replay state;
@@ -183,6 +185,7 @@ excess-return performance  *sharpe.Result              Value / Annualized / inde
 target-relative downside   *sortino.Result             Value / Annualized / independent flags / Reason / Count
 closed-cycle profit factor *profitfactor.Result        Value / Valid / Reason / exact decimal sums / Wins / Losses / Flat
 fixed-grid traded volume   *volumeprofile.Result       BinVolumes / TotalVolume / POC / VAL / VAH / Valid / Reason
+classified-volume flow     *cvd.Result                 Delta / Cumulative / UnknownVolume / Valid / Complete / Method
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -360,6 +363,7 @@ Working on numeric/time-series workflows:
   aligned simple returns + MAR -> SORTINO.Compute -> target-relative report + optional IID scaling
   settled comparable net PnL -> profitfactor.Compute -> exact monetary sums + realized PF/status
   admitted execution ticks/lots -> volumeprofile.Compute -> fixed-grid histogram + POC/VA/status
+  classified executions + reset -> cvd.Compute -> signed flow + unknown prefix + provenance
   source admission -> VWAP.NewDefault -> Push -> exact Snapshot + separate source cursor
   SERIES -> RSI.ComputePeriod / Stream.Push -> causal price-strength factors
   SERIES -> MACD.Compute / Stream.Push -> signed trend-separation features and masks
@@ -6800,6 +6804,76 @@ The batch kernel is O(n+B) time and O(B) memory (B<=65536); cancellation and err
 
 ---
 
+## 11ai. CVD Foundations: Classified Flow and Completeness
+
+### 11ai.1. Admit a causal execution tape
+
+Retain venue, instrument, integer quantity unit, classifier version, sequence IDs,
+availability cutoff and the calendar-defined segment origins. Normalize sides
+upstream. Exchange aggressor labels, causal BBO classification, tick rules and
+signed interval proxies are distinct sources, not interchangeable observations.
+A missing execution is not an Unknown(0) record. Preserve missing-sequence
+evidence outside CVD.
+
+### 11ai.2. Compute and inspect the aligned channels
+
+For an admitted segment, Buy contributes +V, Sell contributes -V, and tracked
+Unknown contributes zero to the signed prefix and V to a separate unsigned
+prefix. Reset clears both prefixes **before** the current record. A positive
+unknown quantity makes Complete false until the next reset; Valid remains true
+on successful computation. No warmup or future observations are needed.
+
+```go
+trades := []cvd.Trade{
+    {Side: cvd.Buy, Volume: 5},
+    {Side: cvd.Sell, Volume: 3},
+    {Side: cvd.Unknown, Volume: 2},
+    {Side: cvd.Buy, Volume: 1},
+    {Side: cvd.Sell, Volume: 4},
+}
+reset := []bool{true, false, false, false, true}
+r, err := cvd.ComputeTracked(ctx, trades, reset, cvd.ExchangeAggressor)
+if err != nil { return err }
+fmt.Println(r.Cumulative, r.UnknownVolume, r.Complete, r.Valid)
+// Cumulative:    [5 2 2 3 -4]
+// UnknownVolume: [0 0 2 2 0]
+// Complete:      [true true false false true]
+// Valid:         [true true true true true]
+```
+
+This fragment assumes an active context, an error-returning caller and imports
+`fmt` and `github.com/lvlath/go/cvd`. Use `ComputeStrict` to reject all Unknown
+records (including zero quantity), or `Compute` for explicit Options. All three
+require Method and actual reset flags.
+
+### 11ai.3. Compose without changing the measurement
+
+- Combine a common admitted execution population with VolumeProfile (where volume
+  traded) and VWAP (volume-weighted price), not by equating their quantities.
+- Compare prices and CVD at already observed highs; a rising price with falling
+  CVD warrants quote/depth research, but does not prove absorption.
+- Reconcile session endpoints against a separately day-anchored run only for
+  disjoint comparable segments. Downstream addition/subtraction may require
+  wider arithmetic even when every individual output fits int64.
+- Gate downstream release using Valid, Complete, provenance and an external
+  ingestion manifest. Complete cannot detect absent trades or wrong labels.
+
+### 11ai.4. Respect exact domains and recovery boundaries
+
+Sell(2^63) maps to MinInt64; Buy(2^63) is rejected. Every mandatory signed delta,
+signed prefix and unsigned unknown prefix must fit. A later compensating trade
+or reset cannot repair an overflowing prefix. All errors and cancellation return
+nil, never a partial artifact. Empty equal-length slices produce non-nil empty
+channels after option validation. Recompute corrected history from its actual
+reset; arbitrary chunking inside a segment changes the question.
+
+Time O(n), output O(n) (26 bytes of channel payload per record), auxiliary O(1).
+See [CVD guide](CVD.md), [five checked scenarios](../cvd/example_test.go),
+[standalone audit](../examples/cvd/main.go) and
+[CVD FAQ](FAQ_%26_TIPS.md#13ah-cvd-faq-anchored-flow-and-provenance).
+
+---
+
 ## 12. Algorithm Selection Guide
 
 ### If the input is a graph
@@ -6861,6 +6935,7 @@ The batch kernel is O(n+B) time and O(B) memory (B<=65536); cancellation and err
 | Mean excess relative to a target downside moment              | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization`    | Full-count downside, explicit MAR, independent flags and optional scaling.                                    |
 | Realized completed-cycle profit versus absolute loss          | `profitfactor.Compute`                                               | Exact decimal sums, nearest-even ratio, counts and explicit undefined reasons.                                |
 | Fixed-grid executed-volume distribution                       | `volumeprofile.Compute` / `Compute70Percent` / `ComputeFullVolume`   | Exact integer bins and contiguous VA; source coverage and cutoff external.                                    |
+| Classified signed execution-flow prefixes                     | `cvd.Compute` / `ComputeStrict` / `ComputeTracked`                   | Exact anchored CVD, separate unknown volume and completeness; explicit Method.                                |
 | Causal Wilder price-strength oscillator                       | `rsi.ComputePeriod` / `rsi.NewPeriod`                                | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset.                              |
 | SMA-seeded MACD and trend separation                          | `macd.ComputeDefault` / `macd.NewDefault`                            | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push.            |
 | Volume-weighted OHLCV price direction and rolling MFI         | `mfi.ComputeDefault` / `mfi.NewDefault`                              | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots.                           |
@@ -6921,6 +6996,7 @@ risk-adjusted excess-return evaluation    -> sharpe.ComputeSample (explicit K; n
 target-relative downside evaluation       -> sortino.ComputeDefault / ComputeWithAnnualization (explicit MAR and K)
 closed-cycle monetary performance         -> profitfactor.Compute (not prices, returns or open marks)
 fixed-grid executed-volume distribution   -> volumeprofile.Compute (not OHLCV or book depth)
+classified execution flow                 -> cvd.Compute (preclassified sides, explicit reset)
 dense topology/covariance                 -> matrix
 streaming mean/variance                   -> stats.Moments / stats.Summarize
 train-only standardization                -> stats.FitStandardizer
@@ -7142,6 +7218,7 @@ Use this tutorial as the entry point, then move into package-specific material:
 >
 >   [`PROFITFACTOR.md`](PROFITFACTOR.md) -> [`profitfactor/example_test.go`](../profitfactor/example_test.go) -> [Profit Factor FAQ](FAQ_%26_TIPS.md#13ad-profit-factor-faq-exact-money-and-undefined-states)
 >   [`VOLUMEPROFILE.md`](VOLUMEPROFILE.md) -> [`volumeprofile/example_test.go`](../volumeprofile/example_test.go) -> [VolumeProfile FAQ](FAQ_%26_TIPS.md#13ag-volumeprofile-faq-exact-grid-and-value-area)
+>   [`CVD.md`](CVD.md) -> [`cvd/example_test.go`](../cvd/example_test.go) -> [CVD FAQ](FAQ_%26_TIPS.md#13ah-cvd-faq-anchored-flow-and-provenance)
 
 > For previous completed trading-day/week references:
 >

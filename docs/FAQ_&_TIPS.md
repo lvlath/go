@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -120,6 +120,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
     13ae. [BBands FAQ](#13ae-bbands-faq-exact-dispersion-and-independent-masks)
     13af. [Keltner FAQ](#13af-keltner-faq-joint-readiness-rounding-and-causality)
     13ag. [VolumeProfile FAQ](#13ag-volumeprofile-faq-exact-grid-and-value-area)
+    13ah. [CVD FAQ](#13ah-cvd-faq-anchored-flow-and-provenance)
 14. [Builder and gridgraph tips](#14-builder-and-gridgraph-tips)
 15. [Errors and diagnostics](#15-errors-and-diagnostics)
 16. [Determinism and concurrency](#16-determinism-and-concurrency)
@@ -172,6 +173,7 @@ Start with the question, not the algorithm name.
 | "How does average excess return compare with target-relative downside?"                                       | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization`    | Full-count lower moment, explicit MAR, negative singleton and independent scaling.                            |
 | "How do I compare realized winning and losing monetary outcomes?"                                             | `profitfactor.Compute`                                               | Exact closed-cycle net PnL totals and ratio with explicit undefined reasons.                                  |
 | "Where did recorded execution volume trade?"                                                                  | `volumeprofile.Compute`                                              | Exact fixed-grid lots, deterministic POC/VA and explicit undefined state.                                     |
+| "How do I audit classified buy/sell flow over explicit periods?"                                              | `cvd.Compute` / `ComputeStrict` / `ComputeTracked`                   | Exact signed prefixes, independent unknown volume and provenance; no classifier.                              |
 | “How strong are smoothed up/down changes in an ordered positive price feed?”                                  | `rsi.ComputePeriod` / `Stream.Push`                                  | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence.                           |
 | “How do fast and slow price trends diverge and how does that separation change?”                              | `macd.ComputeDefault` / `NewDefault`                                 | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream.               |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?”                    | `mfi.ComputeDefault` / `NewDefault`                                  | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint.         |
@@ -225,6 +227,7 @@ risk-adjusted excess-return report     -> SHARPE Compute / ComputeSample / Compu
 target-relative downside report        -> SORTINO Compute / ComputeDefault / ComputeWithAnnualization (explicit MAR, K)
 closed-cycle monetary performance      -> profitfactor.Compute (one settled net amount per cycle)
 fixed-grid executed volume             -> volumeprofile.Compute (integer ticks/lots)
+classified execution flow              -> cvd.Compute (explicit method, resets and completeness)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -6676,6 +6679,66 @@ Pool disjoint comparable executions (or checked bin sums on exactly compatible g
 ### Q13ag.6. What are the resource and cancellation guarantees?
 
 O(n+B) time, O(B) output storage with B<=65536 and no input copy. Independent calls can share immutable inputs; results are detached. Cancellation is polled every 1024 iterations and before publication. `BinBounds` is O(1) and rejects invalid options or indices. See [guide](VOLUMEPROFILE.md), [examples](../volumeprofile/example_test.go) and [standalone audit](../examples/volumeprofile/main.go) for reproducible synthetic scenarios and caller-supplied CSV admission.
+
+---
+
+## 13ah. CVD FAQ: Anchored Flow and Provenance
+
+### Q13ah.1. Which facade should I choose?
+
+Use `Compute(ctx, trades, reset, Options{Method: ..., UnknownPolicy: ...})`
+when policy is configuration. `ComputeStrict` fixes RejectUnknown; even Unknown(0)
+returns ErrSide. `ComputeTracked` fixes TrackUnknown and retains all unknown
+quantity separately. Both still require Method and reset and return all five
+channels; neither infers a classifier, calendar, or continuation state.
+
+### Q13ah.2. Why can Valid be true while Complete is false?
+
+Valid means that the classified numerical prefix is representable. On successful
+calls it is true at every index. Complete means zero accumulated unknown quantity
+since the last reset. Unknown with positive volume makes it false until reset;
+known trades and Unknown(0) do not restore it. Neither flag certifies sequence
+coverage, classifier accuracy or market completeness. Preserve an independent
+ingestion manifest and apply caller-owned release criteria.
+
+### Q13ah.3. Why does Sell(2^63) work while Buy(2^63) fails?
+
+The int64 domain includes -2^63 but ends at 2^63-1. Sell maps the special
+negative endpoint directly; ordinary admitted magnitudes are reconstructed with
+widening-only integer operations. The package checks every Delta and Cumulative,
+not just the last value. It independently checks UnknownVolume in uint64.
+Buy(MaxInt64), Buy(1), Sell(1) fails at index 1; a later compensation or reset
+cannot repair an unrepresentable output. Use errors.Is(err, cvd.ErrOverflow);
+do not truncate, wrap, or switch to float64 to conceal the failure.
+
+### Q13ah.4. Can I resume from the middle of a segment?
+
+Not through this batch API. Nonempty equal-length inputs require reset[0]=true,
+and every reset applies before its record. Use a genuine segment start;
+recompute from that origin after corrections. Independently replaying disjoint
+actual segments reproduces their channels, but artificial chunk origins alter
+the result. Empty input still requires valid options and a non-nil active context.
+
+### Q13ah.5. Does a divergent CVD prove absorption or predict returns?
+
+No. CVD uses already classified observations; TickRule, QuoteClassified and
+IntrabarProxy must not be relabeled ExchangeAggressor. Divergence motivates
+causally aligned quote/depth investigation, not a proof of passive replenishment
+or future returns. Compare like units, methods, classifier versions and admitted
+populations; do not treat unknown or missing observations as zero market volume.
+
+### Q13ah.6. How do I handle failure, memory and concurrent calls?
+
+Validation checks context, Method, UnknownPolicy, shape, first anchor and output
+size, then records left to right. Check errors.Is for ErrNilContext,
+ErrInvalidOption, ErrShape, ErrAnchor, ErrSide, ErrOverflow, or the context error.
+ErrNilInput is reserved; nil slices obey length semantics. No partial result
+is published. Cancellation is checked at entry, index 0/every 1024 and before
+publication. Independent calls can read immutable shared inputs; outputs are
+detached, IsNil is a pure nil check. Time O(n), payload 26*n bytes plus allocator
+overhead; size admission does not guarantee physical RAM. See [guide](CVD.md),
+[tutorial](TUTORIAL.md#11ai-cvd-foundations-classified-flow-and-completeness),
+[examples](../cvd/example_test.go) and [standalone audit](../examples/cvd/main.go).
 
 ---
 

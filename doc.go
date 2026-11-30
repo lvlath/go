@@ -6,7 +6,7 @@
 // statistical inference, stochastic simulation, econometrics, causal indicators
 // including exact Bollinger Bands and composed Keltner channels, sampled equity
 // risk, excess-return performance, target-relative downside risk and exact
-// realized trade performance.
+// realized trade performance, executed-volume distribution and classified flow.
 // This is a repository overview, not a re-exporting algorithm facade. Import the
 // owning subpackage (for example github.com/lvlath/go/dtw).
 //
@@ -101,7 +101,7 @@
 //   - arima: Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal
 //     innovation variance.
 //
-// E. Indicators and risk metrics: readiness, arithmetic and recovery (17 packages)
+// E. Indicators and risk metrics: readiness, arithmetic and recovery (18 packages)
 //
 //   - ema: Exact affine exponential levels with explicit SMA or First seed and recoverable streams.
 //   - atr: Exact signed-candle True Range and Wilder ATR with independent readiness and replay.
@@ -120,6 +120,7 @@
 //   - sortino: Exact-input target-relative downside RMS over all periods; independent IID-scaled annualization.
 //   - profitfactor: Exact closed-cycle net PnL sums, nearest-even ratio, counts and undefined reasons.
 //   - volumeprofile: Exact fixed-grid executed-volume bins, lowest-index POC, contiguous left-tie VA.
+//   - cvd: Exact classified-volume deltas, explicit reset prefixes, provenance and completeness.
 //   - rsi: Wilder gain/loss oscillator over ordered finite positive prices, batch and checkpointable
 //     stream.
 //   - macd: SMA-seeded fast/slow Appel EMAs, signed Line/Signal/Histogram and separate masks.
@@ -228,6 +229,8 @@
 //     exact integer accumulation, rational rounding and decimal formatting.
 //   - volumeprofile: O(n+B) time and O(B) output, B<=65536; two linear trade passes,
 //     bounded histogram scans and O(1) auxiliary state. BinBounds is O(1).
+//   - cvd: O(n) time and output (26*n bytes of channel payload), O(1) auxiliary state;
+//     checked signed and unsigned accumulators, no per-record heap allocation on success.
 //   - rsi: Linear batch and fixed-state Push; no internal heap allocation in documented hot path.
 //   - macd: Linear batch, fixed-state streaming; no hidden history retention.
 //   - mfi: Linear total window updates with periodic rebasing and O(P) rolling state where
@@ -385,6 +388,11 @@
 //     admitted before accumulation, including zero lots. Exact ceiling and checked sums.
 //     Zero total: allocated zero bins, no_volume and -1 indices. All errors nil Result.
 //     Lowest-index POC, contiguous left-tie VA, detached bins and reflect-free IsNil.
+//   - cvd: Preclassified integer quantity, explicit Method and reset before each segment.
+//     Sell(2^63) maps to MinInt64; Buy(2^63) fails. Every delta and prefix must fit.
+//     Valid is true on success; Complete is equivalent to zero unknown quantity since reset.
+//     RejectUnknown includes zero; TrackUnknown retains independent uint64 volume.
+//     All errors nil Result; detached channels, reflect-free IsNil, batch-only.
 //   - rsi: Period counts changes, not candles; warmup mask is not an oscillator zero. Keep shared
 //     batch/stream recurrence and flat-price convention; reject invalid rows without state advance.
 //   - macd: Signal starts from ready Line, not warmup zeros; preserve signed outputs and distinct
@@ -460,10 +468,16 @@
 // VA preserve deterministic volume evidence. Do not average session indices or
 // infer order-book liquidity from completed executions.
 //
+// CVD is batch-only and consumes preclassified records, not prices or candles.
+// ComputeStrict and ComputeTracked select explicit policies without inferring Method
+// or a reset. Preserve sequence coverage, units, classifier identity and causal cutoff
+// outside the kernel; classification completeness does not certify market coverage.
+// Never repair prefix overflow by later compensation, or infer absorption from divergence.
+//
 // # Where to go next
 //
 //   - README.md: package map and working entry points.
-//   - docs/README.md: guide index and import boundaries.
+//   - docs/CVD.md: classified-volume mathematics, source integrity and operational examples.
 //   - docs/TUTORIAL.md: learning path and data-composition diagrams.
 //   - docs/FAQ_&_TIPS.md: troubleshooting and result interpretation.
 //   - docs/lvlath_UES.md: engineering and verification standard.
