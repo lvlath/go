@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -78,6 +78,7 @@ This tutorial is the beginning of the learning path. It introduces the objects a
     11ae. [Profit Factor Foundations: Exact Realized Trade Performance](#11ae-profit-factor-foundations-exact-realized-trade-performance)
     11af. [BBands Foundations: Exact Dispersion and Independent Masks](#11af-bbands-foundations-exact-dispersion-and-independent-masks)
     11ag. [Keltner Foundations: Composed Volatility and Joint Readiness](#11ag-keltner-foundations-composed-volatility-and-joint-readiness)
+    11ah. [VolumeProfile Foundations: Exact Executed Volume and Value Area](#11ah-volumeprofile-foundations-exact-executed-volume-and-value-area)
 12. [Algorithm Selection Guide](#12-algorithm-selection-guide)
 13. [Professional Best Practices](#13-professional-best-practices)
 14. [Where To Go Next](#14-where-to-go-next)
@@ -123,6 +124,7 @@ The library covers:
 * `sharpe` exact-input excess-return ratios with population/sample denominators, independent conditional annualization and explicit undefined states;
 * `sortino` exact target-relative ratios over full-count downside RMS with independent conditional annualization and explicit undefined states;
 * `profitfactor` exact completed-cycle monetary aggregation, nearest-even ratio and explicit undefined states;
+* `volumeprofile` exact executed-volume histogram, deterministic POC and contiguous VA on an explicit integer grid;
 * `rsi` causal Wilder gain/loss smoothing, index-aligned readiness masks, zero-allocation streaming and versioned scalar checkpoints;
 * `macd` SMA-seeded Appel EMAs with signed Line/Signal/Histogram, separate readiness masks, transactional streaming and detached restart state;
 * `mfi` compensated rolling typical-price money flow over OHLCV, transition-counted zero volumes, batch/stream parity and detached replay state;
@@ -180,6 +182,7 @@ sampled equity risk        *drawdown.Result            Depth / Maximum / exact p
 excess-return performance  *sharpe.Result              Value / Annualized / independent flags / Reason / Count
 target-relative downside   *sortino.Result             Value / Annualized / independent flags / Reason / Count
 closed-cycle profit factor *profitfactor.Result        Value / Valid / Reason / exact decimal sums / Wins / Losses / Flat
+fixed-grid traded volume   *volumeprofile.Result       BinVolumes / TotalVolume / POC / VAL / VAH / Valid / Reason
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -356,6 +359,7 @@ Working on numeric/time-series workflows:
   aligned simple returns + funding -> SHARPE.ComputeSample -> defined/undefined report + optional IID scaling
   aligned simple returns + MAR -> SORTINO.Compute -> target-relative report + optional IID scaling
   settled comparable net PnL -> profitfactor.Compute -> exact monetary sums + realized PF/status
+  admitted execution ticks/lots -> volumeprofile.Compute -> fixed-grid histogram + POC/VA/status
   source admission -> VWAP.NewDefault -> Push -> exact Snapshot + separate source cursor
   SERIES -> RSI.ComputePeriod / Stream.Push -> causal price-strength factors
   SERIES -> MACD.Compute / Stream.Push -> signed trend-separation features and masks
@@ -6759,6 +6763,43 @@ go run ./examples/keltner
 
 ---
 
+## 11ah. VolumeProfile Foundations: Exact Executed Volume and Value Area
+
+### 11ah.1. Admit the execution population
+
+Fix venue, instrument, tick and lot units, half-open observation interval, source coverage and availability cutoff. Choose a grid without later information. A missing feed interval is not proof of zero executions. VolumeProfile is horizontal executed volume, not VWAP, order-book liquidity, a candle proxy or a return metric.
+
+### 11ah.2. Interpret exact bins
+
+For origin a, width w and B bins, a trade belongs to bin k exactly when a+k*w <= price < a+(k+1)*w. The exclusive upper endpoint must fit int64, but the signed span need not. All prices are checked before any volume arithmetic, including zero-lot trades. Checked uint64 sums preserve exact totals.
+
+```go
+opts := volumeprofile.Options{MinTick: 0, TicksPerBin: 1, Bins: 4, ValueAreaBPS: 7000}
+trades := []volumeprofile.Trade{
+    {PriceTick: 0, VolumeLots: 1}, {PriceTick: 1, VolumeLots: 4},
+    {PriceTick: 2, VolumeLots: 3}, {PriceTick: 3, VolumeLots: 2},
+}
+r, err := volumeprofile.Compute(ctx, trades, opts)
+if err != nil { return err }
+if r.Valid {
+    lo, _, err := opts.BinBounds(r.VAL)
+    if err != nil { return err }
+    _, hi, err := opts.BinBounds(r.VAH)
+    if err != nil { return err }
+    fmt.Printf("POC=%d VA=[%d,%d) lots=%d\n", r.POC, lo, hi, r.TotalVolume)
+}
+```
+
+In an error-returning function with context and fmt available, this prints `POC=1 VA=[1,3) lots=10`. Coverage is seven lots. POC ties prefer the lowest index; the VA includes one adjacent bin per step, left on equal volume even when both are empty. At 10000 BPS, the process can stop before empty tails.
+
+### 11ah.3. Compare and compose reports
+
+Use `Compute70Percent` or `ComputeFullVolume` for named policies and `Compute` for arbitrary BPS. Check `Valid` before decoding: zero total has `ReasonNoVolume`, allocated zero bins and -1 indices. Do not average POC or VA indices across sessions. Pool disjoint compatible executions or checked bin volumes, then compute the composite with the same grid. Retain original source identity and cutoff; the result alone cannot establish data completeness or forecast price movements.
+
+The batch kernel is O(n+B) time and O(B) memory (B<=65536); cancellation and errors publish no partial result. See [VOLUMEPROFILE.md](VOLUMEPROFILE.md), [checked scenarios](../volumeprofile/example_test.go), [standalone audit](../examples/volumeprofile/main.go) and [FAQ](FAQ_%26_TIPS.md#13ag-volumeprofile-faq-exact-grid-and-value-area).
+
+---
+
 ## 12. Algorithm Selection Guide
 
 ### If the input is a graph
@@ -6819,6 +6860,7 @@ go run ./examples/keltner
 | Mean excess return relative to total variability              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`             | Detached ratio with independent flags and optional explicit IID scaling.                                      |
 | Mean excess relative to a target downside moment              | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization`    | Full-count downside, explicit MAR, independent flags and optional scaling.                                    |
 | Realized completed-cycle profit versus absolute loss          | `profitfactor.Compute`                                               | Exact decimal sums, nearest-even ratio, counts and explicit undefined reasons.                                |
+| Fixed-grid executed-volume distribution                       | `volumeprofile.Compute` / `Compute70Percent` / `ComputeFullVolume`   | Exact integer bins and contiguous VA; source coverage and cutoff external.                                    |
 | Causal Wilder price-strength oscillator                       | `rsi.ComputePeriod` / `rsi.NewPeriod`                                | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset.                              |
 | SMA-seeded MACD and trend separation                          | `macd.ComputeDefault` / `macd.NewDefault`                            | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push.            |
 | Volume-weighted OHLCV price direction and rolling MFI         | `mfi.ComputeDefault` / `mfi.NewDefault`                              | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots.                           |
@@ -6878,6 +6920,7 @@ sampled NAV risk and recovery             -> drawdown.Compute (not raw cashflow 
 risk-adjusted excess-return evaluation    -> sharpe.ComputeSample (explicit K; no inferred calendar)
 target-relative downside evaluation       -> sortino.ComputeDefault / ComputeWithAnnualization (explicit MAR and K)
 closed-cycle monetary performance         -> profitfactor.Compute (not prices, returns or open marks)
+fixed-grid executed-volume distribution   -> volumeprofile.Compute (not OHLCV or book depth)
 dense topology/covariance                 -> matrix
 streaming mean/variance                   -> stats.Moments / stats.Summarize
 train-only standardization                -> stats.FitStandardizer
@@ -7098,6 +7141,7 @@ Use this tutorial as the entry point, then move into package-specific material:
 > For realized monetary performance and exact ledger reconciliation:
 >
 >   [`PROFITFACTOR.md`](PROFITFACTOR.md) -> [`profitfactor/example_test.go`](../profitfactor/example_test.go) -> [Profit Factor FAQ](FAQ_%26_TIPS.md#13ad-profit-factor-faq-exact-money-and-undefined-states)
+>   [`VOLUMEPROFILE.md`](VOLUMEPROFILE.md) -> [`volumeprofile/example_test.go`](../volumeprofile/example_test.go) -> [VolumeProfile FAQ](FAQ_%26_TIPS.md#13ag-volumeprofile-faq-exact-grid-and-value-area)
 
 > For previous completed trading-day/week references:
 >

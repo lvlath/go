@@ -68,6 +68,7 @@ For matched excess-return performance reports, see the [Sharpe guide](docs/SHARP
 
 For minimum-return mandates and asymmetric shortfall risk, see the [Sortino guide](docs/SORTINO.md), [five executable scenarios](sortino/example_test.go) and [standalone audit](examples/sortino/main.go).
 For realized closed-cycle monetary audits, see [Profit Factor](docs/PROFITFACTOR.md), [five executable scenarios](profitfactor/example_test.go) and [standalone review](examples/profitfactor/main.go).
+For fixed-range execution distribution, see [VolumeProfile](docs/VOLUMEPROFILE.md), [five executable scenarios](volumeprofile/example_test.go) and [standalone audit](examples/volumeprofile/main.go).
 
 **The core promise:**
 
@@ -91,6 +92,7 @@ For realized closed-cycle monetary audits, see [Profit Factor](docs/PROFITFACTOR
 * `sharpe` computes exact-input population/sample Sharpe and independently rounded optional IID-scaled annualization; insufficient data and constant excess are explicit undefined states;
 * `sortino` computes exact target-relative mean excess over full-count downside RMS, including singleton losses; exact zero downside is undefined and optional annualization is independently rounded;
 * `profitfactor` computes exact closed-cycle profit/loss totals and a nearest-even ratio, with explicit undefined reasons and no currency or cost inference;
+* `volumeprofile` aggregates exact executed lots into an explicit fixed signed-tick grid, selects the lowest-index POC and expands a deterministic contiguous value area;
 * `paa` compresses every sample of a finite series into exact fractional equal-duration averages, without dropped tails or padding;
 * `sax` quantizes fractional PAA to compatible symbolic words with Euclidean MINDIST; it never promotes that bound to a DTW pruning certificate;
 * `tfsax` supplies an **unapproved research gate** for independent exact-DTW versus classical SAX TopM retrieval evaluation, synthetic stress data and temporal leakage audits; it does **not** supply a new TFSAX encoder or proven DTW pruning;
@@ -153,6 +155,7 @@ The common failures are familiar:
 * Sharpe becomes misleading when a missing funding series is assumed zero, rounded excess destroys variance, constant excess is ranked as infinity, or a calendar is silently imposed.
 * Sortino becomes misleading when only loss periods enter the divisor, MAR is applied to only one moment, a zero-downside sample is ranked as infinity, or a later-published target leaks into a historical decision.
 * Profit Factor becomes misleading when open marks or individual fills enter closed-cycle reports, cohort PFs are averaged, or rounded PF=1 is taken as exact monetary break-even.
+* Volume profiles become misleading when a later trade determines the earlier grid, missing feed records are treated as inactivity, or executed volume is confused with resting liquidity.
 * RSI warmup placeholders are read as genuine oscillator zeros, invalid quotes advance stream state, or a config hash is mistaken for checkpoint authentication;
 * MACD is seeded from the first price instead of initial SMA, Signal is seeded with invalid Line zeros, or a checkpoint is replayed from the wrong source offset.
 * a zero-volume MFI bar is dropped, shifting the rolling window, or a configuration hash is mistaken for authenticating mutable checkpoint content.
@@ -350,6 +353,7 @@ lvlath/
 ├── sharpe/                # exact excess-return ratio, explicit DDOF/K and undefined reasons
 ├── sortino/               # exact full-count downside RMS ratio, explicit MAR and K
 ├── profitfactor/          # exact closed-cycle net PnL sums, ratio and undefined status
+├── volumeprofile/         # exact fixed-grid execution histogram, POC and contiguous VA
 ├── paa/                   # fractional PAA, exact rational geometry, detached averages
 ├── sax/                   # symbolic PAA words, SHA-256 policy identity, Euclidean MINDIST
 ├── tfsax/                 # research-only exact-DTW/SAX comparison; no TFSAX encoder or certified pruning
@@ -380,7 +384,6 @@ lvlath/
 ├── builder/               # deterministic fixtures and graph generators
 │
 ├── docs/
-│   ├── README.md           # guide index and import boundaries
 │   ├── TUTORIAL.md
 │   ├── CORE.md
 │   ├── BFS.md
@@ -769,6 +772,7 @@ approves risk-model deployment. Details follow in the
 | `sharpe`        | Exact-input per-period excess-return Sharpe, explicit DDOF and independently rounded IID scaling.                                              | O(n) bounded-width work, O(1) workspace, no floating excess or variance loss.                                              | Manager screening, net-cost strategy review, treasury risk reports.                                            |
 | `sortino`       | Exact-input mean excess over full-count downside RMS, explicit MAR and optional independently rounded scaling.                                 | O(n) bounded-width work, O(1) workspace; singleton losses valid, zero downside undefined.                                  | Downside-focused mandate comparison, inflation audits and options risk review.                                 |
 | `profitfactor`  | Exact integer closed-cycle profit/loss totals, counts, nearest-even ratio and explicit undefined reasons.                                      | O(n) time, O(1) bounded workspace on fixed Go architectures; no signed abs overflow.                                       | Realized ledger reconciliation, net-cost audits and comparable cohort reviews.                                 |
+| `volumeprofile` | Exact executed-volume bins, lowest-index POC, contiguous VA, half-open tick endpoints.                                                         | O(n+B) time, O(B) memory; B<=65536, checked uint64 lots.                                                                   | Session distribution, auction review, source reconciliation and compatible composite profiles.                 |
 | `rsi`           | Deterministic Wilder RSI over finite-positive prices: batch mask, streaming Push and snapshot continuation.                                    | One shared scalar recurrence, explicit warmup, atomic failed Push, detached checkpoints, no signal thresholds.             | Portfolio momentum-factor extraction, feed monitoring, authenticated hot-failover analytics.                   |
 | `macd`          | SMA-seeded fast/slow EMAs, signed Line/Signal/Histogram, batch and single-owner streaming.                                                     | Shared kernel, separate warmup masks, bitwise batch/stream parity and detached state snapshots.                            | Trend-feature pipelines, bar-feed monitoring, replayable analytics failover.                                   |
 | `mfi`           | Volume-weighted typical-price Money Flow Index over a fixed transition window.                                                                 | Neumaier ring, deterministic rebase, zero-volume retention, atomic Push and detached snapshots.                            | OHLCV research features, market-feed reconciliation and checkpointed streaming analytics.                      |
@@ -2148,6 +2152,23 @@ policy external. See [PROFITFACTOR.md](docs/PROFITFACTOR.md),
 [tutorial](docs/TUTORIAL.md#11ae-profit-factor-foundations-exact-realized-trade-performance),
 [FAQ](docs/FAQ_%26_TIPS.md#13ad-profit-factor-faq-exact-money-and-undefined-states),
 [package charter](profitfactor/doc.go) and [examples](profitfactor/example_test.go).
+
+### VolumeProfile: exact fixed-grid executed volume and value area
+
+Import `github.com/lvlath/go/volumeprofile` for recorded executions in integer ticks and lots. Retain the venue, instrument, tick and lot units, admitted time range, coverage evidence and availability cutoff outside the package.
+
+| Facade                                                       | Policy                                                           |
+|--------------------------------------------------------------|------------------------------------------------------------------|
+| `Compute(ctx, trades, opts)`                                 | Explicit grid and coverage BPS in [1,10000].                     |
+| `Compute70Percent(ctx, trades, minTick, ticksPerBin, bins)`  | Explicit 7000 BPS preset.                                        |
+| `ComputeFullVolume(ctx, trades, minTick, ticksPerBin, bins)` | Explicit 10000 BPS preset; empty tails need not enter VA.        |
+| `opts.BinBounds(index)`                                      | Exact half-open signed tick endpoints; check the returned error. |
+
+Check `err` first and then `Result.Valid`. Zero total gives an allocated zero histogram, `ReasonNoVolume` and undefined indices (-1). POC ties select the lowest index; VA expands one adjacent bin at a time, choosing left on ties including zeros. All prices, even zero-lot records, must lie in the grid. The exact ceiling target avoids total-times-BPS overflow.
+
+Pool only disjoint executions on compatible grids and units, then recompute POC and VA. Do not average session POCs, infer executed volume from candles, or interpret descriptive levels as forecasts.
+
+See [guide](docs/VOLUMEPROFILE.md), [tutorial](docs/TUTORIAL.md#11ah-volumeprofile-foundations-exact-executed-volume-and-value-area), [FAQ](docs/FAQ_%26_TIPS.md#13ag-volumeprofile-faq-exact-grid-and-value-area), [package charter](volumeprofile/doc.go) and [examples](volumeprofile/example_test.go).
 
 ### RSI: one Wilder recurrence for batch factors and online price streams
 
@@ -3792,6 +3813,7 @@ Determinism is not "sort something at the end." It is a cross-package contract.
 * `sharpe` preserves exact centered variance and exact paired-permutation invariance; annualization is rounded independently of Value.
 * `sortino` preserves exact paired-permutation invariance and full-count lower squares; no epsilon suppresses small nonzero downside, and annualization is independently rounded.
 * `profitfactor` scans increasing trade indices; exact sums and counts make every result field permutation-invariant, but same-sign subdivision can change trade counts.
+* `volumeprofile` produces identical successful profiles for trade permutations and same-price lot subdivisions; POC and adjacent VA ties have fixed lower-index priority.
 * `ols` validates rows and features ascending, inherits QR deterministic pivot tie rules and predicts with original columns in the given order.
 * `dtw` runs row-major DP and backtracks ties as diagonal, then vertical/up, then horizontal/left.
 * `series` scans samples in index order, reports gaps and ranges in that order, and preserves length and validity masks.
@@ -3850,6 +3872,7 @@ Sampled NAV drawdown and recovery?             drawdown.Compute / ComputeMaximum
 Risk-adjusted excess-return performance?       sharpe.Compute / ComputeSample / ComputePopulation
 Target-relative downside performance?          sortino.Compute / ComputeDefault / ComputeWithAnnualization
 Closed-cycle realized monetary performance?    profitfactor.Compute
+Fixed-grid executed-volume distribution?       volumeprofile.Compute / Compute70Percent / ComputeFullVolume
 Current-inclusive rolling dispersion/position? bbands.Compute / ComputeClassic
 EMA trend plus gap-aware ATR envelope?         keltner.Compute / ComputeSMA / ComputeFirst / ComputeClassic
 Symbolic Euclidean screening of windows?       sax
@@ -3877,6 +3900,7 @@ Important distinctions:
 * `sharpe` consumes paired finite per-period fractions, not prices or annual interest quotes; check validity flags and retain DDOF, K and the funding convention.
 * `sortino` consumes matched per-period simple return/MAR fractions, including an explicit zero target; inspect both flags, retain K and target provenance, and distinguish sample validity from release eligibility.
 * `profitfactor` consumes settled net PnL in one fixed unit, not returns or open marks; preserve exact decimal sums, Valid/Reason and the external ledger provenance.
+* `volumeprofile` consumes recorded integer ticks/lots, not OHLCV or open-book depth; retain the exact Options and source cutoff when decoding POC/VA.
 * `stats` aggregates finite observations and transforms features with parameters learned on training data only; it does not interpret series validity masks or refit.
 * `ols` uses pivoted QR to fit finite, full-rank linear models and returns frozen original-unit coefficients; it never substitutes normal equations, drops rank-deficient factors or refits at inference.
 * `ridge` uses loss-preserving augmented QR with mandatory positive Lambda and no intercept penalty; its physical Model remains immutable even when the original design is collinear or wide.
@@ -3935,6 +3959,7 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How does excess return compare with total variability?"                                       | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`             | Exact-input ratio and optional independent annualization; undefined is NA.                              |
 | "How does mean excess compare with target-relative downside?"                                  | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization`    | Full-count RMS, valid negative singleton, explicit undefined scores and optional scaling.               |
 | "How do I reconcile completed trades and compute realized profit factor?"                      | `profitfactor.Compute`                                               | Exact positive and absolute negative net PnL, counts, and explicit undefined states.                    |
+| "How do I audit where recorded volume traded?"                                                 | `volumeprofile.Compute`                                              | Exact fixed-grid histogram and deterministic contiguous VA; caller supplies source coverage.            |
 | "How do I compute Wilder relative strength on an ordered positive price feed?"                 | `rsi.ComputePeriod` / `rsi.NewPeriod`                                | Aligned Values+Valid or single-owner zero-allocation streaming; caller handles gaps.                    |
 | "How do fast and slow price trends diverge, and what is their smoothed separation?"            | `macd.ComputeDefault` / `macd.NewDefault`                            | Three signed aligned series with readiness masks and transactional single-owner streaming.              |
 | "Which typical-price directions received more traded volume in the last P transitions?"        | `mfi.ComputeDefault` / `mfi.NewDefault`                              | Bounded OHLCV MFI, explicit warmup validity and compensated rolling state.                              |
@@ -4048,6 +4073,7 @@ symmetric **metric** TSP matrix; matching alone does not establish metricity.
 | Sharpe is infinite for constant excess or annualization was derived from rounded Value                 | Check Valid and AnnualizedValid; request K in the canonical call and preserve undefined reason.                                     |
 | Sortino ranks an all-above-target sample as zero/infinity or uses only loss periods                    | Preserve `zero_downside` as NA; pass all matched periods to the canonical call and check both validity flags.                       |
 | Profit Factor averages cohort ratios, treats no losses as infinity or rounds away a monetary imbalance | Pool raw comparable cycles, preserve Valid/Reason, and compare exact decimal totals.                                                |
+| VolumeProfile selects a grid from later trades or ignores out-of-grid zero-lot records                 | Freeze grid before evaluation; admit every price and preserve external source coverage.                                             |
 | BBands reconstructs width from rounded bands or reads a false mask as zero                             | Consume independently rounded channels and their masks; preserve exact mean sign, dispersion and current-inclusive information set. |
 | Keltner leaks warmup EMA or treats current Upper as a prior threshold                                  | Gate all bands with the joint mask; retain earlier ready bands for pre-bar references and check derived width arithmetic.           |
 | A failed EMA event is counted or replayed twice                                                        | Check errors before advancing source offsets; persist the exact Snapshot and offset together.                                       |
@@ -4144,6 +4170,8 @@ Run `go test ./sortino -run '^Example' -count=1` and `go run ./examples/sortino`
 
 For Profit Factor, follow [`profitfactor/doc.go`](profitfactor/doc.go) -> [`docs/PROFITFACTOR.md`](docs/PROFITFACTOR.md) -> [`profitfactor/example_test.go`](profitfactor/example_test.go).
 Run `go test ./profitfactor -run '^Example' -count=1` and `go run ./examples/profitfactor`.
+For VolumeProfile, follow [`volumeprofile/doc.go`](volumeprofile/doc.go) -> [`docs/VOLUMEPROFILE.md`](docs/VOLUMEPROFILE.md) -> [`volumeprofile/example_test.go`](volumeprofile/example_test.go).
+Run `go test ./volumeprofile -run '^Example' -count=1` and `go run ./examples/volumeprofile`.
 
 For ATR, follow [`atr/doc.go`](atr/doc.go) -> [`docs/ATR.md`](docs/ATR.md) ->
 [`atr/example_test.go`](atr/example_test.go), with bounded CSV replay in

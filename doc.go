@@ -101,7 +101,7 @@
 //   - arima: Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal
 //     innovation variance.
 //
-// E. Indicators and risk metrics: readiness, arithmetic and recovery (16 packages)
+// E. Indicators and risk metrics: readiness, arithmetic and recovery (17 packages)
 //
 //   - ema: Exact affine exponential levels with explicit SMA or First seed and recoverable streams.
 //   - atr: Exact signed-candle True Range and Wilder ATR with independent readiness and replay.
@@ -119,6 +119,7 @@
 //   - sharpe: Exact-input excess-return ratio, explicit DDOF and independent IID-scaled annualization.
 //   - sortino: Exact-input target-relative downside RMS over all periods; independent IID-scaled annualization.
 //   - profitfactor: Exact closed-cycle net PnL sums, nearest-even ratio, counts and undefined reasons.
+//   - volumeprofile: Exact fixed-grid executed-volume bins, lowest-index POC, contiguous left-tie VA.
 //   - rsi: Wilder gain/loss oscillator over ordered finite positive prices, batch and checkpointable
 //     stream.
 //   - macd: SMA-seeded fast/slow Appel EMAs, signed Line/Signal/Histogram and separate masks.
@@ -225,6 +226,8 @@
 //     moments, shifts and rational-root rounding have bit-dependent costs.
 //   - profitfactor: One O(n) scan and O(1) bounded workspace on fixed Go architectures;
 //     exact integer accumulation, rational rounding and decimal formatting.
+//   - volumeprofile: O(n+B) time and O(B) output, B<=65536; two linear trade passes,
+//     bounded histogram scans and O(1) auxiliary state. BinBounds is O(1).
 //   - rsi: Linear batch and fixed-state Push; no internal heap allocation in documented hot path.
 //   - macd: Linear batch, fixed-state streaming; no hidden history retention.
 //   - mfi: Linear total window updates with periodic rebasing and O(P) rolling state where
@@ -378,6 +381,10 @@
 //     Exact big.Int sums, MinInt64-safe subtraction, one nearest-even rational rounding.
 //     Context first, 1024-element polls and final publication gate; all failures nil Result.
 //     Exact decimal strings, detached counts, reflect-free IsNil; no Options or Stream/Snapshot.
+//   - volumeprofile: Signed integer ticks, unsigned lots, explicit grid and BPS; all prices
+//     admitted before accumulation, including zero lots. Exact ceiling and checked sums.
+//     Zero total: allocated zero bins, no_volume and -1 indices. All errors nil Result.
+//     Lowest-index POC, contiguous left-tie VA, detached bins and reflect-free IsNil.
 //   - rsi: Period counts changes, not candles; warmup mask is not an oscillator zero. Keep shared
 //     batch/stream recurrence and flat-price convention; reject invalid rows without state advance.
 //   - macd: Signal starts from ready Line, not warmup zeros; preserve signed outputs and distinct
@@ -445,6 +452,13 @@
 // report window and source revision externally. Compare exact monetary totals
 // for break-even; never average cohort ratios or rank undefined PF as zero or
 // infinity. Use chronological NAV and aligned returns separately for risk.
+//
+// VolumeProfile is batch-only and descriptive. Compute is canonical; named 70% and
+// full-volume facades delegate to it. Options.BinBounds decodes exact half-open
+// tick endpoints. Preserve source coverage, units and availability cutoff outside
+// the kernel. Checked sums, exact ceiling, lowest-index POC and left-tie contiguous
+// VA preserve deterministic volume evidence. Do not average session indices or
+// infer order-book liquidity from completed executions.
 //
 // # Where to go next
 //

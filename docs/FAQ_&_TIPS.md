@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -39,6 +39,7 @@
     - Exact excess-return Sharpe, undefined statuses, independent annualization and matched rate conversion.
     - Exact full-count Sortino, variable MAR, undefined downside, independent rounding and minimum-history policy.
     - Exact realized Profit Factor, closed-cycle accounting, undefined states and pooled monetary reports.
+    - Exact fixed-grid executed-volume aggregation, deterministic POC/VA, source coverage and safe tick decoding.
     - Wilder RSI warmup masks, deterministic batch/stream semantics, state rollback and checkpoint boundaries.
     - MACD SMA-seeded EMAs, signed features, three readiness masks, checkpoint identity and hot-path ownership.
     - MFI fixed-transition OHLCV windows, zero-volume retention, compensated rebasing and checkpoint authentication.
@@ -118,6 +119,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
     13ad. [Profit Factor FAQ](#13ad-profit-factor-faq-exact-money-and-undefined-states)
     13ae. [BBands FAQ](#13ae-bbands-faq-exact-dispersion-and-independent-masks)
     13af. [Keltner FAQ](#13af-keltner-faq-joint-readiness-rounding-and-causality)
+    13ag. [VolumeProfile FAQ](#13ag-volumeprofile-faq-exact-grid-and-value-area)
 14. [Builder and gridgraph tips](#14-builder-and-gridgraph-tips)
 15. [Errors and diagnostics](#15-errors-and-diagnostics)
 16. [Determinism and concurrency](#16-determinism-and-concurrency)
@@ -169,6 +171,7 @@ Start with the question, not the algorithm name.
 | "How does average excess return compare with total variability?"                                              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`             | Exact-input ratio, separate undefined states and explicit IID annualization.                                  |
 | "How does average excess return compare with target-relative downside?"                                       | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization`    | Full-count lower moment, explicit MAR, negative singleton and independent scaling.                            |
 | "How do I compare realized winning and losing monetary outcomes?"                                             | `profitfactor.Compute`                                               | Exact closed-cycle net PnL totals and ratio with explicit undefined reasons.                                  |
+| "Where did recorded execution volume trade?"                                                                  | `volumeprofile.Compute`                                              | Exact fixed-grid lots, deterministic POC/VA and explicit undefined state.                                     |
 | “How strong are smoothed up/down changes in an ordered positive price feed?”                                  | `rsi.ComputePeriod` / `Stream.Push`                                  | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence.                           |
 | “How do fast and slow price trends diverge and how does that separation change?”                              | `macd.ComputeDefault` / `NewDefault`                                 | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream.               |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?”                    | `mfi.ComputeDefault` / `NewDefault`                                  | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint.         |
@@ -221,6 +224,7 @@ sampled equity risk / witness          -> DRAWDOWN Compute / ComputeMaximum / Co
 risk-adjusted excess-return report     -> SHARPE Compute / ComputeSample / ComputePopulation (explicit K)
 target-relative downside report        -> SORTINO Compute / ComputeDefault / ComputeWithAnnualization (explicit MAR, K)
 closed-cycle monetary performance      -> profitfactor.Compute (one settled net amount per cycle)
+fixed-grid executed volume             -> volumeprofile.Compute (integer ticks/lots)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -6644,6 +6648,34 @@ regimes. Verify real signatures rather than inferring a streaming API. The
 rounding, causality and the historical/engineered scenarios. Run
 `go run ./examples/keltner` for the standalone audit; no network or source
 revision is fetched during examples.
+
+---
+
+## 13ag. VolumeProfile FAQ: Exact Grid and Value Area
+
+### Q13ag.1. Which entry point should I choose?
+
+`Compute` accepts a complete Options value. `Compute70Percent` and `ComputeFullVolume` select 7000 and 10000 BPS respectively without changing grid validation or arithmetic. No implicit default grid exists. Retain the original options and use `opts.BinBounds(index)` for the exact half-open price interval; VAL and VAH are inclusive bin indices, not price ticks.
+
+### Q13ag.2. Why can a wide grid succeed?
+
+The mathematical exclusive endpoint must fit int64; its positive span may exceed MaxInt64 when the origin is negative. Unsigned ordered coordinates preserve exact distances. A price equal to the upper endpoint is outside the grid even with zero lots. Invalid options precede endpoint overflow; all prices are admitted before checked volume accumulation, so ErrRange precedes a later arithmetic stage. All failures return nil Result.
+
+### Q13ag.3. Why did VA choose the empty left bin?
+
+POC chooses the lowest index among equal maxima. VA grows contiguously by one available adjacent bin, preferring left on equal lots including zero. The exact target is ceil(total*BPS/10000), calculated without multiplying the full total. At 10000 BPS the process may stop without including empty tails. This is not a quantile, minimal-width optimization or guaranteed platform parity.
+
+### Q13ag.4. Is no_volume proof of a quiet session?
+
+No. A nil or empty input, or all zero lots, yields allocated zero bins, Valid=false, ReasonNoVolume and -1 indices. `IsNil` only tests the pointer. Source completeness, execution identity, time cutoff and correction handling are external. Distinguish missing input from certified quiet trading before releasing a report.
+
+### Q13ag.5. Can I merge sessions or infer support?
+
+Pool disjoint comparable executions (or checked bin sums on exactly compatible grids and units), then recompute POC and VA. Never average indices or mix instruments, tick scales or duplicate records. A profile describes past executions; it does not prove future support, resistance or executable resting depth. Freeze the grid and the admitted data before evaluating subsequent observations.
+
+### Q13ag.6. What are the resource and cancellation guarantees?
+
+O(n+B) time, O(B) output storage with B<=65536 and no input copy. Independent calls can share immutable inputs; results are detached. Cancellation is polled every 1024 iterations and before publication. `BinBounds` is O(1) and rejects invalid options or indices. See [guide](VOLUMEPROFILE.md), [examples](../volumeprofile/example_test.go) and [standalone audit](../examples/volumeprofile/main.go) for reproducible synthetic scenarios and caller-supplied CSV admission.
 
 ---
 
