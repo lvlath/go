@@ -78,43 +78,19 @@ func (g grid) index(tick int64) uint64 {
 	return (tickKey(tick) - g.lower) / g.width // Containment proves a nonnegative bounded quotient.
 }
 
-// tickFromKey reverses the monotone unsigned coordinate mapping.
-// It normalizes the unsigned key into a representable nonnegative magnitude before converting.
-//
-// Implementation:
-//   - Stage 1: associate the lower half of key space with the signed base MinInt64.
-//   - Stage 2: if the key is in the upper half, remove one bias and select the signed base zero.
-//   - Stage 3: convert only after the magnitude is explicitly within MaxInt64 and add the base.
-//
-// Behavior highlights: the normalization executes at most once, for keys at or above 2^63.
-// Inputs: key is any uint64 coordinate; Returns: its unique signed tick.
-// Errors: none; both the checked magnitude and the final signed sum are representable.
-// Determinism: exact inverse of tickKey over the complete coordinate domain.
-// Complexity: Time O(1), Space O(1); at most two range comparisons, no allocation.
-// AI-Hints: do not rely on a wrapping signed cast or an unchecked conversion of a masked value.
-func tickFromKey(key uint64) int64 {
-	base := int64(math.MinInt64) // The lower half represents negative signed ticks.
-	for {
-		// Convert only after the exact operand is explicitly bounded by MaxInt64.
-		if key <= math.MaxInt64 {
-			return base + int64(key) // Either [MinInt64,-1] or [0,MaxInt64].
-		}
-		// The upper half needs exactly one subtraction; the next comparison succeeds.
-		key -= signOffset
-		base = 0 // The remaining magnitude is the nonnegative signed tick.
-	}
-}
-
 // BinBounds returns the exact half-open signed-tick interval of a selected bin.
 // It decodes POC, VAL and VAH without an overflowing signed index-times-width expression.
 //
 // Implementation:
 //   - Stage 1: validate the complete Options value with the canonical grid validator.
-//   - Stage 2: admit a zero-based bin index and compute endpoints in unsigned key space.
-//   - Stage 3: convert both endpoints to their unique signed tick coordinates.
+//   - Stage 2: admit a zero-based bin index and divide the signed origin by the positive width.
+//   - Stage 3: reconstruct the lower endpoint from its shifted quotient and remainder,
+//     then add one width to obtain the exclusive upper endpoint.
 //
 // Behavior highlights:
 //   - Both endpoints are representable int64 values, even when the grid span exceeds MaxInt64.
+//   - The shifted quotient product is representable for an admitted lower bin endpoint;
+//     no unsigned-to-signed coordinate conversion or arbitrary-precision workspace is needed.
 //   - The lower bound is inclusive and the upper bound is exclusive, including for the last bin.
 //
 // Inputs:
@@ -140,24 +116,37 @@ func tickFromKey(key uint64) int64 {
 //   - This method does not require a Result or certify that the selected bin has volume.
 //   - Retain the same Options used by Compute (or its preset) to interpret the returned indices.
 //   - For the VA, combine the lower endpoint of VAL with the exclusive upper endpoint of VAH.
+//   - The signed quotient reconstruction uses the room reserved for the queried bin width.
 //
 // AI-Hints:
 //   - Check Result.Valid before decoding its indices; zero-volume indices are deliberately invalid.
 //   - Do not interpret the POC interval as a uniquely identified trade price or VWAP.
+//   - Do not reuse the lower-endpoint quotient product at index Bins: without the reserved
+//     bin width, a negative remainder can hide an unrepresentable intermediate product.
 func (opts Options) BinBounds(index int) (lower, upper int64, err error) {
 	// Reuse canonical option and endpoint validation; avoid a second grid policy.
 	g, err := validateGrid(opts)
 	if err != nil {
 		return 0, 0, err // Preserve option/overflow precedence and sentinel identity.
 	}
-	// Reject negative and one-past-end indices before the unsigned conversion.
+	// Reject negative and one-past-end indices before reconstructing any endpoint.
 	if index < 0 || index >= g.bins {
 		return 0, 0, fmt.Errorf("bin index=%d: %w", index, ErrRange)
 	}
-	// The validated complete span fits the remaining uint64 key space, so each
-	// subspan and both endpoint sums are bounded by g.upper without carry.
-	start := g.lower + uint64(index)*g.width
-	end := start + g.width
-	// Translate each endpoint separately; the signed span need not fit int64.
-	return tickFromKey(start), tickFromKey(end), nil
+
+	// Stage 2: decompose the original signed origin, a = q*w+r, using Go's
+	// truncating division. The admitted width w is positive, so even MinInt64
+	// is safe to divide; the remainder satisfies -w < r < w.
+	width := opts.TicksPerBin         // Retain the original signed positive width.
+	quotient := opts.MinTick / width  // Signed quotient; never negate MinInt64.
+	remainder := opts.MinTick % width // Signed residual, with the sign of the origin or zero.
+
+	// Stage 3: for an admitted index k, L=a+k*w and H=L+w are representable.
+	// The mathematical product P=(q+k)*w equals L-r. If r<0, then
+	// L <= P < H <= MaxInt64. If r>0, the origin and q are nonnegative,
+	// so 0 <= P <= L; if r=0, P=L. Thus P and q+k both fit int64
+	// (w>=1). Converting the admitted int index to int64 is lossless.
+	start := (quotient+int64(index))*width + remainder // Exact lower tick, without forming k*w alone.
+	end := start + width                               // H is within the previously admitted grid.
+	return start, end, nil                             // Publish the exact half-open signed interval.
 }

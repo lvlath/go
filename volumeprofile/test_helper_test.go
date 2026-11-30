@@ -27,12 +27,48 @@ type nilable interface{ IsNil() bool }
 var _ nilable = (*volumeprofile.Result)(nil)
 
 // makeTrades encodes one trade per bin for small, representable fixture grids.
-func makeTrades(min, width int64, volumes ...uint64) []volumeprofile.Trade {
-	trades := make([]volumeprofile.Trade, len(volumes))
-	for i, v := range volumes {
-		trades[i] = volumeprofile.Trade{PriceTick: min + int64(i)*width, VolumeLots: v}
+// Each record is placed at its bin's inclusive lower tick and preserves the supplied lot count.
+//
+// Implementation:
+//   - Stage 1: allocate a detached trade slice with one slot per supplied volume.
+//   - Stage 2: assign exact lower-bound ticks and copy lot counts in ascending bin order.
+//   - Stage 3: return the complete fixture without filtering zero-lot records.
+//
+// Behavior highlights:
+//   - Zero volumes remain explicit trades so fixtures exercise price admission as well as accumulation.
+//   - Empty volumes produce a non-nil empty slice.
+//
+// Inputs:
+//   - minTick: inclusive lower tick of the fixture grid.
+//   - width: positive bin width in ticks; signed offsets and resulting ticks must be representable.
+//   - volumes: caller-owned lot counts in ascending bin order; read-only during generation.
+//
+// Returns:
+//   - []volumeprofile.Trade: independently allocated records, one per supplied volume.
+//
+// Errors:
+//   - None returned; callers must satisfy the fixture geometry preconditions.
+//
+// Determinism:
+//   - Record i receives the exact tick minTick+i*width and volumes[i], in input order.
+//
+// Complexity:
+//   - Time O(B), Space O(B) for B=len(volumes); O(1) auxiliary space.
+//
+// Notes:
+//   - This helper constructs narrow test fixtures, not arbitrary production grids.
+//   - It neither mutates nor retains the supplied volume slice.
+//
+// AI-Hints:
+//   - Preserve zero-lot records; dropping them can hide range-validation regressions.
+//   - Use explicitly constructed trades and the independent big.Int oracle for wide signed grids.
+func makeTrades(minTick, width int64, volumes ...uint64) []volumeprofile.Trade {
+	trades := make([]volumeprofile.Trade, len(volumes)) // Reserve exactly one record per bin.
+	for i, v := range volumes {                         // Preserve ascending bin order, including zero lots.
+		// Fixture preconditions guarantee representable signed offsets and lower endpoints.
+		trades[i] = volumeprofile.Trade{PriceTick: minTick + int64(i)*width, VolumeLots: v}
 	}
-	return trades
+	return trades // Transfer the detached fixture to the caller.
 }
 
 // optsFor constructs a unit-width test grid with an explicit target.

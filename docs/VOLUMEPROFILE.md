@@ -124,8 +124,8 @@ endpoint is legal iff the high word is zero and adding the low word to `K(a)`
 produces no carry. A high word greater than zero cannot be rescued by a negative
 origin: `K(a)` is nonnegative. The grid stores these biased unsigned endpoints,
 so the hot accumulation path never needs to convert the upper endpoint back
-into a signed machine value. `Options.BinBounds` converts only the requested
-endpoints on demand.
+into a signed machine value. `Options.BinBounds` reconstructs only the requested
+signed endpoints from the original options on demand.
 
 Check `K(a) <= K(p) < K(U)` for every trade before any volume arithmetic. The
 subsequent difference `K(p)-K(a)` is exact, nonnegative and strictly smaller
@@ -140,24 +140,35 @@ unsigned distance are valid. With `B=4` the upper endpoint is out of range.
 
 ### 3.1.1. Inverse coordinates and public interval queries
 
-For an admitted bin `k`, both unsigned endpoint sums
-`K(a)+k*w` and `K(a)+(k+1)*w` lie in `[K(a),K(U)]`. Thus neither the
-subspan multiplication nor the endpoint addition can overflow uint64.
-`BinBounds` evaluates the first endpoint, adds the positive width once,
-and reverses the key map for each endpoint separately:
+For an admitted bin `k`, the mathematical endpoints are `L=a+k*w` and
+`H=L+w`. Complete grid admission and `0 <= k < B` prove
+`MinInt64 <= L < H <= U <= MaxInt64`. The span `k*w` itself need not fit
+`int64`. Instead, `BinBounds` uses Go's signed truncating division with
+positive `w` to reconstruct the lower endpoint:
 
 ```text
-if key < 2^63: tick = MinInt64 + key
-otherwise:    tick = key - 2^63
+q = a / w
+r = a % w          // a = q*w + r; -w < r < w
+L = (q+k)*w + r
+H = L + w
 ```
 
-The production inverse normalizes the key by at most one subtraction and
-explicitly proves its magnitude is at most MaxInt64 before converting it to
-`int64`. No signed `index*width`, unchecked wrapping cast, or arbitrary-precision
-allocation is needed. The complete query is O(1) time and space, with no
-histogram allocation. For `a=MinInt64, w=2^62, B=3`, querying bin 2 gives
-`[0, 2^62)` even though the signed product `2*w` would overflow. This is also
-why reconstructing POC or VA prices independently in application code is unsafe.
+The intermediate product `P=(q+k)*w` equals `L-r` mathematically.
+If `r < 0`, then `L <= P < H <= MaxInt64`. If `r > 0`, then `a > 0`,
+`q >= 0` and `0 <= P <= L`; if `r = 0`, `P=L`. In all cases `P` fits
+`int64`, and so does `q+k`, because `w >= 1`. The final sums are exactly the
+admitted endpoints. No unsigned-to-signed coordinate cast, unchecked signed
+span, floating-point conversion or arbitrary-precision allocation is needed.
+
+The reserved bin width is essential to the proof for negative remainders.
+For `a=-3, w=2^62+1, B=2`, the full span exceeds MaxInt64 but `U=MaxInt64`.
+The last bin is `[2^62-2, MaxInt64)`. Evaluating `(q+B)*w` would overflow
+before adding the negative remainder; reconstruct only the admitted lower
+endpoint, then add its width. For `a=MinInt64, w=2^62, B=3`, bin 2 remains
+`[0, 2^62)` even though `2*w` is not representable in signed arithmetic.
+The complete query is O(1) time and space, with no histogram allocation.
+Use `Options.BinBounds` rather than reconstructing POC or VA prices with
+an unchecked signed index-times-width expression.
 
 ### 3.2. Point of control
 

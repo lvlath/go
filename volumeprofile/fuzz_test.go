@@ -62,6 +62,9 @@ func FuzzVolumeProfile_WideOracle(f *testing.F) {
 func FuzzOptions_BinBoundsOracle(f *testing.F) {
 	f.Add(int64(math.MinInt64), int64(1<<62), uint32(3), uint16(7000), int32(2))
 	f.Add(int64(math.MinInt64+1), int64(math.MaxInt64), uint32(2), uint16(10000), int32(1))
+	// Preserve the signed residual at a maximum endpoint and a positive lower edge.
+	f.Add(int64(-3), int64((1<<62)+1), uint32(2), uint16(10000), int32(1))
+	f.Add(int64(math.MinInt64+1), int64(1<<62), uint32(3), uint16(7000), int32(2))
 	f.Add(int64(math.MaxInt64), int64(1), uint32(1), uint16(7000), int32(0))
 	f.Add(int64(-5), int64(4), uint32(3), uint16(1), int32(1))
 	f.Add(int64(0), int64(1), uint32(1), uint16(1), int32(-1))

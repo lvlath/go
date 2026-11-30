@@ -148,6 +148,15 @@ func TestOptions_BinBoundsExact(t *testing.T) {
 		{"zero_endpoint", volumeprofile.Options{MinTick: math.MinInt64, TicksPerBin: 1 << 62, Bins: 2, ValueAreaBPS: 7000}, 1, -(1 << 62), 0},
 		{"unsigned_span", volumeprofile.Options{MinTick: math.MinInt64, TicksPerBin: 1 << 62, Bins: 3, ValueAreaBPS: 7000}, 2, 0, 1 << 62},
 		{"max_endpoint", volumeprofile.Options{MinTick: math.MinInt64 + 1, TicksPerBin: math.MaxInt64, Bins: 2, ValueAreaBPS: 10000}, 1, 0, math.MaxInt64},
+		// Negative remainders must survive a zero crossing without moving a bin edge.
+		{"negative_remainder_cross_zero", volumeprofile.Options{MinTick: math.MinInt64 + 1, TicksPerBin: 1 << 62, Bins: 3, ValueAreaBPS: 7000}, 1, -(1 << 62) + 1, 1},
+		{"negative_remainder_positive_lower", volumeprofile.Options{MinTick: math.MinInt64 + 1, TicksPerBin: 1 << 62, Bins: 3, ValueAreaBPS: 7000}, 2, 1, (1 << 62) + 1},
+		// The mathematical full span exceeds MaxInt64, but its exclusive endpoint is exactly MaxInt64.
+		{"max_endpoint_negative_remainder", volumeprofile.Options{MinTick: -3, TicksPerBin: (1 << 62) + 1, Bins: 2, ValueAreaBPS: 10000}, 1, (1 << 62) - 2, math.MaxInt64},
+		{"min_origin_max_width", volumeprofile.Options{MinTick: math.MinInt64, TicksPerBin: math.MaxInt64, Bins: 2, ValueAreaBPS: 10000}, 1, -1, math.MaxInt64 - 1},
+		// Positive residuals and the most negative signed quotient remain exact.
+		{"positive_remainder", volumeprofile.Options{MinTick: math.MaxInt64 - 17, TicksPerBin: 5, Bins: 3, ValueAreaBPS: 7000}, 2, math.MaxInt64 - 7, math.MaxInt64 - 2},
+		{"min_quotient_last_bin", volumeprofile.Options{MinTick: math.MinInt64, TicksPerBin: 1, Bins: 65536, ValueAreaBPS: 1}, 65535, math.MinInt64 + 65535, math.MinInt64 + 65536},
 		{"max_bins", volumeprofile.Options{MinTick: -65536, TicksPerBin: 2, Bins: 65536, ValueAreaBPS: 1}, 65535, 65534, 65536},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -155,6 +164,8 @@ func TestOptions_BinBoundsExact(t *testing.T) {
 			if err != nil || lower != tc.lower || upper != tc.upper {
 				t.Fatalf("bin %d: [%d,%d), err=%v; want [%d,%d)", tc.index, lower, upper, err, tc.lower, tc.upper)
 			}
+			// Independently confirm both mathematical endpoints before checking profile membership.
+			compareBoundsOracle(t, tc.opts, tc.index)
 			// Admit the first and last price tick of exactly this interval.
 			trades := []volumeprofile.Trade{{PriceTick: lower, VolumeLots: 1}, {PriceTick: upper - 1, VolumeLots: 2}}
 			got := mustCompute(t, trades, tc.opts)
