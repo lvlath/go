@@ -10,7 +10,9 @@
 // select an EMA seed while retaining caller-selected periods and multiplier.
 // ComputeClassic explicitly selects EMA(20), Wilder ATR(10), k=2, SeedSMA.
 // Other Keltner conventions exist; Options{} is invalid, not the named preset.
-// All facades delegate to one composition pipeline and return the same Result type.
+// All facades delegate to [Compute] and return the same [Result] type. Use
+// [Options] for a persisted configuration, [ComputeSMA] or [ComputeFirst] for
+// seed selection, and [ComputeClassic] only for its explicit preset.
 //
 // # Mathematical contract
 //
@@ -29,6 +31,11 @@
 // positive zero in all three channels. Valid zero is an actual measurement;
 // a valid negative exact band may round to negative zero.
 // Required TR overflow is an error even if no final Keltner row would be ready.
+// Both rounded bands must be finite. An exact band slightly outside the finite
+// range may round to MaxFloat64 and succeed; this is not a strict exact-range
+// rule. Fused rounding preserves cancellation residues and subnormals. Numeric
+// Lower <= Middle <= Upper does not imply the current close is inside.
+// Displayed band subtraction can lose width or overflow; it is not exact ATR.
 //
 // # Domain, precedence and errors
 //
@@ -37,7 +44,10 @@
 // observations; it never determines a period-sized allocation in this package.
 // Finite aligned candles must satisfy low <= close <= high; signed prices and
 // subnormals are allowed. Empty histories accept any nil/empty combination and
-// return non-nil empty slices. Nonempty short histories succeed with masked rows.
+// return non-nil empty slices. An admitted short history can succeed without
+// any ready row. If First is selected, P>n does not itself prevent readiness
+// when Q<=n.
+// The capacity check admits n <= MaxInt/51, including dependency slice payloads.
 //
 // The order is context (ErrNilContext or ctx.Err), options (ErrInvalidOption),
 // shape (ErrNilInput for a missing channel, otherwise ErrShape), aggregate slice
@@ -69,6 +79,9 @@
 // dependencies. Output slice payload is 25*n bytes, with up to 26*n additional
 // dependency channel bytes, excluding headers, runtime rounding and scratch.
 // Arithmetic size admission cannot guarantee available physical memory.
+// Each nonempty successful result has four independent backing arrays; none
+// aliases either dependency or the caller inputs. A shallow Result copy shares
+// the arrays. Assembly needs constant scalar scratch beyond owning output.
 //
 // # Non-goals and AI-Hints
 //
@@ -79,4 +92,12 @@
 // dependency kernels, infer readiness from zeros, use a rounded intermediate width,
 // or reuse a dependency buffer as public result storage. Compose squeeze with
 // bbands only in caller code, checking both masks and adjacent known states.
+// Strict containment compares displayed bands, not hidden exact values; equality
+// is not containment and unknown breaks release adjacency. No Snapshot is
+// exposed. Successful prefixes are bitwise invariant under successful extension
+// with the same origin and options, but later invalid data can reject the full
+// call. Replay from the same original history after corrections; both recurrences
+// can propagate changes beyond their nominal periods. Source availability and
+// decisions remain external. Read docs/KELTNER.md and the five checked examples
+// for formulas, practical policy selection and a reproducible composition audit.
 package keltner

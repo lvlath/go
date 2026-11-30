@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -32,6 +32,7 @@
     - Exact affine EMA levels, SMA/First readiness, bounded seed continuation and atomic replay.
     - Donchian current/prior windows, shared readiness, finite midpoint, derived-width safety and batch correction boundaries.
     - Exact current-inclusive Bollinger Bands, independent position/width masks, strict range and causal feature admission.
+    - Composed EMA/Wilder ATR Keltner bands, joint readiness, fused rounding and caller-side containment.
     - Exact anchored VWAP, positive-weight readiness, rejected-reset rollback and authenticated source-bound continuation.
     - Previous completed session levels, manifest admission, independent day/week readiness, exact selection and causal correction replay.
     - Sampled equity drawdown, exact rational witness ordering, rounded thresholds and censored recovery.
@@ -116,6 +117,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
     13ac. [Sortino FAQ](#13ac-sortino-faq-full-count-downside-and-reporting)
     13ad. [Profit Factor FAQ](#13ad-profit-factor-faq-exact-money-and-undefined-states)
     13ae. [BBands FAQ](#13ae-bbands-faq-exact-dispersion-and-independent-masks)
+    13af. [Keltner FAQ](#13af-keltner-faq-joint-readiness-rounding-and-causality)
 14. [Builder and gridgraph tips](#14-builder-and-gridgraph-tips)
 15. [Errors and diagnostics](#15-errors-and-diagnostics)
 16. [Determinism and concurrency](#16-determinism-and-concurrency)
@@ -132,57 +134,58 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 Start with the question, not the algorithm name.
 
-| Question                                                                                                      | Use                                                               | Reason                                                                                                        |
-|:--------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------|
-| “How many hops away is this vertex?”                                                                          | `bfs`                                                             | BFS minimizes edge count.                                                                                     |
-| “Which vertices are in the same weak island?”                                                                 | `bfs.Components`                                                  | Weak membership ignores direction for component grouping.                                                     |
-| “What is a deterministic deep traversal?”                                                                     | `dfs`                                                             | DFS gives post-order and forest-style structure.                                                              |
-| “Does this graph contain a cycle?”                                                                            | `dfs.DetectCycles`                                                | Returns deterministic witness cycles.                                                                         |
-| “What order can I execute a DAG?”                                                                             | `dfs.TopologicalSort`                                             | Topological order is a directed acyclic graph contract.                                                       |
-| “What is the cheapest route by weight?”                                                                       | `dijkstra`                                                        | Dijkstra minimizes non-negative total cost.                                                                   |
-| “What is the cheapest connected backbone?”                                                                    | `mst`                                                             | MST solves minimum connected spanning structure.                                                              |
-| “What is the maximum throughput?”                                                                             | `flow`                                                            | Flow solves capacity-constrained source-to-sink movement.                                                     |
-| “How do I turn graph topology into numeric features?”                                                         | `matrix`                                                          | Adjacency, incidence, degree vector, metric closure, algebra.                                                 |
-| “How do I inspect singular directions of a rectangular dataset?”                                              | `matrix.SVDDefault`                                               | Direct economy Jacobi; numerical rank and full singular modes without normal equations.                       |
-| “How do I model a grid map?”                                                                                  | `gridgraph`                                                       | Generates lattice topology instead of manual wiring.                                                          |
-| “How do I build repeatable fixtures?”                                                                         | `builder`                                                         | Deterministic graph/data generation.                                                                          |
-| “How do I compress a fixed-size scalar time-series window?”                                                   | `paa`                                                             | Exact fractional PAA averages with rational boundaries and no dropped tail.                                   |
-| “How do I encode a fixed-length symbolic signature?”                                                          | `sax`                                                             | Fractional PAA + right-bin quantization, compatible Euclidean MINDIST.                                        |
-| “How do I audit exact DTW recall versus a SAX heuristic without claiming a TFSAX encoder?”                    | `tfsax` research gate                                             | Separate exact full scan, TopM SAX ranking and strict-ID family metrics; not production TFSAX.                |
-| “How do I align two time series?”                                                                             | `dtw`                                                             | Dynamic Time Warping handles local timing drift.                                                              |
-| “How do I compute robust moments or merge workers?”                                                           | `stats`                                                           | Welford/Chan moments, exact mean sum, scaled M2.                                                              |
-| “How do I normalize heldout features without refit?”                                                          | `stats`                                                           | Immutable fitted model over matrix columns.                                                                   |
-| “How do I estimate linear factor coefficients and reuse them?”                                                | `ols`                                                             | Full-rank QR, original-unit beta/intercept, immutable prediction.                                             |
-| “How do I fit correlated or wide linear factors with explicit L2 shrinkage?”                                  | `ridge`                                                           | Augmented QR, positive Lambda, unpenalized intercept and frozen physical predictions.                         |
-| “What serial dependence or cycle repeats at a fixed sample-index lag?”                                        | `acf`                                                             | One full-window mean, explicit denominator, exact pair counts.                                                |
-| “Which autoregressive lag adds linear dependence after shorter lags are removed?”                             | `pacf.ComputeCentered`                                            | Durbin-Levinson common-n PACF with order-wise prediction variances.                                           |
-| "How do I smooth a signed finite level and preserve exact warmup through restart?"                            | `ema.ComputeSMA` / `ComputeFirst` / `NewSMA` / `NewFirst`         | Exact affine updates, explicit readiness and bounded Snapshot/Restore.                                        |
-| "How do I measure gap-aware ranges for signed candle prices?"                                                 | `atr.ComputePeriod` / `NewPeriod`                                 | Exact TR, Wilder ATR, independent readiness and exact seed continuation.                                      |
-| "How do I compare a close against preceding observed highs and lows?"                                         | `donchian.ComputeExcludeCurrent`                                  | Explicit prior window; owning Upper/Middle/Lower and one mask; no execution assumptions.                      |
-| "How do I measure rolling dispersion and the current relative position?"                                      | `bbands.Compute` / `ComputeClassic`                               | Exact centered bands, independent PercentB/Bandwidth masks and no clamp.                                      |
-| "How do I calculate an exact price-volume mean from explicit session/news origins?"                           | `vwap.ComputeDefault` / `NewDefault`                              | Exact binary-input weights/products, positive-weight readiness, transactional reset and bounded continuation. |
-| "How do I compare against a previous completed trading day or week?"                                          | `sessionlevels.ComputeDaily` / `ComputeWeekly`                    | Caller-prepared intervals, exact prior H/L/last close and shared readiness.                                   |
-| "How large was the observed equity loss from its peak, and when did it recover?"                              | `drawdown.Compute`                                                | Correctly rounded profile and exact witness, no inferred cashflows.                                           |
-| "How does average excess return compare with total variability?"                                              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`          | Exact-input ratio, separate undefined states and explicit IID annualization.                                  |
-| "How does average excess return compare with target-relative downside?"                                       | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization` | Full-count lower moment, explicit MAR, negative singleton and independent scaling.                            |
-| "How do I compare realized winning and losing monetary outcomes?"                                             | `profitfactor.Compute`                                            | Exact closed-cycle net PnL totals and ratio with explicit undefined reasons.                                  |
-| “How strong are smoothed up/down changes in an ordered positive price feed?”                                  | `rsi.ComputePeriod` / `Stream.Push`                               | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence.                           |
-| “How do fast and slow price trends diverge and how does that separation change?”                              | `macd.ComputeDefault` / `NewDefault`                              | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream.               |
-| “How much rising versus falling typical-price flow occurred over the most recent candles?”                    | `mfi.ComputeDefault` / `NewDefault`                               | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint.         |
-| “What signed volume has accumulated since a chosen session origin?”                                           | `obv.ComputeCandles` / `New`                                      | Closing-price direction, seed zero, Neumaier compensation, transactional replayable stream.                   |
-| “How does close location inside each candle weight cumulative volume?”                                        | `ad.ComputeCandles` / `New`                                       | Chaikin multiplier times current base volume, first-bar inclusion, Neumaier and snapshot replay.              |
-| “How do I build deterministic Monte Carlo, GBM or sensor-noise paths?”                                        | `rng.Factory.Stream`                                              | Pinned PCG-DXSM, logical path IDs and cached normals; not a cryptographic PRNG.                               |
-| “How do I execute many independent stochastic paths with identical full-run statistics across worker counts?” | `montecarlo.Run` / `EstimateParallel`                             | Per-path RNG, ordered `stats.Moments`, bounded 2W dispatch and strict error/prefix law.                       |
-| “How do I sample positive GBM prices at irregular explicit times?”                                            | `gbm.Simulate` / `SimulateSeeded`                                 | Exact-in-distribution lognormal endpoints, no implicit annualization, complete or valid prefix.               |
-| “How do I simulate compensated Poisson jump risk over GBM?”                                                   | `jumpdiffusion.Simulate`                                          | Discrete Poisson counts and aggregated normal log jumps; experimental scenario model.                         |
-| “How does a negative return shock change the next conditional variance?”                                      | `gjrgarch`                                                        | Immutable asymmetric variance, causal `Step`/`Filter`, first-shock forecast and constrained QMLE.             |
-| “How do I estimate and forecast fixed-order nonseasonal ARIMA levels?”                                        | `arima.Fit` / `Model.Forecast`                                    | Conditional Gaussian estimand, strict Schur roots, anchored levels and marginal innovation variance.          |
-| “How do I extract recurrent features from a frozen network over variable-length sessions?”                    | `lstm.Import` / `Model.InferSequence`                             | Immutable IFGO weights, length-masked `[B,T,D]`, zero padding, detached `Final`.                              |
-| “How do I build dependent-data bootstrap index ensembles?”                                                    | `bootstrap.SampleIndices`                                         | Moving/Circular/Stationary blocks, replay ID and only complete rows.                                          |
-| “How do I infer a hidden operating regime from time-ordered observations?”                                    | `hmm`                                                             | Typed causal filtering, smoothing, Viterbi, and independent-sequence EM.                                      |
-| “How do I reduce multivariate dimensions without a response variable?”                                        | `pca`                                                             | Validated covariance spectrum and a frozen loadings model for holdout inference.                              |
-| “How do I pair an ordered even subset at minimum total cost?”                                                 | `match.Perfect`                                                   | Exact weighted Blossom, detached original-index pairs; explicit Greedy is weaker.                             |
-| “How do I visit all cities in a route?”                                                                       | `tsp`                                                             | Tour construction/improvement/exact-small-instance routing.                                                   |
+| Question                                                                                                      | Use                                                                  | Reason                                                                                                        |
+|:--------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------|
+| “How many hops away is this vertex?”                                                                          | `bfs`                                                                | BFS minimizes edge count.                                                                                     |
+| “Which vertices are in the same weak island?”                                                                 | `bfs.Components`                                                     | Weak membership ignores direction for component grouping.                                                     |
+| “What is a deterministic deep traversal?”                                                                     | `dfs`                                                                | DFS gives post-order and forest-style structure.                                                              |
+| “Does this graph contain a cycle?”                                                                            | `dfs.DetectCycles`                                                   | Returns deterministic witness cycles.                                                                         |
+| “What order can I execute a DAG?”                                                                             | `dfs.TopologicalSort`                                                | Topological order is a directed acyclic graph contract.                                                       |
+| “What is the cheapest route by weight?”                                                                       | `dijkstra`                                                           | Dijkstra minimizes non-negative total cost.                                                                   |
+| “What is the cheapest connected backbone?”                                                                    | `mst`                                                                | MST solves minimum connected spanning structure.                                                              |
+| “What is the maximum throughput?”                                                                             | `flow`                                                               | Flow solves capacity-constrained source-to-sink movement.                                                     |
+| “How do I turn graph topology into numeric features?”                                                         | `matrix`                                                             | Adjacency, incidence, degree vector, metric closure, algebra.                                                 |
+| “How do I inspect singular directions of a rectangular dataset?”                                              | `matrix.SVDDefault`                                                  | Direct economy Jacobi; numerical rank and full singular modes without normal equations.                       |
+| “How do I model a grid map?”                                                                                  | `gridgraph`                                                          | Generates lattice topology instead of manual wiring.                                                          |
+| “How do I build repeatable fixtures?”                                                                         | `builder`                                                            | Deterministic graph/data generation.                                                                          |
+| “How do I compress a fixed-size scalar time-series window?”                                                   | `paa`                                                                | Exact fractional PAA averages with rational boundaries and no dropped tail.                                   |
+| “How do I encode a fixed-length symbolic signature?”                                                          | `sax`                                                                | Fractional PAA + right-bin quantization, compatible Euclidean MINDIST.                                        |
+| “How do I audit exact DTW recall versus a SAX heuristic without claiming a TFSAX encoder?”                    | `tfsax` research gate                                                | Separate exact full scan, TopM SAX ranking and strict-ID family metrics; not production TFSAX.                |
+| “How do I align two time series?”                                                                             | `dtw`                                                                | Dynamic Time Warping handles local timing drift.                                                              |
+| “How do I compute robust moments or merge workers?”                                                           | `stats`                                                              | Welford/Chan moments, exact mean sum, scaled M2.                                                              |
+| “How do I normalize heldout features without refit?”                                                          | `stats`                                                              | Immutable fitted model over matrix columns.                                                                   |
+| “How do I estimate linear factor coefficients and reuse them?”                                                | `ols`                                                                | Full-rank QR, original-unit beta/intercept, immutable prediction.                                             |
+| “How do I fit correlated or wide linear factors with explicit L2 shrinkage?”                                  | `ridge`                                                              | Augmented QR, positive Lambda, unpenalized intercept and frozen physical predictions.                         |
+| “What serial dependence or cycle repeats at a fixed sample-index lag?”                                        | `acf`                                                                | One full-window mean, explicit denominator, exact pair counts.                                                |
+| “Which autoregressive lag adds linear dependence after shorter lags are removed?”                             | `pacf.ComputeCentered`                                               | Durbin-Levinson common-n PACF with order-wise prediction variances.                                           |
+| "How do I smooth a signed finite level and preserve exact warmup through restart?"                            | `ema.ComputeSMA` / `ComputeFirst` / `NewSMA` / `NewFirst`            | Exact affine updates, explicit readiness and bounded Snapshot/Restore.                                        |
+| "How do I measure gap-aware ranges for signed candle prices?"                                                 | `atr.ComputePeriod` / `NewPeriod`                                    | Exact TR, Wilder ATR, independent readiness and exact seed continuation.                                      |
+| "How do I compare a close against preceding observed highs and lows?"                                         | `donchian.ComputeExcludeCurrent`                                     | Explicit prior window; owning Upper/Middle/Lower and one mask; no execution assumptions.                      |
+| "How do I measure rolling dispersion and the current relative position?"                                      | `bbands.Compute` / `ComputeClassic`                                  | Exact centered bands, independent PercentB/Bandwidth masks and no clamp.                                      |
+| "How do I combine a smoothed trend and gap-aware range?"                                                      | `keltner.Compute` / `ComputeSMA` / `ComputeFirst` / `ComputeClassic` | Public EMA and ATR, joint readiness and fused bands.                                                          |
+| "How do I calculate an exact price-volume mean from explicit session/news origins?"                           | `vwap.ComputeDefault` / `NewDefault`                                 | Exact binary-input weights/products, positive-weight readiness, transactional reset and bounded continuation. |
+| "How do I compare against a previous completed trading day or week?"                                          | `sessionlevels.ComputeDaily` / `ComputeWeekly`                       | Caller-prepared intervals, exact prior H/L/last close and shared readiness.                                   |
+| "How large was the observed equity loss from its peak, and when did it recover?"                              | `drawdown.Compute`                                                   | Correctly rounded profile and exact witness, no inferred cashflows.                                           |
+| "How does average excess return compare with total variability?"                                              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`             | Exact-input ratio, separate undefined states and explicit IID annualization.                                  |
+| "How does average excess return compare with target-relative downside?"                                       | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization`    | Full-count lower moment, explicit MAR, negative singleton and independent scaling.                            |
+| "How do I compare realized winning and losing monetary outcomes?"                                             | `profitfactor.Compute`                                               | Exact closed-cycle net PnL totals and ratio with explicit undefined reasons.                                  |
+| “How strong are smoothed up/down changes in an ordered positive price feed?”                                  | `rsi.ComputePeriod` / `Stream.Push`                                  | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence.                           |
+| “How do fast and slow price trends diverge and how does that separation change?”                              | `macd.ComputeDefault` / `NewDefault`                                 | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream.               |
+| “How much rising versus falling typical-price flow occurred over the most recent candles?”                    | `mfi.ComputeDefault` / `NewDefault`                                  | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint.         |
+| “What signed volume has accumulated since a chosen session origin?”                                           | `obv.ComputeCandles` / `New`                                         | Closing-price direction, seed zero, Neumaier compensation, transactional replayable stream.                   |
+| “How does close location inside each candle weight cumulative volume?”                                        | `ad.ComputeCandles` / `New`                                          | Chaikin multiplier times current base volume, first-bar inclusion, Neumaier and snapshot replay.              |
+| “How do I build deterministic Monte Carlo, GBM or sensor-noise paths?”                                        | `rng.Factory.Stream`                                                 | Pinned PCG-DXSM, logical path IDs and cached normals; not a cryptographic PRNG.                               |
+| “How do I execute many independent stochastic paths with identical full-run statistics across worker counts?” | `montecarlo.Run` / `EstimateParallel`                                | Per-path RNG, ordered `stats.Moments`, bounded 2W dispatch and strict error/prefix law.                       |
+| “How do I sample positive GBM prices at irregular explicit times?”                                            | `gbm.Simulate` / `SimulateSeeded`                                    | Exact-in-distribution lognormal endpoints, no implicit annualization, complete or valid prefix.               |
+| “How do I simulate compensated Poisson jump risk over GBM?”                                                   | `jumpdiffusion.Simulate`                                             | Discrete Poisson counts and aggregated normal log jumps; experimental scenario model.                         |
+| “How does a negative return shock change the next conditional variance?”                                      | `gjrgarch`                                                           | Immutable asymmetric variance, causal `Step`/`Filter`, first-shock forecast and constrained QMLE.             |
+| “How do I estimate and forecast fixed-order nonseasonal ARIMA levels?”                                        | `arima.Fit` / `Model.Forecast`                                       | Conditional Gaussian estimand, strict Schur roots, anchored levels and marginal innovation variance.          |
+| “How do I extract recurrent features from a frozen network over variable-length sessions?”                    | `lstm.Import` / `Model.InferSequence`                                | Immutable IFGO weights, length-masked `[B,T,D]`, zero padding, detached `Final`.                              |
+| “How do I build dependent-data bootstrap index ensembles?”                                                    | `bootstrap.SampleIndices`                                            | Moving/Circular/Stationary blocks, replay ID and only complete rows.                                          |
+| “How do I infer a hidden operating regime from time-ordered observations?”                                    | `hmm`                                                                | Typed causal filtering, smoothing, Viterbi, and independent-sequence EM.                                      |
+| “How do I reduce multivariate dimensions without a response variable?”                                        | `pca`                                                                | Validated covariance spectrum and a frozen loadings model for holdout inference.                              |
+| “How do I pair an ordered even subset at minimum total cost?”                                                 | `match.Perfect`                                                      | Exact weighted Blossom, detached original-index pairs; explicit Greedy is weaker.                             |
+| “How do I visit all cities in a route?”                                                                       | `tsp`                                                                | Tour construction/improvement/exact-small-instance routing.                                                   |
 
 ### Q1.2. How do I avoid using the wrong algorithm?
 
@@ -211,6 +214,7 @@ smooth a causal signed level           -> EMA ComputeSMA / ComputeFirst / Stream
 measure gap-aware candle ranges        -> ATR ComputePeriod / Stream.Push (not EMA or NATR)
 select an observed prior-bar range     -> DONCHIAN ComputeExcludeCurrent (not a smoothed range)
 measure rolling SMA/std dispersion     -> BBANDS Compute / ComputeClassic (current-inclusive; independent masks)
+compose EMA and Wilder ATR bands       -> KELTNER Compute / ComputeSMA / ComputeFirst / ComputeClassic
 compute explicit-origin weighted price -> VWAP ComputeDefault / Stream.Push (not rolling, HLC3 or a calendar)
 fixed previous session H/L/last close  -> SESSIONLEVELS ComputeDefault / ComputeDaily / ComputeWeekly
 sampled equity risk / witness          -> DRAWDOWN Compute / ComputeMaximum / ComputeCurrentDepth
@@ -5475,6 +5479,7 @@ prior baseline, retain the previous accepted Value before calling Push and guard
 its readiness. Thresholds, raw safety checks, calibration, and actions stay
 external. A Keltner centerline still needs a separately defined width calculation
 and aligned readiness; this package provides no ATR, bands, or trading decisions.
+Use [Keltner](KELTNER.md) for the published EMA/ATR composition.
 See the [latency tutorial](TUTORIAL.md#11w-ema-foundations-exact-levels-readiness-and-replay).
 
 ### Q13v.18. How do I check correctness without a loose floating tolerance?
@@ -6539,6 +6544,109 @@ including the historical EIA fixture and separate engineered controls.
 
 ---
 
+## 13af. Keltner FAQ: Joint Readiness, Rounding and Causality
+
+### Q13af.1. Which entry point and preset should I choose?
+
+Use `Compute` when storing explicit `Options`. `ComputeSMA` and `ComputeFirst`
+select only the seed and accept the caller's two periods and multiplier.
+`ComputeClassic` explicitly chooses 20/10/2/SMA, a modern close-based convention,
+not the original typical-price formula or a universal platform default.
+`Options{}` is invalid; EMA P must be below MaxInt, while ATR Q may equal MaxInt.
+
+### Q13af.2. Why is Middle zero even though EMA has already started?
+
+All bands have one readiness mask: `EMA.Valid && ATR.Valid`. First seed is ready
+at index 0 internally, SMA at P-1; ATR at Q-1. Before their maximum the three
+payloads are exactly +0 and Valid=false. A ready zero or zero-width plateau is
+not missing. Call EMA directly if you independently need its earlier level.
+A short successful history can have no ready rows, and First can be ready with
+P>n when ATR is ready. `IsNil()` tests pointer presence, not readiness.
+
+### Q13af.3. Why does an invalid candle lose to a later NaN?
+
+Context/options/shape/capacity precede a whole-history finite pass and only
+then a whole-history geometry pass. Thus a later nonfinite observation wins
+over earlier finite `ErrBar`. ATR called directly has per-row precedence;
+Keltner has its own documented admission. Empty H/L/C accepts all combinations
+of nil and zero-length slices. A nil channel mixed with nonempty history returns
+`ErrNilInput`; unequal non-nil lengths give `ErrShape`. Every failure returns nil.
+
+### Q13af.4. Why does overflow occur during warmup?
+
+ATR must compute all required True Ranges, even while Keltner has no ready row.
+An unrepresentable rounded TR cannot be skipped; `errors.Is` matches both
+`atr.ErrOverflow` and `keltner.ErrOverflow`. On jointly ready rows the two
+`math.FMA` operations must return finite bands. An exact result slightly above
+MaxFloat64 that rounds to MaxFloat64 succeeds; do not import BBands' strict
+exact-range rule. Separately rounding the width changes results at cancellation
+and subnormal boundaries. No clamping or partial result is permitted.
+
+### Q13af.5. Can I recover ATR from the bands or assume the close is inside?
+
+No exact recovery is guaranteed. `Upper-Lower` is the difference of two
+independently rounded outputs; it may be zero with positive ATR, or overflow
+with finite endpoints. Guard derived subtraction and denominators and use
+`atr.Compute` for the actual range feature, respecting both masks when joining.
+Bands are not min/max observations or a probability interval; the close can be
+outside. Negative prices are valid, and a flat individual candle after a gap
+can have positive TR. Do not normalize by a zero or signed center without an
+explicit meaningful policy.
+
+### Q13af.6. How do I combine BBands and Keltner to audit a squeeze?
+
+On the same admitted bar and source revision, require `kc.Valid[i]` and
+`bb.Valid[i]`. Strict containment is `bb.Lower[i] > kc.Lower[i] &&
+bb.Upper[i] < kc.Upper[i]`. Compare published rounded bands, not hypothetical
+unrounded bands; equality is not containment. Release requires adjacent known
+true-to-false states. An unknown row breaks adjacency and cannot create a release.
+BBands' ratio masks are not the band masks; still check the error of the entire
+BBands call. This is caller-side composition, not a Result field, proprietary
+TTM reproduction, momentum oscillator or trade instruction.
+
+### Q13af.7. What was actually known before the bar closed?
+
+A current-inclusive channel uses current close and H/L; it cannot supply a
+pre-close threshold. A previously admitted `Upper[i-1]` may be a prior
+reference; today's close and slope are post-close observations. A new crossing
+requires an earlier comparable close and threshold, not simply being outside.
+Use [Donchian](DONCHIAN.md) exclude-current for an observed prior-only extrema
+window, a different mathematical feature. Check event-time source availability,
+not only array index or Valid.
+
+### Q13af.8. Can I append, recover or mutate outputs independently?
+
+The API is batch-only, with no Stream/Snapshot even though EMA and ATR have
+streams. Replaying a suffix reseeds both dependencies. Preserve the original
+history origin and policy and replay after corrections; an earlier unchanged
+successful prefix is bitwise stable, but recursive effects need not stop after P
+or Q bars. Later invalid data may reject the entire longer call. Independent
+calls may share immutable inputs; never mutate inputs during execution. Each
+output channel is detached, but copying the Result struct shares its slices.
+
+### Q13af.9. How do cancellation and performance affect service operation?
+
+Use an active non-nil context. The pipeline polls during validation, public
+EMA/ATR computation and assembly, between dependencies and before publication.
+`errors.Is` preserves context identity even with a stage wrapper. A cancellation
+after the last check cannot undo publication. Time O(n); raw owning output is
+25*n bytes, with 26*n intermediate slice bytes, plus overhead. Large periods do
+not allocate period-sized arrays. Admission bounds arithmetic, not physical RAM;
+there is no partial result or latency guarantee.
+
+### Q13af.10. How should I verify a change?
+
+Run the external tests, rational oracle, public dependency parity, both fuzz
+targets, race detector and all five checked examples. Use fresh overall/per-file
+coverage (92% target, declaration-only files N/A) and the nine n/P benchmark
+regimes. Verify real signatures rather than inferring a streaming API. The
+[guide](KELTNER.md) and [tutorial](TUTORIAL.md#11ag-keltner-foundations-composed-volatility-and-joint-readiness) explain
+rounding, causality and the historical/engineered scenarios. Run
+`go run ./examples/keltner` for the standalone audit; no network or source
+revision is fetched during examples.
+
+---
+
 ## 14. Builder and gridgraph tips
 
 ### Q14.1. When should I use `builder`?
@@ -7223,6 +7331,16 @@ Check errors, then gate absolute bands, relative position and relative width
 independently. Compare width only with prior ready values for a squeeze;
 retain original indices and do not impute missing ratios as zero. Read
 [BBANDS.md](BBANDS.md) for signed-spread and high-offset examples.
+
+---
+### Recipe AA. Audit composed volatility and prior thresholds
+
+Admit aligned closed H/L/C with source revision and explicit P/Q/k/seed.
+Call `keltner.Compute` or a named facade. Check error and joint mask before
+reading bands. For a prior threshold use an earlier available ready row; for
+BBands containment check both band masks, strict inequalities and adjacency.
+Do not derive exact range from displayed band subtraction. Replay recursive
+features from the same origin after correction. See [KELTNER.md](KELTNER.md).
 
 ---
 ## Final rule

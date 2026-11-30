@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -25,7 +25,7 @@
 
 > **hard math on an easy level**
 
-Welcome to **lvlath**, a deterministic Go library for graph algorithms, dense graph algebra, flows, routing, tours, fixtures, exact time grids, causal series primitives, fractional PAA, symbolic SAX encoding, stable statistical reductions, fitted feature scaling, covariance PCA, exact affine EMA, causal Donchian ranges, exact Bollinger Bands, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe, target-relative Sortino, causal Wilder RSI, SMA-seeded MACD, rolling Money Flow Index, compensated On-Balance Volume, Chaikin A/D, reproducible parallel Monte Carlo, exact-lognormal GBM paths, stationary asymmetric GJR-GARCH conditional variance, fixed-order conditional Gaussian ARIMA, frozen LSTM forward inference, time-series alignment, and research-only DTW-versus-SAX retrieval audits.
+Welcome to **lvlath**, a deterministic Go library for graph algorithms, dense graph algebra, flows, routing, tours, fixtures, exact time grids, causal series primitives, fractional PAA, symbolic SAX encoding, stable statistical reductions, fitted feature scaling, covariance PCA, exact affine EMA, causal Donchian ranges, exact Bollinger Bands, composed Keltner channels, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe, target-relative Sortino, causal Wilder RSI, SMA-seeded MACD, rolling Money Flow Index, compensated On-Balance Volume, Chaikin A/D, reproducible parallel Monte Carlo, exact-lognormal GBM paths, stationary asymmetric GJR-GARCH conditional variance, fixed-order conditional Gaussian ARIMA, frozen LSTM forward inference, time-series alignment, and research-only DTW-versus-SAX retrieval audits.
 
 This tutorial is the beginning of the learning path. It introduces the objects and ideas that most packages share: graphs, matrices, options, result artifacts, error contracts, and deterministic algorithm execution.
 
@@ -77,6 +77,7 @@ This tutorial is the beginning of the learning path. It introduces the objects a
     11ad. [Sortino Foundations: Target-Relative Downside Risk](#11ad-sortino-foundations-target-relative-downside-risk)
     11ae. [Profit Factor Foundations: Exact Realized Trade Performance](#11ae-profit-factor-foundations-exact-realized-trade-performance)
     11af. [BBands Foundations: Exact Dispersion and Independent Masks](#11af-bbands-foundations-exact-dispersion-and-independent-masks)
+    11ag. [Keltner Foundations: Composed Volatility and Joint Readiness](#11ag-keltner-foundations-composed-volatility-and-joint-readiness)
 12. [Algorithm Selection Guide](#12-algorithm-selection-guide)
 13. [Professional Best Practices](#13-professional-best-practices)
 14. [Where To Go Next](#14-where-to-go-next)
@@ -115,6 +116,7 @@ The library covers:
 * `atr` exact True Range and Wilder range smoothing, finite signed candle geometry, ATR-only readiness and exact source-bound continuation;
 * `donchian` observed high/low ranges, explicit current-bar inclusion, correctly rounded midpoint and one aligned readiness mask;
 * `bbands` exact current-inclusive arithmetic-mean/std bands, independently rounded PercentB and Bandwidth with separate masks;
+* `keltner` current-inclusive EMA(close)/Wilder ATR composition, independent horizons, fused bands and one joint mask;
 * `vwap` exact represented-input price-volume means with explicit anchors, positive-weight readiness, transactional streams and bounded exact-sum continuation;
 * `sessionlevels` exact previous completed session high, low and final close over explicit partitions, with one aligned readiness mask and no calendar inference;
 * `drawdown` nearest-even sampled equity depth with an exact maximum witness and first full recovery; no cashflow or intrabar inference;
@@ -171,6 +173,7 @@ exact affine level         *ema.Result                 original-index Values / V
 exact candle range         *atr.Result                 always-present TR / independently ready ATR / Valid
 observed rolling range     *donchian.Result            Upper / Middle / Lower / shared Valid; explicit current-bar policy
 rolling dispersion         *bbands.Result              Middle / Upper / Lower / PercentB / Bandwidth / three masks
+composed volatility        *keltner.Result             Middle / Upper / Lower / joint EMA and ATR Valid
 exact anchored price mean  *vwap.Result                Values / Valid; explicit resets and positive-weight readiness
 prior completed session    *sessionlevels.Result       PreviousHigh / PreviousLow / PreviousClose / shared Valid
 sampled equity risk        *drawdown.Result            Depth / Maximum / exact peak, trough and first recovery
@@ -221,6 +224,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 * Did an EMA pipeline treat an invalid warmup zero as a measured level, or discard exact unfinished seed state during failover?
 * Did a previous-range comparison accidentally include the current high, or normalize by a scale that already includes the same shock?
 * Did a BBands consumer subtract rounded bands, clamp PercentB, or infer width readiness from a rounded mean?
+* Did a Keltner consumer leak a ready EMA into masked rows, reconstruct a rounded-away width, or use today's band before today's close?
 * Did a VWAP consumer assume a first anchor, lose a small product through cancellation, reset on a rejected row, or mistake Count for the persisted source cursor?
 * Did a prior-session feature use a developing current-session extreme, mark an incomplete predecessor complete, or confuse a trading session with a UTC day?
 * Did a risk report feed raw balances containing cashflows, pick a rounded argmax instead of the exact drawdown witness, or use final recovery at an earlier decision time?
@@ -309,6 +313,7 @@ Read these files as a learning path. `doc.go` files define implemented package c
 | 8ad  | [`SORTINO.md`](SORTINO.md)                 | Full-count lower partial moment, exact roots, explicit target, undefined states and reporting boundaries.                      |
 | 8ae  | [`PROFITFACTOR.md`](PROFITFACTOR.md)       | Exact closed-cycle net PnL, integer/rational arithmetic, undefined statuses and reconciliation.                                |
 | 8af  | [`BBANDS.md`](BBANDS.md)                   | Exact centered dispersion, certified channels, independent masks and current-inclusive feature admission.                      |
+| 8ag  | [`KELTNER.md`](KELTNER.md)                 | EMA/ATR composition, joint readiness, fused bands, source timing and caller containment.                                       |
 | 9    | [`DTW.md`](DTW.md)                         | `Align`, `AlignCostMatrix`, `AlignMatrix`, `AlignBounded`, exact `Search`, numeric and path artifacts.                         |
 | 9a   | [`DTW_SEARCH.md`](DTW_SEARCH.md)           | Fixed-length exact top-K, certified LB_Keogh, workers, budgets, and partial-result law.                                        |
 | 10   | [`TSP.md`](TSP.md)                         | Matrix-backed tours, exact regimes, Christofides, Blossom matching, local search, timeouts.                                    |
@@ -343,6 +348,7 @@ Working on numeric/time-series workflows:
   source admission -> ATR.NewPeriod -> Push -> range/readiness -> snapshot + source cursor
   ordered H/L -> DONCHIAN.ComputeIncludeCurrent / ComputeExcludeCurrent -> owning ranges + shared mask
   admitted scalar levels -> BBANDS.Compute / ComputeClassic -> five channels + three masks -> caller feature join
+  admitted H/L/C -> KELTNER.ComputeSMA / ComputeFirst / ComputeClassic -> shared mask and fused bands -> caller joins
   prior DONCHIAN[t] + separately ready ATR[t-1] -> caller-owned normalized feature (check units and arithmetic)
   admitted price/quantity/reset -> VWAP.ComputeDefault -> owning weighted levels + mask
   admitted H/L/C + day/week partitions -> SESSIONLEVELS.ComputeDaily / ComputeWeekly -> prior triples + shared masks
@@ -5543,6 +5549,7 @@ hidden step. RSI uses Wilder smoothing and MACD has its own published rounding
 and seed behavior; neither is silently delegated to this package. An EMA
 centerline can be paired with an independently ready width series, but EMA alone
 is not a Keltner channel, ATR, forecast, anomaly probability, or safety controller.
+Use [Keltner](KELTNER.md) for the public EMA/Wilder ATR composition and its joint mask.
 
 With W=34 words, Push uses O(W) time and fixed storage, with no internal heap
 allocation, including seed completion. Compute uses two linear scans and O(n)
@@ -6626,6 +6633,132 @@ Run `go test ./bbands -run '^Example' -count=1 -v` for the checked outputs.
 
 ---
 
+## 11ag. Keltner Foundations: Composed Volatility and Joint Readiness
+
+### 11ag.1. Choose the mathematical object
+
+`keltner` measures the envelope of a causal EMA(close) baseline plus/minus
+k times Wilder ATR. It is not arithmetic rolling dispersion (`bbands`), a
+rolling observed extrema range (`donchian`), a forecast or a strategy.
+The independent P and Q count observations. `ComputeClassic` is an explicit
+20/10/2/SMA preset; use `ComputeSMA` or `ComputeFirst` for other policies.
+`Options{}` does not select defaults.
+
+```text
+admitted H/L/C (same history, units, source revision)
+  close -> ema.Compute(P, seed) ------ E, E.Valid --+
+  H/L/C -> atr.Compute(Q) ------------ A, A.Valid --+--> keltner: intersection + FMA
+                                                       |
+  close -> bbands.Compute(P, DDOF, k) ------------------+--> caller joins band masks
+                                                           and interprets containment
+```
+
+The first two arrows represent actual composition inside Keltner; the BBands
+join is caller-side only, not a production import. `series` can validate the
+clock grid before these operations but no indicator repairs a missing bar.
+
+### 11ag.2. Warmup is a law, not a plotting choice
+
+With `SeedFirst`, EMA is ready at 0; with `SeedSMA`, it is ready at P-1.
+ATR is ready at Q-1. Joint readiness starts at their maximum, if that index
+exists. Even a ready EMA must not leak its value into a masked Keltner row.
+
+This complete signed-spread program isolates the independent seed behavior.
+The first policy has P=5, Q=2, First; the second changes only the seed to SMA.
+Both run on the same four finite closed bars, including a price gap.
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "log"
+
+    "github.com/lvlath/go/keltner"
+)
+
+func main() {
+    high := []float64{-2, -2, -1, 0}
+    low := []float64{-2, -2, -1, 0}
+    closes := []float64{-2, -2, -1, 0}
+    ctx := context.Background()
+    first, err := keltner.ComputeFirst(ctx, high, low, closes, 5, 2, 2)
+    if err != nil {
+        log.Fatal(err)
+    }
+    sma, err := keltner.ComputeSMA(ctx, high, low, closes, 5, 2, 2)
+    if err != nil {
+        log.Fatal(err)
+    }
+    for i := range closes {
+        fmt.Printf("index=%d first-ready=%t sma-ready=%t\n", i, first.Valid[i], sma.Valid[i])
+    }
+}
+```
+
+```text
+index=0 first-ready=false sma-ready=false
+index=1 first-ready=true sma-ready=false
+index=2 first-ready=true sma-ready=false
+index=3 first-ready=true sma-ready=false
+```
+
+At index 1 the First-seeded channel has three valid values of -2 and zero
+width; the SMA-seeded channel remains unknown. At index 2 a flat intrabar
+range still has nonzero TR because the preceding close differs. Do not drop
+the unknown row or infer a missing value from numeric zero.
+
+### 11ag.3. Arithmetic and failure boundaries
+
+The dependencies publish their correctly rounded sequential values E and A.
+Keltner copies E and computes `math.FMA(k,A,E)` and `math.FMA(-k,A,E)` once per
+ready bar. There is no separately rounded product or reconstructed ATR.
+Both rounded bands must be finite; a required TR can overflow before any
+Keltner row is ready. All errors return nil. Check `errors.Is` for Keltner
+categories; dependency overflow also retains the dependency cause.
+
+Periods require 1<=P<MaxInt and Q>=1, multiplier finite positive. All-empty
+nil/empty H/L/C succeeds after options admission; a nil channel with nonempty
+history fails. Context/options/shape/capacity precede the whole-history finite
+pass, then geometry; even masked bars are validated. Four detached slices
+preserve indices. Time O(n), output O(n), intermediate workspace O(n);
+25*n output bytes plus 26*n dependency slice bytes before overhead.
+
+### 11ag.4. Three applications, three distinct information sets
+
+- **Price-risk review:** compare today's closed observation to yesterday's ready
+  upper band. Require three adjacent ready rows for a new crossing with a rising
+  current centerline. Today's band itself is only a post-close reference.
+- **Multi-horizon monitoring:** compare each policy's displayed width to its own
+  prior ready width. The historical BTC-USD example reports expansion followed
+  by cooling for 10/10/1.5 and 20/20/2. Finite displayed subtraction can lose
+  true width; use ATR when its component is the feature you need.
+- **Consolidation audit:** compute BBands independently; require both Valid
+  masks, strictly inside displayed Keltner bands, and adjacent known true-to-false
+  states for release. Unknown is not false; equality is not strict containment.
+
+### 11ag.5. Reproducible replay and next steps
+
+Persist policy, original history origin and source revision with any exported
+features. A historical correction can change every later recursive level or
+range; a suffix-only calculation reseeds and need not match the original.
+Successful prefixes before correction remain unchanged. Keltner has no Stream
+or Snapshot. Errors never expose a partially computed prefix.
+
+Read [KELTNER.md](KELTNER.md) for the exact formulas, API and numerical
+boundaries; [the FAQ](FAQ_%26_TIPS.md#13af-keltner-faq-joint-readiness-rounding-and-causality) diagnoses common
+failures. Run all five [examples](../keltner/example_test.go), which include
+one historical fixture and four engineered stress scenarios, plus the
+[standalone audit](../examples/keltner/main.go):
+
+```sh
+go test ./keltner -run '^Example' -count=1 -v
+go run ./examples/keltner
+```
+
+---
+
 ## 12. Algorithm Selection Guide
 
 ### If the input is a graph
@@ -6652,62 +6785,63 @@ Run `go test ./bbands -run '^Example' -count=1 -v` for the checked outputs.
 
 ### If the input is numeric data
 
-| Problem                                                       | Package                                                           | Main output                                                                                                   |
-|:--------------------------------------------------------------|:------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------|
-| Dense algebra                                                 | `matrix`                                                          | matrix result with shape/error policy.                                                                        |
-| Stable mean and population/sample variance                    | `stats.Summarize`                                                 | detached `Summary`, exact binary-input mean and scaled variance.                                              |
-| Streaming/partitioned moments                                 | `stats.Moments`                                                   | error-atomic Welford updates and Chan merges.                                                                 |
-| Training-only feature scaling                                 | `stats.FitStandardizer`                                           | immutable model and detached fit metadata.                                                                    |
-| Numeric cleaning                                              | `matrix`                                                          | sanitized matrix.                                                                                             |
-| Matrix-native normalization                                   | `matrix`                                                          | matrix-specific transforms under their own contract.                                                          |
-| Covariance/correlation                                        | `matrix`                                                          | stable sample moments and direct Pearson coefficients.                                                        |
-| Fitted PCA subspace and reconstruction                        | `pca.FitWithComponents` / `Model.Reconstruct`                     | Frozen orthogonal basis, strict eigenpair gate, original-unit reconstruction.                                 |
-| Square linear solve with pivoting                             | `matrix.FactorLU`                                                 | reusable factor, `P*A=L*U`, exact residual diagnostics.                                                       |
-| Tall full-column-rank least squares                           | `matrix.SolveLeastSquares` / `FactorQR`                           | Householder QR; numerical rank and `kappa_1(R)` measurement.                                                  |
-| Regularized regression for collinear/wide features            | `ridge.Fit` / `ridge.FitStandardized`                             | Positive-Lambda slope shrinkage, unpenalized intercept, frozen original-unit coefficients.                    |
-| Fitted regression for future physical inputs                  | `ols.Fit` / `ols.FitStandardized`                                 | Immutable Model, original-unit coefficients, training SSE, no refit.                                          |
-| Symmetric positive-definite system                            | `matrix.FactorCholesky`                                           | accepted symmetric midpoint, SPD check, reusable solves.                                                      |
-| Symmetric spectral analysis                                   | `matrix`                                                          | eigenvalues/eigenvectors.                                                                                     |
-| Exact nanosecond cadence checks                               | `series.Validate`                                                 | sample count + ordered gap metadata.                                                                          |
-| Dependent-data resampling index ensembles                     | `bootstrap.SampleIndices`                                         | Detached Moving/Circular/Stationary `[][]int`, replay ID, partial completion law.                             |
-| Causal lag/difference/returns                                 | `series`                                                          | length-preserving values + validity mask.                                                                     |
-| Fractional equal-duration scalar compression                  | `paa.Transform` / `paa.TransformRange`                            | Detached PAA means, exact rational intervals, original window length.                                         |
-| Fixed-alphabet symbolic window encoding                       | `sax.Encode` / `sax.Encoder.Encode`                               | Detached symbol word, policy identity and optional transformed PAA.                                           |
-| Compatible Euclidean symbolic lower bound                     | `sax.Encoder.Mindist` / `sax.MindistValues`                       | Lower-bound dissimilarity in the selected transformed space, never a general DTW bound.                       |
-| Direct sample ACF by integer lag                              | `acf.ComputeDefault` / `acf.Compute`                              | One fitted window, explicit denominator convention and pair counts; not causal streaming.                     |
-| Partial autocorrelation and AR-order screening                | `pacf.ComputeCentered` / `pacf.ComputeAtLag`                      | Common-n Durbin-Levinson and in-window prediction variances; no automatic model selection.                    |
-| Smooth a finite signed level with explicit seed/readiness     | `ema.ComputeSMA` / `ComputeFirst`                                 | Owning aligned Values/Valid; stream continuation through NewSMA/NewFirst.                                     |
-| Observed range including or excluding the current bar         | `donchian.ComputeIncludeCurrent` / `ComputeExcludeCurrent`        | Exact selected extrema, nearest-even midpoint, shared readiness; no default period or Stream.                 |
-| Arithmetic rolling mean/std and two independent ratios        | `bbands.Compute` / `ComputeClassic`                               | Current-inclusive levels, unclamped position and positive-center relative width; three masks.                 |
-| Exact price-volume mean within explicit segments              | `vwap.ComputeDefault` / `NewDefault` / `Stream.Push`              | Owning Values/Valid, positive-weight readiness, exact products and recoverable state; no rolling period.      |
-| Fixed previous completed trading day/week H/L/close           | `sessionlevels.ComputeDaily` / `ComputeWeekly`                    | Explicit partitions, one mask, exact selected extrema and final close; no calendar or stream.                 |
-| Observed equity/NAV loss from running peak                    | `drawdown.Compute` / `ComputeMaximum` / `ComputeCurrentDepth`     | Owning exact-rounded Depth and maximum witness; no warmup, no intrabar model.                                 |
-| Mean excess return relative to total variability              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`          | Detached ratio with independent flags and optional explicit IID scaling.                                      |
-| Mean excess relative to a target downside moment              | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization` | Full-count downside, explicit MAR, independent flags and optional scaling.                                    |
-| Realized completed-cycle profit versus absolute loss          | `profitfactor.Compute`                                            | Exact decimal sums, nearest-even ratio, counts and explicit undefined reasons.                                |
-| Causal Wilder price-strength oscillator                       | `rsi.ComputePeriod` / `rsi.NewPeriod`                             | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset.                              |
-| SMA-seeded MACD and trend separation                          | `macd.ComputeDefault` / `macd.NewDefault`                         | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push.            |
-| Volume-weighted OHLCV price direction and rolling MFI         | `mfi.ComputeDefault` / `mfi.NewDefault`                           | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots.                           |
-| Cumulative volume signed by close direction                   | `obv.ComputeCandles` / `obv.New`                                  | Valid-first-bar zero, Neumaier state, unbounded finite balance and externally protected snapshots.            |
-| Cumulative volume weighted by close position                  | `ad.ComputeCandles` / `ad.New`                                    | Valid first-bar contribution, bounded multiplier, Neumaier and external replay trust.                         |
-| Reproducible stochastic simulation paths                      | `rng.NewFactory().Stream` / `rng.NewStream`                       | Pinned PCG-DXSM, logical path IDs, one goroutine owner per stream.                                            |
-| Independent Monte Carlo paths and exact outcome quantiles     | `montecarlo.Run` / `RunWithQuantiles`                             | Path-indexed RNG streams, ordered vector sample moments, bounded worker window and explicit memory admission. |
-| Exact-in-distribution GBM on a chosen time grid               | `gbm.Simulate` / `gbm.SimulateSeeded`                             | Detached strictly positive prices, explicit years/days/seconds and complete/prefix status.                    |
-| Causal asymmetric return variance and bounded forecast        | `gjrgarch.FilterStationary` / `Step` / `ForecastVariance`         | One-shock next variance, then stationary expected-variance curve; no price path or VaR guarantee.             |
-| Fixed-order nonseasonal conditional mean and level forecast   | `arima.Fit` / `Model.Forecast`                                    | Schur-stable ARMA, anchored d=1/2 levels, marginal innovation-only variance.                                  |
-| Frozen neural recurrent features with unequal session lengths | `lstm.Import` / `Model.InferSequence` / `Model.InferChunk`        | Immutable IFGO model, exact-zero padding and detached ModelID-tagged Hidden/Cell state.                       |
-| Deterministic constrained Gaussian volatility QMLE            | `gjrgarch.Fit` / `EvaluateGaussianQMLE`                           | Explicit Initial, hard variance floor, analytic score and nonconvergence candidate policy.                    |
-| Compensated Poisson-jump price paths over GBM                 | `jumpdiffusion.Simulate` / `SimulateSeeded`                       | Exact-in-distribution grid endpoints; bounded Poisson and complete-prefix policy.                             |
-| Complete fixed index windows                                  | `series.WindowRanges`                                             | ordered half-open sample-index intervals.                                                                     |
-| Hidden-state streaming causal filtering                       | `hmm.FilterStep` / `FilterDefault`                                | P(z_t given observations through t), no future-sample leakage.                                                |
-| Retrospective hidden-state attribution                        | `hmm.Smooth` / `hmm.Decode`                                       | Full-sequence state marginals vs one optimal joint path; different contracts.                                 |
-| Independent categorical/Gaussian sequence training            | `hmm.FitCategorical` / `hmm.FitGaussian`                          | MAP Baum-Welch with no cross-sequence transitions and explicit convergence diagnostics.                       |
-| Scalar sequence alignment                                     | `dtw.Align`                                                       | DTW `Result` with distance/reachability.                                                                      |
-| Inclusive-limit scalar alignment                              | `dtw.AlignBounded`                                                | Exact/above-limit/unreachable status.                                                                         |
-| Globally exact window top-K                                   | `dtw.Search`                                                      | Sorted fixed-length squared-DTW matches.                                                                      |
-| Precomputed local-cost alignment                              | `dtw.AlignCostMatrix`                                             | DTW over caller-owned finite cost surface.                                                                    |
-| Multivariate time-series alignment                            | `dtw.AlignMatrix`                                                 | squared-L2 row-cost alignment result.                                                                         |
-| Complete route matrix optimization                            | `tsp.SolveMatrix`                                                 | tour, cost, exactness/timeout/ratio metadata.                                                                 |
+| Problem                                                       | Package                                                              | Main output                                                                                                   |
+|:--------------------------------------------------------------|:---------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------|
+| Dense algebra                                                 | `matrix`                                                             | matrix result with shape/error policy.                                                                        |
+| Stable mean and population/sample variance                    | `stats.Summarize`                                                    | detached `Summary`, exact binary-input mean and scaled variance.                                              |
+| Streaming/partitioned moments                                 | `stats.Moments`                                                      | error-atomic Welford updates and Chan merges.                                                                 |
+| Training-only feature scaling                                 | `stats.FitStandardizer`                                              | immutable model and detached fit metadata.                                                                    |
+| Numeric cleaning                                              | `matrix`                                                             | sanitized matrix.                                                                                             |
+| Matrix-native normalization                                   | `matrix`                                                             | matrix-specific transforms under their own contract.                                                          |
+| Covariance/correlation                                        | `matrix`                                                             | stable sample moments and direct Pearson coefficients.                                                        |
+| Fitted PCA subspace and reconstruction                        | `pca.FitWithComponents` / `Model.Reconstruct`                        | Frozen orthogonal basis, strict eigenpair gate, original-unit reconstruction.                                 |
+| Square linear solve with pivoting                             | `matrix.FactorLU`                                                    | reusable factor, `P*A=L*U`, exact residual diagnostics.                                                       |
+| Tall full-column-rank least squares                           | `matrix.SolveLeastSquares` / `FactorQR`                              | Householder QR; numerical rank and `kappa_1(R)` measurement.                                                  |
+| Regularized regression for collinear/wide features            | `ridge.Fit` / `ridge.FitStandardized`                                | Positive-Lambda slope shrinkage, unpenalized intercept, frozen original-unit coefficients.                    |
+| Fitted regression for future physical inputs                  | `ols.Fit` / `ols.FitStandardized`                                    | Immutable Model, original-unit coefficients, training SSE, no refit.                                          |
+| Symmetric positive-definite system                            | `matrix.FactorCholesky`                                              | accepted symmetric midpoint, SPD check, reusable solves.                                                      |
+| Symmetric spectral analysis                                   | `matrix`                                                             | eigenvalues/eigenvectors.                                                                                     |
+| Exact nanosecond cadence checks                               | `series.Validate`                                                    | sample count + ordered gap metadata.                                                                          |
+| Dependent-data resampling index ensembles                     | `bootstrap.SampleIndices`                                            | Detached Moving/Circular/Stationary `[][]int`, replay ID, partial completion law.                             |
+| Causal lag/difference/returns                                 | `series`                                                             | length-preserving values + validity mask.                                                                     |
+| Fractional equal-duration scalar compression                  | `paa.Transform` / `paa.TransformRange`                               | Detached PAA means, exact rational intervals, original window length.                                         |
+| Fixed-alphabet symbolic window encoding                       | `sax.Encode` / `sax.Encoder.Encode`                                  | Detached symbol word, policy identity and optional transformed PAA.                                           |
+| Compatible Euclidean symbolic lower bound                     | `sax.Encoder.Mindist` / `sax.MindistValues`                          | Lower-bound dissimilarity in the selected transformed space, never a general DTW bound.                       |
+| Direct sample ACF by integer lag                              | `acf.ComputeDefault` / `acf.Compute`                                 | One fitted window, explicit denominator convention and pair counts; not causal streaming.                     |
+| Partial autocorrelation and AR-order screening                | `pacf.ComputeCentered` / `pacf.ComputeAtLag`                         | Common-n Durbin-Levinson and in-window prediction variances; no automatic model selection.                    |
+| Smooth a finite signed level with explicit seed/readiness     | `ema.ComputeSMA` / `ComputeFirst`                                    | Owning aligned Values/Valid; stream continuation through NewSMA/NewFirst.                                     |
+| Observed range including or excluding the current bar         | `donchian.ComputeIncludeCurrent` / `ComputeExcludeCurrent`           | Exact selected extrema, nearest-even midpoint, shared readiness; no default period or Stream.                 |
+| Arithmetic rolling mean/std and two independent ratios        | `bbands.Compute` / `ComputeClassic`                                  | Current-inclusive levels, unclamped position and positive-center relative width; three masks.                 |
+| EMA trend and gap-aware ATR envelope                          | `keltner.Compute` / `ComputeSMA` / `ComputeFirst` / `ComputeClassic` | Joint mask, detached Middle/Upper/Lower, current-inclusive bands.                                             |
+| Exact price-volume mean within explicit segments              | `vwap.ComputeDefault` / `NewDefault` / `Stream.Push`                 | Owning Values/Valid, positive-weight readiness, exact products and recoverable state; no rolling period.      |
+| Fixed previous completed trading day/week H/L/close           | `sessionlevels.ComputeDaily` / `ComputeWeekly`                       | Explicit partitions, one mask, exact selected extrema and final close; no calendar or stream.                 |
+| Observed equity/NAV loss from running peak                    | `drawdown.Compute` / `ComputeMaximum` / `ComputeCurrentDepth`        | Owning exact-rounded Depth and maximum witness; no warmup, no intrabar model.                                 |
+| Mean excess return relative to total variability              | `sharpe.Compute` / `ComputeSample` / `ComputePopulation`             | Detached ratio with independent flags and optional explicit IID scaling.                                      |
+| Mean excess relative to a target downside moment              | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization`    | Full-count downside, explicit MAR, independent flags and optional scaling.                                    |
+| Realized completed-cycle profit versus absolute loss          | `profitfactor.Compute`                                               | Exact decimal sums, nearest-even ratio, counts and explicit undefined reasons.                                |
+| Causal Wilder price-strength oscillator                       | `rsi.ComputePeriod` / `rsi.NewPeriod`                                | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset.                              |
+| SMA-seeded MACD and trend separation                          | `macd.ComputeDefault` / `macd.NewDefault`                            | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push.            |
+| Volume-weighted OHLCV price direction and rolling MFI         | `mfi.ComputeDefault` / `mfi.NewDefault`                              | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots.                           |
+| Cumulative volume signed by close direction                   | `obv.ComputeCandles` / `obv.New`                                     | Valid-first-bar zero, Neumaier state, unbounded finite balance and externally protected snapshots.            |
+| Cumulative volume weighted by close position                  | `ad.ComputeCandles` / `ad.New`                                       | Valid first-bar contribution, bounded multiplier, Neumaier and external replay trust.                         |
+| Reproducible stochastic simulation paths                      | `rng.NewFactory().Stream` / `rng.NewStream`                          | Pinned PCG-DXSM, logical path IDs, one goroutine owner per stream.                                            |
+| Independent Monte Carlo paths and exact outcome quantiles     | `montecarlo.Run` / `RunWithQuantiles`                                | Path-indexed RNG streams, ordered vector sample moments, bounded worker window and explicit memory admission. |
+| Exact-in-distribution GBM on a chosen time grid               | `gbm.Simulate` / `gbm.SimulateSeeded`                                | Detached strictly positive prices, explicit years/days/seconds and complete/prefix status.                    |
+| Causal asymmetric return variance and bounded forecast        | `gjrgarch.FilterStationary` / `Step` / `ForecastVariance`            | One-shock next variance, then stationary expected-variance curve; no price path or VaR guarantee.             |
+| Fixed-order nonseasonal conditional mean and level forecast   | `arima.Fit` / `Model.Forecast`                                       | Schur-stable ARMA, anchored d=1/2 levels, marginal innovation-only variance.                                  |
+| Frozen neural recurrent features with unequal session lengths | `lstm.Import` / `Model.InferSequence` / `Model.InferChunk`           | Immutable IFGO model, exact-zero padding and detached ModelID-tagged Hidden/Cell state.                       |
+| Deterministic constrained Gaussian volatility QMLE            | `gjrgarch.Fit` / `EvaluateGaussianQMLE`                              | Explicit Initial, hard variance floor, analytic score and nonconvergence candidate policy.                    |
+| Compensated Poisson-jump price paths over GBM                 | `jumpdiffusion.Simulate` / `SimulateSeeded`                          | Exact-in-distribution grid endpoints; bounded Poisson and complete-prefix policy.                             |
+| Complete fixed index windows                                  | `series.WindowRanges`                                                | ordered half-open sample-index intervals.                                                                     |
+| Hidden-state streaming causal filtering                       | `hmm.FilterStep` / `FilterDefault`                                   | P(z_t given observations through t), no future-sample leakage.                                                |
+| Retrospective hidden-state attribution                        | `hmm.Smooth` / `hmm.Decode`                                          | Full-sequence state marginals vs one optimal joint path; different contracts.                                 |
+| Independent categorical/Gaussian sequence training            | `hmm.FitCategorical` / `hmm.FitGaussian`                             | MAP Baum-Welch with no cross-sequence transitions and explicit convergence diagnostics.                       |
+| Scalar sequence alignment                                     | `dtw.Align`                                                          | DTW `Result` with distance/reachability.                                                                      |
+| Inclusive-limit scalar alignment                              | `dtw.AlignBounded`                                                   | Exact/above-limit/unreachable status.                                                                         |
+| Globally exact window top-K                                   | `dtw.Search`                                                         | Sorted fixed-length squared-DTW matches.                                                                      |
+| Precomputed local-cost alignment                              | `dtw.AlignCostMatrix`                                                | DTW over caller-owned finite cost surface.                                                                    |
+| Multivariate time-series alignment                            | `dtw.AlignMatrix`                                                    | squared-L2 row-cost alignment result.                                                                         |
+| Complete route matrix optimization                            | `tsp.SolveMatrix`                                                    | tour, cost, exactness/timeout/ratio metadata.                                                                 |
 
 ### If the goal is documentation or testing
 
@@ -6737,6 +6871,7 @@ max feasible throughput                   -> flow
 all-pairs distances                       -> matrix metric closure
 previous-bar high/low range               -> donchian.ComputeExcludeCurrent (not an inclusive overlay)
 current-inclusive dispersion and position -> bbands.Compute / ComputePopulation / ComputeSample / ComputeClassic
+composed EMA and Wilder ATR volatility    -> keltner.Compute / ComputeSMA / ComputeFirst / ComputeClassic
 explicit-origin price-volume mean         -> vwap.ComputeDefault / Stream.Push (not a rolling estimator)
 previous completed session H/L/close      -> sessionlevels.ComputeDefault / ComputeDaily / ComputeWeekly
 sampled NAV risk and recovery             -> drawdown.Compute (not raw cashflow balance or OHLC)
@@ -6940,6 +7075,10 @@ from rounded bands or substitute a rounded zero for missing data. Recompute
 admitted windows after source corrections. Keep prior-only reference rules and
 model-release evidence outside the kernel.
 
+For Keltner, keep the single joint mask, P/Q/k/seed, original origin and
+revision. Use prior ready bands for earlier thresholds. Never interpret
+unknown containment as a release, and replay recursive features after correction.
+
 ## 14. Where To Go Next
 
 Use this tutorial as the entry point, then move into package-specific material:
@@ -6971,6 +7110,10 @@ Use this tutorial as the entry point, then move into package-specific material:
 > For exact rolling dispersion and independent relative features:
 >
 >   [`BBANDS.md`](BBANDS.md) -> [`bbands/example_test.go`](../bbands/example_test.go) -> [BBands FAQ](FAQ_%26_TIPS.md#13ae-bbands-faq-exact-dispersion-and-independent-masks)
+
+> For EMA/Wilder ATR bands, joint readiness and caller containment:
+>
+>   [`KELTNER.md`](KELTNER.md) -> [`keltner/example_test.go`](../keltner/example_test.go) -> [Keltner FAQ](FAQ_%26_TIPS.md#13af-keltner-faq-joint-readiness-rounding-and-causality)
 
 > For observed ranges and previous-bar comparisons:
 >
