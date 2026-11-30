@@ -3,7 +3,7 @@
 
 // Package main documents lvlath, a deterministic, contract-driven Go toolkit for
 // graph topology, routing, optimization, dense algebra, time-series analysis,
-// statistical inference, stochastic simulation, econometrics, causal indicators, sampled equity risk, excess-return performance, target-relative downside risk and exact realized trade performance.
+// statistical inference, stochastic simulation, econometrics, causal indicators including exact Bollinger Bands, sampled equity risk, excess-return performance, target-relative downside risk and exact realized trade performance.
 // This is a repository overview, not a re-exporting algorithm facade. Import the
 // owning subpackage (for example github.com/lvlath/go/dtw).
 //
@@ -98,12 +98,14 @@
 //   - arima: Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal
 //     innovation variance.
 //
-// E. Indicators and risk metrics: readiness, arithmetic and recovery (13 packages)
+// E. Indicators and risk metrics: readiness, arithmetic and recovery (14 packages)
 //
 //   - ema: Exact affine exponential levels with explicit SMA or First seed and recoverable streams.
 //   - atr: Exact signed-candle True Range and Wilder ATR with independent readiness and replay.
 //   - donchian: Observed rolling high/low channels with explicit current-bar policy and exact
 //     midpoint.
+//   - bbands: Current-inclusive arithmetic mean and standard-deviation bands, independently
+//     rounded PercentB and Bandwidth with three readiness masks.
 //   - vwap: Exact anchored price-volume means with positive-weight readiness and transactional
 //     reset.
 //   - sessionlevels: Previous completed session high, low and final close over explicit
@@ -202,6 +204,8 @@
 //     unsigned seed continuation.
 //   - donchian: O(n) total, O(n) outputs and O(min(P,n)) rings; masked-only history allocates no
 //     rings, single insert may pop O(P).
+//   - bbands: O(n+max(0,n-P+1)*P) bounded-width operations, O(n) detached output,
+//     O(1) bounded numeric scratch; exact interval/rational rounding allocates temporaries.
 //   - vwap: Two linear batch scans, O(n) output, fixed 67-limb Push with no internal heap
 //     allocation; bounded decimal continuation.
 //   - sessionlevels: O(n+s) batch including validation, O(n) owning output, O(1) scalar
@@ -329,6 +333,11 @@
 //   - donchian: Include [i-P+1,i] ready P-1; exclude [i-P,i-1] ready P. Preserve latest equal
 //     extrema bits, one nearest-even midpoint, validate even masked/excluded rows. No default,
 //     Stream or Snapshot; MaxInt period legal. All failures nil; width arithmetic external.
+//   - bbands: Finite signed inputs; P>=1, DDOF 0/1, P>DDOF, finite k>0; Options{} invalid.
+//     ComputePopulation/ComputeSample choose DDOF; ComputeClassic explicitly chooses 20/2/0
+//     (P/k/DDOF). Nil/empty yields non-nil empty slices; P>n is all warmup but validates input.
+//     Independent exact dispersion and mean-sign masks; no clamp or displayed-band subtraction.
+//     Strict defined output range, nearest-even channels, all errors nil; no Stream/Snapshot.
 //   - vwap: All finite signed prices, nonnegative finite weights, explicit first anchor. Reset
 //     before row; zero-weight prefix +0/false; later zero weight retains value/count. Exact weights
 //     2^-1074 and products 2^-2148, one nearest-even ratio. No implicit HLC3, period or calendar.
@@ -391,6 +400,12 @@
 // Snapshot serialization, JSON, custom context and I/O costs are distinct from
 // internal allocation claims. No allocation arithmetic check guarantees physical
 // memory availability or hard real-time latency.
+//
+// BBands is batch-only. Completed-window rows are prefix invariant on successful
+// inputs; whole-history validation can reject a later invalid observation. Keep
+// current-inclusive position separate from prior-only thresholds, and retain
+// three masks, P/DDOF/k, units and source revision. No source-time or future-price
+// inference follows from a valid band. Recompute affected windows after correction.
 //
 // Sharpe also has no stream/snapshot. Its full-window ratio is retrospective.
 // Prepare matched simple return/funding fractions externally, retain DDOF/K

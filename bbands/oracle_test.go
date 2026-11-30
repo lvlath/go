@@ -215,3 +215,24 @@ func TestBBands_PercentMidpointWideGrid(t *testing.T) {
 		assertBits(t, r.PercentB[1], want, "adjacent PercentB beyond midpoint")
 	}
 }
+
+// TestBBands_CompactResidualSigns verifies exact unsigned squaring through the public API.
+// Reversible dyadic grids admit positive, negative and zero residuals within one window.
+func TestBBands_CompactResidualSigns(t *testing.T) {
+	// All magnitudes scale exactly on the first sample's grid; the final value is
+	// the exact center in the first two cases and an extreme in the remaining cases.
+	cases := [][]float64{
+		{2.5, 3.5, 3},
+		{-2.5, -3.5, -3},
+		{3, 3, 2.5, 3.5},
+		{-3, -3, -2.5, -3.5},
+		{math.Nextafter(2, 0), -math.Nextafter(2, 0), 0},
+		{-math.Nextafter(2, 0), 0, math.Nextafter(2, 0)},
+	}
+	for _, x := range cases {
+		// Both estimators must preserve the exact squared residuals, regardless of sign.
+		for _, ddof := range []int{0, 1} {
+			assertOracle(t, x, bbands.Options{Period: len(x), DDOF: ddof, Multiplier: 0.5})
+		}
+	}
+}

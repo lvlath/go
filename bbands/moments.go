@@ -174,25 +174,47 @@ func (m *moments) compactReduce(x []float64) bool {
 	return true
 }
 
-// magnitude extracts the unsigned magnitude of a bounded signed residual.
-// Its caller guarantees -MaxInt64<=v<=MaxInt64, excluding MinInt64.
+// magnitude returns the exact unsigned absolute value of a signed residual.
+// Compact reduction proves |v|<2^63, but the conversion is also safe for MinInt64.
 //
 // Implementation:
-//   - Stage 1: Select the nonnegative magnitude before converting to uint64.
+//   - Stage 1: Handle MinInt64 without negating it in the signed domain.
+//   - Stage 2: Normalize other negative residuals to their positive magnitude.
+//   - Stage 3: Convert only a strictly positive signed value; return zero directly.
+//
+// Behavior highlights:
+//   - No bit masking, floating-point conversion or signed overflow is required.
+//
+// Inputs:
+//   - v: signed centered residual numerator on the compact dyadic grid.
 //
 // Returns:
-//   - |v| exactly, with no float64 conversion.
+//   - |v| as uint64, including 2^63 for MinInt64.
 //
 // Determinism:
-//   - depends only on the residual sign; Time O(1), Space O(1).
+//   - Exact integer operations; only the value and sign determine the result.
+//
+// Complexity:
+//   - Time O(1), Space O(1); no heap allocation or arbitrary-width arithmetic.
+//
+// Notes:
+//   - MinInt64 cannot occur under the compact reduction bounds; the explicit case
+//     keeps the conversion correct over its entire input type.
 //
 // AI-Hints:
-//   - the sign-bit mask is valid only under the proven compact bound, not for arbitrary int64.
+//   - Preserve the explicit sign check on the converted operand. A sign-bit mask
+//     would silently map the magnitude of MinInt64 to zero.
 func magnitude(v int64) uint64 {
-	if v < 0 {
-		return uint64((-v) & math.MaxInt64) // Negate the bounded negative value before conversion.
+	if v == math.MinInt64 {
+		return uint64(1) << signBit // The magnitude fits uint64, but not int64.
 	}
-	return uint64(v & math.MaxInt64) // Nonnegative residual; explicit sign-bit bound.
+	if v < 0 {
+		v = -v // MinInt64 was excluded, so this negation cannot overflow.
+	}
+	if v > 0 {
+		return uint64(v) // The same operand is explicitly within [1, MaxInt64].
+	}
+	return 0 // A zero residual contributes an exact zero square.
 }
 
 // lattice sets z to the exact integer x / 2^-1074, including subnormals.

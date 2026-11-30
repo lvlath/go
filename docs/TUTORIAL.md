@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -25,7 +25,7 @@
 
 > **hard math on an easy level**
 
-Welcome to **lvlath**, a deterministic Go library for graph algorithms, dense graph algebra, flows, routing, tours, fixtures, exact time grids, causal series primitives, fractional PAA, symbolic SAX encoding, stable statistical reductions, fitted feature scaling, covariance PCA, exact affine EMA, causal Donchian ranges, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe, target-relative Sortino, causal Wilder RSI, SMA-seeded MACD, rolling Money Flow Index, compensated On-Balance Volume, Chaikin A/D, reproducible parallel Monte Carlo, exact-lognormal GBM paths, stationary asymmetric GJR-GARCH conditional variance, fixed-order conditional Gaussian ARIMA, frozen LSTM forward inference, time-series alignment, and research-only DTW-versus-SAX retrieval audits.
+Welcome to **lvlath**, a deterministic Go library for graph algorithms, dense graph algebra, flows, routing, tours, fixtures, exact time grids, causal series primitives, fractional PAA, symbolic SAX encoding, stable statistical reductions, fitted feature scaling, covariance PCA, exact affine EMA, causal Donchian ranges, exact Bollinger Bands, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe, target-relative Sortino, causal Wilder RSI, SMA-seeded MACD, rolling Money Flow Index, compensated On-Balance Volume, Chaikin A/D, reproducible parallel Monte Carlo, exact-lognormal GBM paths, stationary asymmetric GJR-GARCH conditional variance, fixed-order conditional Gaussian ARIMA, frozen LSTM forward inference, time-series alignment, and research-only DTW-versus-SAX retrieval audits.
 
 This tutorial is the beginning of the learning path. It introduces the objects and ideas that most packages share: graphs, matrices, options, result artifacts, error contracts, and deterministic algorithm execution.
 
@@ -76,6 +76,7 @@ This tutorial is the beginning of the learning path. It introduces the objects a
     11ac. [Sharpe Foundations: Excess Returns and Annualization](#11ac-sharpe-foundations-excess-returns-and-annualization)
     11ad. [Sortino Foundations: Target-Relative Downside Risk](#11ad-sortino-foundations-target-relative-downside-risk)
     11ae. [Profit Factor Foundations: Exact Realized Trade Performance](#11ae-profit-factor-foundations-exact-realized-trade-performance)
+    11af. [BBands Foundations: Exact Dispersion and Independent Masks](#11af-bbands-foundations-exact-dispersion-and-independent-masks)
 12. [Algorithm Selection Guide](#12-algorithm-selection-guide)
 13. [Professional Best Practices](#13-professional-best-practices)
 14. [Where To Go Next](#14-where-to-go-next)
@@ -113,6 +114,7 @@ The library covers:
 * `ema` exact-binary-input exponential levels with SMA/First seeding, aligned readiness, error-atomic streaming and bounded seed checkpoints;
 * `atr` exact True Range and Wilder range smoothing, finite signed candle geometry, ATR-only readiness and exact source-bound continuation;
 * `donchian` observed high/low ranges, explicit current-bar inclusion, correctly rounded midpoint and one aligned readiness mask;
+* `bbands` exact current-inclusive arithmetic-mean/std bands, independently rounded PercentB and Bandwidth with separate masks;
 * `vwap` exact represented-input price-volume means with explicit anchors, positive-weight readiness, transactional streams and bounded exact-sum continuation;
 * `sessionlevels` exact previous completed session high, low and final close over explicit partitions, with one aligned readiness mask and no calendar inference;
 * `drawdown` nearest-even sampled equity depth with an exact maximum witness and first full recovery; no cashflow or intrabar inference;
@@ -168,6 +170,7 @@ sample partial ACF         *pacf.Result                lag reflection coefficien
 exact affine level         *ema.Result                 original-index Values / Valid; exact seed and rounded recurrence
 exact candle range         *atr.Result                 always-present TR / independently ready ATR / Valid
 observed rolling range     *donchian.Result            Upper / Middle / Lower / shared Valid; explicit current-bar policy
+rolling dispersion         *bbands.Result              Middle / Upper / Lower / PercentB / Bandwidth / three masks
 exact anchored price mean  *vwap.Result                Values / Valid; explicit resets and positive-weight readiness
 prior completed session    *sessionlevels.Result       PreviousHigh / PreviousLow / PreviousClose / shared Valid
 sampled equity risk        *drawdown.Result            Depth / Maximum / exact peak, trough and first recovery
@@ -217,6 +220,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 * Were independent HMM training sequences illegally concatenated into fabricated transitions?
 * Did an EMA pipeline treat an invalid warmup zero as a measured level, or discard exact unfinished seed state during failover?
 * Did a previous-range comparison accidentally include the current high, or normalize by a scale that already includes the same shock?
+* Did a BBands consumer subtract rounded bands, clamp PercentB, or infer width readiness from a rounded mean?
 * Did a VWAP consumer assume a first anchor, lose a small product through cancellation, reset on a rejected row, or mistake Count for the persisted source cursor?
 * Did a prior-session feature use a developing current-session extreme, mark an incomplete predecessor complete, or confuse a trading session with a UTC day?
 * Did a risk report feed raw balances containing cashflows, pick a rounded argmax instead of the exact drawdown witness, or use final recovery at an earlier decision time?
@@ -304,6 +308,7 @@ Read these files as a learning path. `doc.go` files define implemented package c
 | 8ac  | [`SHARPE.md`](SHARPE.md)                   | Exact excess-return moments, independent nearest-even roots, explicit DDOF/K and reporting boundaries.                         |
 | 8ad  | [`SORTINO.md`](SORTINO.md)                 | Full-count lower partial moment, exact roots, explicit target, undefined states and reporting boundaries.                      |
 | 8ae  | [`PROFITFACTOR.md`](PROFITFACTOR.md)       | Exact closed-cycle net PnL, integer/rational arithmetic, undefined statuses and reconciliation.                                |
+| 8af  | [`BBANDS.md`](BBANDS.md)                   | Exact centered dispersion, certified channels, independent masks and current-inclusive feature admission.                      |
 | 9    | [`DTW.md`](DTW.md)                         | `Align`, `AlignCostMatrix`, `AlignMatrix`, `AlignBounded`, exact `Search`, numeric and path artifacts.                         |
 | 9a   | [`DTW_SEARCH.md`](DTW_SEARCH.md)           | Fixed-length exact top-K, certified LB_Keogh, workers, budgets, and partial-result law.                                        |
 | 10   | [`TSP.md`](TSP.md)                         | Matrix-backed tours, exact regimes, Christofides, Blossom matching, local search, timeouts.                                    |
@@ -337,6 +342,7 @@ Working on numeric/time-series workflows:
   source admission -> EMA.NewSMA / NewFirst -> Push -> snapshot + source cursor
   source admission -> ATR.NewPeriod -> Push -> range/readiness -> snapshot + source cursor
   ordered H/L -> DONCHIAN.ComputeIncludeCurrent / ComputeExcludeCurrent -> owning ranges + shared mask
+  admitted scalar levels -> BBANDS.Compute / ComputeClassic -> five channels + three masks -> caller feature join
   prior DONCHIAN[t] + separately ready ATR[t-1] -> caller-owned normalized feature (check units and arithmetic)
   admitted price/quantity/reset -> VWAP.ComputeDefault -> owning weighted levels + mask
   admitted H/L/C + day/week partitions -> SESSIONLEVELS.ComputeDaily / ComputeWeekly -> prior triples + shared masks
@@ -6487,6 +6493,139 @@ and [Profit Factor FAQ](FAQ_%26_TIPS.md#13ad-profit-factor-faq-exact-money-and-u
 Use chronological admitted NAV for drawdown and matched period returns for Sharpe/Sortino.
 
 ---
+## 11af. BBands Foundations: Exact Dispersion and Independent Masks
+
+Bollinger Bands describe the dispersion of an already admitted scalar history
+around its current-inclusive arithmetic mean. They are not an EMA, a Wilder
+range, a prior-only extrema channel or a forecast. `bbands` accepts all finite
+signed binary64 observations, including zero and subnormals. Period P counts
+observations, not elapsed time. Choose the estimator and positive multiplier
+explicitly; `ComputeClassic` selects P=20, k=2 and DDOF=0.
+
+For each complete window `[i-P+1,i]`, let mu be its arithmetic mean, sigma the
+square root of the centered squared sum divided by P-DDOF, and h=k*sigma.
+The level channels are mu, mu+h and mu-h. PercentB is `0.5+(x[i]-mu)/(2*h)`
+when exact sigma>0; Bandwidth is `2*h/mu` when exact mu>0. The ratios are
+unitless fractions, calculated before publication of the levels. A published
+PercentB of 1 is a rounded comparison, not a proof of exact boundary equality.
+
+| Consumer needs                                   | Required mask                                     |
+|--------------------------------------------------|---------------------------------------------------|
+| Three level channels                             | `Valid`                                           |
+| Relative position, including below 0 and above 1 | `PercentBValid`                                   |
+| Relative width, including a defined zero         | `BandwidthValid`                                  |
+| All five features in one model row               | All three, intersected at the same original index |
+
+### A complete signed-feature example
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "log"
+
+    "github.com/lvlath/go/bbands"
+)
+
+func main() {
+    // Signed, already aligned observations in one unit; a controlled replay.
+    x := []float64{-1, 0, 1, 2, 2, 2}
+    r, err := bbands.ComputePopulation(context.Background(), x, 3, 2)
+    if err != nil {
+        log.Fatal(err)
+    }
+    for i := range x {
+        if !r.Valid[i] {
+            continue // The three level channels are still warming up.
+        }
+        fmt.Printf("i=%d center=%.1f", i, r.Middle[i])
+        if r.PercentBValid[i] {
+            fmt.Printf(" position=%.3f", r.PercentB[i])
+        } else {
+            fmt.Print(" position=NA")
+        }
+        if r.BandwidthValid[i] {
+            fmt.Printf(" width=%.3f\n", r.Bandwidth[i])
+        } else {
+            fmt.Println(" width=NA")
+        }
+    }
+}
+```
+
+```text
+i=2 center=0.0 position=0.806 width=NA
+i=3 center=1.0 position=0.806 width=3.266
+i=4 center=1.7 position=0.677 width=1.131
+i=5 center=2.0 position=NA width=0.000
+```
+
+At index 2 the exact mean is zero, not a missing center. Position remains
+available, but the width ratio does not. At index 5 the window is constant:
+all bands are ready and the positive mean admits a valid zero width, while
+PercentB is undefined. This is why neither an all-purpose mask nor a zero-value
+check is correct. `IsNil` checks pointer presence, not readiness.
+
+### Causal composition and source admission
+
+```text
+admitted ordered source (units, revisions, available timestamps, gap policy)
+   |-- BBANDS[t]: current-inclusive level / position / width + three masks
+   |-- DONCHIAN[t]: prior-only range when explicitly selected
+   `-- ATR: gap-aware range, independent readiness
+                      |
+                      v
+       caller joins by original index and required masks
+                      |
+                      v
+       frozen train-only transform / research review / external decision
+```
+
+Arrows are caller-side data composition, not Go imports. Do not compare a
+current close against a current-inclusive band and call it a threshold fixed
+before that close. To detect compression, compare a ready width to an external
+reference made from strictly preceding ready observations. A later expansion
+may be recorded only after its own observation becomes available. A missing
+width must not be filled with zero or removed from time without an explicit
+admission policy. To feed downstream matrix models, preserve the original row
+indices when intersecting masks, and fit scaling only on the training split.
+
+Each successful row depends only on its own full window. Whole-batch validation
+still rejects NaN/Inf anywhere, even after an otherwise valid prefix. A revised
+observation affects windows that include it; recompute those windows using the
+same explicit P/DDOF/k and admitted history. No Stream or Snapshot is exposed.
+
+### Numerical policy and resource envelope
+
+Exact centered dyadic moments preserve the sign of the true mean and detect
+zero dispersion without rounded variance or displayed width. For example,
+`[1e16,1e16,1e16+2]` with P=3, k=0.1 and DDOF=0 has three coinciding displayed
+bands but PercentB=7.571068 (rounded here for illustration). Compact reversible
+integer grids and the universal 2^-1074 lattice use the same formula. Each
+output is independently rounded nearest-even; a defined exact value outside
+finite binary64 range fails the entire batch. No clamp, epsilon or raw-moment
+subtraction is permitted. False payloads are +0; a defined rounded zero is
+still valid. Nil/empty input is a successful empty result after validation.
+Oversized P returns all warmup, without allocating P-sized storage.
+
+The direct window kernel costs O(n+W*P) bounded-width operations,
+W=max(0,n-P+1), with O(n) detached output and bounded numeric scratch. The
+Classic preset is linear in n because P is fixed; there is no incremental
+rolling recurrence or allocation-free guarantee. Check errors before masks,
+use `errors.Is` for sentinels, and do not mutate shared input during a call.
+
+The [five executable examples](../bbands/example_test.go) cover synthetic
+compression, two-sided excursion review, a fixed historical EIA WTI/Brent
+basis with separate flat controls, high-offset counter precision and a
+synthetic p99 latency report comparing DDOF policies. None proves a trading
+edge, future coverage or service reliability. See [BBANDS.md](BBANDS.md) and
+[BBands FAQ](FAQ_%26_TIPS.md#13ae-bbands-faq-exact-dispersion-and-independent-masks).
+Run `go test ./bbands -run '^Example' -count=1 -v` for the checked outputs.
+
+---
+
 ## 12. Algorithm Selection Guide
 
 ### If the input is a graph
@@ -6539,6 +6678,7 @@ Use chronological admitted NAV for drawdown and matched period returns for Sharp
 | Partial autocorrelation and AR-order screening                | `pacf.ComputeCentered` / `pacf.ComputeAtLag`                      | Common-n Durbin-Levinson and in-window prediction variances; no automatic model selection.                    |
 | Smooth a finite signed level with explicit seed/readiness     | `ema.ComputeSMA` / `ComputeFirst`                                 | Owning aligned Values/Valid; stream continuation through NewSMA/NewFirst.                                     |
 | Observed range including or excluding the current bar         | `donchian.ComputeIncludeCurrent` / `ComputeExcludeCurrent`        | Exact selected extrema, nearest-even midpoint, shared readiness; no default period or Stream.                 |
+| Arithmetic rolling mean/std and two independent ratios        | `bbands.Compute` / `ComputeClassic`                               | Current-inclusive levels, unclamped position and positive-center relative width; three masks.                 |
 | Exact price-volume mean within explicit segments              | `vwap.ComputeDefault` / `NewDefault` / `Stream.Push`              | Owning Values/Valid, positive-weight readiness, exact products and recoverable state; no rolling period.      |
 | Fixed previous completed trading day/week H/L/close           | `sessionlevels.ComputeDaily` / `ComputeWeekly`                    | Explicit partitions, one mask, exact selected extrema and final close; no calendar or stream.                 |
 | Observed equity/NAV loss from running peak                    | `drawdown.Compute` / `ComputeMaximum` / `ComputeCurrentDepth`     | Owning exact-rounded Depth and maximum witness; no warmup, no intrabar model.                                 |
@@ -6587,36 +6727,37 @@ Use chronological admitted NAV for drawdown and matched period returns for Sharp
 ### 13.1. Start from the objective, not the function name
 
 ```text
-min hops                               -> bfs
-post-order / cycle / DAG order         -> dfs
-min non-negative route cost            -> dijkstra
-min acyclic full backbone cost         -> mst.Kruskal / mst.Prim
-approx terminal-only backbone          -> mst.SteinerTree
-cover all edges of a given tree        -> mst.SteinerWalk
-max feasible throughput                -> flow
-all-pairs distances                    -> matrix metric closure
-previous-bar high/low range            -> donchian.ComputeExcludeCurrent (not an inclusive overlay)
-explicit-origin price-volume mean      -> vwap.ComputeDefault / Stream.Push (not a rolling estimator)
-previous completed session H/L/close   -> sessionlevels.ComputeDefault / ComputeDaily / ComputeWeekly
-sampled NAV risk and recovery          -> drawdown.Compute (not raw cashflow balance or OHLC)
-risk-adjusted excess-return evaluation -> sharpe.ComputeSample (explicit K; no inferred calendar)
-target-relative downside evaluation    -> sortino.ComputeDefault / ComputeWithAnnualization (explicit MAR and K)
-closed-cycle monetary performance      -> profitfactor.Compute (not prices, returns or open marks)
-dense topology/covariance              -> matrix
-streaming mean/variance                -> stats.Moments / stats.Summarize
-train-only standardization             -> stats.FitStandardizer
-frozen orthogonal compression          -> pca.FitWithComponents
-exact timestamp grid / causal arrays   -> series
-symbolic Euclidean screening           -> sax
-fixed-window sample autocorrelation    -> acf.ComputeDefault / acf.Compute
-causal volume-weighted OHLCV flow      -> mfi.ComputeDefault / mfi.NewDefault
-cumulative signed close-to-close flow  -> obv.ComputeCandles / obv.New
-cumulative candle close-location flow  -> ad.ComputeCandles / ad.New
-time-warped sequence similarity        -> dtw
-causal asymmetric volatility           -> gjrgarch.Filter / Step / ForecastVariance
-frozen IFGO recurrent features         -> lstm.Import / Model.InferSequence / InferChunk
-constrained Gaussian QMLE              -> gjrgarch.Fit (explicit Initial, release gate)
-closed tour cost                       -> tsp
+min hops                                  -> bfs
+post-order / cycle / DAG order            -> dfs
+min non-negative route cost               -> dijkstra
+min acyclic full backbone cost            -> mst.Kruskal / mst.Prim
+approx terminal-only backbone             -> mst.SteinerTree
+cover all edges of a given tree           -> mst.SteinerWalk
+max feasible throughput                   -> flow
+all-pairs distances                       -> matrix metric closure
+previous-bar high/low range               -> donchian.ComputeExcludeCurrent (not an inclusive overlay)
+current-inclusive dispersion and position -> bbands.Compute / ComputePopulation / ComputeSample / ComputeClassic
+explicit-origin price-volume mean         -> vwap.ComputeDefault / Stream.Push (not a rolling estimator)
+previous completed session H/L/close      -> sessionlevels.ComputeDefault / ComputeDaily / ComputeWeekly
+sampled NAV risk and recovery             -> drawdown.Compute (not raw cashflow balance or OHLC)
+risk-adjusted excess-return evaluation    -> sharpe.ComputeSample (explicit K; no inferred calendar)
+target-relative downside evaluation       -> sortino.ComputeDefault / ComputeWithAnnualization (explicit MAR and K)
+closed-cycle monetary performance         -> profitfactor.Compute (not prices, returns or open marks)
+dense topology/covariance                 -> matrix
+streaming mean/variance                   -> stats.Moments / stats.Summarize
+train-only standardization                -> stats.FitStandardizer
+frozen orthogonal compression             -> pca.FitWithComponents
+exact timestamp grid / causal arrays      -> series
+symbolic Euclidean screening              -> sax
+fixed-window sample autocorrelation       -> acf.ComputeDefault / acf.Compute
+causal volume-weighted OHLCV flow         -> mfi.ComputeDefault / mfi.NewDefault
+cumulative signed close-to-close flow     -> obv.ComputeCandles / obv.New
+cumulative candle close-location flow     -> ad.ComputeCandles / ad.New
+time-warped sequence similarity           -> dtw
+causal asymmetric volatility              -> gjrgarch.Filter / Step / ForecastVariance
+frozen IFGO recurrent features            -> lstm.Import / Model.InferSequence / InferChunk
+constrained Gaussian QMLE                 -> gjrgarch.Fit (explicit Initial, release gate)
+closed tour cost                          -> tsp
 ```
 
 ### 13.2. Model graph capabilities honestly
@@ -6791,6 +6932,14 @@ scaling convention, record DDOF/K, and review serial dependence and drawdown
 separately. A complete result cannot prove that its observations were available
 at an earlier decision time. Recompute the admitted window after a correction.
 
+### Preserve volatility-feature availability and revisions
+
+For BBands, retain independent band, PercentB and Bandwidth masks, the original
+observation indices, units and explicit estimator. Never reconstruct width
+from rounded bands or substitute a rounded zero for missing data. Recompute
+admitted windows after source corrections. Keep prior-only reference rules and
+model-release evidence outside the kernel.
+
 ## 14. Where To Go Next
 
 Use this tutorial as the entry point, then move into package-specific material:
@@ -6818,6 +6967,10 @@ Use this tutorial as the entry point, then move into package-specific material:
 > For exact weighted-price benchmarks and recoverable source-bound streams:
 >
 >   [`VWAP.md`](VWAP.md) -> [`vwap/example_test.go`](../vwap/example_test.go) -> [VWAP FAQ](FAQ_%26_TIPS.md#13y-vwap-faq-anchors-exact-means-and-continuation)
+
+> For exact rolling dispersion and independent relative features:
+>
+>   [`BBANDS.md`](BBANDS.md) -> [`bbands/example_test.go`](../bbands/example_test.go) -> [BBands FAQ](FAQ_%26_TIPS.md#13ae-bbands-faq-exact-dispersion-and-independent-masks)
 
 > For observed ranges and previous-bar comparisons:
 >

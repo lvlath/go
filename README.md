@@ -7,7 +7,7 @@
   Purpose:
     This README is the public face of lvlath. It presents the library as a
     deterministic, contract-driven Go toolkit for graph algorithms, flow networks,
-    dense graph algebra, routing, exact timestamp grids, causal time-series primitives, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
+    dense graph algebra, routing, exact timestamp grids, causal time-series primitives, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact Bollinger Bands, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
     symbolic SAX encoding, research-only TFSAX exact-DTW/SAX retrieval audits, dependent-data block-index resampling, path-indexed parallel Monte Carlo simulation, exact-in-distribution GBM and Merton jump-diffusion paths, causal GJR-GARCH volatility, fixed-order conditional Gaussian ARIMA with anchored forecasts, frozen IFGO LSTM recurrent inference, alignment, and reproducible algorithm engineering. It should give a new reader immediate confidence in
     what lvlath can solve, how packages compose, where the formal contracts live,
     and why this repository is engineered beyond ad-hoc algorithm snippets.
@@ -48,11 +48,13 @@
 
 # lvlath
 
-**lvlath** is a pure-Go algorithm engineering library for graphs, flows, dense graph algebra, routing, exact timestamp grids, causal series transforms, fractional PAA, symbolic SAX time-series signatures, TFSAX research-only retrieval comparisons, stable statistical moments, fitted feature scaling, sample autocorrelation and partial autocorrelation, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, Wilder RSI, SMA-seeded MACD, compensated OHLCV Money Flow Index, cumulative On-Balance Volume, Chaikin Accumulation/Distribution, covariance PCA, causal Hidden Markov Models, version-pinned PCG-DXSM stochastic streams, time-series alignment, reproducible parallel Monte Carlo drivers, exact-in-distribution geometric Brownian motion and Merton jump-diffusion paths, asymmetric stationary GJR-GARCH conditional volatility, fixed-order conditional Gaussian ARIMA level forecasts, deterministic single-layer IFGO LSTM inference, and reproducible test fixtures.
+**lvlath** is a pure-Go algorithm engineering library for graphs, flows, dense graph algebra, routing, exact timestamp grids, causal series transforms, fractional PAA, symbolic SAX time-series signatures, TFSAX research-only retrieval comparisons, stable statistical moments, fitted feature scaling, sample autocorrelation and partial autocorrelation, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact Bollinger Bands, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, Wilder RSI, SMA-seeded MACD, compensated OHLCV Money Flow Index, cumulative On-Balance Volume, Chaikin Accumulation/Distribution, covariance PCA, causal Hidden Markov Models, version-pinned PCG-DXSM stochastic streams, time-series alignment, reproducible parallel Monte Carlo drivers, exact-in-distribution geometric Brownian motion and Merton jump-diffusion paths, asymmetric stationary GJR-GARCH conditional volatility, fixed-order conditional Gaussian ARIMA level forecasts, deterministic single-layer IFGO LSTM inference, and reproducible test fixtures.
 
 It is built for people who need algorithmic tools they can explain in a code review, trust in CI, compose across packages, and debug from deterministic artifacts instead of guessing why an answer changed.
 
 For observed rolling ranges and previous-bar comparison thresholds, see the [Donchian guide](docs/DONCHIAN.md) and [five executable scenarios](donchian/example_test.go).
+
+For arithmetic rolling dispersion and independently masked position/width features, see the [BBands guide](docs/BBANDS.md), [five executable scenarios](bbands/example_test.go) and [standalone audit](examples/bbands/main.go).
 
 For exact volume-weighted price benchmarks with explicit reset origins, see the [VWAP guide](docs/VWAP.md) and [five offline executable scenarios](vwap/example_test.go).
 
@@ -79,6 +81,7 @@ For realized closed-cycle monetary audits, see [Profit Factor](docs/PROFITFACTOR
 * `ema` computes exact-binary-input SMA seeds and correctly rounded affine level updates, with explicit seed modes, aligned readiness masks and bounded replayable state;
 * `atr` measures exact True Range and Wilder-smoothed ranges over signed finite candles, with separate ATR readiness, atomic zero-allocation Push and lossless seed continuation; it does not size positions or place stops.
 * `donchian` selects observed rolling extrema with explicit include/exclude-current windows, an exact-mean midpoint, bounded deques, and a shared readiness mask;
+* `bbands` computes current-inclusive exact-input SMA/std bands and independently rounded, unclamped PercentB and positive-center Bandwidth with three masks;
 * `vwap` computes exact represented-input price-volume means across explicit reset segments, preserving positive-weight readiness and atomic exact-sum continuation without a floating price-volume product;
 * `sessionlevels` selects the previous completed session's high, low and exact last close over caller-supplied intervals, with one aligned readiness mask and no calendar inference;
 * `drawdown` measures each observed equity loss from its running peak, rounds depth once, selects the exact maximum witness and finds its first recovery;
@@ -139,6 +142,7 @@ The common failures are familiar:
 * EMA uses a rounded alpha or an overflowing price difference, loses small seed contributions, or restores a rounded mean instead of the exact unfinished seed;
 * ATR can be corrupted by a synthetic first previous close, an EMA coefficient, a masked warmup TR, or a restored seed mean instead of the exact seed integer.
 * Donchian comparisons can be corrupted by current-bar threshold contamination, omitted masks, giant period-sized buffers, or overflowing derived widths.
+* BBands loses dispersion or excursions when derivatives use rounded band differences, PercentB is clamped, or rounded mean/variance determines readiness.
 * VWAP loses meaning when the first anchor is implicit, a zero-weight prefix is called ready, overflowing float products replace exact sums, or a failed reset destroys the preceding segment.
 * Previous-session levels leak future information if current-session totals are broadcast backward, if a partial predecessor is labeled complete, or if fixed UTC bins replace the supplied trading calendar.
 * Drawdown becomes misleading when cashflows are treated as investment performance, rounded depth ties replace exact witness selection, or an unrecovered episode is reported as a duration.
@@ -289,6 +293,15 @@ The common failures are familiar:
     uint64; one rational rounding produces PF only when losses exist. Keep
     `no_trades` and `no_losses` distinct from valid zero; all errors return nil.
 
+30. **Rolling dispersion preserves independent exact-input availability**
+
+    `bbands` measures a complete current-inclusive arithmetic-mean/std window.
+    Exact centered numerators determine all three bands and both ratios; no
+    displayed-band subtraction, epsilon or PercentB clamp is used. Readiness
+    of the bands, position and relative width is separate. Strict output range
+    failures return nil, not a masked partial result. Source timing, thresholds,
+    execution and future coverage remain external.
+
 ---
 
 ## Installation
@@ -318,6 +331,7 @@ lvlath/
 ├── ema/                   # exact affine levels, dual seed modes, bounded restart state
 ├── atr/                   # exact True Range, Wilder ATR, signed candles and replay
 ├── donchian/              # observed ranges, explicit current-bar policy, bounded deques
+├── bbands/                # exact SMA/std bands, two independent ratios, batch-only
 ├── vwap/                  # exact anchored weighted means, masks and bounded replay
 ├── sessionlevels/         # prior completed session H/L/last close and shared readiness
 ├── drawdown/              # observed equity depth, exact maximum witness and recovery
@@ -374,6 +388,7 @@ lvlath/
 │   ├── SORTINO.md
 │   ├── PROFITFACTOR.md
 │   ├── DONCHIAN.md
+│   ├── BBANDS.md
 │   ├── STATS.md
 │   ├── OLS.md
 │   ├── RIDGE.md
@@ -571,6 +586,12 @@ lvlath/docs/{PACKAGE}.md
                                    │ train-only scaling / frozen reconstruction │
                                    └────────────────────────────────────────────┘
 
+                                   ┌────────────────────────────────────────────┐
+                                   │ bbands                                     │
+                                   │ exact SMA/std / PercentB / Bandwidth       │
+                                   │ standard library; three independent masks  │
+                                   └────────────────────────────────────────────┘
+
 Composition rule:
  - core owns topology.
  - matrix owns dense graph/numeric artifacts.
@@ -590,6 +611,9 @@ Composition rule:
    readiness and exact continuation; calendars, source cursors, revisions and fills stay external.
  - donchian owns observed high/low ranges, exact-mean midpoints and explicit current-bar
    policy; grids, source identity, derived widths and execution remain external.
+ - bbands owns exact centered rolling dispersion and independently rounded ratios;
+   caller admits ordered levels and source availability, joins masks and applies policy.
+   There is no Go import of stats, core or matrix by the scalar kernel.
  - atr owns exact candle ranges and Wilder smoothing; source identity, channel
    composition, normalization, and decision policy remain caller responsibilities.
  - ema owns exact affine scalar levels and bounded seed continuation; timestamps,
@@ -722,6 +746,7 @@ approves risk-model deployment. Details follow in the
 | `ema`           | Exact SMA or first-value seed, sequentially correctly rounded affine levels, owning Values/Valid and bounded snapshots.                        | Finite signed inputs, P1 identity except zero sign, atomic zero-allocation Push and lossless warmup restart.               | Quote-noise smoothing, telemetry baselines, centerlines and checkpointed analytics.                            |
 | `atr`           | Exact True Range at every index and Wilder ATR after an exact mean seed.                                                                       | Signed finite candles, strict ErrBar, P1 bit identity, bounded exact checkpoints and zero-allocation Push.                 | Gap-aware range audit, prior-baseline monitoring and recoverable volatility features.                          |
 | `donchian`      | Observed Upper/Lower, correctly rounded Middle and one input-aligned Valid mask.                                                               | Explicit current/prior windows, latest ties, O(n) time and O(min(P,n)) workspace.                                          | Finalized-bar overlays, prior-range event audits, signed spreads and range-compression features.               |
+| `bbands`        | Current-inclusive arithmetic-mean/std bands and two independent ratio channels.                                                                | O(n+W*P) bounded-width operations, O(n) owning output, bounded scratch; no rolling recurrence.                             | -                                                                                                              |
 | `vwap`          | Owning Values/Valid for exact anchored price-volume means; single-owner Stream and exact-sum Snapshot.                                         | Explicit first anchor, one-round ratios, bounded 67-limb arithmetic and transactional reset.                               | Session benchmarks, fill-price comparisons, available-at AVWAP and replayable signed bases.                    |
 | `sessionlevels` | PreviousHigh/PreviousLow/PreviousClose and shared Valid; batch-only.                                                                           | Explicit half-open partitions; earliest equal extrema, exact final close, O(n+s) time/O(1) auxiliary state.                | Opening-risk references, holiday-week levels, causal replay and signed spreads.                                |
 | `drawdown`      | Owning positive-relative Depth, rounded Maximum and exact peak/trough/recovery witness.                                                        | Correct nearest-even binary64 depths, exact ties, O(n) time/O(1) workspace.                                                | NAV risk audits, stress-path comparisons and sampled trailing reviews.                                         |
@@ -1730,6 +1755,47 @@ quarantine. Frozen vendor-demo provenance and synthetic fixtures remain distinct
 
 ```sh
 go test ./donchian -run '^Example' -count=1 -v
+```
+
+### BBands: exact rolling dispersion and independent relative features
+
+Import `github.com/lvlath/go/bbands`. Select P>=1, DDOF 0 or 1 with P>DDOF,
+and finite k>0 explicitly. `ComputeClassic` selects 20 observations, two
+standard deviations and DDOF=0. `ComputePopulation` and `ComputeSample`
+select only the denominator; all four entry points share `Compute`.
+
+```go
+r, err := bbands.ComputePopulation(ctx, closes, 20, 2)
+if err != nil {
+    return err
+}
+for i := range closes {
+    if r.PercentBValid[i] && r.PercentB[i] > 1 {
+        fmt.Printf("review observation %d: position %.3f\n", i, r.PercentB[i])
+    }
+}
+```
+
+This fragment assumes an error-returning function with context `ctx`, admitted
+`closes`, and imports `fmt` and `github.com/lvlath/go/bbands`. It illustrates a
+current-inclusive excursion, not an order or a preceding-bar threshold. Use
+`Valid` for levels and `BandwidthValid` for relative width; a positive flat
+window has valid zero width but unavailable position. Signed levels can have
+valid position with unavailable width. Nil/empty succeeds after validation;
+all errors return nil and the input is read-only. No Stream or Snapshot.
+
+Exact centered integer moments and certified nearest-even channel publication
+retain sub-ULP dispersion and ratios even when displayed bands coincide. The
+batch costs O(n+W*P), W=max(0,n-P+1), bounded-width operations and O(n) output;
+math/big has temporary allocations. Classic is linear only because P is fixed.
+Use the [guide](docs/BBANDS.md), [package charter](bbands/doc.go),
+[tutorial](docs/TUTORIAL.md#11af-bbands-foundations-exact-dispersion-and-independent-masks),
+[FAQ](docs/FAQ_%26_TIPS.md#13ae-bbands-faq-exact-dispersion-and-independent-masks)
+and [five checked scenarios](bbands/example_test.go). The historical EIA basis
+fixture is retrospective; other examples are explicitly engineered data.
+
+```sh
+go test ./bbands -run '^Example' -count=1 -v
 ```
 
 ### VWAP: exact weighted prices with explicit segment origins
@@ -3216,6 +3282,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Exact affine EMA                    | [`docs/EMA.md`](docs/EMA.md)                     | Two seed modes, one-round affine arithmetic, readiness, error precedence, lossless bounded snapshots and executable replay.      |
 | Exact True Range and Wilder ATR     | [`docs/ATR.md`](docs/ATR.md)                     | First-bar range, signed candles, independent ATR readiness, exact seed/affine arithmetic and source-bound replay.                |
 | Donchian observed ranges            | [`docs/DONCHIAN.md`](docs/DONCHIAN.md)           | Current/prior windows, nearest-even midpoint, masks, ring bounds, source timing and executable consumers.                        |
+| Bollinger Bands                     | [`docs/BBANDS.md`](docs/BBANDS.md)               | Exact centered rolling dispersion, independent masks, certified rounding, source admission and executable scenarios.             |
 | Exact anchored VWAP                 | [`docs/VWAP.md`](docs/VWAP.md)                   | Exact products and weights, first anchors, positive-weight readiness, error-atomic replay and Go-only verification.              |
 | Previous completed session levels   | [`docs/SESSIONLEVELS.md`](docs/SESSIONLEVELS.md) | Explicit manifests, causal H/L/final close, exact selection, readiness, errors and correction replay.                            |
 | Sampled equity drawdown             | [`docs/DRAWDOWN.md`](docs/DRAWDOWN.md)           | Exact rounded depth, witness ordering, recovery, cashflow boundary and audits.                                                   |
@@ -3656,6 +3723,7 @@ Determinism is not "sort something at the end." It is a cross-package contract.
 * `matrix` uses fixed row-major loops and deterministic graph-adapter publication; LU/QR pivot ties prefer the smallest original index.
 * `stats` visits scalar samples in input order and matrix cells row-major; a caller fixes the merge-tree order when grouping floating-point moments.
 * `donchian` scans indices ascending and retains the latest equal high/low; masks, selected boundary bits, and midpoint rounding are observable contracts.
+* `bbands` visits full windows and their observations in ascending order; exact centered numerators and independently certified nearest-even channels fix the numerical result.
 * `vwap` uses one accepted-row transition and exact integer sums for batch/stream/restart parity; permutation preserves the final mean within a fixed segment, not every prefix or error order.
 * `sessionlevels` selects earliest equal extrema and copies the final close bit for bit; a valid correction within a session affects at most its immediate successor with fixed segmentation.
 * `drawdown` retains the earliest equal exact trough, never selects a witness from rounded Depth, and preserves every valid prefix depth under extension.
@@ -3720,6 +3788,7 @@ Sampled NAV drawdown and recovery?             drawdown.Compute / ComputeMaximum
 Risk-adjusted excess-return performance?       sharpe.Compute / ComputeSample / ComputePopulation
 Target-relative downside performance?          sortino.Compute / ComputeDefault / ComputeWithAnnualization
 Closed-cycle realized monetary performance?    profitfactor.Compute
+Current-inclusive rolling dispersion/position? bbands.Compute / ComputeClassic
 Symbolic Euclidean screening of windows?       sax
 Temporal alignment with phase drift?           dtw
 Closed tour through every vertex?              tsp
@@ -3737,6 +3806,7 @@ Important distinctions:
 * DTW aligns time-warped sequences, not graph routes.
 * `series` operates on supplied sample indices and exact nanosecond checks; it does not fill missing timestamp slots.
 * `donchian` consumes those ordered H/L positions but neither validates a time grid nor turns an observed range into an execution rule.
+* `bbands` consumes one finite ordered level vector, includes the current observation and leaves chronology, gap/revision handling, feature joins and decision policy with the caller.
 * `vwap` consumes admitted price/weight/reset positions; calendars, source revisions, correction replay and safe consumer ratios remain outside its exact-mean kernel.
 * `sessionlevels` consumes admitted H/L/C with explicit non-overlapping sessions; use separate partitions for day and week, preserve source availability and do not infer finality from a bar count.
 * `drawdown` consumes admitted equity/NAV, not H/L/C or returns; keep sampling and cashflow policy outside the metric and distinguish current depth from historical MDD.
@@ -3793,6 +3863,7 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How do I compute causal lag, differences, or returns?"                                        | `series.Lag` / `Difference` / `SimpleReturns` / `LogReturns`       | Length-preserving values and validity masks.                                                            |
 | "How do I smooth a finite signed level without losing an unfinished seed on restart?"          | `ema.ComputeSMA` / `ComputeFirst` / `NewSMA` / `NewFirst`          | Exact affine recurrence, original-index masks and bounded transactional checkpoints.                    |
 | "How do I compare with a previous-bar range or draw a current range?"                          | `donchian.ComputeExcludeCurrent` / `ComputeIncludeCurrent`         | Explicit information set, shared mask, signed finite inputs and exact-mean midpoint.                    |
+| "How do I measure rolling mean/std bands and relative position/width?"                         | `bbands.Compute` / `ComputeClassic`                                | Exact-input current-inclusive bands, unclamped PercentB and separately masked Bandwidth.                |
 | "How do I calculate a price-volume mean from explicit session/news origins?"                   | `vwap.ComputeDefault` / `NewDefault`                               | Exact represented-input products, readiness by positive weight, and recoverable single-owner state.     |
 | "How do I compare with the last completed day or week?"                                        | `sessionlevels.ComputeDaily` / `ComputeWeekly`                     | Explicit session partition and fixed previous H/L/last close; no current-session data in its reference. |
 | "How deep was the worst sampled capital loss, and did it recover?"                             | `drawdown.Compute`                                                 | Owning profile, exact witness and first recovery; no inferred cashflows or intrabar path.               |
@@ -3889,83 +3960,84 @@ symmetric **metric** TSP matrix; matching alone does not establish metricity.
 
 ### By failure mode you need to avoid
 
-| Risk                                                                                                   | lvlath answer                                                                                                   |
-|:-------------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------|
-| Map-order flakiness in examples/tests                                                                  | `core` deterministic surfaces and package tie-break laws.                                                       |
-| Invalid topology reaches algorithms                                                                    | Graph capability validation and package-level input validators.                                                 |
-| BFS used for weighted routing                                                                          | Separate BFS hop semantics from Dijkstra weighted semantics.                                                    |
-| DFS order misread as discovery order                                                                   | DFS `Result.Order` is documented finish order.                                                                  |
-| Unknown target treated as unreachable                                                                  | Dijkstra keeps target-domain errors separate from `+Inf` distances.                                             |
-| Runtime route policy deletes graph structure                                                           | Dijkstra thresholds/cutoffs model the run without mutating topology.                                            |
-| Disconnected MST silently becomes forest                                                               | `mst.WithForest` is explicit; strict MST returns disconnection.                                                 |
-| Terminal-only optimization confused with full MST                                                      | `mst.SteinerTree` uses required terminals and original edges; it is an approximation, not an exact MST.         |
-| Network cost mistaken for inspection-route cost                                                        | `SteinerResult.TotalWeight` counts unique links; `WalkResult.Distance` counts actual passages.                  |
-| Repeated walk EdgeIDs removed as duplicates                                                            | `SteinerWalk` repeats original IDs by design while covering every selected tree edge.                           |
-| Non-finite MST weights corrupt sorting/heap behavior                                                   | MST rejects `NaN`, `+Inf`, `-Inf` before kernel execution.                                                      |
-| Flow output hides residual state                                                                       | Flow result includes residual-network semantics.                                                                |
-| DTW path requested from rolling memory                                                                 | DTW memory/path policy is explicit; path needs full accumulated storage.                                        |
-| A valid weighted average overflows, or an extreme seed loses its small remainder                       | `ema` uses bounded exact integer arithmetic, not `x-previous` or a running float mean.                          |
-| Range monitoring invents a previous close, hides warmup TR, or treats zero ATR as missing              | `atr` preserves first-bar TR, separate ATR readiness and exact Wilder continuation.                             |
-| A prior-range test uses the current high, or a midpoint is treated as proof of finite width            | Select `ComputeExcludeCurrent`; check masks and separately validate width/ratio arithmetic.                     |
-| A previous-session threshold uses current-session totals or an unverified predecessor                  | `sessionlevels` selects only the completed predecessor; validate the manifest and source availability upstream. |
-| Rounded equal drawdowns choose the wrong trough, or an unrecovered loss is shown as a duration         | Use `drawdown.Compute` witness, handle RecoveryIndex=-1, and do not argmax rounded Depth.                       |
-| Sharpe is infinite for constant excess or annualization was derived from rounded Value                 | Check Valid and AnnualizedValid; request K in the canonical call and preserve undefined reason.                 |
-| Sortino ranks an all-above-target sample as zero/infinity or uses only loss periods                    | Preserve `zero_downside` as NA; pass all matched periods to the canonical call and check both validity flags.   |
-| Profit Factor averages cohort ratios, treats no losses as infinity or rounds away a monetary imbalance | Pool raw comparable cycles, preserve Valid/Reason, and compare exact decimal totals.                            |
-| A failed EMA event is counted or replayed twice                                                        | Check errors before advancing source offsets; persist the exact Snapshot and offset together.                   |
-| Missing timestamps silently treated as samples                                                         | `series.Validate` reports whole-slot gaps; no values or time slots are synthesized.                             |
-| PAA fractional remainder dropped or padded with zeros                                                  | `paa.Transform` uses integer exact-overlap geometry; neither truncation nor padding occurs.                     |
-| SAX breakpoint labels mistaken for encoding identity                                                   | `EncodingID` hashes actual threshold content and numeric policy; `BreakpointID` is audit-only.                  |
-| Euclidean SAX MINDIST incorrectly used to prune DTW                                                    | Do not prune; the two distance objectives differ and a positive MINDIST may accompany zero DTW.                 |
-| An undefined TFSAX score promoted to production or a two-arm study presented as four-arm proof         | `tfsax.Run` refuses; only available exact/SAX arms are measured, and heuristic `Exact` stays false.             |
-| LagAdjusted clipped to [-1,1] or treated as Toeplitz PSD                                               | Preserve the estimator convention; use CommonDenominator for exact-arithmetic PSD compatibility.                |
-| Block-bootstrap path silently replaced by IID modulo-biased shuffling                                  | `bootstrap` uses exact rejection, explicit block topology, per-replicate streams and versioned metadata.        |
-| Worker-tied seeds or shared mutable pseudo-random streams                                              | Use `rng.Factory.Stream(seed,uint64(logicalPath))` and reduce path results by stable index.                     |
-| Worker-count-dependent Monte Carlo means/variance or an unbounded pending queue                        | `montecarlo` uses path-ID streams, coordinator-only `stats.Moments`, and a `2W` issue window.                   |
-| A partial Monte Carlo prefix interpreted as a completed risk estimate                                  | Check `err`/`Complete`; `Completed` is a contiguous prefix, quantiles nil on failure.                           |
-| GBM annualized drift silently applied to a seconds grid                                                | `gbm` rejects unit mismatches; callers must convert drift and volatility separately.                            |
-| Representable GBM price rejected through intermediate `S*exp` overflow                                 | Anchored log-growth and wide diffusion arithmetic defer conversion to a safe publication boundary.              |
-| GBM underflow replaced by a fake positive epsilon or partial payoff                                    | Zero/Inf prices yield `ErrOverflow`; only completed prefixes survive, never successful maturity substitutes.    |
-| Current GJR residual used to compute its own conditional variance                                      | The observation at t contributes only to h[t+1]; never update h[t] from epsilon[t].                             |
-| GJR likelihood silently clamps variance below the floor                                                | Reject infeasible candidates; clipping computed h[t] changes both loss and analytic gradient.                   |
-| GJR optimizer candidate treated as successfully fitted                                                 | Check `err==nil` AND `Diagnostics.Converged`; `IsNil` is only pointer presence.                                 |
-| ARIMA drift `c` mistaken for stationary mean or long-run price growth                                  | `c` is the differenced intercept; when stationary, mean `c/(1-sum(phi))`.                                       |
-| Integrated ARIMA forecasts accidentally start at level/slope zero                                      | Anchor `d=1` on last level, `d=2` on last level and last first difference.                                      |
-| Conditional SSE includes burn-in or uses raw `n` for variance                                          | First `max(p,q)` differenced observations condition only; profile over `EffectiveN`.                            |
-| ARIMA root boundary silently clipped or nonconverged fit deployed                                      | Reject Schur unit roots; classify `ErrNotConverged` and retain only a diagnostic candidate.                     |
-| LSTM gate rows or combined biases are imported in the wrong ABI                                        | Require i/f/g/o contiguous H-row blocks and precombined input+recurrent bias; verify golden parity.             |
-| LSTM padding updates state or repeats the last hidden feature                                          | Masked steps must skip both states; Sequence tails are exactly zero, while Final keeps last valid state.        |
-| LSTM affine overflow is hidden behind sigmoid saturation                                               | Reject exact unrepresentable affines as ErrOverflow; do not invent a finite gate.                               |
-| Horizon covariance materialized or uncertainty interpreted as complete                                 | Linear impulse-response marginal variance excludes parameter uncertainty and joint horizon covariance.          |
-| Merton log-jump mean `m` used as the compensator `k`                                                   | Compensated Merton drift uses `lambda*expm1(m+s^2/2)`, never `lambda*m`.                                        |
-| Poisson count replaced by a Gaussian at high intensity                                                 | Use bounded PTRS at mean>=30, not a continuous approximation.                                                   |
-| An incomplete jump path silently priced as a maturity scenario                                         | Reject `!Complete` in `montecarlo.Sampler`; retain diagnostic prefix only.                                      |
-| Full-window ACF mistaken for a causal streaming feature                                                | Fit only a fixed permitted window; appending observations can revise every lag.                                 |
-| PACF lag-adjusted covariance, in-place coefficients or epsilon variance clamp                          | Use common-n covariance, disjoint coefficient rows, and `ErrSingular` instead of fabricated V_m.                |
-| Warmup zero mistaken for a computed zero                                                               | `series.TransformResult.Valid` marks computed cells; retain it with `Values`.                                   |
-| MFI zero-volume or unchanged-price bars silently dropped                                               | Retain every observed transition slot; a missing candle is a separate feed-integrity error.                     |
-| MFI checkpoint Config mistaken for integrity proof                                                     | Authenticate the entire Snapshot and persist source offset; Config is only an algorithm/period identity.        |
-| First OBV candle incorrectly contributes its volume                                                    | Seed the first accepted Close only; its valid OBV must be exactly positive zero.                                |
-| OBV correction is lost after a large opposite-signed volume                                            | Preserve sum and compensation across Push and Snapshot/Restore; do not flatten them.                            |
-| OBV checkpoint Config is treated as proof of authentic feed history                                    | Authenticate the entire snapshot and its external source cursor; Config hashes a public algorithm ID.           |
-| A/D bar zero is dropped or the multiplier forms 2*Close near MaxFloat64                                | Include the first weighted contribution; use bounded distances and the flat-range branch.                       |
-| A/D loses low-order corrections or accepts an unauthenticated checkpoint                               | Preserve both Neumaier coordinates; authenticate snapshot plus source epoch/offset externally.                  |
-| DTW over-warps a signal                                                                                | Use window and slope penalty deliberately.                                                                      |
-| Feature scale dominates multivariate DTW                                                               | Normalize before `dtw.AlignMatrix`; it uses squared L2 row cost.                                                |
-| High-offset variance vanishes or intermediate `M2` overflows                                           | `stats.Moments` uses scaled Welford/Chan; exact binary sum preserves the final mean.                            |
-| Holdout data refits a normalizer or constant features vanish                                           | `stats.Standardizer` freezes training parameters; `UnitScaleConstant` preserves novel deviations.               |
-| PCA loadings drift after observing a holdout batch                                                     | `pca.Model.Transform` retains train-only origin, scales and loading basis; it does not refit.                   |
-| Unconverged Jacobi result or negative eigenvalue is hidden                                             | PCA rejects failed eigenpair/PSD checks and never silently substitutes ThinSVD.                                 |
-| Zero-weight edge disappears in matrix adjacency                                                        | Use zero-preserving matrix policy; absence becomes `+Inf`.                                                      |
-| Metric closure exported as fake topology                                                               | Matrix refuses metric-closure export as ordinary graph topology.                                                |
-| TSP receives sparse unresolved `+Inf` matrix                                                           | Use metric closure only when indirect travel is domain-valid; final kernels need finite completeness.           |
-| Christofides ratio claimed with greedy matching                                                        | `tsp.BlossomMatch` is required for the formal `1.5` ratio.                                                      |
-| Branch-and-Bound timeout is mistaken for optimality                                                    | Inspect TSP `Result.TimedOut` and TSP `Result.Optimal`.                                                         |
-| Local-search TSP treated as proof                                                                      | 2-opt/3-opt improve tours; they do not certify global optimum.                                                  |
-| Randomized tests/benchmarks drift                                                                      | Use fixed seeds or deterministic `builder` fixtures.                                                            |
-| Docs describe fictional APIs                                                                           | `{package}/doc.go`, `docs/{PACKAGE}.md`, examples, and tests must stay synchronized.                            |
-| QR rank failure silently treated as direct SVD                                                         | QR stays full-column-rank only; use standalone `matrix.SVD` for decomposition, not an implicit solve.           |
-| SVD nonconvergence used as a successful factorization                                                  | Reject `ErrNotConverged` for downstream computation; optional returned factors are diagnostic only.             |
+| Risk                                                                                                   | lvlath answer                                                                                                                       |
+|:-------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------|
+| Map-order flakiness in examples/tests                                                                  | `core` deterministic surfaces and package tie-break laws.                                                                           |
+| Invalid topology reaches algorithms                                                                    | Graph capability validation and package-level input validators.                                                                     |
+| BFS used for weighted routing                                                                          | Separate BFS hop semantics from Dijkstra weighted semantics.                                                                        |
+| DFS order misread as discovery order                                                                   | DFS `Result.Order` is documented finish order.                                                                                      |
+| Unknown target treated as unreachable                                                                  | Dijkstra keeps target-domain errors separate from `+Inf` distances.                                                                 |
+| Runtime route policy deletes graph structure                                                           | Dijkstra thresholds/cutoffs model the run without mutating topology.                                                                |
+| Disconnected MST silently becomes forest                                                               | `mst.WithForest` is explicit; strict MST returns disconnection.                                                                     |
+| Terminal-only optimization confused with full MST                                                      | `mst.SteinerTree` uses required terminals and original edges; it is an approximation, not an exact MST.                             |
+| Network cost mistaken for inspection-route cost                                                        | `SteinerResult.TotalWeight` counts unique links; `WalkResult.Distance` counts actual passages.                                      |
+| Repeated walk EdgeIDs removed as duplicates                                                            | `SteinerWalk` repeats original IDs by design while covering every selected tree edge.                                               |
+| Non-finite MST weights corrupt sorting/heap behavior                                                   | MST rejects `NaN`, `+Inf`, `-Inf` before kernel execution.                                                                          |
+| Flow output hides residual state                                                                       | Flow result includes residual-network semantics.                                                                                    |
+| DTW path requested from rolling memory                                                                 | DTW memory/path policy is explicit; path needs full accumulated storage.                                                            |
+| A valid weighted average overflows, or an extreme seed loses its small remainder                       | `ema` uses bounded exact integer arithmetic, not `x-previous` or a running float mean.                                              |
+| Range monitoring invents a previous close, hides warmup TR, or treats zero ATR as missing              | `atr` preserves first-bar TR, separate ATR readiness and exact Wilder continuation.                                                 |
+| A prior-range test uses the current high, or a midpoint is treated as proof of finite width            | Select `ComputeExcludeCurrent`; check masks and separately validate width/ratio arithmetic.                                         |
+| A previous-session threshold uses current-session totals or an unverified predecessor                  | `sessionlevels` selects only the completed predecessor; validate the manifest and source availability upstream.                     |
+| Rounded equal drawdowns choose the wrong trough, or an unrecovered loss is shown as a duration         | Use `drawdown.Compute` witness, handle RecoveryIndex=-1, and do not argmax rounded Depth.                                           |
+| Sharpe is infinite for constant excess or annualization was derived from rounded Value                 | Check Valid and AnnualizedValid; request K in the canonical call and preserve undefined reason.                                     |
+| Sortino ranks an all-above-target sample as zero/infinity or uses only loss periods                    | Preserve `zero_downside` as NA; pass all matched periods to the canonical call and check both validity flags.                       |
+| Profit Factor averages cohort ratios, treats no losses as infinity or rounds away a monetary imbalance | Pool raw comparable cycles, preserve Valid/Reason, and compare exact decimal totals.                                                |
+| BBands reconstructs width from rounded bands or reads a false mask as zero                             | Consume independently rounded channels and their masks; preserve exact mean sign, dispersion and current-inclusive information set. |
+| A failed EMA event is counted or replayed twice                                                        | Check errors before advancing source offsets; persist the exact Snapshot and offset together.                                       |
+| Missing timestamps silently treated as samples                                                         | `series.Validate` reports whole-slot gaps; no values or time slots are synthesized.                                                 |
+| PAA fractional remainder dropped or padded with zeros                                                  | `paa.Transform` uses integer exact-overlap geometry; neither truncation nor padding occurs.                                         |
+| SAX breakpoint labels mistaken for encoding identity                                                   | `EncodingID` hashes actual threshold content and numeric policy; `BreakpointID` is audit-only.                                      |
+| Euclidean SAX MINDIST incorrectly used to prune DTW                                                    | Do not prune; the two distance objectives differ and a positive MINDIST may accompany zero DTW.                                     |
+| An undefined TFSAX score promoted to production or a two-arm study presented as four-arm proof         | `tfsax.Run` refuses; only available exact/SAX arms are measured, and heuristic `Exact` stays false.                                 |
+| LagAdjusted clipped to [-1,1] or treated as Toeplitz PSD                                               | Preserve the estimator convention; use CommonDenominator for exact-arithmetic PSD compatibility.                                    |
+| Block-bootstrap path silently replaced by IID modulo-biased shuffling                                  | `bootstrap` uses exact rejection, explicit block topology, per-replicate streams and versioned metadata.                            |
+| Worker-tied seeds or shared mutable pseudo-random streams                                              | Use `rng.Factory.Stream(seed,uint64(logicalPath))` and reduce path results by stable index.                                         |
+| Worker-count-dependent Monte Carlo means/variance or an unbounded pending queue                        | `montecarlo` uses path-ID streams, coordinator-only `stats.Moments`, and a `2W` issue window.                                       |
+| A partial Monte Carlo prefix interpreted as a completed risk estimate                                  | Check `err`/`Complete`; `Completed` is a contiguous prefix, quantiles nil on failure.                                               |
+| GBM annualized drift silently applied to a seconds grid                                                | `gbm` rejects unit mismatches; callers must convert drift and volatility separately.                                                |
+| Representable GBM price rejected through intermediate `S*exp` overflow                                 | Anchored log-growth and wide diffusion arithmetic defer conversion to a safe publication boundary.                                  |
+| GBM underflow replaced by a fake positive epsilon or partial payoff                                    | Zero/Inf prices yield `ErrOverflow`; only completed prefixes survive, never successful maturity substitutes.                        |
+| Current GJR residual used to compute its own conditional variance                                      | The observation at t contributes only to h[t+1]; never update h[t] from epsilon[t].                                                 |
+| GJR likelihood silently clamps variance below the floor                                                | Reject infeasible candidates; clipping computed h[t] changes both loss and analytic gradient.                                       |
+| GJR optimizer candidate treated as successfully fitted                                                 | Check `err==nil` AND `Diagnostics.Converged`; `IsNil` is only pointer presence.                                                     |
+| ARIMA drift `c` mistaken for stationary mean or long-run price growth                                  | `c` is the differenced intercept; when stationary, mean `c/(1-sum(phi))`.                                                           |
+| Integrated ARIMA forecasts accidentally start at level/slope zero                                      | Anchor `d=1` on last level, `d=2` on last level and last first difference.                                                          |
+| Conditional SSE includes burn-in or uses raw `n` for variance                                          | First `max(p,q)` differenced observations condition only; profile over `EffectiveN`.                                                |
+| ARIMA root boundary silently clipped or nonconverged fit deployed                                      | Reject Schur unit roots; classify `ErrNotConverged` and retain only a diagnostic candidate.                                         |
+| LSTM gate rows or combined biases are imported in the wrong ABI                                        | Require i/f/g/o contiguous H-row blocks and precombined input+recurrent bias; verify golden parity.                                 |
+| LSTM padding updates state or repeats the last hidden feature                                          | Masked steps must skip both states; Sequence tails are exactly zero, while Final keeps last valid state.                            |
+| LSTM affine overflow is hidden behind sigmoid saturation                                               | Reject exact unrepresentable affines as ErrOverflow; do not invent a finite gate.                                                   |
+| Horizon covariance materialized or uncertainty interpreted as complete                                 | Linear impulse-response marginal variance excludes parameter uncertainty and joint horizon covariance.                              |
+| Merton log-jump mean `m` used as the compensator `k`                                                   | Compensated Merton drift uses `lambda*expm1(m+s^2/2)`, never `lambda*m`.                                                            |
+| Poisson count replaced by a Gaussian at high intensity                                                 | Use bounded PTRS at mean>=30, not a continuous approximation.                                                                       |
+| An incomplete jump path silently priced as a maturity scenario                                         | Reject `!Complete` in `montecarlo.Sampler`; retain diagnostic prefix only.                                                          |
+| Full-window ACF mistaken for a causal streaming feature                                                | Fit only a fixed permitted window; appending observations can revise every lag.                                                     |
+| PACF lag-adjusted covariance, in-place coefficients or epsilon variance clamp                          | Use common-n covariance, disjoint coefficient rows, and `ErrSingular` instead of fabricated V_m.                                    |
+| Warmup zero mistaken for a computed zero                                                               | `series.TransformResult.Valid` marks computed cells; retain it with `Values`.                                                       |
+| MFI zero-volume or unchanged-price bars silently dropped                                               | Retain every observed transition slot; a missing candle is a separate feed-integrity error.                                         |
+| MFI checkpoint Config mistaken for integrity proof                                                     | Authenticate the entire Snapshot and persist source offset; Config is only an algorithm/period identity.                            |
+| First OBV candle incorrectly contributes its volume                                                    | Seed the first accepted Close only; its valid OBV must be exactly positive zero.                                                    |
+| OBV correction is lost after a large opposite-signed volume                                            | Preserve sum and compensation across Push and Snapshot/Restore; do not flatten them.                                                |
+| OBV checkpoint Config is treated as proof of authentic feed history                                    | Authenticate the entire snapshot and its external source cursor; Config hashes a public algorithm ID.                               |
+| A/D bar zero is dropped or the multiplier forms 2*Close near MaxFloat64                                | Include the first weighted contribution; use bounded distances and the flat-range branch.                                           |
+| A/D loses low-order corrections or accepts an unauthenticated checkpoint                               | Preserve both Neumaier coordinates; authenticate snapshot plus source epoch/offset externally.                                      |
+| DTW over-warps a signal                                                                                | Use window and slope penalty deliberately.                                                                                          |
+| Feature scale dominates multivariate DTW                                                               | Normalize before `dtw.AlignMatrix`; it uses squared L2 row cost.                                                                    |
+| High-offset variance vanishes or intermediate `M2` overflows                                           | `stats.Moments` uses scaled Welford/Chan; exact binary sum preserves the final mean.                                                |
+| Holdout data refits a normalizer or constant features vanish                                           | `stats.Standardizer` freezes training parameters; `UnitScaleConstant` preserves novel deviations.                                   |
+| PCA loadings drift after observing a holdout batch                                                     | `pca.Model.Transform` retains train-only origin, scales and loading basis; it does not refit.                                       |
+| Unconverged Jacobi result or negative eigenvalue is hidden                                             | PCA rejects failed eigenpair/PSD checks and never silently substitutes ThinSVD.                                                     |
+| Zero-weight edge disappears in matrix adjacency                                                        | Use zero-preserving matrix policy; absence becomes `+Inf`.                                                                          |
+| Metric closure exported as fake topology                                                               | Matrix refuses metric-closure export as ordinary graph topology.                                                                    |
+| TSP receives sparse unresolved `+Inf` matrix                                                           | Use metric closure only when indirect travel is domain-valid; final kernels need finite completeness.                               |
+| Christofides ratio claimed with greedy matching                                                        | `tsp.BlossomMatch` is required for the formal `1.5` ratio.                                                                          |
+| Branch-and-Bound timeout is mistaken for optimality                                                    | Inspect TSP `Result.TimedOut` and TSP `Result.Optimal`.                                                                             |
+| Local-search TSP treated as proof                                                                      | 2-opt/3-opt improve tours; they do not certify global optimum.                                                                      |
+| Randomized tests/benchmarks drift                                                                      | Use fixed seeds or deterministic `builder` fixtures.                                                                                |
+| Docs describe fictional APIs                                                                           | `{package}/doc.go`, `docs/{PACKAGE}.md`, examples, and tests must stay synchronized.                                                |
+| QR rank failure silently treated as direct SVD                                                         | QR stays full-column-rank only; use standalone `matrix.SVD` for decomposition, not an implicit solve.                               |
+| SVD nonconvergence used as a successful factorization                                                  | Reject `ErrNotConverged` for downstream computation; optional returned factors are diagnostic only.                                 |
 
 ---
 
@@ -3983,6 +4055,9 @@ Documentation quality is part of the project standard. A package is considered m
 For Donchian, follow [`donchian/doc.go`](donchian/doc.go) ->
 [`docs/DONCHIAN.md`](docs/DONCHIAN.md) -> [`donchian/example_test.go`](donchian/example_test.go).
 Run `go test ./donchian -run '^Example' -count=1`; no live feed is required.
+
+For BBands, follow [`bbands/doc.go`](bbands/doc.go) -> [`docs/BBANDS.md`](docs/BBANDS.md) -> [`bbands/example_test.go`](bbands/example_test.go).
+Run `go test ./bbands -run '^Example' -count=1` and `go run ./examples/bbands`.
 
 For SessionLevels, follow [`sessionlevels/doc.go`](sessionlevels/doc.go) ->
 [`docs/SESSIONLEVELS.md`](docs/SESSIONLEVELS.md) -> [`sessionlevels/example_test.go`](sessionlevels/example_test.go).

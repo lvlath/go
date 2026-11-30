@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -31,6 +31,7 @@
     - Reproducible block-bootstrap indices, unbiased random integers, partial row publication, and resource admission.
     - Exact affine EMA levels, SMA/First readiness, bounded seed continuation and atomic replay.
     - Donchian current/prior windows, shared readiness, finite midpoint, derived-width safety and batch correction boundaries.
+    - Exact current-inclusive Bollinger Bands, independent position/width masks, strict range and causal feature admission.
     - Exact anchored VWAP, positive-weight readiness, rejected-reset rollback and authenticated source-bound continuation.
     - Previous completed session levels, manifest admission, independent day/week readiness, exact selection and causal correction replay.
     - Sampled equity drawdown, exact rational witness ordering, rounded thresholds and censored recovery.
@@ -114,6 +115,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
     13ab. [Sharpe FAQ](#13ab-sharpe-faq-undefined-scores-and-scaling)
     13ac. [Sortino FAQ](#13ac-sortino-faq-full-count-downside-and-reporting)
     13ad. [Profit Factor FAQ](#13ad-profit-factor-faq-exact-money-and-undefined-states)
+    13ae. [BBands FAQ](#13ae-bbands-faq-exact-dispersion-and-independent-masks)
 14. [Builder and gridgraph tips](#14-builder-and-gridgraph-tips)
 15. [Errors and diagnostics](#15-errors-and-diagnostics)
 16. [Determinism and concurrency](#16-determinism-and-concurrency)
@@ -157,6 +159,7 @@ Start with the question, not the algorithm name.
 | "How do I smooth a signed finite level and preserve exact warmup through restart?"                            | `ema.ComputeSMA` / `ComputeFirst` / `NewSMA` / `NewFirst`         | Exact affine updates, explicit readiness and bounded Snapshot/Restore.                                        |
 | "How do I measure gap-aware ranges for signed candle prices?"                                                 | `atr.ComputePeriod` / `NewPeriod`                                 | Exact TR, Wilder ATR, independent readiness and exact seed continuation.                                      |
 | "How do I compare a close against preceding observed highs and lows?"                                         | `donchian.ComputeExcludeCurrent`                                  | Explicit prior window; owning Upper/Middle/Lower and one mask; no execution assumptions.                      |
+| "How do I measure rolling dispersion and the current relative position?"                                      | `bbands.Compute` / `ComputeClassic`                               | Exact centered bands, independent PercentB/Bandwidth masks and no clamp.                                      |
 | "How do I calculate an exact price-volume mean from explicit session/news origins?"                           | `vwap.ComputeDefault` / `NewDefault`                              | Exact binary-input weights/products, positive-weight readiness, transactional reset and bounded continuation. |
 | "How do I compare against a previous completed trading day or week?"                                          | `sessionlevels.ComputeDaily` / `ComputeWeekly`                    | Caller-prepared intervals, exact prior H/L/last close and shared readiness.                                   |
 | "How large was the observed equity loss from its peak, and when did it recover?"                              | `drawdown.Compute`                                                | Correctly rounded profile and exact witness, no inferred cashflows.                                           |
@@ -207,6 +210,7 @@ screen partial AR lag dependence       -> PACF ComputeCentered (common-n, not ca
 smooth a causal signed level           -> EMA ComputeSMA / ComputeFirst / Stream.Push
 measure gap-aware candle ranges        -> ATR ComputePeriod / Stream.Push (not EMA or NATR)
 select an observed prior-bar range     -> DONCHIAN ComputeExcludeCurrent (not a smoothed range)
+measure rolling SMA/std dispersion     -> BBANDS Compute / ComputeClassic (current-inclusive; independent masks)
 compute explicit-origin weighted price -> VWAP ComputeDefault / Stream.Push (not rolling, HLC3 or a calendar)
 fixed previous session H/L/last close  -> SESSIONLEVELS ComputeDefault / ComputeDaily / ComputeWeekly
 sampled equity risk / witness          -> DRAWDOWN Compute / ComputeMaximum / ComputeCurrentDepth
@@ -6439,6 +6443,102 @@ See [PROFITFACTOR.md](PROFITFACTOR.md), [five checked examples](../profitfactor/
 and [standalone review](../examples/profitfactor/main.go).
 
 ---
+## 13ae. BBands FAQ: Exact Dispersion and Independent Masks
+
+### Q13ae.1. Which entry point should I choose?
+
+Use `bbands.Compute(ctx, x, opts)` for a stored explicit configuration;
+`ComputePopulation(ctx,x,P,k)` selects DDOF=0 and `ComputeSample(ctx,x,P,k)`
+selects DDOF=1. `ComputeClassic(ctx,x)` explicitly selects P=20, k=2, DDOF=0.
+The wrappers return all channels and masks and preserve canonical errors.
+`Options{}` is invalid; P>=1, P>DDOF and finite k>0 are required. Sample
+variance does not make sense at P=1. No API silently changes the estimator.
+
+### Q13ae.2. Why is PercentB valid when all three bands coincide?
+
+The published bands are rounded independently. At a large origin, a small
+nonzero exact width can disappear in their binary64 difference. For
+`[1e16,1e16,1e16+2]`, P=3, k=0.1 and DDOF=0, all displayed bands equal 1e16,
+yet PercentB is approximately 7.571068 and Bandwidth is about 1.885618e-17.
+The exact centered numerator and exact width determine the ratios. Never
+subtract the displayed bands or divide by their difference.
+
+### Q13ae.3. Is PercentB outside [0,1] a numerical error?
+
+No. For positive exact width, PercentB below zero or above one describes an
+observation beyond the exact lower or upper band respectively. Do not clamp
+it or interpret it as a probability. A value rounded to exactly 0 or 1 can
+also hide a tiny excursion; consumers compare at published binary64 resolution.
+These are current-inclusive bands, not a prior-bar breakout threshold. Use
+an explicit previous-window reference when that information set is required.
+
+### Q13ae.4. Why are three masks necessary? Is zero missing?
+
+| Full-window condition               | Valid | PercentBValid | BandwidthValid |
+|-------------------------------------|-------|---------------|----------------|
+| Nonconstant, exact mean positive    | true  | true          | true           |
+| Constant, exact mean positive       | true  | false         | true           |
+| Nonconstant, exact mean nonpositive | true  | true          | false          |
+| Constant, exact mean nonpositive    | true  | false         | false          |
+
+Warmup has all three false. False payload is +0; a valid zero remains valid.
+P=1 with DDOF=0 is the constant-window law. A positive exact mean may round to
+zero, and positive exact dispersion may have unrepresentable intermediate
+variance/std; neither rounded value may be used for the masks. BW is a ratio
+(0.04 is 4%); it depends on the origin of the measurement. For signed spreads
+with a nonpositive mean, use the absolute bands and independently valid
+position rather than inventing a denominator or taking abs(mean).
+
+### Q13ae.5. What happens with an oversized period, invalid input or overflow?
+
+A valid P>len(x) gives all warmup and does not allocate a P-sized buffer.
+Nil/empty x is successful after context and options admission, with eight
+non-nil empty slices. Every observation is validated, including warmup.
+The order is context, options, finite history in ascending order, checked
+allocation, compute and final cancellation. Use `errors.Is` with
+`ErrNilContext`, `ErrInvalidOption`, `ErrNonFinite`, `ErrOverflow`, or the
+context error. All failures return nil, even after successful earlier windows.
+An exact defined output outside +/-MaxFloat64 is ErrOverflow even if ordinary
+rounding could yield a finite endpoint; an overflowing *intermediate* width
+alone is not failure. Undefined ratios are not errors. A rounded nonzero may
+underflow to signed zero and remain valid. Polling is cooperative at the
+1024-observation stride, window boundaries and final publication; cancellation
+and another concurrently discovered failure follow first-observed order.
+
+### Q13ae.6. How do I use the features in an as-of report or model?
+
+Admit closed observations, units, timestamps, source revisions and gaps
+externally. Intersect the masks required by the model at the original indices;
+do not zip independently shortened arrays or treat an unavailable derivative
+as a measured zero. Retain P/DDOF/k and the source metadata. Use trailing
+strictly preceding ready widths for squeeze references; do not include the
+current width in its own strict minimum. No 95% future-price coverage or
+execution guarantee follows from two standard deviations. Corrected input
+requires recomputing affected windows; there is no Stream or Snapshot.
+
+### Q13ae.7. How expensive is the calculation and can I share results?
+
+With n observations and W=max(0,n-P+1), time is O(n+W*P) bounded-width arithmetic
+operations, output is O(n) (43*n raw payload bytes), and scratch is O(1) for
+fixed binary64/Go-int widths. The exact integer/rational and interval work has
+nontrivial temporary allocations; a fixed Classic period does not imply an
+O(n) general rolling engine. Independent calls may read immutable shared input;
+results own distinct slices. Shallow copies alias their backing arrays. IsNil
+reports pointer presence only. The payload-size check is not OOM recovery.
+
+### Q13ae.8. How do I reproduce numerical evidence?
+
+Run `go test ./bbands -run '^Example' -count=1 -v`, the external oracle/regression
+suite and a fresh coverage profile. Preserve exact signed residual magnitude
+before squaring, the independent mask laws and strict output range. Do not
+introduce float64 square accumulation, sign-bit truncation or lint suppression
+as an optimization. Measure representative P/n pairs with `-benchmem`; B/op is
+cumulative allocated bytes per invocation, not peak resident memory. The
+[guide](BBANDS.md) explains rounding certification and the five checked examples,
+including the historical EIA fixture and separate engineered controls.
+
+---
+
 ## 14. Builder and gridgraph tips
 
 ### Q14.1. When should I use `builder`?
@@ -7113,6 +7213,16 @@ For completed-cycle monetary audits, admit comparable settled net PnL, then call
 raw disjoint cycles and compare exact totals for break-even. Keep open marks,
 release eligibility, currency and accounting provenance outside the metric.
 See [PROFITFACTOR.md](PROFITFACTOR.md).
+
+---
+### Recipe Z. Build an aligned volatility-feature report
+
+Admit finite ordered levels, completed observations and revision metadata.
+Call `bbands.Compute` with explicit P/DDOF/k or choose `ComputeClassic` knowingly.
+Check errors, then gate absolute bands, relative position and relative width
+independently. Compare width only with prior ready values for a squeeze;
+retain original indices and do not impute missing ratios as zero. Read
+[BBANDS.md](BBANDS.md) for signed-spread and high-offset examples.
 
 ---
 ## Final rule
