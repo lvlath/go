@@ -65,9 +65,6 @@ func Perfect(dist matrix.Matrix, vertices []int, options ...Option) (*Result, er
 		return nil, ErrOddVertices
 	}
 
-	var pairs []Pair
-	var total float64
-
 	switch policy.Algorithm {
 	case Blossom:
 		problem, err := buildMatchingProblem(vertices, dist)
@@ -84,16 +81,8 @@ func Perfect(dist matrix.Matrix, vertices []int, options ...Option) (*Result, er
 			}
 			return nil, err
 		}
-		if err = verifyPerfectMatching(mates); err != nil {
-			return nil, err
-		}
-		pairs = make([]Pair, 0, problem.n/2)
-		for local, partner := range mates {
-			if local < partner {
-				pairs = append(pairs, Pair{U: problem.odd[local], V: problem.odd[partner]})
-			}
-		}
-		total = cost
+		// Map and validate the complete local result before publishing original IDs.
+		return publishBlossomMatching(problem, mates, vertices, cost)
 
 	case Greedy:
 		weights, err := copyCompleteWeights(dist, true)
@@ -104,21 +93,117 @@ func Perfect(dist matrix.Matrix, vertices []int, options ...Option) (*Result, er
 		if err != nil {
 			return nil, err
 		}
-		pairs, total, err = greedySelect(ordered, weights)
+		pairs, total, err := greedySelect(ordered, weights)
 		if err != nil {
 			return nil, err
 		}
+		// Greedy already returns original-index pairs; use the shared publication gate.
+		return publishMatchingResult(pairs, vertices, total, Greedy)
 	default:
 		return nil, ErrInvalidOptions
 	}
+}
 
-	if err := canonicalizeMatchingPairs(pairs, vertices); err != nil {
+// publishBlossomMatching maps a completed local mate relation to original-index pairs.
+// It validates the relation's dimensions before indexing the ordered original vertex map.
+// Implementation:
+//   - Stage 1: Verify that the mate count and original-index map match the local order.
+//   - Stage 2: Check reciprocity, distinct endpoints and every local partner index.
+//   - Stage 3: Emit each local pair once and delegate to the common publication gate.
+//
+// Behavior highlights:
+//   - No original-index lookup occurs until the entire mate relation is validated.
+//   - The solver's unrounded cost is retained; no cost recomputation or fallback occurs.
+//
+// Inputs:
+//   - problem: detached local matching problem with its ordered original vertex map.
+//   - mates: local reciprocal partner relation; read-only and not retained.
+//   - vertices: original selected IDs for independent coverage validation.
+//   - cost: checked solver objective in the caller's original weight units.
+//
+// Returns:
+//   - *Result: detached, canonical complete Blossom result on success; nil on error.
+//
+// Errors:
+//   - ErrInvalidMatching for a mismatched map, malformed mates or invalid pair coverage.
+//   - ErrNumericOverflow for an invalid final cost.
+//
+// Determinism:
+//   - Scan local positions in increasing order, emitting only local < partner.
+//
+// Complexity:
+//   - Time O(k log k), Space O(k), including the common publication gate.
+//
+// Notes:
+//   - The engine normally exports exactly problem.n entries. This independent
+//     boundary must not assume that a reciprocal relation necessarily has that size.
+//
+// AI-Hints:
+//   - Reciprocity within mates alone does not make indexing problem.odd safe.
+//   - Do not replace the ordered original-index map with a sorted subset.
+func publishBlossomMatching(problem matchingProblem, mates, vertices []int, cost float64) (*Result, error) {
+	// The same local order must describe both arrays before either is indexed.
+	if len(mates) != problem.n || len(problem.odd) != problem.n {
+		return nil, ErrInvalidMatching
+	}
+	// Validate the complete reciprocal relation before allocating or mapping pairs.
+	if err := verifyPerfectMatching(mates); err != nil {
 		return nil, err
 	}
-	if math.IsNaN(total) || math.IsInf(total, 0) || total < 0 {
-		return nil, ErrNumericOverflow
+	pairs := make([]Pair, 0, problem.n/2) // A validated perfect relation emits exactly k/2 pairs.
+	for local, partner := range mates {
+		if local < partner { // Count each undirected local pair only once.
+			pairs = append(pairs, Pair{U: problem.odd[local], V: problem.odd[partner]})
+		}
 	}
-	return &Result{Pairs: pairs, Cost: total, Algorithm: policy.Algorithm, Optimal: policy.Algorithm == Blossom}, nil
+	return publishMatchingResult(pairs, vertices, cost, Blossom) // Transfer the private pair slice only on success.
+}
+
+// publishMatchingResult validates original-index coverage and the final raw cost.
+// Both kernels use this single gate so no malformed or non-finite result is published.
+// Implementation:
+//   - Stage 1: Validate and canonicalize the private original-index pair slice.
+//   - Stage 2: Reject a negative or non-finite objective.
+//   - Stage 3: Transfer ownership of the canonical pairs and attach algorithm metadata.
+//
+// Behavior highlights:
+//   - Pair validation precedes cost validation, preserving error precedence.
+//   - Optimal is true only for a successfully completed Blossom kernel.
+//
+// Inputs:
+//   - pairs: private mutable pair buffer; transferred to Result on success.
+//   - vertices: caller-owned ordered original subset; read-only and not retained.
+//   - cost: unrounded selected-edge sum in original weight units.
+//   - algorithm: previously validated kernel selection.
+//
+// Returns:
+//   - *Result: owning complete matching, or nil on any publication error.
+//
+// Errors:
+//   - ErrInvalidMatching for malformed endpoint coverage.
+//   - ErrNumericOverflow for a negative or non-finite final objective.
+//
+// Determinism:
+//   - Canonical endpoint orientation and ascending original-index pair order.
+//
+// Complexity:
+//   - Time O(k log k), Space O(k) for coverage bookkeeping and pair sorting.
+//
+// Notes:
+//   - The private pair buffer may be normalized during a failed validation; it
+//     must be discarded on error. The source matrix and subset are not mutated.
+//
+// AI-Hints:
+//   - Do not call this gate with a partial matching or an unvalidated algorithm.
+//   - Do not publish a result before both structural and numeric gates succeed.
+func publishMatchingResult(pairs []Pair, vertices []int, cost float64, algorithm Algorithm) (*Result, error) {
+	if err := canonicalizeMatchingPairs(pairs, vertices); err != nil {
+		return nil, err // Never publish a partially normalized or incomplete pair set.
+	}
+	if math.IsNaN(cost) || math.IsInf(cost, 0) || cost < 0 {
+		return nil, ErrNumericOverflow // Cost must remain in the finite nonnegative result domain.
+	}
+	return &Result{Pairs: pairs, Cost: cost, Algorithm: algorithm, Optimal: algorithm == Blossom}, nil
 }
 
 // canonicalizeMatchingPairs verifies original-index coverage before output sort.

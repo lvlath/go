@@ -586,3 +586,57 @@ var (
 	// BuildBlossomEdgesForTest exposes buildBlossomEdges only to the test binary.
 	BuildBlossomEdgesForTest = buildBlossomEdges
 )
+
+// Path and contraction bindings expose the original structural checks to external
+// tests. These test-build-only values must be called directly, never reassigned.
+// They retain private type identity and perform no extra validation or copying.
+var (
+	CyclePathBetweenDirectionForTest    = (*blossomEngine).cyclePathBetweenDirection
+	LiftInsideChildChoicesForTest       = (*blossomEngine).liftInsideChildChoices
+	ChooseInnerExpansionPathForTest     = (*blossomEngine).chooseInnerExpansionPath
+	InnerExpansionPathValidForTest      = (*blossomEngine).innerExpansionPathValid
+	EdgeBetweenAdjacentTreeNodesForTest = (*blossomEngine).edgeBetweenAdjacentTreeNodes
+	BuildBlossomCycleStepsForTest       = (*blossomEngine).buildBlossomCycleSteps
+	ConsiderGrowDeltasForTest           = (*blossomEngine).considerGrowDeltas
+	ConsiderJoinDeltasForTest           = (*blossomEngine).considerJoinDeltas
+)
+
+// GreedySelectProblemForTest exercises the original selection kernel independently
+// of public admission. The supplied local problem is intentionally not revalidated.
+// Implementation:
+//   - Stage 1: Adapt the existing local order and flat weights to completeWeights.
+//   - Stage 2: Delegate to greedySelect without changing its pivot or sum policy.
+//
+// Behavior highlights:
+//   - This bridge does not repair malformed local inputs.
+//
+// Inputs:
+//   - vertices: local indices; p: a local dense problem with stable weights.
+//
+// Returns:
+//   - Detached pairs, raw cost and the original kernel error.
+//
+// Errors:
+//   - ErrInvalidMatching, ErrNoMatching or ErrNumericOverflow from greedySelect.
+//
+// Determinism:
+//   - Identical to the original last-pivot, left-to-right selection order.
+//
+// Complexity:
+//   - Time O(k^2), Space O(k), with O(1) additional adapter work.
+//
+// Notes:
+//   - Test-build only; no caller may reassign this function-valued binding.
+//
+// AI-Hints:
+//   - Use a correctly sized flat buffer when isolating invalid endpoint guards.
+var GreedySelectProblemForTest = func(vertices []int, p MatchingProblemForTest) ([]Pair, float64, error) {
+	return greedySelect(vertices, completeWeights{n: p.n, w: p.w}) // Preserve the exact local numerical representation.
+}
+
+// Publication bindings exercise the same final gates as Perfect without substituting a solver.
+// They exist only in the test build and must never be reassigned.
+var (
+	PublishBlossomMatchingForTest = publishBlossomMatching
+	PublishMatchingResultForTest  = publishMatchingResult
+)

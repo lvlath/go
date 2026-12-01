@@ -253,3 +253,144 @@ func invariantEdgeID(t *testing.T, e *match.BlossomEngineForTest, u, v int) int 
 	}
 	return id
 }
+
+// coverageTriangleArms prepares an exposed alternating tree with one contractible triangle.
+// A non-root triangle additionally exercises the inherited parent edge and tree root.
+// Implementation:
+//   - Stage 1: Construct a fresh eight-vertex dense engine and commit disjoint mates.
+//   - Stage 2: Grow from root zero, optionally through an additional matched pair.
+//   - Stage 3: Return the actual shrink event without contracting its children.
+//
+// Behavior highlights:
+//   - Structural events are explicit; no assumptions about numerical tightness are made.
+//
+// Inputs:
+//   - t: external test owner; nonRoot: whether the cycle base has a forest parent.
+//
+// Returns:
+//   - Fresh engine, live test state and shrink event; no state is shared across cases.
+//
+// Errors:
+//   - A rejected setup event fails the owning test immediately.
+//
+// Determinism:
+//   - Root zero; triangle 0,1,2 or triangle 2,3,4 with root zero.
+//
+// Complexity:
+//   - Time and space O(1) for eight vertices; underlying construction is dense.
+//
+// Notes:
+//   - Apply a single deliberate corruption only after this setup succeeds.
+//
+// AI-Hints:
+//   - Do not assert transactionality of shrink after a late internal rejection;
+//     only the committed matching must remain unchanged in these structural tests.
+func coverageTriangleArms(t *testing.T, nonRoot bool) (*match.BlossomEngineForTest, match.BlossomStateForTest, match.BlossomEventForTest) {
+	t.Helper()                       // Attribute setup failures to the calling subtest.
+	e, s := newInvariantEngine(t, 8) // Use the real dense Blossom constructor.
+	requireInvariantOK(t, match.SetMatchedEdgeForTest(e, invariantEdgeID(t, e, 1, 2)))
+	match.ResetForestForTest(e)
+	match.AssignOuterRootForTest(e, 0)
+	grow := match.NewBlossomEventForTest(match.EventGrowForTest, invariantEdgeID(t, e, 0, 1), 0, 1, 0, 1)
+	requireInvariantOK(t, match.GrowForTest(e, grow)) // Root 0 -> inner 1 -> outer 2.
+	if !nonRoot {
+		return e, s, match.NewBlossomEventForTest(match.EventShrinkForTest, invariantEdgeID(t, e, 0, 2), 0, 2, 0, 2)
+	}
+	requireInvariantOK(t, match.SetMatchedEdgeForTest(e, invariantEdgeID(t, e, 3, 4)))
+	grow = match.NewBlossomEventForTest(match.EventGrowForTest, invariantEdgeID(t, e, 2, 3), 2, 3, 2, 3)
+	requireInvariantOK(t, match.GrowForTest(e, grow)) // Continue through inner 3 and outer 4.
+	return e, s, match.NewBlossomEventForTest(match.EventShrinkForTest, invariantEdgeID(t, e, 2, 4), 2, 4, 2, 4)
+}
+
+// coverageNestedRoot builds an odd blossom containing a previously contracted triangle.
+// It preserves real endpoint ownership so recursive lifting can be checked independently.
+// Implementation:
+//   - Stage 1: Contract the exposed triangle over vertices 0,1,2.
+//   - Stage 2: Grow its root through the matched pair 3,4 using boundary 2->3.
+//   - Stage 3: Close the outer triangle through boundary 1->4 and contract it.
+//
+// Behavior highlights:
+//   - The nested child is inactive as a top-level node but retains cycle metadata.
+//
+// Inputs:
+//   - t: external test owner.
+//
+// Returns:
+//   - Fresh engine, live state, inner triangle ID and outer blossom ID.
+//
+// Errors:
+//   - Setup failure terminates the owning test before any path assertion.
+//
+// Determinism:
+//   - Fixed forest events; inner base and outer base are both original vertex zero.
+//
+// Complexity:
+//   - Time and space O(1) for the fixed eight-vertex fixture.
+//
+// Notes:
+//   - Vertices 5,6,7 remain exposed; they are not members of the outer blossom.
+//
+// AI-Hints:
+//   - Distinguish top-level ownership from the membership of an inactive nested child.
+func coverageNestedRoot(t *testing.T) (*match.BlossomEngineForTest, match.BlossomStateForTest, int, int) {
+	t.Helper()
+	e, s, event := coverageTriangleArms(t, false)
+	inner := *s.NextNode // Save the ID before the actual contraction allocates it.
+	requireInvariantOK(t, match.ShrinkForTest(e, event))
+	requireInvariantOK(t, match.SetMatchedEdgeForTest(e, invariantEdgeID(t, e, 3, 4)))
+	grow := match.NewBlossomEventForTest(match.EventGrowForTest, invariantEdgeID(t, e, 2, 3), inner, 3, 2, 3)
+	requireInvariantOK(t, match.GrowForTest(e, grow))
+	outer := *s.NextNode
+	closeCycle := match.NewBlossomEventForTest(match.EventShrinkForTest, invariantEdgeID(t, e, 1, 4), inner, 4, 1, 4)
+	requireInvariantOK(t, match.ShrinkForTest(e, closeCycle))
+	if s.Active[inner] || !s.Active[outer] || s.Base[inner] != 0 || s.Base[outer] != 0 || len(s.Members[outer]) != 5 {
+		t.Fatalf("nested contraction: inner=%d outer=%d bases=%v members=%v", inner, outer, s.Base, s.Members[outer])
+	}
+	return e, s, inner, outer
+}
+
+// coverageInnerTriangle attaches a contracted triangle to an outer root through a non-base member.
+// This setup includes the genuine matched continuation from the blossom base.
+// Implementation:
+//   - Stage 1: Construct the existing contracted triangle over 0,1,2.
+//   - Stage 2: Match base zero to vertex four and rebuild the forest at vertex three.
+//   - Stage 3: Grow through boundary 3->2 so the triangle becomes an inner node.
+//
+// Behavior highlights:
+//   - The only valid inner expansion path uses the matched edge 2-1 before 1-0.
+//
+// Inputs:
+//   - t: external test owner.
+//
+// Returns:
+//   - Engine, live state, contracted node and physical parent/continuation edge IDs.
+//
+// Errors:
+//   - Setup errors fail immediately through requireInvariantOK.
+//
+// Determinism:
+//   - Fixed endpoint IDs and zero blossom dual.
+//
+// Complexity:
+//   - Time and space O(1) for the six-vertex fixture.
+//
+// Notes:
+//   - Every subtest gets a fresh engine because expansion mutates forest topology.
+//
+// AI-Hints:
+//   - Enter through vertex two, not the blossom base; otherwise path lifting is trivial.
+func coverageInnerTriangle(t *testing.T) (*match.BlossomEngineForTest, match.BlossomStateForTest, int, int, int) {
+	t.Helper()
+	e, s, node := contractedTriangle(t)
+	continuation := invariantEdgeID(t, e, 0, 4)
+	requireInvariantOK(t, match.SetMatchedEdgeForTest(e, continuation))
+	match.ResetForestForTest(e)
+	match.AssignOuterRootForTest(e, 3)
+	parentEdge := invariantEdgeID(t, e, 2, 3)
+	event := match.NewBlossomEventForTest(match.EventGrowForTest, parentEdge, 3, node, 3, 2)
+	requireInvariantOK(t, match.GrowForTest(e, event))
+	if s.Label[node] != match.InnerForTest || s.Parent[4] != node || s.LabelEdge[4] != continuation {
+		t.Fatalf("inner triangle is not attached to its matched continuation: node=%d", node)
+	}
+	return e, s, node, parentEdge, continuation
+}
