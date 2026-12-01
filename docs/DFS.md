@@ -41,18 +41,14 @@ Why use `lvlath/dfs` instead of a handwritten recursive loop?
 
 ### The Four Laws of DFS
 
-1. **Absolute Determinism**
-    *   *Others:* Yield different traversal paths on identical graphs depending on map hashing, unstable adjacency containers, or accidental traversal tie-breaks.
-    *   *Lvlath:* Expands candidate relations in the exact order returned by `core.Graph.Neighbors(u)`. The package does not inject a hidden fallback sort during traversal. Cycle canonicalization yields byte-for-byte stable witness signatures, so the same graph produces the same traversal and witness output on every run.
+1. **Deterministic Traversal and Publication**
+    *   Candidate relations follow `core.Graph.Neighbors(u)`; full-graph roots follow `Vertices()`. Mixed cycle detection first traverses undirected components and collects directed arcs in encounter order. Final witnesses are ordered by their actual vertex sequences, not their encoded identities.
 2. **Post-Order Semantics by Contract**
-    *   *Others:* Blur the distinction between discovery, entry, and completion.
-    *   *Lvlath:* DFS `Result.Order` is strictly the *finish order* (post-order). Pre-order visibility is securely delegated to explicit `OnVisit` hooks.
-3. **Witness Sets over Theorem Provers**
-    *   *Others:* Attempt NP-hard exhaustive simple-cycle enumeration, leading to catastrophic exponential memory/time blowups in dense graphs.
-    *   *Lvlath:* Cycle detection returns a deterministic *witness set* of canonical cycles. It proves cyclicity and locates logical loops without halting your production system.
+    *   DFS `Result.Order` is the *finish order* (post-order). Pre-order visibility belongs to explicit `OnVisit` hooks.
+3. **Exact Cyclicity, Bounded Witness Discovery**
+    *   `DetectCycles` answers the existence question exactly on valid stable graphs, including mixed multigraphs. The deterministic witness set is not exhaustive enumeration: the number of all simple cycles can grow exponentially. Every published witness admits a realization by distinct actual traversable edges.
 4. **Strict Safety & Fail-Fast Policies**
-    *   *Others:* Fail mid-traversal or return corrupted arrays on context timeout.
-    *   *Lvlath:* Options are validated *before* state is allocated. If execution aborts, partial metadata (`Depth`, `Visited`, `Parent`) is safely retained, but the incomplete `Order` is explicitly cleared to prevent mathematical falsehoods downstream.
+    *   DFS runtime aborts retain diagnostic `Depth`, `Visited`, and `Parent` while clearing `Order`. Cycle detection and topological ordering publish no partial artifact on error. Context-aware cycle facades support request cancellation without returning false acyclic successes.
 
 ---
 
@@ -74,22 +70,38 @@ With `WithFullTraversal()`, the graph is partitioned into a DFS forest. For each
 $$ \forall r \in Roots, \quad Depth[r] = 0 \quad \text{and} \quad r \notin keys(Parent) $$
 
 ### 4.2.4. Cycle Witness Formulation
-A cycle is extracted from the active path stack when a `Gray` $\to$ `Gray` back-edge is encountered. The witness is returned as a closed sequence:
-$$ W =[v_0, v_1, ..., v_k, v_0] $$
+Let the graph contain directed edges $E_d$ and undirected edges $E_u$. A valid cycle is a closed vertex sequence
+$$ W=(v_0,v_1,\ldots,v_{k-1},v_0),\qquad k\geq 1 $$
+whose first $k$ vertices are distinct and whose steps admit distinct original edge IDs. Each directed step must follow `From -> To`; an undirected step may use either endpoint order.
 
-### 4.2.5. Canonicalization: Directed vs Undirected
-To deduplicate cycles starting at different vertices but representing the same loop, `lvlath` uses Booth's minimal rotation algorithm.
-$$ C_{canon} = \begin{cases} \min_{lex}(Rotations(C)) & \text{if } G \text{ is directed} \\ \min_{lex}\Big(\min_{lex}(Rotations(C)), \min_{lex}(Rotations(Reverse(C)))\Big) & \text{if } G \text{ is undirected} \end{cases} $$
-*Directed cycles strictly preserve their orientation. Undirected cycles consider reverse flow to be equivalent.*
+- A permitted self-loop has $k=1$.
+- Two distinct undirected parallel edges can yield `[u,v,u]`; reversing one physical edge does not produce a second edge.
+- The returned `[][]string` identifies vertex sequences, not all possible edge-ID realizations.
+
+**Mixed-graph cyclicity.** Let $U=(V,E_u)$ be the undirected projection, and let $Q$ be the directed multigraph obtained by contracting each connected component of $U$ into one vertex while preserving every directed arc (including internal arcs as quotient self-loops).
+$$ \operatorname{cyclic}(G)\iff \operatorname{cyclic}(U)\lor\operatorname{cyclic}(Q). $$
+The forward implication follows because an all-undirected cycle lies in $U$, while a cycle containing directed edges projects to a non-empty directed closed walk in $Q$. Every such closed walk contains a directed cycle. For the reverse implication, an undirected witness already belongs to $G$; a simple quotient cycle can be expanded using unique paths in each component's undirected spanning tree. These components are disjoint, so the expansion is vertex-simple and uses distinct actual edges. An internal directed arc is closed by the tree path from its target back to its source.
+
+### 4.2.5. Canonicalization, Orientation & Collision-Free Identity
+Apply Booth's minimal rotation to the **open** base sequence $C$; close the chosen representative only after normalization. Let $R(C)$ denote its lexicographically minimal rotation.
+$$ C_{canon}=\begin{cases} R(C) & \text{if the realization contains a directed edge} \\ \min_{lex}(R(C),R(\operatorname{Reverse}(C))) & \text{if every realizing edge is undirected}. \end{cases} $$
+The condition applies to the actual recorded path, not to `g.Directed()`. Mixed-enabled graphs with identical explicit edges therefore produce the same witnesses under either default orientation.
+
+**Identity is not display or ordering.** Internally the canonical open sequence is encoded with the byte length of each ID, a colon, and its unchanged bytes. For example, `["A","B,C"]` encodes as `1:A3:B,C`, while `["A","B","C"]` encodes as `1:A1:B1:C`. Each length determines exactly where the next token begins, so arbitrary separator-bearing IDs cannot collide. The encoding is private; publication instead compares the vertex tokens element by element. Parallel realizations of the same canonical vertex sequence are deduplicated. This does not enumerate every realization or merge two orientations merely because a different all-undirected realization might exist.
 
 ### 4.2.6. Topological Order Invariant
 For a directed acyclic graph (DAG), the final topological order guarantees that every directed edge points forward:
 $$ \forall (u \to v) \in E_{directed}, \quad \text{Index}(u) < \text{Index}(v) \text{ in Output} $$
+In a mixed-enabled graph accepted by the directed-default gate, topological sort orders only the directed projection. A successful topological order does not certify that the full mixed graph is acyclic.
 
 ### 4.2.7. Complexity Summary
-*   **DFS Traversal / Forest:** $T = O(V + E)$, $S = O(V)$, excluding hook and filter cost.
-*   **Topological Sort:** $T = O(V + E)$, $S = O(V)$.
-*   **Cycle Detection:** $T = O(V + E + \sum |witness_i|)$, $S = O(V + L_{max} + \sum |witness_i|)$.
+Let $I$ account for core enumeration/ordering (`Vertices()` and the sum of `Neighbors()` sorts), and let $E$ count candidate edge occurrences up to constant factors.
+
+* **DFS / Forest / Topological Sort:** $T=O(V+E+I)$ excluding user callbacks and filters. Result/state/stack storage is $O(V)$; retained active neighbor slices can add $O(E)$ edge pointers.
+* **Cycle Detection:** $T=O(V+E+I+P+C+B+W\log(W+1)L_{max})$ in unit-cost vertex-token comparisons. Here $P$ is total active-path prefix scanning, $C$ counts vertices in all candidates (including duplicates), $B$ counts their encoded identifier bytes, $W$ is the number of unique published witnesses, and $L_{max}$ is the longest candidate. Booth normalization is linear per candidate; sorting costs $O(W\log(W+1))$ sequence comparisons. String comparisons depend on ID byte lengths.
+* **Cycle memory:** $O(V+E+U+K+L_{max})$, including active neighbor slices, $U$ stored witness vertices, and $K$ retained identity-key bytes. Only mixed-enabled graphs allocate an additional $O(V+E_d)$ undirected forest and directed arc catalog. No dense adjacency matrix is required.
+* `HasCycle` and `HasCycleContext` currently reuse full witness construction; their cost is not an early-exit boolean bound.
+
 ---
 
 ## 4.3. Public API & Result Contract
@@ -101,11 +113,15 @@ func DFS(g *core.Graph, startID string, opts ...Option) (*Result, error)
 func Forest(g *core.Graph, opts ...Option) (*Result, error)
 
 func DetectCycles(g *core.Graph) (*CycleDetectionResult, error)
+func DetectCyclesContext(ctx context.Context, g *core.Graph) (*CycleDetectionResult, error)
 func HasCycle(g *core.Graph) (bool, error)
+func HasCycleContext(ctx context.Context, g *core.Graph) (bool, error)
 
 func TopologicalSort(g *core.Graph, options ...TopoOption) ([]string, error)
 func TopologicalSortContext(ctx context.Context, g *core.Graph) ([]string, error)
 ```
+
+Cycle facades without a context use `context.Background()`. Pass the caller's context to the context-aware variants in services, audit jobs, and request pipelines.
 
 ### 4.3.2. Result Semantics
 
@@ -138,9 +154,10 @@ type CycleDetectionResult struct {
 	Cycles   [][]string
 }
 ```
-*   `HasCycle`: the summary boolean exposed directly in the result object.
-*   `HasCycle(g)`: a convenience facade for callers that need only the boolean classification and not the witness payload.
-*   `Cycles`: The deterministic, canonicalized witness list. Note that `len(Cycles) == 0` when `HasCycle == false`.
+* `HasCycle`: exact cyclicity of the valid stable graph on successful return; equivalent to `len(Cycles) != 0`.
+* `HasCycle(g)` / `HasCycleContext(ctx, g)`: boolean projections of the complete detector, not separate cycle algorithms.
+* `Cycles`: unique canonical closed vertex sequences in element-wise lexical order. Acyclic success returns a non-nil result with `Cycles == nil`.
+* A cycle-detection error (including cancellation) returns a nil result; boolean wrappers return `false, err`. **Never interpret false without checking the error.**
 
 ### 4.3.4. Error Protocol and Validation Priority
 The `DFS` facade evaluates preconditions in a strict, predictable order:
@@ -149,14 +166,17 @@ The `DFS` facade evaluates preconditions in a strict, predictable order:
 3. Single-source start vertex absent $\to$ `ErrStartVertexNotFound`
 4. Runtime failures (Context, Hooks, Neighbor fetch).
 
+Cycle detection validates the graph first, then the explicit context (`ErrOptionViolation` for nil), then checks cancellation before topology access. Runtime neighbor failures preserve both `dfs.ErrNeighborFetch` and the underlying core cause through `errors.Is`. `context.Canceled` and `context.DeadlineExceeded` invalidate the whole witness artifact. A successful cyclic result is data, not `ErrCycleDetected`; the latter belongs to topological ordering.
+
 ### 4.3.5. Result Ownership
 
 Returned result slices and maps belong to the caller after the function returns.
 
-This has three practical consequences:
-*   the package does not retain them for later mutation,
-*   callers may safely copy, transform, or serialize them after return,
-*   the package remains an algorithm layer rather than a topology-storage or builder layer.
+* The package does not retain them for later mutation; both the outer cycle slice and every inner witness slice are detached.
+* No cycle result retains a graph-owned `*core.Edge` or `*core.Vertex`. Vertex strings are immutable values.
+* `*Result` and `*CycleDetectionResult` implement `core.Nilable`; `IsNil()` safely distinguishes a typed nil from a successful empty artifact.
+* Callers remain responsible for synchronization when sharing results. The graph must remain topology-stable during each audit; edits are made between completed calls.
+* The package remains an algorithm layer rather than a topology-storage or builder layer.
 ---
 
 ## 4.4. Options & Policy Surface
@@ -174,6 +194,9 @@ Options implement a last-writer-wins functional assembly. Invalid explicit optio
 ### 4.4.2. Topological-Sort Options
 *   `WithCancelContext(ctx)`: Topo-sort is specialized and uses a narrower option surface `TopoOption`.
 
+### 4.4.3. Cycle-Detection Cancellation
+`DetectCyclesContext` and `HasCycleContext` accept an explicit non-nil context. The kernel checks it at entry, vertex/component transitions, edge scans, and before/after publication sorting. Core calls and witness normalization are not preempted. DFS-specific depth bounds, hooks, and filters do not apply to whole-graph cyclicity: silently filtering edges would change the mathematical question.
+
 ---
 
 ## 4.5. Algorithmic Architecture
@@ -181,12 +204,13 @@ Options implement a last-writer-wins functional assembly. Invalid explicit optio
 ### 4.5.1. DFS Runtime Model (`dfsWalker`)
 The `dfsWalker` maintains the traversal state strictly isolated from the option structs. It parses per-edge semantics using `neighborFromEdge`-this means in mixed-edge graphs, directed edges flow one way, while undirected edges behave bidirectionally, interpreted locally per-edge.
 
-### 4.5.2. Cycle Detector Runtime Model (`cycleDetector`)
-It employs the classic 3-color vertex state:
-*   `White (0)`: Unvisited.
-*   `Gray (1)`: Discovered, currently in the active DFS recursion path.
-*   `Black (2)`: Fully explored and exited.
-    A `Gray` $\to$ `Gray` edge triggers cycle reconstruction by scanning the active path stack, followed by $O(L)$ Booth's canonicalization.
+### 4.5.2. Cycle Detector Runtime Model (`cycleDetector`, `mixedCycleState`)
+The three-color state is local to each traversal phase: White means unentered, Gray means active on the current DFS path, and Black means finished in that phase. Homogeneous graphs use a single DFS. Mixed-enabled graphs require two coordinated passes because a raw mixed traversal can finish one endpoint too early to observe a valid cycle as a Gray back-edge.
+
+1. **Undirected projection:** traverse undirected edges, suppressing only the exact arrival `Edge.ID`. Record all-undirected back-edge witnesses. Save component roots and immutable spanning-tree coordinates; collect directed arcs at their actual sources.
+2. **Directed quotient:** reset the color state and process the component-root catalog in encounter order. A directed arc within a component closes through its undirected tree. A directed Gray back-edge between components closes a quotient path.
+3. **Expansion:** reconstruct each component's path from the incoming arc target to the outgoing arc source, meeting at the common tree ancestor. Component paths are disjoint and actual directed arcs connect them. Homogeneous inputs do not allocate this mixed-only index.
+4. **Publication:** normalize each open candidate, encode collision-free identity, skip duplicates, close the sequence, and sort by actual vertex tokens. Errors or cancellation discard the entire local detector state.
 
 ### 4.5.3. Topological Sorter Runtime Model (`topoSorter`)
 Valid only for directed graphs (`g.Directed() == true`). It leverages the 3-color model to simultaneously detect directed cycles (`ErrCycleDetected`) and record post-order. Once all vertices are `Black`, it performs an $O(V)$ in-place array reversal to yield the exact topological execution pipeline. Mixed-edge environments are handled strictly: undirected edges are bypassed entirely.
@@ -239,25 +263,51 @@ FUNCTION Traverse(u, depth):
 
 ### 4.6.2. DetectCycles Witness Extraction
 ```text
-FUNCTION VisitCycle(u):
-  State[u] = Gray
-  push u to ActivePath
+FUNCTION Detect(g, ctx):
+  validate graph, then context; check cancellation
+  for u in Vertices(g), when White:
+    Visit(u, no-arrival-edge)
+  if mixed mode:
+    reset colors; for root in undirected component-root order:
+      if White: VisitQuotient(root)
+  check cancellation; sort witnesses by vertex sequence; check cancellation
+  return non-nil result, HasCycle = (witness count != 0)
 
-  for each edge in Neighbors(u):
-    v = neighborFromEdge(edge, u)
-    if Undirected Parent Backtrack: continue
+FUNCTION Visit(u, arrivalEdgeID):
+  check cancellation; mark Gray; push u
+  if mixed mode: register component root, parent and tree depth
+  read Neighbors(u), propagating any wrapped error
+  for each edge in neighbor order:
+    check cancellation; resolve per-edge endpoint v
+    skip invalid relations and forbidden self-loops
+    if mixed mode AND edge is directed:
+      collect arc(u,v) under current component; continue
+    if edge is undirected AND edge.ID == arrivalEdgeID: continue
+    if White(v): Visit(v, edge.ID), propagating errors
+    else if Gray(v): Record(ActivePath suffix from v, reverse = !edge.Directed)
+  pop u; mark Black
 
-    if State[v] == White:
-       VisitCycle(v)
-    else if State[v] == Gray:
-       // Witness Detected!
-       cycleBase = ActivePath[indexOf(v) ... end]
-       canon = Canonicalize(cycleBase)
-       SaveWitness(canon)
+FUNCTION VisitQuotient(root):
+  check cancellation; mark Gray; push root
+  for each collected directed arc (u,v):
+    check cancellation; resolve destination component target
+    if target == root:
+      Record(TreePath(v,u), reverse = false)
+    else if White(target):
+      push arc; VisitQuotient(target); pop arc
+    else if Gray(target):
+      expand active arc suffix plus closing arc through component tree paths
+      Record(expanded original-vertex sequence, reverse = false)
+  pop root; mark Black
 
-  pop u from ActivePath
-  State[u] = Black
+FUNCTION Record(openBase, reverse):
+  representative = MinimalRotation(openBase)
+  if reverse: also compare minimal rotation of reversed openBase
+  key = LengthFramedIdentity(representative)
+  if key is new: store key; append closed representative to witnesses
 ```
+
+All errors abort publication. A repeated undirected endpoint is not a reason to skip a distinct parallel edge.
 
 ---
 
@@ -298,16 +348,28 @@ MaxDepth = 1
  [X]   [Y] (depth 2 - Ignored completely, White)
 ```
 
-### 4.7.4. Cycle Extraction (Gray Back-Edge)
-Extracting the loop from the active stack.
+### 4.7.4. Cycle Extraction & Mixed-Graph Expansion
+A homogeneous DFS reconstructs a witness from the active stack:
 ```text
 Active Stack: [ S -> A -> B -> C ]
-Current Node: C
-Neighbors(C) sees 'A', which is GRAY (already in stack).
-
-Extraction: Suffix from A to C:[A, B, C]
-Closed Output: [A, B, C, A]
+Current Node: C; directed edge C -> A reaches Gray A.
+Open suffix: [A, B, C]
+Closed witness: [A, B, C, A]
 ```
+
+For the mixed case below, a raw DFS may finish B through A--B before visiting C. The later C->B relation would see Black and incorrectly miss the cycle.
+```text
+Original graph:                  Undirected component quotient:
+ A ----- B                        [ A, B ] -----> [ C ]
+  \     ^                             ^              |
+   v   /                              +--------------+
+     C
+
+Actual directed arcs: A -> C, C -> B
+Expand: A -> C -> B -- A
+Closed witness: [A, C, B, A]
+```
+The quotient expansion preserves the actual directed arcs even if the graph's default is undirected.
 
 ### 4.7.5. Topological Reversal
 Topological sorting reverses the finish order exactly once at the very end.
@@ -761,11 +823,12 @@ func main() {
 		return
 	}
 
-	// Stage 3: Print the summary and the stable witness list.
+	// Stage 3: Consume the complete witness list without assuming a fixed cardinality.
 	fmt.Println("hasCycle:", result.HasCycle)
 	fmt.Println("witness-count:", len(result.Cycles))
-	fmt.Println("witness-1:", strings.Join(result.Cycles[0], " -> "))
-	fmt.Println("witness-2:", strings.Join(result.Cycles[1], " -> "))
+	for index, witness := range result.Cycles {
+		fmt.Printf("witness-%d: %s\n", index+1, strings.Join(witness, " -> "))
+	}
 
 	// Output:
 	// hasCycle: true
@@ -778,19 +841,81 @@ func main() {
 [![Go Playground](https://img.shields.io/badge/Go_Playground-DFS_Escalation_Loop_Witness-blue?logo=go)](https://go.dev/play/p/Y016CxIXaz_o)
 
 **Why the result looks like this:**
-- `DetectCycles` returns a deterministic witness set, not an exhaustive listing of every simple-cycle encoding.
-- Each witness is returned as a closed cycle, which makes the loop explicit for human operators and log pipelines.
-- Canonicalization rotates each cycle to a stable representative, which is why the first cycle is printed from `approvals` rather than from another vertex in the same loop.
-- This is the right operational trade-off for workflow debugging, approval-loop audits, and deadlock-style escalation analysis.
+- `DetectCycles` returns a deterministic witness set, not an exhaustive listing of all simple cycles.
+- Each witness is a closed sequence of actual vertex IDs with an edge-distinct realization.
+- Canonicalization rotates each directed cycle without reversing it. The list is ordered by vertex tokens.
+- A workflow cycle certifies a structural loop in the modeled relation; its runtime consequences depend on application policy.
+
+### 4.8.6. Hybrid Network Policy Audit
+
+**Scenario:** A control plane connects access, core, and recovery zones using bidirectional links and one-way forwarding rules. A stale recovery rule closes a potential loop. The audit expands its component witness into original endpoints, removes the known policy edge between completed calls, and repeats the gate.
+
+**Canonical executable source:** [`ExampleDetectCyclesContext_hybridRouteAudit`](../dfs/example_cycles_test.go). The fixed fixture has 13 vertices and 14 relations, including independent observability sinks.
+
+```bash
+go test ./dfs -run '^ExampleDetectCyclesContext_hybridRouteAudit$' -v
+```
+
+```text
+policy topology: 13 vertices, 14 relations
+potential loop: true
+witness (6 edges): access-gw -> access-peer -> core-in -> core-out -> failover-in -> failover-out -> access-gw
+potential loop after stale rule removal: false
+```
+
+> [!NOTE]
+> **Why the result looks like this:** Undirected tree paths join the actual incoming and outgoing arc endpoints. The directed recovery rule is never reversed, despite the undirected graph default. A topology-level potential loop is not evidence of a live packet loop. The edit uses the known rule ID rather than assuming the vertex witness uniquely identifies a physical edge.
+
+### 4.8.7. Composite Workflow Identifier Audit
+
+**Scenario:** A registry merges a legacy combined `finance,legal` queue and a newer `finance -> legal` workflow. Both return to `approvals`; the release gate must report both independent loops and remain blocked until both return rules are removed.
+
+**Canonical executable source:** [`ExampleDetectCycles_compositeWorkflowIdentifiers`](../dfs/example_cycles_test.go). Fourteen directed relations include review, notification, risk, and archival paths.
+
+```bash
+go test ./dfs -run '^ExampleDetectCycles_compositeWorkflowIdentifiers$' -v
+```
+
+```text
+review gate blocked: true
+distinct witnesses: 2
+["approvals" "finance" "legal" "approvals"]
+["approvals" "finance,legal" "approvals"]
+blocked after legacy repair: true
+blocked after both repairs: false
+```
+
+> [!NOTE]
+> **Why the result looks like this:** Length framing preserves the boundary between `finance` and `legal` versus the single token `finance,legal`. Token-wise ordering publishes the split path first. Use structured or quoted sequences in diagnostics, not an ambiguous delimiter string as an identity.
+
+### 4.8.8. Parallel Fiber Maintenance Audit
+
+**Scenario:** A physical data-center inventory includes 13 links, two of which are distinct fibers between the same racks. A maintenance ticket removes one named fiber after the first audit, then checks the revised inventory.
+
+**Canonical executable source:** [`ExampleHasCycle_parallelFiberAudit`](../dfs/example_cycles_test.go).
+
+```bash
+go test ./dfs -run '^ExampleHasCycle_parallelFiberAudit$' -v
+```
+
+```text
+physical topology: 13 vertices, 13 links
+redundant physical cycle: true
+witness (2 links): rack-a -> rack-b -> rack-a
+cycle after planned fiber removal: false
+```
+
+> [!NOTE]
+> **Why the result looks like this:** Two distinct fibers close an edge-distinct cycle; traversing one fiber in both directions would not. A physical redundancy cycle may be desirable and is not itself a forwarding failure. The vertex witness does not choose the fiber to disconnect.
 
 ---
 
 These scenarios illustrate the intended professional use of `lvlath/dfs`:
-- use `DFS` when you need deterministic depth-first structural exploration,
-- use `Forest` when coverage must span disconnected regions,
-- use `WithMaxDepth` to bound operational blast radius,
-- use `TopologicalSort` for deterministic dependency execution plans,
-- use `DetectCycles` for fast, auditable loop witnesses rather than exhaustive cycle enumeration.
+- use `DFS` for deterministic depth-first structural exploration,
+- use `Forest` for graph-wide coverage,
+- use `WithMaxDepth` to bound DFS-tree depth, not shortest-hop blast radius,
+- use `TopologicalSort` for directed dependency execution plans,
+- use `DetectCyclesContext` for cancellable whole-graph audits, and `HasCycleContext` for summary-only consumption of the same detector.
 
 ---
 
@@ -822,8 +947,7 @@ To use `lvlath/dfs` correctly in production pipelines, treat its traversal artif
 
 > [!WARNING]
 > **5. Witness Discovery vs. Exhaustive Sets**
-> `DetectCycles` is an optimized tool for proving cyclicity, not a search engine for all possible paths.
-> *   **The Contract:** It returns a deterministic **witness set** to prove a loop exists. It does not promise a mathematically exhaustive catalog of all simple cycles (which is an NP-hard task).
+> `DetectCycles` determines cyclicity exactly on valid stable graphs. It publishes a deterministic **witness set**, not every possible simple cycle or edge-ID realization. Exhaustive output can grow exponentially. `HasCycle` still constructs witnesses, so use it for intent clarity rather than an assumed early-exit cost.
 
 > [!CAUTION]
 > **6. The Directed-Graph Gate in Topological Sorting**
@@ -838,17 +962,26 @@ To use `lvlath/dfs` correctly in production pipelines, treat its traversal artif
 
 > [!NOTE]
 > **8. Ownership & Determinism**
-> *   **Ownership:** Once returned, the maps and slices inside `Result` belong entirely to the caller. The package does not retain or mutate them.
-> *   **Determinism:** Treat it as a **contract**. If the output order changes for the same graph, it indicates a change in graph ordering or a regression in the implementation.
+> *   **Ownership:** Once returned, maps and slices inside `Result` and both levels of `CycleDetectionResult.Cycles` belong to the caller. No graph-owned edge pointers are retained in cycle results.
+> *   **Determinism:** Compare complete ordered sequences, not presentation strings. Explicit edge IDs and graph iteration determine discovery; token ordering determines witness publication.
+
+> [!IMPORTANT]
+> **9. Mixed Topology and Physical Edge Identity**
+> A successful `TopologicalSort` does not exclude mixed or undirected cycles. Use `DetectCycles` for the full relation. A single undirected edge cannot close a cycle by reversing itself; a distinct parallel edge can. Use known `Edge.ID` values when repairing topology, not a vertex-only witness as an edge identifier.
+
+> [!IMPORTANT]
+> **10. Cancellation and Identity-Safe Consumption**
+> For request-scoped auditing, pass the request context to `DetectCyclesContext` or `HasCycleContext`. Never turn an error into a successful false summary. Keep witness tokens separate when serializing, caching, or deduplicating results; arbitrary IDs may contain delimiters or binary bytes.
 
 ---
 
 ## 4.10. Practical Recipes
 
-*   **Blast Radius (Impact Analysis):** Run `DFS(start, WithMaxDepth(k))` to bound the analysis area around an incident node without scanning the entire topology.
+*   **Bounded Dependency Inspection:** Run `DFS(g, start, WithMaxDepth(k))` for a DFS-tree depth bound. Use BFS for shortest-hop blast radius instead.
 *   **Deterministic Crawler:** Use `WithContext(ctx)` and trigger `cancel()` from within an `OnVisit` hook once a domain condition is met. Process the partial `Visited` map.
-*   **Release Planning:** Model CI/CD steps as a directed graph. Execute `TopologicalSort`. If `ErrCycleDetected` is returned, halt the pipeline to prevent circular deadlocks.
-*   **Cycle Auditing:** Use `DetectCycles` on resource-allocation graphs. The `Cycles` output provides the exact sequence of locks forming a deadlock.
+*   **Release Planning:** Model CI/CD steps as directed precedence edges. Execute `TopologicalSort`; `ErrCycleDetected` rejects a circular dependency plan.
+*   **Cycle Auditing:** Use `DetectCyclesContext(ctx, g)` to obtain structural witnesses. In a resource-allocation model, further domain conditions may be necessary to establish an actual deadlock.
+*   **Repair and Recheck:** Remove a specific known invalid edge only after the audit returns; invoke `HasCycleContext` on the revised stable topology and check its error before interpreting the flag.
 *   **Performance Hooks:** Keep `OnVisit` and `OnExit` hooks lightweight and side-effect aware, as they execute directly in the hot traversal paths.
 
 ---

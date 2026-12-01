@@ -1,333 +1,326 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2025-2026 katalvlaran
 
-// DFS-based cycle detection implementation and runtime state for core.Graph.
+// Package dfs implements deterministic graph algorithms over core.Graph.
+// This file owns cycle detection, witness identity, and result publication.
 package dfs
 
 import (
+	"context"
 	"fmt"
-	"sort"
+	"slices"
 
 	"github.com/lvlath/go/core"
 )
 
-// cycleDetector owns runtime-only state during a single cycle-detection execution.
+// cycleDetector owns invocation-local DFS state and canonical witness storage.
+// Mixed graphs additionally retain an undirected spanning forest and directed arcs.
 //
 // Implementation:
-//   - Stage 1: Hold immutable graph state and traversal metadata.
-//   - Stage 2: Track DFS visitation colors and the active DFS path.
-//   - Stage 3: Deduplicate canonical witness cycles before exposing them.
+//   - Stage 1: Freeze the loop policy and initialize the invocation-local state.
+//   - Stage 2: Traverse homogeneous graphs directly or build the undirected projection.
+//   - Stage 3: For mixed graphs, inspect the directed component quotient.
+//   - Stage 4: Publish independent, deduplicated, ordered vertex witnesses.
 //
 // Behavior highlights:
-//   - The detector records a deterministic witness set of cycles.
-//   - The detector does not promise exhaustive enumeration of all simple cycles.
+//   - The homogeneous path does not allocate mixed-graph indexing structures.
+//   - An undirected arrival edge is identified by its unique Edge.ID.
+//   - No graph records are mutated or retained in the public result.
 //
 // Inputs:
-//   - N/A.
+//   - graph: caller-owned graph whose topology stays stable during execution.
+//   - ctx: non-nil context for cooperative cancellation.
 //
 // Returns:
-//   - N/A.
+//   - N/A; the state belongs to one kernel invocation.
 //
 // Errors:
-//   - N/A.
+//   - Neighbor failures and context errors abort publication.
 //
 // Determinism:
-//   - Deterministic under deterministic graph root order and neighbor order.
+//   - Root and incident edge order are inherited from core; no map is enumerated for output.
 //
 // Complexity:
-//   - Space O(V + W), where V = vertex count and W = total stored witness-cycle output.
+//   - Space O(V) plus active neighbor slices, witness storage, and O(V+E) mixed-only state.
 //
 // Notes:
-//   - The struct is internal and per-execution.
-//   - Runtime state is intentionally isolated from public configuration structures.
+//   - Failed traversals discard this entire state; no partial cycle set is published.
 //
 // AI-Hints:
-//   - Keep witness-cycle discovery state local to one execution.
-//   - Do not reuse detector instances across graphs or calls.
+//   - Do not infer reversal permission from graph.Directed in a mixed graph.
+//   - Never suppress all edges to the parent: parallel edges have distinct identities.
 type cycleDetector struct {
-	// graph is the graph being inspected for cycles.
-	graph *core.Graph
-
-	// state stores the DFS visitation color of each vertex.
-	state map[string]VertexState
-
-	// path stores the active DFS path for cycle reconstruction.
-	path []string
-
-	// seen stores canonical closed-cycle signatures for deduplication.
-	seen map[string]struct{}
-
-	// cycles stores the canonical witness cycles discovered during traversal.
-	cycles [][]string
+	graph      *core.Graph            // Read-only topology provider for this invocation.
+	ctx        context.Context        // Cooperative cancellation at traversal boundaries.
+	allowLoops bool                   // Immutable loop admission policy captured once.
+	state      map[string]VertexState // Three-color state; reused for the component quotient.
+	path       []string               // Active vertex path, or active component-root path in phase two.
+	mixed      *mixedCycleState       // Non-nil only for graphs configured to allow mixed edges.
+	seen       map[string]struct{}    // Collision-free identities of canonical open sequences.
+	cycles     [][]string             // Detached closed witnesses, sorted only at publication.
 }
 
-// runDetectCycles reports graph cyclicity and returns a deterministic witness set of canonical cycles.
+// runDetectCycles is the single publication boundary for all cycle-detection facades.
+// It computes exact cyclicity on valid directed, undirected, and mixed multigraphs.
 //
 // Implementation:
-//   - Stage 1: Validate the input graph.
-//   - Stage 2: Allocate visitation state and deterministic traversal buffers.
-//   - Stage 3: Launch DFS from each unvisited vertex in graph vertex order.
-//   - Stage 4: Canonicalize, deduplicate, and sort witness cycles for stable output.
+//   - Stage 1: Validate graph and context, then read the deterministic root catalog.
+//   - Stage 2: Traverse the original graph or its undirected projection.
+//   - Stage 3: Complete mixed detection through the directed component quotient.
+//   - Stage 4: Sort unique vertex witnesses and check cancellation before publication.
 //
 // Behavior highlights:
-//   - The function returns a deterministic witness set, not an exhaustive set of all simple cycles.
-//   - Directed-cycle canonicalization preserves orientation.
-//   - Undirected-cycle canonicalization may consider reversed orientation as equivalent.
-//   - Self-loops are reported only when looped graph policy allows them.
+//   - A single undirected edge is not a cycle; two distinct parallel edges are.
+//   - A directed witness preserves orientation; only all-undirected paths may reverse.
+//   - Weights do not participate in cycle identity or reachability.
 //
 // Inputs:
-//   - g: graph to inspect for cycles.
+//   - g: non-nil read-only graph; all supported topology policies are admitted.
+//   - ctx: non-nil context; cancellation is cooperative, not an interrupt of core calls or sorting.
 //
 // Returns:
-//   - *CycleDetectionResult: summary cyclicity flag plus canonical witness cycles.
-//   - error: nil on success, or a graph/traversal failure.
+//   - *CycleDetectionResult: non-nil on success; Cycles is nil when no cycle exists.
+//   - error: non-nil on failure, with no partial witness artifact.
 //
 // Errors:
-//   - ErrGraphNil: if g is nil.
-//   - ErrNeighborFetch: if graph neighbor enumeration fails.
+//   - ErrGraphNil: nil graph, before context validation.
+//   - ErrOptionViolation: nil context.
+//   - ErrNeighborFetch: neighbor access failure, preserving the originating core error.
+//   - ctx.Err(): cancellation or deadline expiration at a supported checkpoint.
 //
 // Determinism:
-//   - Root order follows g.Vertices().
-//   - Neighbor order follows g.Neighbors(id).
-//   - Final witness-cycle order is sorted by canonical signature.
+//   - Homogeneous roots and neighbors follow Vertices and Neighbors, respectively.
+//   - Mixed roots follow Vertices; quotient arcs follow their collection order in the first DFS.
+//   - Publication compares canonical vertex sequences element by element, not encoded keys.
 //
 // Complexity:
-//   - Time O(V + E + W·L), where V = vertex count, E = edge count, W = witness-cycle count,
-//     and L = average witness-cycle length used during reconstruction and canonicalization.
-//   - Space O(V + Lmax + W·L), where Lmax is maximum active DFS path length.
+//   - Time O(V+E+I+P+C+B+W log(W+1)*Lmax) in unit-cost vertex comparisons.
+//     I is core enumeration/sorting work, P is total active-path search work,
+//     C counts vertices in all reconstructed candidates (including duplicates),
+//     B counts candidate identifier bytes for key encoding, W is unique witnesses,
+//     and Lmax is the longest witness. String comparison costs depend on ID byte lengths.
+//   - Space O(V+E+U+K+Lmax), including active neighbor slices and mixed arcs;
+//     U is stored witness vertices and K is the bytes of retained identity keys.
 //
 // Notes:
-//   - The returned cycles are closed sequences of the form [v0, v1, ..., v0].
-//   - Absence of a specific cycle in the result does not prove that the graph lacks every
-//     mathematically possible simple cycle representation under a different enumeration strategy.
+//   - The set is not exhaustive; each witness is a simple closed vertex sequence.
+//   - A mixed graph is cyclic iff its undirected projection or directed component quotient is cyclic.
+//   - Graph reads are progressive; concurrent topology changes are unsupported.
 //
 // AI-Hints:
-//   - This function reports witness cycles, not an exhaustive set of all simple cycles.
-//   - Directed cycle canonicalization must preserve edge orientation.
-//   - Nil graph is an input error, not an implicit cycle-free success case.
-//   - Parent-backtrack suppression for undirected traversal must use true neighbor semantics.
-func runDetectCycles(g *core.Graph) (*CycleDetectionResult, error) {
-	// Reject a nil graph explicitly so cycle detection follows the package-wide nil-input policy.
+//   - A back-edge search on the raw mixed relation alone is not a complete cyclicity test.
+//   - Do not report a component-root sequence as a cycle in the original graph.
+func runDetectCycles(ctx context.Context, g *core.Graph) (*CycleDetectionResult, error) {
+	// Preserve the package's graph-first validation priority.
 	if g == nil {
 		return nil, ErrGraphNil
 	}
-
-	// Capture deterministic vertex order once for stable DFS-root traversal.
-	vertices := g.Vertices()
-
-	// Use the graph's reliable vertex count for preallocation of detector-owned state.
-	vertexCount := g.VertexCount()
-
-	// Build the per-execution detector runtime.
-	detector := &cycleDetector{
-		graph:  g,
-		state:  make(map[string]VertexState, vertexCount),
-		path:   make([]string, 0, vertexCount),
-		seen:   make(map[string]struct{}, vertexCount),
-		cycles: make([][]string, 0),
+	// Reject an absent context before any topology access or working-set allocation.
+	if ctx == nil {
+		return nil, ErrOptionViolation
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
-	// Launch DFS from each still-unvisited root in deterministic graph vertex order.
+	// Obtain the sorted vertex catalog once; the count agrees with it on a stable graph.
+	vertices := g.Vertices()
+	detector := &cycleDetector{
+		graph:      g,
+		ctx:        ctx,
+		allowLoops: g.Looped(),
+		state:      make(map[string]VertexState, len(vertices)),
+		path:       make([]string, 0, len(vertices)),
+		seen:       make(map[string]struct{}),
+	}
+	// Only mixed-mode graphs require the component forest and projected arc catalog.
+	if g.MixedEdges() {
+		detector.mixed = newMixedCycleState(len(vertices))
+	}
+
+	// Process each still-White root in the deterministic core vertex order.
 	for _, vertexID := range vertices {
 		if detector.state[vertexID] != White {
 			continue
 		}
-
 		if err := detector.visit(vertexID, ""); err != nil {
 			return nil, err
 		}
 	}
 
-	// Sort canonical witness cycles by their canonical signatures for stable final output.
-	sort.Slice(detector.cycles, func(leftIndex, rightIndex int) bool {
-		return joinCycleSignature(detector.cycles[leftIndex]) < joinCycleSignature(detector.cycles[rightIndex])
-	})
-
-	// Return a stable result object even in the cycle-free case.
-	if len(detector.cycles) == 0 {
-		return &CycleDetectionResult{
-			HasCycle: false,
-			Cycles:   nil,
-		}, nil
+	// For mixed topology, directed arcs must be evaluated after undirected components are known.
+	if detector.mixed != nil {
+		if err := detector.detectMixedCycles(); err != nil {
+			return nil, err
+		}
 	}
 
+	// Cancellation invalidates the entire artifact, including already discovered witnesses.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	// Identity keys are encodings, not order keys. Compare the vertex tokens directly.
+	slices.SortFunc(detector.cycles, compareStringSlicesLex)
+	// A context canceled during sorting must not receive a successful result.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	// The zero value of cycles remains nil for an acyclic graph.
 	return &CycleDetectionResult{
-		HasCycle: true,
+		HasCycle: len(detector.cycles) != 0,
 		Cycles:   detector.cycles,
 	}, nil
 }
 
-// visit performs DFS from currentID while reconstructing cycle witnesses from Gray back-edges.
+// visit walks a homogeneous graph directly or the undirected projection of a mixed graph.
+// Every Gray vertex belongs to the current active path and every tree edge is recorded by identity.
 //
 // Implementation:
-//   - Stage 1: Mark the current vertex as active and push it onto the DFS path.
-//   - Stage 2: Read neighbors exactly once for the current vertex.
-//   - Stage 3: Resolve neighbor traversal semantics per edge.
-//   - Stage 4: Skip trivial undirected parent backtracks and disallowed self-loops.
-//   - Stage 5: Recurse into White neighbors and record Gray back-edge witness cycles.
-//   - Stage 6: Pop the current vertex and mark it fully explored.
+//   - Stage 1: Check cancellation, enter the vertex, and register mixed component membership.
+//   - Stage 2: Read neighbors once, resolve each per-edge relation, and apply loop policy.
+//   - Stage 3: Collect deferred directed arcs in mixed mode or traverse the eligible relation.
+//   - Stage 4: Recurse into White neighbors and close genuine Gray back-edge witnesses.
+//   - Stage 5: Pop the active vertex and mark it Black.
 //
 // Behavior highlights:
-//   - Gray-to-Gray edges indicate a back-edge into the active DFS path.
-//   - Immediate undirected backtracking to the parent is not treated as a cycle witness.
-//   - The method records canonical witness cycles only once per canonical signature.
+//   - Only the same undirected arrival edge is suppressed; a parallel edge is not.
+//   - In mixed mode all edges visited recursively here are undirected.
 //
 // Inputs:
-//   - currentID: current DFS vertex.
-//   - parentID: immediate DFS parent, or empty string for a DFS root.
+//   - currentID: vertex being entered.
+//   - parentEdgeID: unique incoming tree-edge ID, or empty for a root.
 //
 // Returns:
-//   - error: nil on success, or a neighbor-enumeration failure.
+//   - error: nil on completion; non-nil aborts the invocation.
 //
 // Errors:
-//   - ErrNeighborFetch: if graph neighbor enumeration fails.
+//   - ErrNeighborFetch and underlying core sentinel; context cancellation.
 //
 // Determinism:
-//   - Deterministic under deterministic neighbor order.
+//   - Preserves the exact order of core.Graph.Neighbors.
 //
 // Complexity:
-//   - Local traversal work is O(out-degree(currentID)) plus cycle-reconstruction work for Gray back-edges.
-//   - Overall complexity is bounded by the public DetectCycles contract.
+//   - Local O(d) scan plus core ordering, recursive descendants, and candidate work.
+//   - Active recursion and path use O(V); retained neighbor slices may total O(E).
 //
 // Notes:
-//   - Gray state implies that the vertex is currently present in the active path slice.
-//   - A defensive impossible-state guard is retained to avoid undefined slice access if an invariant
-//     is broken elsewhere in future maintenance.
+//   - On failure the entire detector is discarded, so no partial stack cleanup is required.
 //
 // AI-Hints:
-//   - Always resolve neighbor identity via neighborFromEdge before applying graph policy.
-//   - Treat trivial undirected parent backtracking separately from real cycle witnesses.
-//   - Record only canonical closed cycles in the public result set.
-func (d *cycleDetector) visit(currentID, parentID string) error {
-	// Mark the vertex as active in the current DFS path.
+//   - A directed edge in mixed mode is deferred, not discarded.
+//   - Black destinations do not yield new DFS back-edge witnesses.
+func (d *cycleDetector) visit(currentID, parentEdgeID string) error {
+	// Observe cancellation before reading or entering another vertex.
+	if err := d.ctx.Err(); err != nil {
+		return err
+	}
+	// Gray and active-path membership are established together.
 	d.state[currentID] = Gray
-
-	// Push the vertex onto the active path for later witness reconstruction.
 	d.path = append(d.path, currentID)
+	if d.mixed != nil {
+		d.mixed.enter(d.path)
+	}
 
-	// Read all graph-provided neighbors once so traversal logic uses a stable local slice.
+	// Preserve both the algorithm classification and the core failure cause.
 	neighbors, err := d.graph.Neighbors(currentID)
 	if err != nil {
 		return fmt.Errorf("%w: neighbors(%q): %w", ErrNeighborFetch, currentID, err)
 	}
-
-	// Process neighbors in graph-provided order to preserve traversal determinism.
 	for _, edge := range neighbors {
-		// Resolve the actual traversal neighbor using the package-wide per-edge semantics helper.
+		// Poll per edge so high-degree vertices remain cancellable.
+		if err := d.ctx.Err(); err != nil {
+			return err
+		}
+		// Resolve the actual traversable endpoint rather than blindly using edge.To.
 		neighborID, ok := neighborFromEdge(edge, currentID)
 		if !ok {
 			continue
 		}
-
-		// Apply loop policy separately from neighbor resolution semantics.
-		if neighborID == currentID && !d.graph.Looped() {
+		// A forbidden loop is never a candidate, even in a malformed fixture.
+		if neighborID == currentID && !d.allowLoops {
 			continue
 		}
-
-		// Suppress the trivial undirected edge back to the immediate DFS parent.
-		if !edge.Directed && neighborID == parentID {
+		// Collect each directed relation at its source; undirected connectivity is independent of it.
+		if d.mixed != nil && edge.Directed {
+			d.mixed.collect(d.path[0], currentID, neighborID)
 			continue
 		}
-
-		// React according to the DFS color of the resolved neighbor.
+		// Skip only the exact undirected tree edge used to enter the current vertex.
+		if !edge.Directed && edge.ID == parentEdgeID {
+			continue
+		}
 		switch d.state[neighborID] {
 		case White:
-			// Recurse into an undiscovered neighbor.
-			if err = d.visit(neighborID, currentID); err != nil {
+			// A new tree edge extends the active path.
+			if err = d.visit(neighborID, edge.ID); err != nil {
 				return err
 			}
-
 		case Gray:
-			// A Gray neighbor indicates a back-edge to an ancestor in the active DFS path.
+			// Gray implies an ancestor or the current vertex. Preserve the defensive path check.
 			startIndex := indexOfString(d.path, neighborID)
-
-			// Gray implies active-path membership; this guard is purely defensive.
 			if startIndex == indexNotFound {
 				continue
 			}
-
-			// The active path suffix from the Gray ancestor to the current vertex forms the cycle base.
-			segmentLength := len(d.path) - startIndex
-
-			// Ignore trivial one-vertex cycles when loops are not allowed.
-			if segmentLength < 2 && !d.graph.Looped() {
-				continue
-			}
-
-			// Ignore trivial undirected two-step returns of the form u-v-u.
-			if segmentLength == 2 && !edge.Directed {
-				continue
-			}
-
-			// Record the canonical witness cycle reconstructed from the active path suffix.
-			d.recordCycle(startIndex)
+			// All edges on this phase's active path have the same direction policy.
+			// A parallel undirected back-edge legitimately closes a two-vertex witness.
+			d.recordCycle(d.path[startIndex:], !edge.Directed)
 		}
 	}
 
-	// Pop the current vertex from the active DFS path during backtracking.
+	// Return to the caller with the active path and color state in agreement.
 	d.path = d.path[:len(d.path)-1]
-
-	// Mark the vertex fully explored after all reachable work is complete.
 	d.state[currentID] = Black
-
 	return nil
 }
 
-// recordCycle reconstructs, canonicalizes, and deduplicates a cycle from the active DFS path.
+// recordCycle owns the identity and publication preparation for every discovered cycle.
+// It receives a non-empty open vertex sequence whose final edge closes the sequence.
 //
 // Implementation:
-//   - Stage 1: Copy the active-path suffix that forms the cycle base.
-//   - Stage 2: Canonicalize the base sequence under directed or undirected policy.
-//   - Stage 3: Close the cycle by appending the first canonical vertex.
-//   - Stage 4: Deduplicate by canonical signature and append new witnesses.
+//   - Stage 1: Canonicalize rotation and, only if permitted, reversal.
+//   - Stage 2: Encode a collision-free identity for the open representative.
+//   - Stage 3: Skip duplicates or close the detached representative exactly once.
 //
 // Behavior highlights:
-//   - The active DFS path is never mutated by canonicalization.
-//   - Directed graphs preserve forward cycle orientation during canonicalization.
-//   - Globally undirected graphs allow reverse-equivalent canonicalization.
+//   - Input path storage is read-only and never retained.
+//   - Parallel realizations of the same canonical vertex sequence collapse to one witness.
 //
 // Inputs:
-//   - startIndex: index within the active path where the cycle base begins.
+//   - base: non-empty open simple cycle certified by the traversal kernel.
+//   - allowReverse: true only for an all-undirected realization.
 //
 // Returns:
-//   - N/A.
+//   - N/A; appends a witness only when its canonical identity is new.
 //
 // Errors:
-//   - N/A.
+//   - N/A; callers establish the non-empty valid-path invariant.
 //
 // Determinism:
-//   - Deterministic for the same active path suffix and graph policy.
+//   - Canonicalization is lexicographic by vertex token; identity is byte-exact.
 //
 // Complexity:
-//   - Time O(L), Space O(L), where L is the cycle base length.
+//   - Time O(L+B) under unit-cost string comparisons; Space O(L+B) for normalization and key.
+//     L is the base length and B is the encoded identifier byte count.
 //
 // Notes:
-//   - The stored cycle is always a closed sequence [v0, v1, ..., v0].
+//   - The canonical key is private and is not an output sort key or a serialized public format.
 //
 // AI-Hints:
-//   - Use canonicalCycle on the open base sequence, then close the cycle afterward.
-//   - Allow reverse equivalence only when the graph-level cycle model is orientation-symmetric.
-func (d *cycleDetector) recordCycle(startIndex int) {
-	// Copy the active-path suffix so canonicalization never aliases the detector's DFS path.
-	base := append([]string(nil), d.path[startIndex:]...)
-
-	// In globally undirected graphs, reversed orientation is equivalent for cycle identity.
-	allowReverse := !d.graph.Directed()
-
-	// Canonicalize the open cycle base under the chosen orientation policy.
+//   - Never derive allowReverse from the default directedness of a mixed graph.
+//   - Do not join arbitrary vertex IDs using a bare delimiter for identity.
+func (d *cycleDetector) recordCycle(base []string, allowReverse bool) {
+	// Normalize the open path using the single canonicalization helper.
 	canonicalBase := canonicalCycle(base, allowReverse)
-
-	// Close the canonical cycle by repeating the first vertex at the end.
-	closed := append(append([]string(nil), canonicalBase...), canonicalBase[0])
-
-	// Build the stable canonical signature used for deduplication and sorting.
-	signature := joinCycleSignature(closed)
-
-	// Keep only the first occurrence of each canonical signature.
+	// An open sequence suffices for identity because the closing vertex is implied.
+	signature := joinCycleSignature(canonicalBase)
 	if _, exists := d.seen[signature]; exists {
 		return
 	}
-
+	// Allocate the exact published length; never retain or extend a borrowed path buffer.
+	closed := make([]string, len(canonicalBase)+1)
+	copy(closed, canonicalBase)
+	closed[len(canonicalBase)] = canonicalBase[0]
 	d.seen[signature] = struct{}{}
 	d.cycles = append(d.cycles, closed)
 }

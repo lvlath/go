@@ -5,15 +5,17 @@
 package dfs
 
 import (
-	"strings"
+	"strconv"
 
 	"github.com/lvlath/go/core"
 )
 
 const (
-	// cycleSignatureSeparator is the stable internal delimiter used for canonical
-	// cycle signatures during deduplication.
-	cycleSignatureSeparator = ","
+	// cycleSignatureSeparator ends a decimal byte-length prefix, never a raw vertex ID.
+	cycleSignatureSeparator = ':'
+
+	// cycleSignatureRadix defines the decimal length encoding used by witness identities.
+	cycleSignatureRadix = 10
 
 	// indexNotFound is returned when a requested string value is absent from a slice.
 	indexNotFound = -1
@@ -235,42 +237,56 @@ func compareStringSlicesLex(left, right []string) int {
 	}
 }
 
-// joinCycleSignature converts a canonical cycle into a stable deduplication signature.
+// joinCycleSignature encodes the exact identity of a canonical vertex sequence.
+// Each ID is framed as decimal byte length, a colon, then its unmodified bytes.
 //
 // Implementation:
-//   - Stage 1: Join canonical vertex IDs with the stable internal separator.
+//   - Stage 1: Allocate a growable byte buffer for the encoded sequence.
+//   - Stage 2: Append the length prefix and the raw bytes of every vertex ID.
+//   - Stage 3: Convert the completed buffer into the immutable map key.
 //
 // Behavior highlights:
-//   - The signature is intended for stable internal deduplication.
-//   - The function does not mutate the input slice.
+//   - Framing is injective even when IDs contain commas, colons, digits, or arbitrary bytes.
+//   - Nil and empty slices encode the same empty sequence; empty tokens remain distinguishable.
+//   - The key is for equality only, not for lexical ordering or display.
 //
 // Inputs:
-//   - cycle: canonicalized cycle vertex sequence.
+//   - cycle: ordered canonical vertex sequence; borrowed read-only.
 //
 // Returns:
-//   - string: stable cycle signature.
+//   - string: collision-free identity for this exact sequence of strings.
 //
 // Errors:
 //   - N/A.
 //
 // Determinism:
-//   - Deterministic for the same canonical cycle.
+//   - Encoding depends only on the byte content and order of the vertex IDs.
 //
 // Complexity:
-//   - Time O(n + total bytes), Space O(total bytes), where n = len(cycle).
+//   - Time and Space O(n+B), where n is token count and B is total identifier bytes.
+//   - Buffer growth is amortized; decimal prefix size is bounded by the Go int width.
 //
 // Notes:
-//   - This is an internal protocol helper, not a human-oriented formatter.
+//   - The encoding is private; it is not a public persistent wire format.
 //
 // AI-Hints:
-//   - Use this helper for deduplication only.
-//   - Keep the separator stable while signature compatibility matters.
+//   - Do not replace length framing with strings.Join or a different bare delimiter.
+//   - Compare sequences with compareStringSlicesLex when publishing ordered witnesses.
 func joinCycleSignature(cycle []string) string {
-	// Use a stable internal separator so canonical signatures remain deterministic.
-	return strings.Join(cycle, cycleSignatureSeparator)
+	// Reserve a conservative token-count capacity without summing untrusted lengths.
+	encoded := make([]byte, 0, len(cycle))
+	for _, vertexID := range cycle {
+		// Encode the byte length, not the number of Unicode code points.
+		encoded = strconv.AppendInt(encoded, int64(len(vertexID)), cycleSignatureRadix)
+		// The delimiter separates the length field from the exact payload bytes.
+		encoded = append(encoded, cycleSignatureSeparator)
+		encoded = append(encoded, vertexID...)
+	}
+	// Return an immutable key detached from the temporary buffer.
+	return string(encoded)
 }
 
-// MinimalRotation returns the lexicographically minimal rotation of values.
+// minimalRotation returns the lexicographically minimal rotation of values.
 //
 // Implementation:
 //   - Stage 1: Handle short inputs with ownership-safe copies.
@@ -300,7 +316,7 @@ func joinCycleSignature(cycle []string) string {
 //
 // Notes:
 //   - Booth's algorithm computes the minimal rotation index in linear time.
-//   - A fresh result slice is returned even for short inputs to preserve ownership clarity.
+//   - Every non-empty result has independent storage; an empty sequence returns nil.
 //
 // AI-Hints:
 //   - Never duplicate the sequence via append(values, values...) when purity matters.

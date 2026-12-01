@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2025-2026 katalvlaran
 
+// Package dfs exposes deterministic depth-first graph algorithms.
+// This file owns stable error classifications shared by the public facades.
 package dfs
 
 import "errors"
@@ -18,15 +20,18 @@ var (
 	// ErrStartVertexNotFound reports that the requested DFS start vertex does not exist.
 	ErrStartVertexNotFound = errors.New("dfs: start vertex not found")
 
-	// ErrNeighborFetch reports that neighbor enumeration failed during traversal.
+	// ErrNeighborFetch reports failed neighbor access or an inconsistent traversal endpoint.
+	// When core supplies an underlying error, the kernel preserves both error identities.
 	ErrNeighborFetch = errors.New("dfs: neighbor iteration error")
 
-	// ErrCycleDetected reports that a cycle was detected where acyclicity is required.
+	// ErrCycleDetected reports a directed cycle in topological ordering.
+	// DetectCycles and HasCycle report valid cyclicity as successful data, not this sentinel.
 	ErrCycleDetected = errors.New("dfs: cycle detected")
 
 	// ErrGraphNotDirected reports that a directed-only algorithm was applied to a non-directed graph.
 	ErrGraphNotDirected = errors.New("dfs: operation requires directed graph")
 
-	// ErrOptionViolation reports invalid explicit option input.
+	// ErrOptionViolation reports invalid explicit option input, including a nil explicit context.
+	// Graph-first validation retains ErrGraphNil priority in cycle facades.
 	ErrOptionViolation = errors.New("dfs: invalid option")
 )

@@ -19,9 +19,9 @@ import (
 //   - Use scenario-driven pipelines: build -> algorithm -> consume.
 //   - Keep all printed data deterministic; never print map iteration directly.
 
-// ExampleDFS_infrastructureInspection MAIN DESCRIPTION (2+ lines, no marketing).
-// Demonstrates a deterministic infrastructure-inspection pipeline over a directed dependency graph:
-// build a service topology -> traverse with quarantine filtering and audit hooks -> consume trace and post-order.
+// ExampleDFS_infrastructureInspection audits a directed service-dependency topology.
+// A quarantine filter and observation hooks produce an entry trace, finish order,
+// and explicit diagnostics without changing the underlying graph.
 //
 // Implementation:
 //   - Stage 1: Build a deterministic directed infrastructure graph with multiple operational zones.
@@ -122,9 +122,9 @@ func ExampleDFS_infrastructureInspection() {
 	// postorder: db -> profile -> secrets -> auth -> ledger -> archive -> reports -> billing -> replicas -> metrics -> warmer -> cache -> traffic -> edge -> gateway
 }
 
-// ExampleDFS_fullTraversalInventorySweep MAIN DESCRIPTION (2+ lines, no marketing).
-// Demonstrates deterministic DFS-forest traversal for an inventory sweep across disconnected service islands:
-// build three isolated topology islands -> run WithFullTraversal -> consume forest-root, depth, and parent semantics.
+// ExampleDFS_fullTraversalInventorySweep audits disconnected service inventories.
+// A deterministic DFS forest exposes tree roots, local depths, and parent links
+// across three topology islands rather than only the primary reachable region.
 //
 // Implementation:
 //   - Stage 1: Build three disconnected directed service islands with deterministic vertex identifiers.
@@ -221,9 +221,9 @@ func ExampleDFS_fullTraversalInventorySweep() {
 	// visited: 18
 }
 
-// ExampleDFS_depthLimitedBlastRadius MAIN DESCRIPTION (2+ lines, no marketing).
-// Demonstrates a depth-limited blast-radius analysis from an incident root:
-// build a deterministic dependency graph -> run DFS with WithMaxDepth -> consume reachable-node and depth output.
+// ExampleDFS_depthLimitedBlastRadius inspects dependencies under a DFS-tree depth budget.
+// It reports actually entered nodes and their tree depths from an incident root;
+// it does not compute a shortest-hop blast radius.
 //
 // Implementation:
 //   - Stage 1: Build an incident-centered directed dependency graph with a controlled outer ring.
@@ -301,9 +301,9 @@ func ExampleDFS_depthLimitedBlastRadius() {
 	// outer-ring-entered: false
 }
 
-// ExampleTopologicalSort_releasePipeline MAIN DESCRIPTION (2+ lines, no marketing).
-// Demonstrates a deterministic release-plan build for a directed deployment pipeline:
-// build a real DAG -> compute a topological order -> consume the resulting exact execution plan.
+// ExampleTopologicalSort_releasePipeline builds a directed deployment precedence graph.
+// The deterministic topological order supplies a dependency-respecting execution
+// plan for the release coordinator.
 //
 // Implementation:
 //   - Stage 1: Build a deterministic directed release DAG with explicit stage identifiers.
@@ -364,9 +364,9 @@ func ExampleTopologicalSort_releasePipeline() {
 	// release-plan: 01-spec-freeze -> 02-schema-lock -> 03-codegen -> 04-unit-tests -> 05-security-scan -> 06-package -> 07-image-sign -> 08-staging-deploy -> 09-smoke-tests -> 10-approval -> 11-prod-deploy -> 12-post-checks -> 13-closeout
 }
 
-// ExampleDetectCycles_escalationLoopWitness MAIN DESCRIPTION (2+ lines, no marketing).
-// Demonstrates deterministic witness-cycle reporting for an escalation and approval workflow:
-// build a directed workflow with multiple loop-zones -> run DetectCycles -> consume the witness summary and canonical cycles.
+// ExampleDetectCycles_escalationLoopWitness audits a directed approval and escalation workflow.
+// It reports canonical closed vertex witnesses from independent loop zones without
+// treating the witness list as an exhaustive enumeration or a live deadlock certificate.
 //
 // Implementation:
 //   - Stage 1: Build a deterministic directed workflow graph with two escalation loops.
@@ -428,8 +428,9 @@ func ExampleDetectCycles_escalationLoopWitness() {
 
 	fmt.Println("hasCycle:", result.HasCycle)
 	fmt.Println("witness-count:", len(result.Cycles))
-	fmt.Println("witness-1:", joinExamplePath(result.Cycles[0]))
-	fmt.Println("witness-2:", joinExamplePath(result.Cycles[1]))
+	for index, witness := range result.Cycles {
+		fmt.Printf("witness-%d: %s\n", index+1, joinExamplePath(witness))
+	}
 
 	// Output:
 	// hasCycle: true

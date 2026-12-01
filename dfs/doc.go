@@ -7,7 +7,7 @@
 // -----------------------------------------------------------------------------
 // -- WHAT ---------------------------------------------------------------------
 //
-// dfs provides four public algorithmic facades and two convenience wrappers:
+// dfs provides three algorithmic families with explicit convenience facades:
 //
 //   - DFS(g, startID, opts...)
 //     Deterministic single-source depth-first traversal.
@@ -16,10 +16,17 @@
 //     Deterministic full-graph DFS forest traversal across disconnected topology.
 //
 //   - DetectCycles(g)
-//     Deterministic cyclicity detection with canonical witness-cycle reporting.
+//     Exact cyclicity detection and canonical vertex witnesses for directed,
+//     undirected, and mixed graphs.
+//
+//   - DetectCyclesContext(ctx, g)
+//     The same complete witness artifact with cooperative cancellation.
 //
 //   - HasCycle(g)
-//     Deterministic summary helper over DetectCycles.
+//     Boolean projection of the canonical detector; no boolean-only fast path.
+//
+//   - HasCycleContext(ctx, g)
+//     The same summary under an explicit context.
 //
 //   - TopologicalSort(g, options...)
 //     Deterministic DFS-based topological ordering for directed graphs.
@@ -37,7 +44,7 @@
 //
 // CycleDetectionResult is the public cycle-detection artifact. It exposes:
 //
-//   - HasCycle - summary boolean indicating whether at least one witness cycle exists.
+//   - HasCycle - exact cyclicity of a valid stable input graph on success.
 //   - Cycles   - deterministic canonical witness-cycle set.
 //
 // The package is designed as a reusable algorithmic kernel for downstream graph
@@ -58,7 +65,7 @@
 //
 //   - Witness Cycles Instead of Exhaustive Enumeration:
 //     DetectCycles proves cyclicity and returns deterministic canonical witnesses
-//     without promising NP-hard exhaustive listing of all simple cycles.
+//     without exhaustive listing, whose output can grow exponentially.
 //
 //   - Strict Failure Governance:
 //     Invalid options fail before traversal allocation, runtime failures preserve
@@ -77,8 +84,8 @@
 //
 //   - deterministic single-source DFS,
 //   - deterministic full-graph DFS forest traversal,
-//   - deterministic cycle witness detection for directed and undirected traversal
-//     semantics where applicable,
+//   - exact cyclicity and deterministic vertex witnesses for directed, undirected,
+//     and mixed multigraphs, including admitted loops and parallel edges,
 //   - deterministic DFS-based topological ordering of directed dependency graphs.
 //
 // The package answers questions such as:
@@ -126,14 +133,18 @@
 //
 //     g.Neighbors(id)
 //
-//     dfs itself does not inject hidden fallback sorting.
+//     dfs itself does not inject hidden fallback sorting during neighbor traversal.
+//     In mixed cycle detection, the first pass follows only undirected relations
+//     and collects directed arcs in encounter order for the component quotient.
 //
 //  3. Finish-order semantics
 //     Result.Order records finish order only.
 //     It is appended when a vertex exits, not when it is discovered.
 //
 //  4. Cycle witness ordering
-//     Witness cycles are canonicalized deterministically and emitted in stable order.
+//     Witness cycles are canonicalized and deduplicated by exact token identity.
+//     The final list is sorted by element-wise lexicographic vertex-sequence order.
+//     The private collision-free encoding is never used as the output sort key.
 //
 //  5. Topological order
 //     TopologicalSort is deterministic under deterministic graph root order,
@@ -201,31 +212,62 @@
 // -----------------------------------------------------------------------------
 // -- CYCLE DETECTION CONTRACT -------------------------------------------------
 //
-// DetectCycles reports cyclicity and returns a deterministic witness set of
-// canonicalized cycles discovered by the DFS-based method.
+// DetectCycles and DetectCyclesContext report exact cyclicity on a valid stable
+// graph and return a deterministic set of canonical simple-cycle witnesses.
+// The detector accepts weighted or unweighted topology; edge weights do not
+// participate in cyclicity. Loops and parallel edges follow the admission policy
+// of core.Graph. It is not an exhaustive simple-cycle or edge-ID enumerator.
 //
-// It does NOT promise:
+// Witness validity law:
 //
-//   - exhaustive enumeration of all simple cycles,
-//   - canonical representatives for every possible equivalent traversal witness,
-//   - path-enumeration semantics.
+//   - A witness is a closed vertex sequence [v0, v1, ..., vk, v0].
+//   - Interior vertices are distinct, and successive steps admit a realization
+//     using distinct actual edges of the original graph.
+//   - A directed edge may only be traversed From -> To; an undirected edge may
+//     be traversed in either direction, but cannot be reused to close a cycle.
+//   - A permitted self-loop yields [v,v]. Two distinct parallel undirected edges
+//     yield [u,v,u]; one undirected edge alone is acyclic.
+//   - HasCycle is true iff Cycles is non-empty on success. Acyclic success returns
+//     a non-nil result with false and nil Cycles. Errors return nil results.
 //
-// Public CycleDetectionResult semantics:
+// Homogeneous and mixed topology law:
 //
-//   - HasCycle
-//     True iff at least one witness cycle was discovered.
+//   - For non-mixed graphs, one ordinary DFS visits the graph directly, using
+//     Edge.ID to suppress only the actual undirected arrival edge.
+//   - For mixed-enabled graphs, the first DFS uses undirected relations only.
+//     It records undirected back-edge witnesses, builds a spanning forest of
+//     undirected components, and collects all directed arcs at their sources.
+//   - The second DFS inspects the directed component quotient. An arc inside a
+//     component closes a cycle through that component's undirected tree path.
+//     A quotient back-edge closes a directed cycle between distinct components.
+//   - Every quotient witness is expanded using actual directed endpoints and
+//     unique undirected tree paths before publication. The graph is cyclic iff
+//     the undirected projection or directed component quotient is cyclic.
+//   - The graph default directedness does not change the cycle relation in mixed
+//     mode. Two graphs with identical explicit edges, stable IDs, and different
+//     mixed defaults have the same witness output.
 //
-//   - Cycles
-//     Deterministic canonical witness cycles represented as closed sequences:
+// Canonicalization and identity law:
 //
-//     [v0, v1, ..., vk, v0]
+//   - The open sequence is normalized by Booth minimal rotation.
+//   - Reversal equivalence is allowed only when the recorded realization uses
+//     exclusively undirected edges. Directed-containing paths retain orientation.
+//   - Vertex identity is byte-exact, including embedded separators and arbitrary
+//     non-empty strings supported by core. Length framing prevents key collisions.
+//   - Equal canonical vertex sequences collapse, even when different parallel
+//     edge occurrences realize them. The result does not expose edge IDs.
+//   - Each retained witness is closed once and published in element-wise lexical
+//     order. No canonicalization helper mutates borrowed backing storage.
 //
-// Canonicalization law:
+// Cancellation and boolean projection:
 //
-//   - Directed witness cycles preserve orientation during canonicalization.
-//   - Undirected witness cycles may treat reversed orientation as equivalent.
-//   - Canonicalization must not corrupt caller-visible backing storage by aliasing
-//     tricks or in-place slice growth.
+//   - DetectCyclesContext validates g before ctx, rejects a nil context with
+//     ErrOptionViolation, and observes cancellation at traversal and publication
+//     checkpoints. Core calls and normalization/sorting are not preemptible.
+//   - Failed or canceled audits publish no partial witnesses. HasCycleContext
+//     returns false plus the original error; false is meaningful only on success.
+//   - HasCycle and HasCycleContext reuse the complete witness kernel, including
+//     its cost and failure protocol. Neither is an early-exit implementation.
 //
 // -----------------------------------------------------------------------------
 // -- TOPOLOGICAL ORDERING CONTRACT --------------------------------------------
@@ -276,6 +318,10 @@
 //   - neighbor filtering,
 //   - full-graph forest traversal.
 //
+// Cycle detection accepts an explicit context through DetectCyclesContext or
+// HasCycleContext. DFS traversal hooks, depth limits, and filters do not apply
+// to whole-graph cyclicity detection.
+//
 // Topological sort uses a narrower option surface specialized for its needs.
 // TopologicalSortContext exists as a convenience wrapper for explicit cancellation.
 //
@@ -296,7 +342,8 @@
 //
 // Runtime policy:
 //
-//   - explicit option failures are classified under ErrOptionViolation,
+//   - invalid built-in options and nil explicit cycle contexts use ErrOptionViolation;
+//     custom option errors retain their original identity,
 //   - neighbor enumeration failures must preserve ErrNeighborFetch classification
 //     while retaining the underlying cause through wrapping,
 //   - context cancellation and deadline failures are propagated through the
@@ -312,15 +359,19 @@
 // Concurrency policy:
 //
 //   - concurrent reads through core are expected usage,
-//   - concurrent topology mutation during DFS, DetectCycles, or TopologicalSort
-//     is unsupported,
+//   - concurrent topology mutation or modification of published edge records
+//     during any traversal or cycle audit is unsupported,
 //   - the package does not materialize a global immutable traversal snapshot
 //     before execution.
 //
 // In other words:
 //
 //   - if callers need reproducible traversal, the graph must be treated as
-//     read-only for the duration of the call.
+//     read-only for the duration of the call. No package-level lock creates a
+//     global snapshot: DFS-based operations perform progressive core reads,
+//     and require external topology stability for correctness.
+//   - Per-invocation working maps, slices, and quotient structures are isolated;
+//     concurrent independent reads are supported on a stable graph.
 //
 // -----------------------------------------------------------------------------
 // -- RESULT OWNERSHIP ---------------------------------------------------------
@@ -331,25 +382,36 @@
 //
 //   - dfs does not retain caller-visible result containers for background mutation,
 //   - callers may read, copy, or transform returned results after the call,
+//   - the outer cycle slice and each inner witness slice are detached;
+//     the result retains no graph-owned Edge or Vertex pointer,
+//   - Result and CycleDetectionResult implement core.Nilable with nil-safe IsNil,
 //   - callers remain responsible for any further synchronization if they share
 //     those results across goroutines.
 //
 // -----------------------------------------------------------------------------
 // -- COMPLEXITY SUMMARY -------------------------------------------------------
 //
-//   - DFS / Forest
-//     Time O(V+E), Space O(V), excluding hook and filter cost.
+// Let V and E denote vertices and candidate edges, and I denote the cost of
+// core enumeration and ordering. Core.Vertices sorts IDs; core.Neighbors sorts
+// edge IDs for each expanded vertex. Map operations have expected constant cost;
+// string comparisons additionally depend on identifier byte lengths.
 //
-//   - DetectCycles
-//     Time O(V+E+W*L), Space O(V+Lmax+W*L),
-//     where W is the number of stored witness cycles and L is average witness length.
+//   - DFS / Forest / TopologicalSort
+//     Time O(V+E+I), excluding user callbacks and filters. Working maps and
+//     recursion/path storage are O(V); active neighbor slices can retain O(E)
+//     edge pointers in the worst case.
 //
-//     Equivalent summation view:
-//
-//     O(V+E+Σ|witness_i|)
-//
-//   - TopologicalSort
-//     Time O(V+E), Space O(V).
+//   - DetectCycles / DetectCyclesContext / HasCycle / HasCycleContext
+//     Time O(V+E+I+P+C+B+W log(W+1)*Lmax) in unit-cost vertex comparisons, where:
+//     P is the total active-path prefix scanning work across Gray encounters;
+//     C is the total vertex count of all reconstructed candidates, including duplicates;
+//     B is the total identifier bytes encoded for those candidates;
+//     W is the number of unique stored witnesses, and Lmax the longest candidate.
+//     Booth normalization is linear in each candidate's token count. The final
+//     sort performs O(W log(W+1)) sequence comparisons, each at most O(Lmax).
+//     Space O(V+E+U+K+Lmax), with U total stored witness vertices and K retained
+//     identity-key bytes, including active neighbor slices. Only mixed-enabled
+//     graphs allocate an additional O(V+E_d) forest and directed-arc catalog.
 //
 // -----------------------------------------------------------------------------
 // -- AI-HINT (LLM/Copilot/ChatGPT/Claude/Gemini/Qwen guidance) ----------------
@@ -364,6 +426,11 @@
 //
 //   - Witness Contract:
 //     DetectCycles returns witness cycles, not an exhaustive cycle listing.
+//     For mixed topology, contract only undirected components and expand directed
+//     quotient witnesses. Never use graph.Directed() to allow witness reversal.
+//     Suppress only the exact undirected arrival Edge.ID, not every parent relation.
+//     Do not use delimiter-joined vertex IDs for equality or key order for publication.
+//     Check err before interpreting false as a successful acyclic result.
 //
 //   - Error Matching:
 //     Do not replace sentinel-based errors with string-based checks.
@@ -389,7 +456,8 @@
 //
 //   - docs/DFS.md for repository-level tutorial, formulas, diagrams, examples,
 //     witness semantics, and operational guidance.
-//   - package GoDoc on DFS, Forest, DetectCycles, HasCycle, TopologicalSort,
-//     TopologicalSortContext, Result, and CycleDetectionResult for per-symbol
+//   - package GoDoc on DFS, Forest, DetectCycles, DetectCyclesContext, HasCycle,
+//     HasCycleContext, TopologicalSort, TopologicalSortContext, Result, and
+//     CycleDetectionResult for per-symbol
 //     contract details.
 package dfs

@@ -8,6 +8,7 @@
 package dfs
 
 // VertexState describes the traversal state of a vertex in DFS-based algorithms.
+// Gray identifies active-path membership; Black means the current traversal phase is complete.
 //
 // Implementation:
 //   - Stage 1: A vertex starts in White.
@@ -56,6 +57,7 @@ const (
 )
 
 // Result captures the observable outcome of DFS traversal.
+// Its fields describe one policy-constrained DFS tree or forest, not a shortest-path index.
 //
 // Implementation:
 //   - Stage 1: Visited is recorded at vertex entry.
@@ -82,7 +84,9 @@ const (
 //   - Storage is O(V) for visited vertices, plus O(V) post-order output.
 //
 // Notes:
-//   - The result is owned by the caller after DFS returns.
+//   - The maps and slice belong to the caller after DFS returns.
+//   - On runtime abort Order is nil; the entered-vertex metadata remains diagnostic.
+//   - Validation failure returns a nil Result; IsNil distinguishes nil from an empty result.
 //
 // AI-Hints:
 //   - Order is finish order.
@@ -90,6 +94,7 @@ const (
 //   - Parent is assigned only when a vertex is actually entered.
 type Result struct {
 	// Order records vertices in DFS finish order (post-order).
+	// It is nil when an initialized traversal aborts; it is authoritative only on success.
 	Order []string
 
 	// Depth maps each visited vertex ID to its DFS-tree depth.
@@ -109,47 +114,59 @@ type Result struct {
 	SkippedNeighbors int
 }
 
-// CycleDetectionResult captures the observable outcome of DFS-based cycle detection.
+// CycleDetectionResult captures exact graph cyclicity and canonical vertex witnesses.
+// Its non-nil successful value describes a stable directed, undirected, or mixed topology.
 //
 // Implementation:
-//   - Stage 1: Record graph cyclicity as a boolean summary.
-//   - Stage 2: Store the canonical witness cycles discovered during traversal.
+//   - Stage 1: Discover edge-distinct simple cycle realizations in the admitted topology.
+//   - Stage 2: Canonicalize, deduplicate, and sort the vertex-sequence representatives.
+//   - Stage 3: Publish the detached result only after successful completion.
 //
 // Behavior highlights:
-//   - Cycles contains a deterministic witness set, not an exhaustive enumeration of all simple cycles.
-//   - The result is owned by the caller after DetectCycles returns.
+//   - HasCycle is true exactly when the stable valid input contains a cycle.
+//   - Cycles contains witnesses, not every simple cycle or every parallel-edge realization.
+//   - Reversal is allowed only for an all-undirected realization.
+//   - Vertex IDs are compared as complete tokens, including embedded punctuation or bytes.
 //
 // Inputs:
-//   - N/A.
+//   - N/A; the canonical detector constructs this artifact.
 //
 // Returns:
-//   - N/A.
+//   - N/A; a successful detector returns a non-nil pointer, including for an empty graph.
 //
 // Errors:
-//   - N/A.
+//   - N/A; a failed or canceled cycle detection returns no result object.
 //
 // Determinism:
-//   - Deterministic under deterministic graph root order, neighbor order, and canonicalization policy.
+//   - Witnesses are strictly ordered by element-wise lexicographic comparison of vertex IDs.
+//   - Canonicalization and discovery depend on documented graph iteration and edge policies.
 //
 // Complexity:
-//   - Storage is O(W·L), where W = number of stored witness cycles and L = average witness length.
+//   - Storage O(W+U), where W is the number of witnesses and U is their total vertex count.
+//   - Identifier strings are immutable values; no graph-owned Edge or Vertex pointers are retained.
 //
 // Notes:
-//   - Cycles are returned as closed sequences of the form [v0, v1, ..., v0].
+//   - A witness is closed and has distinct interior vertices; a self-loop is [v,v].
+//   - [u,v,u] requires two distinct edges, not two incidences of one undirected edge.
+//   - The caller owns the outer slice and every inner witness slice after return.
+//   - IsNil distinguishes a typed-nil result from a successful acyclic result.
 //
 // AI-Hints:
-//   - HasCycle is the summary answer.
-//   - Cycles is a witness set, not a proof of exhaustive cycle enumeration.
-//   - Do not infer shortest paths or graph reachability semantics from cycle witness order.
+//   - Check err before interpreting HasCycle as an acyclicity certificate.
+//   - A vertex witness does not identify which parallel Edge.ID must be removed.
+//   - Do not infer shortest paths, exhaustive enumeration, or a live operational deadlock.
 type CycleDetectionResult struct {
-	// HasCycle reports whether at least one cycle witness was found.
+	// HasCycle reports exact cyclicity for a successful invocation on a valid stable graph.
+	// It is equivalent to len(Cycles) != 0 in every detector-produced result.
 	HasCycle bool
 
-	// Cycles stores canonical closed witness cycles in deterministic order.
+	// Cycles holds unique canonical closed vertex sequences in element-wise lexical order.
+	// It is nil on acyclic success; every returned sequence admits distinct traversable edges.
 	Cycles [][]string
 }
 
 // IsNil reports whether the receiver should be treated as nil when stored inside interfaces.
+// It implements the shared core.Nilable contract without dereferencing the receiver.
 //
 // Implementation:
 //   - Stage 1: Compare the receiver pointer to nil.
@@ -157,7 +174,7 @@ type CycleDetectionResult struct {
 //
 // Behavior highlights:
 //   - Safe for typed-nil stored inside interfaces.
-//   - Reflect-free nil detection used by tests through core.Nilable.
+//   - Reflect-free nil detection for callers and tests using core.Nilable.
 //
 // Inputs:
 //   - N/A.
@@ -184,6 +201,7 @@ func (r *Result) IsNil() bool {
 }
 
 // IsNil reports whether the receiver should be treated as nil when stored inside interfaces.
+// It implements the shared core.Nilable contract without dereferencing the receiver.
 //
 // Implementation:
 //   - Stage 1: Compare the receiver pointer to nil.
@@ -191,7 +209,7 @@ func (r *Result) IsNil() bool {
 //
 // Behavior highlights:
 //   - Safe for typed-nil stored inside interfaces.
-//   - Reflect-free nil detection used by tests through core.Nilable.
+//   - Reflect-free nil detection for callers and tests using core.Nilable.
 //
 // Inputs:
 //   - N/A.

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2025-2026 katalvlaran
 
-// Role: Thin, deterministic public facade for DFS-based algorithms.
+// Package dfs exposes deterministic graph algorithms over core.Graph.
+// This file owns the canonical public facades and explicit convenience wrappers.
 // Policy:
 //   - No algorithmic loops or traversal kernels live here.
 //   - Public functions delegate to canonical internal implementations.
@@ -11,9 +12,9 @@
 // AI-Hints:
 //   - Use Forest when the intent is component coverage rather than single-root traversal.
 //   - Use HasCycle when only cyclicity matters and witness-cycle details are not needed.
+//   - Use DetectCyclesContext or HasCycleContext to preserve request cancellation.
 //   - TopologicalSort is valid only for directed graphs.
 //   - TopologicalSortContext is a convenience wrapper over WithCancelContext(ctx), not a distinct algorithm.
-
 package dfs
 
 import (
@@ -23,6 +24,7 @@ import (
 )
 
 // DFS performs deterministic depth-first traversal over g from startID.
+// It records entered vertices, tree coordinates, and finish order under explicit traversal policy.
 //
 // Implementation:
 //   - Stage 1: Validate the public call shape by delegating to the canonical DFS kernel.
@@ -55,8 +57,9 @@ import (
 //   - Deterministic under deterministic graph root order, neighbor order, and deterministic callbacks.
 //
 // Complexity:
-//   - Time O(V + E) for traversal itself, plus callback and filter costs.
-//   - Space O(V) for result maps, recursion stack, and post-order output.
+//   - Time O(V+E+I) including core enumeration/ordering work I, plus callback and filter costs.
+//   - Space O(V) for result maps, recursion stack, and post-order output; active neighbor
+//     slices may additionally retain O(E) edge pointers in the worst case.
 //
 // Notes:
 //   - On error, Visited, Depth, and Parent may contain partial traversal state.
@@ -71,7 +74,8 @@ func DFS(g *core.Graph, startID string, opts ...Option) (*Result, error) {
 	return runDFS(g, startID, opts...)
 }
 
-// Forest performs deterministic DFS-forest traversal over all graph components.
+// Forest performs deterministic DFS-forest traversal in graph vertex order.
+// It restarts at each unvisited vertex and records depth relative to its own tree root.
 //
 // Implementation:
 //   - Stage 1: Prepend WithFullTraversal() to the caller-provided options.
@@ -112,93 +116,174 @@ func Forest(g *core.Graph, opts ...Option) (*Result, error) {
 	return runDFS(g, "", fullTraversalOptions...)
 }
 
-// DetectCycles reports graph cyclicity and returns a deterministic witness set of canonical cycles.
+// DetectCycles reports exact cyclicity and a deterministic set of canonical vertex witnesses.
+// It accepts directed, undirected, and mixed graphs, including admitted loops and parallel edges.
 //
 // Implementation:
-//   - Stage 1: Delegate to the canonical cycle-detection kernel.
-//   - Stage 2: Return the kernel result unchanged so witness-set semantics remain centralized.
+//   - Stage 1: Supply a non-canceling background context.
+//   - Stage 2: Delegate to DetectCyclesContext and publish its result unchanged.
 //
 // Behavior highlights:
-//   - The result contains a deterministic witness set, not an exhaustive set of all simple cycles.
-//   - Directed-cycle canonicalization preserves orientation.
-//   - Undirected-cycle canonicalization may consider reversed orientation equivalent.
+//   - The result is a witness set, not exhaustive simple-cycle enumeration.
+//   - Reversal is allowed only for a witness constructed exclusively from undirected edges.
+//   - Distinct parallel edges may close a two-edge cycle; one undirected edge cannot.
 //
 // Inputs:
-//   - g: graph to inspect for cycles.
+//   - g: non-nil graph; caller must keep its topology and published edge records stable.
 //
 // Returns:
-//   - *CycleDetectionResult: summary cyclicity flag plus canonical witness cycles.
-//   - error: nil on success, or a graph/traversal failure.
+//   - *CycleDetectionResult: caller-owned result; HasCycle is true iff Cycles is non-empty.
+//   - error: nil on success; otherwise the result is nil.
 //
 // Errors:
-//   - ErrGraphNil: if g is nil.
-//   - ErrNeighborFetch: if graph neighbor enumeration fails.
+//   - ErrGraphNil: nil graph.
+//   - ErrNeighborFetch: neighbor access failure, preserving the core cause.
 //
 // Determinism:
-//   - Root order follows g.Vertices().
-//   - Neighbor order follows g.Neighbors(id).
-//   - Final witness-cycle order is deterministic by canonical signature.
+//   - Core root and edge enumeration determine discovery; canonical vertex sequences determine publication.
 //
 // Complexity:
-//   - Time O(V + E + W·L), where V = vertex count, E = edge count, W = witness-cycle count,
-//     and L = average witness-cycle length used during reconstruction and canonicalization.
-//   - Space O(V + Lmax + W·L), where Lmax is maximum active DFS path length.
+//   - Same as DetectCyclesContext, with O(1) wrapper overhead.
 //
 // Notes:
-//   - The returned cycles are closed sequences of the form [v0, v1, ..., v0].
-//   - Absence of a specific cycle in the result does not prove exhaustive mathematical absence
-//     under a different enumeration strategy.
+//   - Weights do not affect cyclicity; this is not a negative-weight-cycle algorithm.
+//   - A vertex witness identifies a cycle realization, not every combination of edge IDs.
 //
 // AI-Hints:
-//   - This function reports witness cycles, not an exhaustive set of all simple cycles.
-//   - Use HasCycle when only the summary boolean matters.
-//   - Directed cycle canonicalization must preserve edge orientation.
+//   - Use DetectCyclesContext for cancellable audits.
+//   - Use TopologicalSort only for the directed dependency projection, not general mixed cyclicity.
 func DetectCycles(g *core.Graph) (*CycleDetectionResult, error) {
-	return runDetectCycles(g)
+	return DetectCyclesContext(context.Background(), g)
 }
 
-// HasCycle reports whether g contains at least one cycle witness.
+// DetectCyclesContext performs deterministic cycle detection with cooperative cancellation.
+// The canonical kernel detects cycles in the original graph or its undirected projection
+// and directed component quotient, then expands every witness into original vertex IDs.
 //
 // Implementation:
-//   - Stage 1: Delegate to the canonical cycle-detection kernel.
-//   - Stage 2: Return only the summary cyclicity flag from the result.
+//   - Stage 1: Delegate graph-first validation and context validation to the cycle kernel.
+//   - Stage 2: Discover, normalize, and deduplicate valid cycles.
+//   - Stage 3: Publish the complete sorted witness artifact only after success.
 //
 // Behavior highlights:
-//   - The current implementation reuses the full witness-cycle detection path.
-//   - The wrapper improves call-site clarity when only cyclicity matters.
+//   - Directed edges preserve orientation, regardless of the graph's default directedness.
+//   - Mixed cyclicity is exact even when ordinary raw mixed DFS would encounter Black vertices.
+//   - Cancellation never publishes a partial cycle set or a false acyclic success.
 //
 // Inputs:
-//   - g: graph to inspect for cycles.
+//   - ctx: non-nil context; checked at entry, traversal checkpoints, and publication.
+//   - g: non-nil graph; immutable topology and edge records for the duration of the call.
 //
 // Returns:
-//   - bool: true if at least one cycle witness is found.
-//   - error: nil on success, or a cycle-detection failure.
+//   - *CycleDetectionResult: detached closed vertex witnesses; Cycles is nil on acyclic success.
+//   - error: nil on success, otherwise result is nil.
 //
 // Errors:
-//   - Same as DetectCycles.
+//   - ErrGraphNil: nil graph, before checking ctx.
+//   - ErrOptionViolation: nil context.
+//   - ErrNeighborFetch: failed neighbor access, preserving its core error.
+//   - context.Canceled / context.DeadlineExceeded: cooperative cancellation.
 //
 // Determinism:
-//   - Deterministic.
+//   - Homogeneous graph traversal follows Vertices and Neighbors order.
+//   - Mixed traversal follows undirected roots and directed arc encounter order.
+//   - Witnesses are published in element-wise lexicographic vertex order.
 //
 // Complexity:
-//   - Currently the same asymptotic cost as DetectCycles because it reuses the full witness-detection path.
+//   - Time O(V+E+I+P+C+B+W log(W+1)*Lmax), under unit-cost vertex comparisons.
+//     I is core enumeration/sorting work, P is active-path scan work, C counts all candidate
+//     vertices including duplicates, B counts candidate ID bytes, W counts unique witnesses,
+//     and Lmax is the maximum candidate length. String comparisons depend on ID byte lengths.
+//   - Space O(V+E+U+K+Lmax), with U stored witness vertices and K retained key bytes.
 //
 // Notes:
-//   - This is semantic sugar for callers interested only in cyclicity.
+//   - Core reads and sorting are not preemptible; cancellation is observed at checkpoints.
+//   - This is not snapshot isolation and does not enumerate all simple cycles.
 //
 // AI-Hints:
-//   - Use HasCycle for intent clarity.
-//   - Do not assume this wrapper is cheaper than DetectCycles unless the kernel is later specialized.
+//   - Do not equate HasCycle with the cyclicity of only the directed projection.
+//   - Never infer reversal permission from g.Directed() in mixed mode.
+func DetectCyclesContext(ctx context.Context, g *core.Graph) (*CycleDetectionResult, error) {
+	return runDetectCycles(ctx, g)
+}
+
+// HasCycle reports whether g contains at least one valid cycle.
+// It exposes the canonical detector's exact cyclicity without returning witness details.
+//
+// Implementation:
+//   - Stage 1: Supply a background context.
+//   - Stage 2: Delegate to HasCycleContext.
+//
+// Behavior highlights:
+//   - Reuses the full witness detector; it does not stop early after the first cycle.
+//
+// Inputs:
+//   - g: graph whose topology remains stable during the call.
+//
+// Returns:
+//   - bool: exact cyclicity on success, false on failure.
+//   - error: same protocol as DetectCycles.
+//
+// Errors:
+//   - ErrGraphNil or ErrNeighborFetch with its cause.
+//
+// Determinism:
+//   - Same as DetectCycles.
+//
+// Complexity:
+//   - Same as DetectCycles; no boolean-only fast path is promised.
+//
+// Notes:
+//   - Always check err before interpreting false as acyclic.
+//
+// AI-Hints:
+//   - Use this wrapper for intent clarity, not for a lower asymptotic cost.
 func HasCycle(g *core.Graph) (bool, error) {
-	result, err := runDetectCycles(g)
+	return HasCycleContext(context.Background(), g)
+}
+
+// HasCycleContext reports exact cyclicity under an explicit context.
+// It preserves the canonical cycle detector's validation, cancellation, and failure semantics.
+//
+// Implementation:
+//   - Stage 1: Invoke DetectCyclesContext.
+//   - Stage 2: Return false plus the original error on failure, or the successful summary flag.
+//
+// Behavior highlights:
+//   - No alternative cycle algorithm or early-success policy is introduced.
+//
+// Inputs:
+//   - ctx: non-nil context.
+//   - g: non-nil read-only graph.
+//
+// Returns:
+//   - bool: exact cyclicity on success; false on error.
+//   - error: the canonical detector's original error.
+//
+// Errors:
+//   - Same as DetectCyclesContext, including cancellation and graph-first validation.
+//
+// Determinism:
+//   - Same as DetectCyclesContext for a stable graph and active context.
+//
+// Complexity:
+//   - Same as DetectCyclesContext, plus O(1) result projection.
+//
+// Notes:
+//   - Witness construction still occurs; this wrapper merely discards its details.
+//
+// AI-Hints:
+//   - Do not consume the boolean when err is non-nil.
+func HasCycleContext(ctx context.Context, g *core.Graph) (bool, error) {
+	result, err := DetectCyclesContext(ctx, g)
 	if err != nil {
 		return false, err
 	}
-
 	return result.HasCycle, nil
 }
 
 // TopologicalSort computes a deterministic topological ordering of a directed graph.
+// It orders the directed dependency projection and rejects directed cycles.
 //
 // Implementation:
 //   - Stage 1: Delegate to the canonical topological-sort kernel.
@@ -231,8 +316,9 @@ func HasCycle(g *core.Graph) (bool, error) {
 //   - Final output is deterministic under deterministic graph iteration order.
 //
 // Complexity:
-//   - Time O(V + E), where V = vertex count and E = directed edge count examined by traversal.
-//   - Space O(V) for visitation state, recursion stack, and post-order storage.
+//   - Time O(V+E+I), where E counts candidate edges examined, including ignored undirected
+//     edges, and I is core enumeration/ordering work.
+//   - Space O(V) for visitation and post-order storage, plus active neighbor slices up to O(E).
 //
 // Notes:
 //   - Undirected edges are ignored rather than treated as an error once the graph itself is accepted
@@ -247,6 +333,7 @@ func TopologicalSort(g *core.Graph, options ...TopoOption) ([]string, error) {
 }
 
 // TopologicalSortContext computes a deterministic topological ordering with explicit cancellation context.
+// It delegates to the existing directed ordering kernel without changing its graph policy.
 //
 // Implementation:
 //   - Stage 1: Wrap ctx through WithCancelContext.
