@@ -16,6 +16,7 @@ import (
 	"github.com/lvlath/go/matrix"
 	"github.com/lvlath/go/montecarlo"
 	"github.com/lvlath/go/rng"
+	"github.com/lvlath/go/stats"
 )
 
 // funcSampler is a configurable external model fixture, not a driver backend.
@@ -231,3 +232,77 @@ func mustRelativeFinite(t *testing.T, got, want, tolerance float64, operation st
 
 // Compile-time identity check mirrors core.Nilable without implementation access.
 var _ interface{ IsNil() bool } = (*montecarlo.Result)(nil)
+
+// boundaryCancelContext cancels a real context at an explicitly selected Err check.
+// It provides a synchronous cancellation boundary without a wall-clock race.
+// The quantile kernel is single-owner; no worker may use this fixture concurrently.
+type boundaryCancelContext struct {
+	context.Context                    // Real cancellation state and Done channel.
+	cancel          context.CancelFunc // Cancels the embedded context exactly once.
+	cancelAt        int                // One-based Err checkpoint to interrupt.
+	checks          int                // Number of synchronous checks observed.
+}
+
+// Err observes a checkpoint and delegates the actual cancellation status.
+// It cancels the underlying context before returning its ordinary Err value.
+// Implementation: increment the checkpoint, trigger real cancellation if selected,
+// then read the embedded context's error without synthesizing a cause.
+// Inputs: no arguments; the fixture is used only by a single synchronous kernel.
+// Returns: nil before cancellation; context.Canceled after the selected checkpoint.
+// Errors: ordinary context semantics, not an injected storage error.
+// Determinism: check ordinal, independent of scheduling and elapsed time.
+// Complexity: Time O(1), Space O(1).
+// Notes: not a general-purpose Context decorator or a fixture for parallel Run.
+// AI-Hints: use it only for explicit kernel cancellation polling boundaries.
+func (c *boundaryCancelContext) Err() error {
+	c.checks++ // Observe one checkpoint without consulting wall time.
+	if c.checks == c.cancelAt {
+		c.cancel() // Close the real Done channel and set the canonical cancellation cause.
+	}
+	return c.Context.Err() // Preserve the embedded context's actual status.
+}
+
+// momentsWithMaxCount constructs a saturated real stats accumulator by merging blocks.
+// Each merge doubles the number of identical finite samples, so 64 blocks suffice
+// to represent MaxUint64 observations without an enormous loop or allocation.
+// Implementation:
+//   - Stage 1: seed one finite observation in a zero-value stats.Moments.
+//   - Stage 2: merge powers-of-two blocks from bit 0 through bit 63.
+//   - Stage 3: verify exact count, constant mean and zero sample variance.
+//
+// Inputs: t owns the assertion goroutine; value is finite and constant.
+// Returns: independently owned real stats state at the uint64 count limit.
+// Errors: any fixture construction or summary failure is fatal to the current test.
+// Determinism: ascending bit order with a distinct copy for each doubling merge.
+// Complexity: Time O(64), Space O(1) fixed-size accumulator states.
+// Notes: copies use the dependency's value semantics, never private-field mutation.
+// AI-Hints: never call Merge on the same receiver; that violates the stats contract.
+func momentsWithMaxCount(t *testing.T, value float64) *stats.Moments {
+	t.Helper()
+	const countBits = 64           // Width of the public uint64 sample counter.
+	var total, block stats.Moments // Distinct zero-state accumulators.
+	if err := block.Update(value); err != nil {
+		t.Fatal(err) // The singleton seed is required before block doubling.
+	}
+	for bit := 0; bit < countBits; bit++ {
+		if err := total.Merge(&block); err != nil {
+			t.Fatalf("merge block %d: %v", bit, err)
+		}
+		if bit < countBits-1 {
+			// Copy by value to avoid a forbidden self-merge or alias of mutable state.
+			other := block
+			if err := block.Merge(&other); err != nil {
+				t.Fatalf("double block %d: %v", bit, err)
+			}
+		}
+	}
+	// The exact count is MaxUint64 and all observations are identical.
+	summary, err := total.Summary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if summary.Count != math.MaxUint64 || summary.Mean != value || summary.Variance != 0 {
+		t.Fatalf("invalid saturated fixture: %+v", summary)
+	}
+	return &total // The test owns the accumulated dependency state.
+}
