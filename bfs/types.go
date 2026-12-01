@@ -5,7 +5,11 @@ package bfs
 
 import (
 	"fmt"
+	"math"
 )
+
+// pathCapacityHint bounds the initial allocation when no credible depth is available.
+const pathCapacityHint = 8
 
 // Result holds the outcome of a breadth-first traversal.
 type Result struct {
@@ -79,10 +83,12 @@ type Result struct {
 //   - The returned path is deterministic given deterministic Parent construction.
 //
 // Complexity:
-//   - Time O(L), Space O(L), where L is the number of vertices on the reconstructed path.
+//   - Time O(L), Space O(L) for consistent results, where L is the reconstructed path length.
+//   - For caller-modified results, the initial capacity is bounded by len(Parent)+1 or pathCapacityHint.
 //
 // Notes:
 //   - If StartID is empty, PathTo falls back to the root of the Parent chain for backward compatibility.
+//   - For initial capacity selection, Depth is only a hint; it must not overflow or exceed the predecessor bound.
 //
 // AI-Hints:
 //   - Under FullTraversal, visited != reachable-from-StartID; StartID anchoring prevents false paths.
@@ -106,15 +112,15 @@ func (r *Result) PathTo(dst string) ([]string, error) {
 	}
 
 	// Stage 2: Walk Parent links backward, guarding against malformed cycles.
-	seen := make(map[string]bool, 8)
+	seen := make(map[string]bool, pathCapacityHint)
 
-	// Preallocate path capacity when depth is known.
-	path := make([]string, 0, 8)
-	if r.Depth != nil {
-		if d, ok := r.Depth[dst]; ok && d >= 0 {
-			path = make([]string, 0, d+1)
-		}
+	// A public Result may contain an inaccurate depth; bound the hint by the
+	// number of available predecessor links and prevent overflow in d+1.
+	capacity := pathCapacityHint
+	if d, ok := r.Depth[dst]; ok && d >= 0 && d <= len(r.Parent) && d < math.MaxInt {
+		capacity = d + 1 // Include the root in the vertex sequence.
 	}
+	path := make([]string, 0, capacity) // Allocate the selected initial capacity once.
 
 	for cur := dst; ; {
 		if seen[cur] {
@@ -145,11 +151,13 @@ func (r *Result) PathTo(dst string) ([]string, error) {
 }
 
 // ComponentsResult holds weakly-connected components computed over an undirected relation.
+// On cancellation, it may contain a non-empty processed prefix of the last component;
+// do not assume a complete partition when Components returns a non-nil error.
 type ComponentsResult struct {
 	// Components is a list of weakly-connected components; each component is lex-sorted.
 	Components [][]string
 
-	// Count is len(Components).
+	// Count is len(Components), including any non-empty partial component.
 	Count int
 
 	// UndirectedView reports that components were computed on underlying undirected relation.

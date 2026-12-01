@@ -29,6 +29,7 @@ const (
 // Behavior highlights:
 //   - Weak connectivity: directed edges still connect their endpoints for component membership.
 //   - Partial result: on ctx cancellation, returns accumulated components plus ctx.Err().
+//   - An unfinished component contributes only its non-empty dequeued prefix.
 //
 // Inputs:
 //   - ctx: cancellation context; must be non-nil.
@@ -111,8 +112,11 @@ func runComponents(ctx context.Context, g *core.Graph) (*ComponentsResult, error
 	queue := make([]string, 0, len(vertexIDs))
 	head := 0
 
-	// Helper to finalize a component (sort IDs, append).
+	// Publish only non-empty components, including non-empty traversal prefixes.
 	finalizeComponent := func(comp []string) {
+		if len(comp) == 0 {
+			return // No vertex has been dequeued, so there are no publishable members.
+		}
 		sort.Strings(comp)
 		components = append(components, comp)
 	}
@@ -147,7 +151,7 @@ func runComponents(ctx context.Context, g *core.Graph) (*ComponentsResult, error
 			// Cancellation check during traversal.
 			select {
 			case <-ctx.Done():
-				// Partial component is included as partial result by contract.
+				// Publish the processed prefix only when it contains at least one vertex.
 				finalizeComponent(comp)
 				res := &ComponentsResult{
 					Components:     components,
