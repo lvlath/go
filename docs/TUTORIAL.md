@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -25,7 +25,7 @@
 
 > **hard math on an easy level**
 
-Welcome to **lvlath**, a deterministic Go library for graph algorithms, dense graph algebra, flows, routing, tours, fixtures, exact time grids, causal series primitives, fractional PAA, symbolic SAX encoding, stable statistical reductions, fitted feature scaling, covariance PCA, exact affine EMA, causal Donchian ranges, exact Bollinger Bands, composed Keltner channels, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe, target-relative Sortino, causal Wilder RSI, SMA-seeded MACD, rolling Money Flow Index, compensated On-Balance Volume, Chaikin A/D, reproducible parallel Monte Carlo, exact-lognormal GBM paths, stationary asymmetric GJR-GARCH conditional variance, fixed-order conditional Gaussian ARIMA, frozen LSTM forward inference, time-series alignment, and research-only DTW-versus-SAX retrieval audits.
+Welcome to **lvlath**, a deterministic Go library for graph algorithms, dense graph algebra, flows, routing, tours, fixtures, exact time grids, causal series primitives, fractional PAA, symbolic SAX encoding, stable statistical reductions, fitted feature scaling, covariance PCA, exact affine EMA, causal Donchian ranges, exact Bollinger Bands, composed Keltner channels, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe, target-relative Sortino, causal three-bar FVG events, causal Wilder RSI, SMA-seeded MACD, rolling Money Flow Index, compensated On-Balance Volume, Chaikin A/D, reproducible parallel Monte Carlo, exact-lognormal GBM paths, stationary asymmetric GJR-GARCH conditional variance, fixed-order conditional Gaussian ARIMA, frozen LSTM forward inference, time-series alignment, and research-only DTW-versus-SAX retrieval audits.
 
 This tutorial is the beginning of the learning path. It introduces the objects and ideas that most packages share: graphs, matrices, options, result artifacts, error contracts, and deterministic algorithm execution.
 
@@ -80,6 +80,7 @@ This tutorial is the beginning of the learning path. It introduces the objects a
     11ag. [Keltner Foundations: Composed Volatility and Joint Readiness](#11ag-keltner-foundations-composed-volatility-and-joint-readiness)
     11ah. [VolumeProfile Foundations: Exact Executed Volume and Value Area](#11ah-volumeprofile-foundations-exact-executed-volume-and-value-area)
     11ai. [CVD Foundations: Classified Flow and Completeness](#11ai-cvd-foundations-classified-flow-and-completeness)
+    11aj. [FVG Foundations: Causal Events and Exact Width](#11aj-fvg-foundations-causal-events-and-exact-width)
 12. [Algorithm Selection Guide](#12-algorithm-selection-guide)
 13. [Professional Best Practices](#13-professional-best-practices)
 14. [Where To Go Next](#14-where-to-go-next)
@@ -127,6 +128,7 @@ The library covers:
 * `profitfactor` exact completed-cycle monetary aggregation, nearest-even ratio and explicit undefined states;
 * `volumeprofile` exact executed-volume histogram, deterministic POC and contiguous VA on an explicit integer grid;
 * `cvd` exact per-record signed volume and anchored prefixes, independent unknown quantity and classifier provenance;
+* `fvg` causal three-bar interval events with exact width thresholds, original boundaries and closed-bar confirmation;
 * `rsi` causal Wilder gain/loss smoothing, index-aligned readiness masks, zero-allocation streaming and versioned scalar checkpoints;
 * `macd` SMA-seeded Appel EMAs with signed Line/Signal/Histogram, separate readiness masks, transactional streaming and detached restart state;
 * `mfi` compensated rolling typical-price money flow over OHLCV, transition-counted zero volumes, batch/stream parity and detached replay state;
@@ -186,6 +188,7 @@ target-relative downside   *sortino.Result             Value / Annualized / inde
 closed-cycle profit factor *profitfactor.Result        Value / Valid / Reason / exact decimal sums / Wins / Losses / Flat
 fixed-grid traded volume   *volumeprofile.Result       BinVolumes / TotalVolume / POC / VAL / VAH / Valid / Reason
 classified-volume flow     *cvd.Result                 Delta / Cumulative / UnknownVolume / Valid / Complete / Method
+confirmed price-gap events []fvg.Gap / *fvg.Result     original boundaries / ConfirmedAt / optional BarCount and Options
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -237,6 +240,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 * Did a performance report interpret undefined Sharpe as numeric zero, subtract funding prematurely, or annualize a rounded ratio under an inferred calendar?
 * Did a downside report divide by only shortfall observations, silently assume a zero target, treat `zero_downside` as a measured score, or use unavailable inflation releases?
 * Did a market-data loader drop a legitimate zero-volume candle and change the MFI rolling window?
+* Did an FVG archive backdate the event to the first bar, discard earlier events after a crossing, or use a rounded width as an exact filter?
 * Did an OBV calculation add the very first candle's volume, lose Neumaier correction, or reuse a mismatched feed cursor after Restore?
 * Did an A/D calculation accidentally discard the first contribution, form 2*Close, divide by a flat spread, or authenticate a public Config digest?
 * Was a public Snapshot configuration digest mistaken for state authentication?
@@ -276,58 +280,61 @@ The [documentation index](README.md) links the package guides and import boundar
 
 Read these files as a learning path. `doc.go` files define implemented package contracts; `docs/*.md` files teach the theory, diagrams, pitfalls, and recipes.
 
-| Step | Document                                   | What you learn                                                                                                                 |
-|:-----|:-------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------|
-| 1    | [`CORE.md`](CORE.md)                       | Graph capabilities, deterministic topology, ownership, locks, graph invariants.                                                |
-| 2    | [`BFS.md`](BFS.md)                         | Hop-distance traversal, `Result`, components, filters, partial-result behavior.                                                |
-| 3    | [`DFS.md`](DFS.md)                         | Finish order, DFS forest, deterministic cycle witnesses, topological sort.                                                     |
-| 4    | [`DIJKSTRA.md`](DIJKSTRA.md)               | Full SSSP vs target Dijkstra/A*, consistent/balanced potentials, original EdgeIDs, exact cutoff, walls and error contracts.    |
-| 5    | [`MST.md`](MST.md)                         | Exact Prim/Kruskal MST/MSF, KMB Steiner networks, closed/fixed-end tree walks, original IDs and separate numeric contracts.    |
-| 6    | [`FLOW.md`](FLOW.md)                       | Capacity networks, residual graph state, Ford-Fulkerson, Edmonds-Karp, Dinic.                                                  |
-| 7    | [`MATRICES.md`](MATRICES.md)               | Dense storage, graph adapters, zero-weight policy, statistics, factor solves and one-sided Jacobi economy SVD.                 |
-| 8    | [`SERIES.md`](SERIES.md)                   | Exact signed-nanosecond grids, causal arrays, masks, overflow, and index windows.                                              |
-| 8a   | [`STATS.md`](STATS.md)                     | Welford/Chan moments, exact binary-input mean, scaled variance, immutable fitted scaling and error laws.                       |
-| 8b   | [`PAA.md`](PAA.md)                         | Exact fractional segment geometry, nearest-even floating arithmetic, wrappers, and SAX-oriented ownership.                     |
-| 8c   | [`SAX.md`](SAX.md)                         | Right-bin quantization, SHA-256 policy identity, Euclidean MINDIST, DTW non-pruning law and examples.                          |
-| 8c1  | [`TFSAX.md`](TFSAX.md)                     | Exact-DTW research truth, classical SAX heuristic ranking, no invented TFSAX codec, reproducible provenance and research gate. |
-| 8d   | [`OLS.md`](OLS.md)                         | Pivoted-QR full-rank regression, scale-only origin policy, frozen coefficients, SSE and error contracts.                       |
-| 8e   | [`RIDGE.md`](RIDGE.md)                     | Positive-Lambda augmented Householder QR, unpenalized intercept, stable strongly regularized slopes, immutable models.         |
-| 8f   | [`PCA.md`](PCA.md)                         | Strict covariance eigenanalysis, train-only latent factors, reconstruction residuals and solver limitations.                   |
-| 8g   | [`HMM.md`](HMM.md)                         | Typed hidden-state models, strict online causal filtering, retrospective smoothing, Viterbi, independent-sequence EM.          |
-| 8h   | [`ACF.md`](ACF.md)                         | Direct sample ACF, common/pair-adjusted estimators, Toeplitz PSD limits, scaled arithmetic and independent oracle.             |
-| 8i   | [`BOOTSTRAP.md`](BOOTSTRAP.md)             | Three block-index laws, unbiased integers, replay, resource admission and partial cancellation.                                |
-| 8j   | [`RNG.md`](RNG.md)                         | PCG-DXSM128/64 streams, open uniforms, Box-Muller spare protocol, logical paths and replay.                                    |
-| 8k   | [`RSI.md`](RSI.md)                         | Wilder seed and smoothing, readiness masks, snapshot ABI, price domain, batch/stream parity.                                   |
-| 8l   | [`MACD.md`](MACD.md)                       | Appel EMA with SMA seed, three signed outputs, exact warmup, bitwise batch/stream parity and checkpoint trust.                 |
-| 8m   | [`MFI.md`](MFI.md)                         | Compensated rolling MFI, zero-volume slots, canonical batch/stream parity and checkpoint integrity boundaries.                 |
-| 8n   | [`OBV.md`](OBV.md)                         | Cumulative signed volume, first-bar zero, Neumaier accumulation, stream rollback and externally authenticated replay.          |
-| 8o   | [`AD.md`](AD.md)                           | Chaikin close-location-weighted volume, first-bar inclusion, stable multiplier, Neumaier rebase and snapshot trust.            |
-| 8p   | [`MONTECARLO.md`](MONTECARLO.md)           | Parallel path streams, ordered moments, bounded dispatch, exact quantiles and partial-result policy.                           |
-| 8q   | [`GBM.md`](GBM.md)                         | Exact lognormal increments on irregular grids, strict unit matching, stable log-growth publication, RNG/MC bridge.             |
-| 8r   | [`JUMPDIFFUSION.md`](JUMPDIFFUSION.md)     | Compensated Merton jumps, inversion/PTRS, RNG order, errors and model limits.                                                  |
-| 8s   | [`GJRGARCH.md`](GJRGARCH.md)               | Causal asymmetric variance, stationary forecast, deterministic constrained Gaussian QMLE and risk release gates.               |
-| 8t   | [`ARIMA.md`](ARIMA.md)                     | Conditional Gaussian ARIMA, Schur root validation, differenced drift, anchors and innovation-only forecast variance.           |
-| 8u   | [`LSTM.md`](LSTM.md)                       | Frozen PyTorch IFGO weights, tensor masks, streaming equivalence, model identity, arithmetic safety and pinned golden oracle.  |
-| 8v   | [`PACF.md`](PACF.md)                       | Durbin-Levinson PACF, common-n covariance, stable variances, error law and practical applications.                             |
-| 8w   | [`EMA.md`](EMA.md)                         | Exact affine level smoothing, seed modes, readiness masks, bounded snapshots, cancellation and replay.                         |
-| 8x   | [`ATR.md`](ATR.md)                         | Exact first-bar/gap ranges, Wilder seed/steps, named period facades, signed candles and lossless continuation.                 |
-| 8y   | [`DONCHIAN.md`](DONCHIAN.md)               | Observed rolling ranges, current-bar policy, exact midpoint, masks, bounded deques and consumer arithmetic.                    |
-| 8z   | [`VWAP.md`](VWAP.md)                       | Exact products/weights, explicit first anchors, zero-weight phases, error-atomic restart and source-bound replay.              |
-| 8aa  | [`SESSIONLEVELS.md`](SESSIONLEVELS.md)     | Explicit day/week manifests, causal reference levels, exact selection, readiness and replay.                                   |
-| 8ab  | [`DRAWDOWN.md`](DRAWDOWN.md)               | Observed NAV depth, exact witness ordering, first recovery, errors and caller-side risk audit.                                 |
-| 8ac  | [`SHARPE.md`](SHARPE.md)                   | Exact excess-return moments, independent nearest-even roots, explicit DDOF/K and reporting boundaries.                         |
-| 8ad  | [`SORTINO.md`](SORTINO.md)                 | Full-count lower partial moment, exact roots, explicit target, undefined states and reporting boundaries.                      |
-| 8ae  | [`PROFITFACTOR.md`](PROFITFACTOR.md)       | Exact closed-cycle net PnL, integer/rational arithmetic, undefined statuses and reconciliation.                                |
-| 8af  | [`BBANDS.md`](BBANDS.md)                   | Exact centered dispersion, certified channels, independent masks and current-inclusive feature admission.                      |
-| 8ag  | [`KELTNER.md`](KELTNER.md)                 | EMA/ATR composition, joint readiness, fused bands, source timing and caller containment.                                       |
-| 9    | [`DTW.md`](DTW.md)                         | `Align`, `AlignCostMatrix`, `AlignMatrix`, `AlignBounded`, exact `Search`, numeric and path artifacts.                         |
-| 9a   | [`DTW_SEARCH.md`](DTW_SEARCH.md)           | Fixed-length exact top-K, certified LB_Keogh, workers, budgets, and partial-result law.                                        |
-| 10   | [`TSP.md`](TSP.md)                         | Matrix-backed tours, exact regimes, Christofides, Blossom matching, local search, timeouts.                                    |
-| 10a  | [`MATCH.md`](MATCH.md)                     | Ordered subset mapping, weighted Blossom, explicit Greedy, raw costs, nilable results and TSP separation.                      |
-| 11   | [`GRID_GRAPH.md`](GRID_GRAPH.md)           | Lattice topology for traversal/routing demos and pathfinding fixtures.                                                         |
-| 12   | [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md)         | Troubleshooting, package selection, testing/benchmark/documentation pitfalls.                                                  |
-| 13   | [`lvlath_UES.md`](lvlath_UES.md)           | Universal engineering standard for package quality and contribution discipline.                                                |
-| 14   | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Branching, tests, linting, examples, docs, benchmark, and PR workflow.                                                         |
+| Step  | Document                                   | What you learn                                                                                                                 |
+|:------|:-------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------|
+| 1     | [`CORE.md`](CORE.md)                       | Graph capabilities, deterministic topology, ownership, locks, graph invariants.                                                |
+| 2     | [`BFS.md`](BFS.md)                         | Hop-distance traversal, `Result`, components, filters, partial-result behavior.                                                |
+| 3     | [`DFS.md`](DFS.md)                         | Finish order, DFS forest, deterministic cycle witnesses, topological sort.                                                     |
+| 4     | [`DIJKSTRA.md`](DIJKSTRA.md)               | Full SSSP vs target Dijkstra/A*, consistent/balanced potentials, original EdgeIDs, exact cutoff, walls and error contracts.    |
+| 5     | [`MST.md`](MST.md)                         | Exact Prim/Kruskal MST/MSF, KMB Steiner networks, closed/fixed-end tree walks, original IDs and separate numeric contracts.    |
+| 6     | [`FLOW.md`](FLOW.md)                       | Capacity networks, residual graph state, Ford-Fulkerson, Edmonds-Karp, Dinic.                                                  |
+| 7     | [`MATRICES.md`](MATRICES.md)               | Dense storage, graph adapters, zero-weight policy, statistics, factor solves and one-sided Jacobi economy SVD.                 |
+| 8     | [`SERIES.md`](SERIES.md)                   | Exact signed-nanosecond grids, causal arrays, masks, overflow, and index windows.                                              |
+| 8a    | [`STATS.md`](STATS.md)                     | Welford/Chan moments, exact binary-input mean, scaled variance, immutable fitted scaling and error laws.                       |
+| 8b    | [`PAA.md`](PAA.md)                         | Exact fractional segment geometry, nearest-even floating arithmetic, wrappers, and SAX-oriented ownership.                     |
+| 8c    | [`SAX.md`](SAX.md)                         | Right-bin quantization, SHA-256 policy identity, Euclidean MINDIST, DTW non-pruning law and examples.                          |
+| 8c1   | [`TFSAX.md`](TFSAX.md)                     | Exact-DTW research truth, classical SAX heuristic ranking, no invented TFSAX codec, reproducible provenance and research gate. |
+| 8d    | [`OLS.md`](OLS.md)                         | Pivoted-QR full-rank regression, scale-only origin policy, frozen coefficients, SSE and error contracts.                       |
+| 8e    | [`RIDGE.md`](RIDGE.md)                     | Positive-Lambda augmented Householder QR, unpenalized intercept, stable strongly regularized slopes, immutable models.         |
+| 8f    | [`PCA.md`](PCA.md)                         | Strict covariance eigenanalysis, train-only latent factors, reconstruction residuals and solver limitations.                   |
+| 8g    | [`HMM.md`](HMM.md)                         | Typed hidden-state models, strict online causal filtering, retrospective smoothing, Viterbi, independent-sequence EM.          |
+| 8h    | [`ACF.md`](ACF.md)                         | Direct sample ACF, common/pair-adjusted estimators, Toeplitz PSD limits, scaled arithmetic and independent oracle.             |
+| 8i    | [`BOOTSTRAP.md`](BOOTSTRAP.md)             | Three block-index laws, unbiased integers, replay, resource admission and partial cancellation.                                |
+| 8j    | [`RNG.md`](RNG.md)                         | PCG-DXSM128/64 streams, open uniforms, Box-Muller spare protocol, logical paths and replay.                                    |
+| 8k    | [`RSI.md`](RSI.md)                         | Wilder seed and smoothing, readiness masks, snapshot ABI, price domain, batch/stream parity.                                   |
+| 8l    | [`MACD.md`](MACD.md)                       | Appel EMA with SMA seed, three signed outputs, exact warmup, bitwise batch/stream parity and checkpoint trust.                 |
+| 8m    | [`MFI.md`](MFI.md)                         | Compensated rolling MFI, zero-volume slots, canonical batch/stream parity and checkpoint integrity boundaries.                 |
+| 8n    | [`OBV.md`](OBV.md)                         | Cumulative signed volume, first-bar zero, Neumaier accumulation, stream rollback and externally authenticated replay.          |
+| 8o    | [`AD.md`](AD.md)                           | Chaikin close-location-weighted volume, first-bar inclusion, stable multiplier, Neumaier rebase and snapshot trust.            |
+| 8p    | [`MONTECARLO.md`](MONTECARLO.md)           | Parallel path streams, ordered moments, bounded dispatch, exact quantiles and partial-result policy.                           |
+| 8q    | [`GBM.md`](GBM.md)                         | Exact lognormal increments on irregular grids, strict unit matching, stable log-growth publication, RNG/MC bridge.             |
+| 8r    | [`JUMPDIFFUSION.md`](JUMPDIFFUSION.md)     | Compensated Merton jumps, inversion/PTRS, RNG order, errors and model limits.                                                  |
+| 8s    | [`GJRGARCH.md`](GJRGARCH.md)               | Causal asymmetric variance, stationary forecast, deterministic constrained Gaussian QMLE and risk release gates.               |
+| 8t    | [`ARIMA.md`](ARIMA.md)                     | Conditional Gaussian ARIMA, Schur root validation, differenced drift, anchors and innovation-only forecast variance.           |
+| 8u    | [`LSTM.md`](LSTM.md)                       | Frozen PyTorch IFGO weights, tensor masks, streaming equivalence, model identity, arithmetic safety and pinned golden oracle.  |
+| 8v    | [`PACF.md`](PACF.md)                       | Durbin-Levinson PACF, common-n covariance, stable variances, error law and practical applications.                             |
+| 8w    | [`EMA.md`](EMA.md)                         | Exact affine level smoothing, seed modes, readiness masks, bounded snapshots, cancellation and replay.                         |
+| 8x    | [`ATR.md`](ATR.md)                         | Exact first-bar/gap ranges, Wilder seed/steps, named period facades, signed candles and lossless continuation.                 |
+| 8y    | [`DONCHIAN.md`](DONCHIAN.md)               | Observed rolling ranges, current-bar policy, exact midpoint, masks, bounded deques and consumer arithmetic.                    |
+| 8z    | [`VWAP.md`](VWAP.md)                       | Exact products/weights, explicit first anchors, zero-weight phases, error-atomic restart and source-bound replay.              |
+| 8aa   | [`SESSIONLEVELS.md`](SESSIONLEVELS.md)     | Explicit day/week manifests, causal reference levels, exact selection, readiness and replay.                                   |
+| 8ab   | [`DRAWDOWN.md`](DRAWDOWN.md)               | Observed NAV depth, exact witness ordering, first recovery, errors and caller-side risk audit.                                 |
+| 8ac   | [`SHARPE.md`](SHARPE.md)                   | Exact excess-return moments, independent nearest-even roots, explicit DDOF/K and reporting boundaries.                         |
+| 8ad   | [`SORTINO.md`](SORTINO.md)                 | Full-count lower partial moment, exact roots, explicit target, undefined states and reporting boundaries.                      |
+| 8ae   | [`PROFITFACTOR.md`](PROFITFACTOR.md)       | Exact closed-cycle net PnL, integer/rational arithmetic, undefined statuses and reconciliation.                                |
+| 8af   | [`BBANDS.md`](BBANDS.md)                   | Exact centered dispersion, certified channels, independent masks and current-inclusive feature admission.                      |
+| 8ag   | [`KELTNER.md`](KELTNER.md)                 | EMA/ATR composition, joint readiness, fused bands, source timing and caller containment.                                       |
+| 8ah   | [`VOLUMEPROFILE.md`](VOLUMEPROFILE.md)     | Exact fixed-grid execution distribution and value area.                                                                        |
+| 8ai   | [`CVD.md`](CVD.md)                         | Classified signed prefixes, method provenance and completeness.                                                                |
+| 8aj   | [`FVG.md`](FVG.md)                         | Exact three-bar gap geometry, confirmation, chunk replay and external outcomes.                                                |
+| 9     | [`DTW.md`](DTW.md)                         | `Align`, `AlignCostMatrix`, `AlignMatrix`, `AlignBounded`, exact `Search`, numeric and path artifacts.                         |
+| 9a    | [`DTW_SEARCH.md`](DTW_SEARCH.md)           | Fixed-length exact top-K, certified LB_Keogh, workers, budgets, and partial-result law.                                        |
+| 10    | [`TSP.md`](TSP.md)                         | Matrix-backed tours, exact regimes, Christofides, Blossom matching, local search, timeouts.                                    |
+| 10a   | [`MATCH.md`](MATCH.md)                     | Ordered subset mapping, weighted Blossom, explicit Greedy, raw costs, nilable results and TSP separation.                      |
+| 11    | [`GRID_GRAPH.md`](GRID_GRAPH.md)           | Lattice topology for traversal/routing demos and pathfinding fixtures.                                                         |
+| 12    | [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md)         | Troubleshooting, package selection, testing/benchmark/documentation pitfalls.                                                  |
+| 13    | [`lvlath_UES.md`](lvlath_UES.md)           | Universal engineering standard for package quality and contribution discipline.                                                |
+| 14    | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Branching, tests, linting, examples, docs, benchmark, and PR workflow.                                                         |
 
 Suggested route:
 
@@ -364,6 +371,7 @@ Working on numeric/time-series workflows:
   settled comparable net PnL -> profitfactor.Compute -> exact monetary sums + realized PF/status
   admitted execution ticks/lots -> volumeprofile.Compute -> fixed-grid histogram + POC/VA/status
   classified executions + reset -> cvd.Compute -> signed flow + unknown prefix + provenance
+  admitted closed H/L -> fvg.DetectResult -> confirmed original intervals -> caller-side as-of join / later outcome labels
   source admission -> VWAP.NewDefault -> Push -> exact Snapshot + separate source cursor
   SERIES -> RSI.ComputePeriod / Stream.Push -> causal price-strength factors
   SERIES -> MACD.Compute / Stream.Push -> signed trend-separation features and masks
@@ -6874,6 +6882,152 @@ See [CVD guide](CVD.md), [five checked scenarios](../cvd/example_test.go),
 
 ---
 
+## 11aj. FVG Foundations: Causal Events and Exact Width
+
+Use [`fvg`](../fvg/doc.go) when the question is whether the first and third
+closed-bar ranges of a three-bar window are strictly disjoint by a specified
+absolute amount. Unlike an aligned indicator channel, FVG returns a sparse
+appearance-event ledger. It does not track open zones, orders or subsequent fills.
+
+### 11aj.1. Establish the observed information set
+
+Use one instrument, one unit system and one versioned continuous sequence of
+finalized high/low bars. Caller-owned timestamps, source coverage and actual
+availability determine whether a bar can be used. `series` can help inspect
+cadence; do not compress its missing slots into neighboring observed bars.
+Choose a fixed finite nonnegative `MinimumWidth` in native price units before
+scanning. A tick or bps policy needs an external conversion and a preknown
+reference. Negative prices and signed zero are allowed; nil slices are not.
+
+### 11aj.2. Separate strict geometry from the exact threshold
+
+```text
+first i-2                middle i-1                third i
+high = 10                high = 13                 high = 14
+low  =  8                low  =  9                 low  = 12
+         [10 ................. 12]  <- zone, first high to third low
+                                                   close -> ConfirmedAt=2
+```
+
+`low[i] > high[i-2]` defines a bullish candidate, `high[i] < low[i-2]` a
+bearish one. The exact represented-input difference must be at least the
+threshold; touching is never a gap. The middle bar must be valid but is not an
+impulse filter. The canonical comparator rejects `1 - 2^-54 < 1` even though
+rounded subtraction gives one, and accepts finite extreme endpoints when their
+mathematical difference exceeds MaxFloat64. Do not reconstruct an acceptance
+rule from a displayed width. See [FVG mathematics](FVG.md#3-mathematics-and-exact-width-decisions).
+
+### 11aj.3. Build a versioned event archive, not a dense readiness channel
+
+<!-- executable: tutorial-fvg -->
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "slices"
+
+    "github.com/lvlath/go/fvg"
+)
+
+func main() {
+    ctx := context.Background()
+    high := []float64{10, 13, 14, 13, 11, 9}
+    low := []float64{8, 9, 12, 11, 9, 7}
+    opts := fvg.Options{MinimumWidth: 2}
+    // Use only the bars admitted by the decision cutoff.
+    early, err := fvg.DetectResult(ctx, high[:3], low[:3], opts)
+    if err != nil {
+        fmt.Println("error:", err)
+        return
+    }
+    // Later archive replay adds events, not edits to earlier events.
+    full, err := fvg.DetectResult(ctx, high, low, opts)
+    if err != nil {
+        fmt.Println("error:", err)
+        return
+    }
+    prior := make([]fvg.Gap, 0)
+    for _, event := range full.Gaps {
+        if event.ConfirmedAt < early.BarCount {
+            prior = append(prior, event)
+        }
+    }
+    fmt.Printf("early=%d full=%d historical-preserved=%t\n",
+        len(early.Gaps), len(full.Gaps), slices.Equal(prior, early.Gaps))
+    for _, event := range full.Gaps {
+        fmt.Printf("confirmed=%d direction=%d zone=[%.0f,%.0f]\n",
+            event.ConfirmedAt, event.Direction, event.Lower, event.Upper)
+    }
+}
+```
+
+Expected output:
+
+```text
+early=1 full=2 historical-preserved=true
+confirmed=2 direction=1 zone=[10,12]
+confirmed=5 direction=2 zone=[9,11]
+```
+
+The later low crosses the first zone, but the event stays in the archive. The
+example uses exact small integer fixture prices; it does not prove economic
+performance. `Detect` is canonical; `DetectDefault` uses zero minimum;
+`DetectWithMinimumWidth` selects an absolute cutoff. `DetectBullish` and
+`DetectBearish` preserve all validation and select one stable subsequence.
+`DetectResult` records all admitted bars and the supplied policy. `IsNil` checks
+pointer absence; `Clone` separates event storage. A successful empty slice is
+non-nil; every error returns nil. Even short histories validate all bars.
+
+### 11aj.4. Partition safely and join independent features
+
+```text
+admitted continuous closed H/L, one policy and data version
+     |                         | caller-side prior reference / ready ATR
+     v                         v
+  fvg.Detect       ->       as-of feature join at ConfirmedAt
+     |                         |
+     +-------> immutable versioned event ledger
+                                  |
+                                  v
+                  later crossing outcomes (separate research data)
+```
+
+For core `[s,e)`, scan `[max(0,s-2),e)` and rebase First, Middle, ConfirmedAt
+by that base. Keep confirmations in `[s,e)` and merge in core order after all
+workers succeed. Two preceding bars suffice for successful replay parity;
+per-chunk error ordering need not equal global error ordering. No Stream or
+Snapshot is implemented. A revised historical price affects the candidates at
+its own index and two indices later if the grid and options remain unchanged;
+revalidate the relevant windows and publish a new data version.
+
+Caller-side joins with prior Donchian/session levels or a ready ATR must obey
+actual availability. A current-bar ATR cannot be a pre-bar threshold. CVD and
+VolumeProfile require their own coverage and units; geometry does not certify
+liquidity. FVG has no production imports of these packages.
+
+### 11aj.5. Keep outcomes, errors and resources explicit
+
+On future bars strictly after confirmation, a bullish touch can be `low<=Upper`
+and full crossing `low<=Lower`; for bearish use `high>=Lower` and `high>=Upper`.
+Declare horizon and expiry policy before observation. Keep incomplete windows
+censored rather than calling them unfilled failures; do not infer an executed
+order from an OHLC crossing. The checked `futureFill` example uses a complete-
+window rule, which marks every incomplete horizon censored. In a time-to-event
+study, already observed crossings remain observed. Use chronological holdout
+with no labels spanning the split and account for overlapping observations.
+
+Error order: context, options, shape, nil slices, global nonfinite prices, then
+geometry; use `errors.Is`. Cancellation polls every 1024 records per phase and
+before publication. All failures return nil. Time O(n), O(g+1) result memory
+and O(1) other workspace; directional projections temporarily retain all `g`
+events. Input mutation during calls is unsupported. Read
+[FVG guide](FVG.md), [five checked examples](../fvg/example_test.go),
+[standalone session audit](../examples/fvg/main.go) and [FVG FAQ](FAQ_%26_TIPS.md#13ai-fvg-faq-confirmation-width-and-replay).
+
+---
+
 ## 12. Algorithm Selection Guide
 
 ### If the input is a graph
@@ -6936,6 +7090,7 @@ See [CVD guide](CVD.md), [five checked scenarios](../cvd/example_test.go),
 | Realized completed-cycle profit versus absolute loss          | `profitfactor.Compute`                                               | Exact decimal sums, nearest-even ratio, counts and explicit undefined reasons.                                |
 | Fixed-grid executed-volume distribution                       | `volumeprofile.Compute` / `Compute70Percent` / `ComputeFullVolume`   | Exact integer bins and contiguous VA; source coverage and cutoff external.                                    |
 | Classified signed execution-flow prefixes                     | `cvd.Compute` / `ComputeStrict` / `ComputeTracked`                   | Exact anchored CVD, separate unknown volume and completeness; explicit Method.                                |
+| Confirmed three-bar price intervals                           | `fvg.Detect` / `DetectResult` / `DetectBullish` / `DetectBearish`    | Sparse causal events, original boundaries, exact width threshold; no lifecycle tracking.                      |
 | Causal Wilder price-strength oscillator                       | `rsi.ComputePeriod` / `rsi.NewPeriod`                                | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset.                              |
 | SMA-seeded MACD and trend separation                          | `macd.ComputeDefault` / `macd.NewDefault`                            | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push.            |
 | Volume-weighted OHLCV price direction and rolling MFI         | `mfi.ComputeDefault` / `mfi.NewDefault`                              | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots.                           |
@@ -6997,6 +7152,7 @@ target-relative downside evaluation       -> sortino.ComputeDefault / ComputeWit
 closed-cycle monetary performance         -> profitfactor.Compute (not prices, returns or open marks)
 fixed-grid executed-volume distribution   -> volumeprofile.Compute (not OHLCV or book depth)
 classified execution flow                 -> cvd.Compute (preclassified sides, explicit reset)
+confirmed three-bar intervals             -> fvg.Detect / DetectResult (closed H/L, exact width, no future fills)
 dense topology/covariance                 -> matrix
 streaming mean/variance                   -> stats.Moments / stats.Summarize
 train-only standardization                -> stats.FitStandardizer
@@ -7198,6 +7354,15 @@ For Keltner, keep the single joint mask, P/Q/k/seed, original origin and
 revision. Use prior ready bands for earlier thresholds. Never interpret
 unknown containment as a release, and replay recursive features after correction.
 
+### Preserve confirmed-event identity and later outcome separation
+
+FVG emits a sparse event ledger rather than a per-bar readiness mask. Use
+closed-bar ConfirmedAt plus actual source availability and a versioned market
+key. Keep fixed absolute options, original endpoints and two preceding bars for
+chunk replay. Never delete events using a future crossing or classify incomplete
+horizons as failures; evaluate later outcomes under a separate frozen policy.
+See [FVG foundations](#11aj-fvg-foundations-causal-events-and-exact-width).
+
 ## 14. Where To Go Next
 
 Use this tutorial as the entry point, then move into package-specific material:
@@ -7219,6 +7384,10 @@ Use this tutorial as the entry point, then move into package-specific material:
 >   [`PROFITFACTOR.md`](PROFITFACTOR.md) -> [`profitfactor/example_test.go`](../profitfactor/example_test.go) -> [Profit Factor FAQ](FAQ_%26_TIPS.md#13ad-profit-factor-faq-exact-money-and-undefined-states)
 >   [`VOLUMEPROFILE.md`](VOLUMEPROFILE.md) -> [`volumeprofile/example_test.go`](../volumeprofile/example_test.go) -> [VolumeProfile FAQ](FAQ_%26_TIPS.md#13ag-volumeprofile-faq-exact-grid-and-value-area)
 >   [`CVD.md`](CVD.md) -> [`cvd/example_test.go`](../cvd/example_test.go) -> [CVD FAQ](FAQ_%26_TIPS.md#13ah-cvd-faq-anchored-flow-and-provenance)
+
+> For causal structural price events and reproducible archival replay:
+>
+>   [`FVG.md`](FVG.md) -> [`fvg/example_test.go`](../fvg/example_test.go) -> [FVG FAQ](FAQ_%26_TIPS.md#13ai-fvg-faq-confirmation-width-and-replay)
 
 > For previous completed trading-day/week references:
 >

@@ -6,7 +6,8 @@
 // statistical inference, stochastic simulation, econometrics, causal indicators
 // including exact Bollinger Bands and composed Keltner channels, sampled equity
 // risk, excess-return performance, target-relative downside risk and exact
-// realized trade performance, executed-volume distribution and classified flow.
+// realized trade performance, executed-volume distribution, classified flow, and
+// causal three-bar Fair Value Gap events.
 // This is a repository overview, not a re-exporting algorithm facade. Import the
 // owning subpackage (for example github.com/lvlath/go/dtw).
 //
@@ -101,7 +102,7 @@
 //   - arima: Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal
 //     innovation variance.
 //
-// E. Indicators and risk metrics: readiness, arithmetic and recovery (18 packages)
+// E. Indicators and risk metrics: readiness, arithmetic and recovery (19 packages)
 //
 //   - ema: Exact affine exponential levels with explicit SMA or First seed and recoverable streams.
 //   - atr: Exact signed-candle True Range and Wilder ATR with independent readiness and replay.
@@ -121,6 +122,7 @@
 //   - profitfactor: Exact closed-cycle net PnL sums, nearest-even ratio, counts and undefined reasons.
 //   - volumeprofile: Exact fixed-grid executed-volume bins, lowest-index POC, contiguous left-tie VA.
 //   - cvd: Exact classified-volume deltas, explicit reset prefixes, provenance and completeness.
+//   - fvg: Causal three-bar gap events, exact width thresholds and original boundaries.
 //   - rsi: Wilder gain/loss oscillator over ordered finite positive prices, batch and checkpointable
 //     stream.
 //   - macd: SMA-seeded fast/slow Appel EMAs, signed Line/Signal/Histogram and separate masks.
@@ -231,6 +233,8 @@
 //     bounded histogram scans and O(1) auxiliary state. BinBounds is O(1).
 //   - cvd: O(n) time and output (26*n bytes of channel payload), O(1) auxiliary state;
 //     checked signed and unsigned accumulators, no per-record heap allocation on success.
+//   - fvg: O(n) time, O(g+1) owning event storage and O(1) other workspace; directional
+//     projections retain O(g+1) transient storage, g counts all canonical events. Clone O(g+1).
 //   - rsi: Linear batch and fixed-state Push; no internal heap allocation in documented hot path.
 //   - macd: Linear batch, fixed-state streaming; no hidden history retention.
 //   - mfi: Linear total window updates with periodic rebasing and O(P) rolling state where
@@ -393,6 +397,13 @@
 //     Valid is true on success; Complete is equivalent to zero unknown quantity since reset.
 //     RejectUnknown includes zero; TrackUnknown retains independent uint64 volume.
 //     All errors nil Result; detached channels, reflect-free IsNil, batch-only.
+//   - fvg: Detect canonical; default/absolute-width wrappers and stable directional projections.
+//     DetectResult adds BarCount and Options, nil-safe IsNil and detached Clone. Non-nil aligned
+//     finite signed H/L, low<=high; finite MinimumWidth>=0. Context/options/shape/nil/global
+//     finite/global geometry; short input validates, empty success non-nil, all errors nil.
+//     Strict first/third geometry, exact inclusive width, original bits even beyond MaxFloat64
+//     width. ConfirmedAt=i, no middle impulse or future-fill suppression. Batch-only, phase-local
+//     context polls and final publication; no calendar, Stream, Snapshot or execution inference.
 //   - rsi: Period counts changes, not candles; warmup mask is not an oscillator zero. Keep shared
 //     batch/stream recurrence and flat-price convention; reject invalid rows without state advance.
 //   - macd: Signal starts from ready Line, not warmup zeros; preserve signed outputs and distinct
@@ -474,10 +485,20 @@
 // outside the kernel; classification completeness does not certify market coverage.
 // Never repair prefix overflow by later compensation, or infer absorption from divergence.
 //
+// FVG is a batch-only appearance detector, not a lifecycle manager. Successful
+// valid unchanged prefixes preserve earlier events with identical options. Retain
+// closed-bar timestamps, source version and actual as-of availability; split
+// discontinuities rather than deleting missing rows. For disjoint core chunks
+// supply up to two preceding bars, translate all three indices, and merge by
+// confirmation order only after all workers succeed. Keep later touch/crossing,
+// expiry, censored outcomes and trade decisions outside the package. A displayed
+// width or a crossing of an OHLC threshold does not certify an executable price.
+//
 // # Where to go next
 //
 //   - README.md: package map and working entry points.
 //   - docs/CVD.md: classified-volume mathematics, source integrity and operational examples.
+//   - docs/FVG.md: exact threshold mathematics, causal archive and chunk/outcome workflows.
 //   - docs/TUTORIAL.md: learning path and data-composition diagrams.
 //   - docs/FAQ_&_TIPS.md: troubleshooting and result interpretation.
 //   - docs/lvlath_UES.md: engineering and verification standard.

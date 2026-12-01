@@ -1,0 +1,102 @@
+<!--
+  SPDX-License-Identifier: AGPL-3.0-only
+  Copyright (C) 2025-2026 katalvlaran
+  File: docs/README.md
+  Package reference: github.com/lvlath/go (all mapped packages)
+  Purpose: package guide and source charter discovery.
+  Contract status: navigation; the selected revision's source defines the API.
+  Scope: five objective-based package families, tutorials and engineering rules.
+  License: lvlath is licensed under AGPL-3.0-only. See ../LICENSE.
+-->
+# lvlath documentation index
+
+Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
+[FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
+The following map contains 50 packages grouped by mathematical objective, not
+by Go import dependency. Read the owning package charter and public GoDoc at
+the actual module revision before using a result. The root GoDoc is an overview,
+not a re-exporting facade. FVG, CVD and VolumeProfile are independent batch
+kernels; application-level joins do not imply imports.
+
+For package examples, open the owning package directory and run
+`go test ./<package> -run '^Example' -count=1` with the actual package name.
+For FVG, see the [session audit](../examples/fvg/main.go),
+[tutorial](TUTORIAL.md#11aj-fvg-foundations-causal-events-and-exact-width) and [FAQ](FAQ_%26_TIPS.md#13ai-fvg-faq-confirmation-width-and-replay).
+
+
+## A. Topology, paths, capacity and discrete optimization (11)
+
+| Package     | Guide                              | Source charter                | Objective                                                                                                           |
+|:------------|:-----------------------------------|:------------------------------|:--------------------------------------------------------------------------------------------------------------------|
+| `core`      | [CORE.md](CORE.md)                 | [doc.go](../core/doc.go)      | Deterministic capability-driven graph topology, stable IDs and traversal surfaces.                                  |
+| `builder`   | [Builder GoDoc](../builder/doc.go) | [doc.go](../builder/doc.go)   | Deterministic graph constructors and numeric datasets for experiments.                                              |
+| `gridgraph` | [GRID_GRAPH.md](GRID_GRAPH.md)     | [doc.go](../gridgraph/doc.go) | Rectangular lattice connectivity, island analysis, 0-1 expansion and conversion to core.Graph.                      |
+| `bfs`       | [BFS.md](BFS.md)                   | [doc.go](../bfs/doc.go)       | Unweighted shortest-hop traversal, deterministic paths and weak components.                                         |
+| `dfs`       | [DFS.md](DFS.md)                   | [doc.go](../dfs/doc.go)       | Depth-first forest, finish order, cycle witnesses and topological sort.                                             |
+| `dijkstra`  | [DIJKSTRA.md](DIJKSTRA.md)         | [doc.go](../dijkstra/doc.go)  | Full SSSP and four target methods: Dijkstra, bidirectional, consistent A*, balanced bidirectional A*.               |
+| `mst`       | [MST.md](MST.md)                   | [doc.go](../mst/doc.go)       | Prim/Kruskal MST/MSF, KMB graph Steiner approximation, closed or fixed-end tree-covering walks.                     |
+| `flow`      | [FLOW.md](FLOW.md)                 | [doc.go](../flow/doc.go)      | Canonical MaxFlow (Dinic, Edmonds-Karp, Ford-Fulkerson) with MaxFlowResult residual, cut and interruption evidence. |
+| `matrix`    | [MATRICES.md](MATRICES.md)         | [doc.go](../matrix/doc.go)    | Row-major dense algebra, graph adapters, APSP, stable statistics, pivoted solves and direct economy SVD.            |
+| `match`     | [MATCH.md](MATCH.md)               | [doc.go](../match/doc.go)     | Minimum-weight perfect matching on an ordered even matrix subset; exact-or-error Blossom and explicit Greedy.       |
+| `tsp`       | [TSP.md](TSP.md)                   | [doc.go](../tsp/doc.go)       | Matrix-backed TSP/ATSP, exact Held-Karp and completed Branch-and-Bound, Christofides and local search.              |
+
+## B. Time, features and alignment (7)
+
+| Package  | Guide                  | Source charter             | Objective                                                                                                                   |
+|:---------|:-----------------------|:---------------------------|:----------------------------------------------------------------------------------------------------------------------------|
+| `series` | [SERIES.md](SERIES.md) | [doc.go](../series/doc.go) | Exact integer-nanosecond grids, causal lag/difference/returns, complete index windows.                                      |
+| `acf`    | [ACF.md](ACF.md)       | [doc.go](../acf/doc.go)    | Direct fixed-window sample autocorrelation with common or lag-adjusted denominator and pair counts.                         |
+| `pacf`   | [PACF.md](PACF.md)     | [doc.go](../pacf/doc.go)   | Common-n Durbin-Levinson partial autocorrelation and order-wise prediction-error variance.                                  |
+| `paa`    | [PAA.md](PAA.md)       | [doc.go](../paa/doc.go)    | Fractional equal-duration compression with exact rational segment geometry and correctly rounded means.                     |
+| `sax`    | [SAX.md](SAX.md)       | [doc.go](../sax/doc.go)    | Immutable symbolic encoders over fractional PAA, explicit normalization and compatible Euclidean MINDIST.                   |
+| `dtw`    | [DTW.md](DTW.md)       | [doc.go](../dtw/doc.go)    | Scalar, cost-matrix and multivariate alignment; bounded classifications and exact fixed-length squared-scalar top-K search. |
+| `tfsax`  | [TFSAX.md](TFSAX.md)   | [doc.go](../tfsax/doc.go)  | Research-only exact absolute-cost DTW oracle versus classical SAX TopM retrieval.                                           |
+
+## C. Statistics, regression, hidden states and inference (6)
+
+| Package | Guide                | Source charter            | Objective                                                                                                        |
+|:--------|:---------------------|:--------------------------|:-----------------------------------------------------------------------------------------------------------------|
+| `stats` | [STATS.md](STATS.md) | [doc.go](../stats/doc.go) | Stable scalar moments, Chan merges, immutable fitted column standardization.                                     |
+| `ols`   | [OLS.md](OLS.md)     | [doc.go](../ols/doc.go)   | Full-rank least squares by column-pivoted QR, physical-unit coefficients and frozen prediction.                  |
+| `ridge` | [RIDGE.md](RIDGE.md) | [doc.go](../ridge/doc.go) | Positive-Lambda L2 regression via protected augmented pivoted QR, including wide/collinear designs.              |
+| `pca`   | [PCA.md](PCA.md)     | [doc.go](../pca/doc.go)   | Immutable training covariance eigenbasis, projection and reconstruction in original units.                       |
+| `hmm`   | [HMM.md](HMM.md)     | [doc.go](../hmm/doc.go)   | Categorical and diagonal-Gaussian hidden Markov models, filtering, smoothing, Viterbi and multi-sequence MAP-EM. |
+| `lstm`  | [LSTM.md](LSTM.md)   | [doc.go](../lstm/doc.go)  | Frozen single-layer unidirectional PyTorch IFGO recurrent inference over masked batch-first tensors.             |
+
+## D. Stochastic computation and econometrics (7)
+
+| Package         | Guide                                | Source charter                    | Objective                                                                                                    |
+|:----------------|:-------------------------------------|:----------------------------------|:-------------------------------------------------------------------------------------------------------------|
+| `rng`           | [RNG.md](RNG.md)                     | [doc.go](../rng/doc.go)           | Version-pinned SHA-256/PCG-DXSM logical-path streams, open uniforms and cached normals.                      |
+| `bootstrap`     | [BOOTSTRAP.md](BOOTSTRAP.md)         | [doc.go](../bootstrap/doc.go)     | Moving, Circular and Stationary dependent-data block-index ensembles.                                        |
+| `montecarlo`    | [MONTECARLO.md](MONTECARLO.md)       | [doc.go](../montecarlo/doc.go)    | Bounded-parallel independent vector sampling with ordered moments and optional exact empirical quantiles.    |
+| `gbm`           | [GBM.md](GBM.md)                     | [doc.go](../gbm/doc.go)           | Exact-in-distribution lognormal endpoint paths on explicit elapsed-time grids.                               |
+| `jumpdiffusion` | [JUMPDIFFUSION.md](JUMPDIFFUSION.md) | [doc.go](../jumpdiffusion/doc.go) | Experimental Merton compound-Poisson lognormal jumps on GBM grids.                                           |
+| `gjrgarch`      | [GJRGARCH.md](GJRGARCH.md)           | [doc.go](../gjrgarch/doc.go)      | Stationary asymmetric GJR-GARCH(1,1), causal variance, expected-variance forecasts and Gaussian QMLE.        |
+| `arima`         | [ARIMA.md](ARIMA.md)                 | [doc.go](../arima/doc.go)         | Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal innovation variance. |
+
+## E. Indicators and risk metrics: readiness, arithmetic and recovery (19)
+
+| Package         | Guide                                | Source charter                    | Objective                                                                                                                                   |
+|:----------------|:-------------------------------------|:----------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------|
+| `ema`           | [EMA.md](EMA.md)                     | [doc.go](../ema/doc.go)           | Exact affine exponential levels with explicit SMA or First seed and recoverable streams.                                                    |
+| `atr`           | [ATR.md](ATR.md)                     | [doc.go](../atr/doc.go)           | Exact signed-candle True Range and Wilder ATR with independent readiness and replay.                                                        |
+| `donchian`      | [DONCHIAN.md](DONCHIAN.md)           | [doc.go](../donchian/doc.go)      | Observed rolling high/low channels with explicit current-bar policy and exact midpoint.                                                     |
+| `bbands`        | [BBANDS.md](BBANDS.md)               | [doc.go](../bbands/doc.go)        | Current-inclusive arithmetic-mean bands, independently rounded PercentB/Bandwidth and three readiness masks; batch-only.                    |
+| `keltner`       | [KELTNER.md](KELTNER.md)             | [doc.go](../keltner/doc.go)       | Public EMA(close)/Wilder ATR composition, jointly ready fused bands and detached batch output.                                              |
+| `vwap`          | [VWAP.md](VWAP.md)                   | [doc.go](../vwap/doc.go)          | Exact anchored price-volume means with positive-weight readiness and transactional reset.                                                   |
+| `sessionlevels` | [SESSIONLEVELS.md](SESSIONLEVELS.md) | [doc.go](../sessionlevels/doc.go) | Exact previous completed session high, low and final close over explicit partitions, with shared readiness.                                 |
+| `drawdown`      | [DRAWDOWN.md](DRAWDOWN.md)           | [doc.go](../drawdown/doc.go)      | Correctly rounded sampled equity depth, exact maximum witness and first recovery; batch-only.                                               |
+| `sharpe`        | [SHARPE.md](SHARPE.md)               | [doc.go](../sharpe/doc.go)        | Exact-input excess-return ratio, explicit population/sample denominator and conditional independently rounded annualization; batch-only.    |
+| `sortino`       | [SORTINO.md](SORTINO.md)             | [doc.go](../sortino/doc.go)       | Exact target-relative full-count downside RMS ratio, independently rounded conditional annualization; batch-only.                           |
+| `profitfactor`  | [PROFITFACTOR.md](PROFITFACTOR.md)   | [doc.go](../profitfactor/doc.go)  | Exact closed-cycle net PnL aggregation, correctly rounded ratio and explicit undefined reasons; batch-only.                                 |
+| `volumeprofile` | [VOLUMEPROFILE.md](VOLUMEPROFILE.md) | [doc.go](../volumeprofile/doc.go) | Exact fixed-grid executed-volume histogram, lowest-index POC and contiguous left-tie value area; batch-only.                                |
+| `cvd`           | [CVD.md](CVD.md)                     | [doc.go](../cvd/doc.go)           | Exact preclassified signed deltas and reset prefixes, independent unknown volume and completeness, four explicit method labels; batch-only. |
+| `fvg`           | [FVG.md](FVG.md)                     | [doc.go](../fvg/doc.go)           | Causal three-bar gap events, exact represented-width thresholds, original boundaries and confirmation indices; batch-only.                  |
+| `rsi`           | [RSI.md](RSI.md)                     | [doc.go](../rsi/doc.go)           | Wilder gain/loss oscillator over ordered finite positive prices, batch and checkpointable stream.                                           |
+| `macd`          | [MACD.md](MACD.md)                   | [doc.go](../macd/doc.go)          | SMA-seeded fast/slow Appel EMAs, signed Line/Signal/Histogram and separate masks.                                                           |
+| `mfi`           | [MFI.md](MFI.md)                     | [doc.go](../mfi/doc.go)           | Rolling volume-weighted typical-price flow over P transitions, compensated sums.                                                            |
+| `obv`           | [OBV.md](OBV.md)                     | [doc.go](../obv/doc.go)           | Cumulative signed current-candle base volume with compensated accumulation.                                                                 |
+| `ad`            | [AD.md](AD.md)                       | [doc.go](../ad/doc.go)            | Chaikin close-location-weighted current-candle base volume with compensated accumulation.                                                   |
+
+Additional guide: [DTW exact search](DTW_SEARCH.md) extends the DTW package.

@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -40,6 +40,7 @@
     - Exact full-count Sortino, variable MAR, undefined downside, independent rounding and minimum-history policy.
     - Exact realized Profit Factor, closed-cycle accounting, undefined states and pooled monetary reports.
     - Exact fixed-grid executed-volume aggregation, deterministic POC/VA, source coverage and safe tick decoding.
+    - Causal three-bar FVG events, exact width decisions, confirmation timing, chunk replay and separate censored outcomes.
     - Wilder RSI warmup masks, deterministic batch/stream semantics, state rollback and checkpoint boundaries.
     - MACD SMA-seeded EMAs, signed features, three readiness masks, checkpoint identity and hot-path ownership.
     - MFI fixed-transition OHLCV windows, zero-volume retention, compensated rebasing and checkpoint authentication.
@@ -121,6 +122,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
     13af. [Keltner FAQ](#13af-keltner-faq-joint-readiness-rounding-and-causality)
     13ag. [VolumeProfile FAQ](#13ag-volumeprofile-faq-exact-grid-and-value-area)
     13ah. [CVD FAQ](#13ah-cvd-faq-anchored-flow-and-provenance)
+    13ai. [FVG FAQ](#13ai-fvg-faq-confirmation-width-and-replay)
 14. [Builder and gridgraph tips](#14-builder-and-gridgraph-tips)
 15. [Errors and diagnostics](#15-errors-and-diagnostics)
 16. [Determinism and concurrency](#16-determinism-and-concurrency)
@@ -174,6 +176,7 @@ Start with the question, not the algorithm name.
 | "How do I compare realized winning and losing monetary outcomes?"                                             | `profitfactor.Compute`                                               | Exact closed-cycle net PnL totals and ratio with explicit undefined reasons.                                  |
 | "Where did recorded execution volume trade?"                                                                  | `volumeprofile.Compute`                                              | Exact fixed-grid lots, deterministic POC/VA and explicit undefined state.                                     |
 | "How do I audit classified buy/sell flow over explicit periods?"                                              | `cvd.Compute` / `ComputeStrict` / `ComputeTracked`                   | Exact signed prefixes, independent unknown volume and provenance; no classifier.                              |
+| "How do I archive a three-bar gap without future-fill leakage?"                                               | `fvg.Detect` / `DetectResult`                                        | Exact threshold, original endpoints, closed-bar confirmation and stable event ledger.                         |
 | “How strong are smoothed up/down changes in an ordered positive price feed?”                                  | `rsi.ComputePeriod` / `Stream.Push`                                  | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence.                           |
 | “How do fast and slow price trends diverge and how does that separation change?”                              | `macd.ComputeDefault` / `NewDefault`                                 | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream.               |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?”                    | `mfi.ComputeDefault` / `NewDefault`                                  | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint.         |
@@ -228,6 +231,7 @@ target-relative downside report        -> SORTINO Compute / ComputeDefault / Com
 closed-cycle monetary performance      -> profitfactor.Compute (one settled net amount per cycle)
 fixed-grid executed volume             -> volumeprofile.Compute (integer ticks/lots)
 classified execution flow              -> cvd.Compute (explicit method, resets and completeness)
+confirmed price-gap intervals          -> fvg.Detect / DetectResult (closed H/L; exact threshold, no fill state)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -6739,6 +6743,103 @@ detached, IsNil is a pure nil check. Time O(n), payload 26*n bytes plus allocato
 overhead; size admission does not guarantee physical RAM. See [guide](CVD.md),
 [tutorial](TUTORIAL.md#11ai-cvd-foundations-classified-flow-and-completeness),
 [examples](../cvd/example_test.go) and [standalone audit](../examples/cvd/main.go).
+
+---
+
+## 13ai. FVG FAQ: Confirmation, Width and Replay
+
+### Q13ai.1. Which facade should I use?
+
+`Detect(ctx, high, low, Options{MinimumWidth: w})` is canonical.
+`DetectDefault` accepts every strict positive-width gap; `DetectWithMinimumWidth`
+sets only an absolute price-unit cutoff. `DetectBullish` and `DetectBearish`
+return stable directional subsets after complete validation and both-direction
+scanning. Use one canonical scan if both subsets are needed. `DetectResult`
+adds BarCount and Options without copying the event array. `IsNil` is a
+reflect-free pointer check; `Clone` detaches a result for an independent consumer.
+Neither a zero-value caller-built Result nor its BarCount proves source completeness.
+
+### Q13ai.2. Why is there no event before the third candle closes?
+
+First and Middle describe the pattern, not its availability. `ConfirmedAt=i`
+requires closed `high[i]` and `low[i]`; do not substitute a provisional bar.
+The middle candle is validated but its body, color and volume are not filters.
+Bullish uses `[high[i-2],low[i]]` only when `low[i]>high[i-2]`; bearish uses
+`[high[i],low[i-2]]` only when `high[i]<low[i-2]`. There can be at most one event
+per confirmation index. A touch is not a gap. Caller timestamps and actual
+availability still matter; an index does not certify a live feed's finality.
+
+### Q13ai.3. Why did a width that displays as 1 fail a minimum of 1?
+
+If Lower=2^-54 and Upper=1, the exact represented difference is less than one
+although binary64 subtraction rounds to one. The implementation uses a
+magnitude-ordered FastTwoSum residual on an equality tie, not an epsilon. A
+positive rounded infinity is greater than any finite allowed threshold; even
+`[-MaxFloat64,MaxFloat64]` is a valid zone at MinimumWidth=MaxFloat64. Original
+finite boundaries are preserved; there is no published Width or width-overflow
+sentinel. Do not use a rounded display value to reverse the detector decision.
+Both signs of zero and finite signed prices are admitted.
+
+### Q13ai.4. Why do nil and empty histories behave differently?
+
+All calls check context/options/shape/nil/global finite/global geometry in
+that order (unless a context error is observed during processing). A nil slice
+with a nonempty peer returns ErrShape; equal zero lengths with any nil slice
+return ErrNilInput. Equal non-nil empty slices succeed. A short history still
+validates all prices and geometry. A later NaN outranks an earlier finite
+reversed candle. Use errors.Is with ErrNilContext, ErrInvalidOption, ErrShape,
+ErrNilInput, ErrNonFinite or ErrBar, and context cancellation/deadline errors.
+All failures return nil; success without gaps returns a non-nil empty slice or
+non-nil Result with non-nil Gaps. IsNil is not an event-count predicate.
+
+### Q13ai.5. Can I keep only currently unfilled zones or infer trade execution?
+
+Not in `Detect`: every appearance event remains under valid unchanged-prefix
+replay with the same options. Maintain a separate application lifecycle and
+observe only bars after ConfirmedAt. A bullish touch is low<=Upper, full
+crossing low<=Lower; bearish mirrors high>=Lower and high>=Upper. These are
+observed threshold crossings, not guaranteed traded prices. Choose a horizon,
+expiry ordering and censoring convention in advance. The complete-window
+example censors all incomplete horizons; a time-to-event study preserves an
+already observed crossing and censors unresolved events. Retain source coverage
+and versions and test predictive hypotheses chronologically, not by dropping
+filled or noncrossing records.
+
+### Q13ai.6. How do I process multiple shards without false seams?
+
+For core [s,e), scan [max(0,s-2),e), rebase all three indices, keep core-owned
+confirmations and concatenate by core order. Workers must use the same immutable
+admitted history and options. Reject the whole job on any failure; local
+validation precedence need not match global precedence. Split real missing
+bars rather than deleting them. There is no Stream/Snapshot or calendar inference.
+A valid row correction can change its own confirmation and the one two bars
+later; revalidate and version the affected history instead of claiming unchanged
+prefix parity across revised inputs.
+
+### Q13ai.7. How do I compare different instruments or use an ATR cutoff?
+
+Convert ticks using the admitted tick size; convert bps using a finite positive
+reference price known before the relevant scan. The exact comparator uses the
+supplied binary64 threshold, not the unrounded upstream decimal. A signed spread
+needs a separately justified absolute scale. Options contains a single fixed
+minimum, not a varying per-bar threshold or ATR policy. Compose prior ready
+reference features externally and use an exact comparison if a separately
+specified event-dependent width rule is required. Do not infer units or an
+impulse, trading or liquidity policy from the package name.
+
+### Q13ai.8. How much memory is needed, and can I cancel or share results?
+
+Detect validates and scans in O(n) time, O(g+1) owning output and O(1) other
+workspace. Directional projections take O(n+g) time and O(g+1) transient memory
+for all canonical events; a proper subset is detached, including a zero-match
+selection. DetectResult adds constant metadata. Clone is O(g+1) and preserves
+nil versus non-nil empty Gaps, including caller-created values; it does not
+validate or accept a context. Shallow result copies alias Gaps. Independent calls
+can read immutable shared inputs, but concurrent input/result mutation is not
+supported. Cancellation is checked at entry, each phase's first record/every
+1024 thereafter and before publication; no partial result, no hard latency/OOM
+guarantee. See [guide](FVG.md), [tutorial](TUTORIAL.md#11aj-fvg-foundations-causal-events-and-exact-width),
+[checked examples](../fvg/example_test.go) and [standalone audit](../examples/fvg/main.go).
 
 ---
 
