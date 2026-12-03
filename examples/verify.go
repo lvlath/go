@@ -34,6 +34,7 @@ var scenarios = []scenario{
 	{"dispatch", []string{"tsp_medical_dispatch.go"}},
 	{"portfolio", []string{"portfolio_risk_audit.go"}},
 	{"execution", []string{"execution_tape_audit.go"}},
+	{"pivots", []string{"pivots_causal_replay.go"}},
 	{"channels", []string{"causal_channel_monitor.go"}},
 	{"volume", []string{"volume_feature_replay.go"}},
 	{"patterns", []string{"telemetry_pattern_retrieval.go"}},

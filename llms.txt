@@ -29,7 +29,7 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 ## Package-selection guide
 
-The 50 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 51 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Topology, paths, capacity and discrete optimization (10)
 
@@ -93,13 +93,14 @@ The 50 packages in this map are grouped by objective. A family is not an import 
 - [obv](https://pkg.go.dev/github.com/lvlath/go/obv): Cumulative signed current-bar base volume.
 - [ad](https://pkg.go.dev/github.com/lvlath/go/ad): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (5)
+### Market structure and execution evidence (6)
 
 - [vwap](https://pkg.go.dev/github.com/lvlath/go/vwap): Exact anchored price-volume mean.
 - [cvd](https://pkg.go.dev/github.com/lvlath/go/cvd): Exact signed/unknown volume prefixes of preclassified trades.
 - [volumeprofile](https://pkg.go.dev/github.com/lvlath/go/volumeprofile): Exact execution histogram on signed price ticks and unsigned lots.
 - [sessionlevels](https://pkg.go.dev/github.com/lvlath/go/sessionlevels): Previous completed session High/Low/final Close.
 - [fvg](https://pkg.go.dev/github.com/lvlath/go/fvg): Causal three-bar geometric price gaps.
+- [pivots](https://pkg.go.dev/github.com/lvlath/go/pivots): Strict local extrema with separate Index/KnownAt and restartable masked stream.
 
 ### Risk and realized performance (4)
 
@@ -180,13 +181,14 @@ The 50 packages in this map are grouped by objective. A family is not an import 
 - [obv contract](https://raw.githubusercontent.com/lvlath/go/main/obv/doc.go): First bar zero, prior-close direction; compensated state. No implicit reset by calendar.
 - [ad contract](https://raw.githubusercontent.com/lvlath/go/main/ad/doc.go): First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law.
 
-### Market structure and execution evidence (5)
+### Market structure and execution evidence (6)
 
 - [vwap contract](https://raw.githubusercontent.com/lvlath/go/main/vwap/doc.go): Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands.
 - [cvd contract](https://raw.githubusercontent.com/lvlath/go/main/cvd/doc.go): Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot.
 - [volumeprofile contract](https://raw.githubusercontent.com/lvlath/go/main/volumeprofile/doc.go): Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills.
 - [sessionlevels contract](https://raw.githubusercontent.com/lvlath/go/main/sessionlevels/doc.go): Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready.
 - [fvg contract](https://raw.githubusercontent.com/lvlath/go/main/fvg/doc.go): Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap.
+- [pivots contract](https://raw.githubusercontent.com/lvlath/go/main/pivots/doc.go): Full valid window, strict inequality, KnownAt=Index+Right; no flush or backdating. State v1 stores the detached valid suffix.
 
 ### Risk and realized performance (4)
 
@@ -270,13 +272,14 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [obv](https://raw.githubusercontent.com/lvlath/go/main/obv/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/OBV.md).
 - [ad](https://raw.githubusercontent.com/lvlath/go/main/ad/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/AD.md).
 
-### Market structure and execution evidence (5)
+### Market structure and execution evidence (6)
 
 - [vwap](https://raw.githubusercontent.com/lvlath/go/main/vwap/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/VWAP.md).
 - [cvd](https://raw.githubusercontent.com/lvlath/go/main/cvd/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CVD.md).
 - [volumeprofile](https://raw.githubusercontent.com/lvlath/go/main/volumeprofile/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/VOLUMEPROFILE.md).
 - [sessionlevels](https://raw.githubusercontent.com/lvlath/go/main/sessionlevels/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SESSIONLEVELS.md).
 - [fvg](https://raw.githubusercontent.com/lvlath/go/main/fvg/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/FVG.md).
+- [pivots](https://raw.githubusercontent.com/lvlath/go/main/pivots/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/pivots.md).
 
 ### Risk and realized performance (4)
 
@@ -349,13 +352,14 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [obv guide](https://github.com/lvlath/go/blob/main/docs/OBV.md): Cumulative signed current-bar base volume.
 - [ad guide](https://github.com/lvlath/go/blob/main/docs/AD.md): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (5)
+### Market structure and execution evidence (6)
 
 - [vwap guide](https://github.com/lvlath/go/blob/main/docs/VWAP.md): Exact anchored price-volume mean.
 - [cvd guide](https://github.com/lvlath/go/blob/main/docs/CVD.md): Exact signed/unknown volume prefixes of preclassified trades.
 - [volumeprofile guide](https://github.com/lvlath/go/blob/main/docs/VOLUMEPROFILE.md): Exact execution histogram on signed price ticks and unsigned lots.
 - [sessionlevels guide](https://github.com/lvlath/go/blob/main/docs/SESSIONLEVELS.md): Previous completed session High/Low/final Close.
 - [fvg guide](https://github.com/lvlath/go/blob/main/docs/FVG.md): Causal three-bar geometric price gaps.
+- [pivots guide](https://github.com/lvlath/go/blob/main/docs/pivots.md): Confirmation indices, strict ties, masked gaps and continuation.
 
 ### Risk and realized performance (4)
 

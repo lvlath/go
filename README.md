@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 50 composable packages for graph topology, routing, combinatorial
+One module, 51 composable packages for graph topology, routing, combinatorial
 optimization, dense numerical algebra, time-series analysis, statistical learning,
 stochastic simulation, econometrics, market microstructure and risk measurement.
 Import the package that owns the mathematical objective, not a global facade.
@@ -152,6 +152,7 @@ lvlath/
 ├── volumeprofile/         # exact fixed-grid execution histogram, POC and contiguous VA
 ├── cvd/                   # exact classified-flow prefixes, provenance and completeness
 ├── fvg/                   # causal confirmed gap events, exact width threshold, batch-only
+├── pivots/                # strict local extrema, KnownAt causality, replayable stream
 ├── paa/                   # fractional PAA, exact rational geometry, detached averages
 ├── sax/                   # symbolic PAA words, SHA-256 policy identity, Euclidean MINDIST
 ├── tfsax/                 # research-only exact-DTW/SAX comparison; no TFSAX encoder or certified pruning
@@ -204,6 +205,7 @@ lvlath/
 │   ├── VOLUMEPROFILE.md
 │   ├── CVD.md
 │   ├── FVG.md
+│   ├── pivots.md
 │   ├── DONCHIAN.md
 │   ├── BBANDS.md
 │   ├── KELTNER.md
@@ -433,6 +435,7 @@ confidence claims need separately justified sampling assumptions.
     Price + volume + anchors ─────► vwap
     Bars + session membership ────► sessionlevels
     Three-bar geometry ───────────► fvg
+    Closed scalar series + mask ──► pivots ──► caller-side patterns (KnownAt)
 ```
 
 MFI, OBV and A/D independently consume OHLCV; they are not interchangeable
@@ -471,7 +474,7 @@ annualization is an explicit IID convention, not an inferred calendar.
 
 ## Package roles and strengths
 
-50 packages, nine navigation families, one module. Each package is listed once.
+51 packages, nine navigation families, one module. Each package is listed once.
 Families are not physical directories or compulsory import chains.
 See [the documentation index](docs/README.md) for owning guides.
 
@@ -555,6 +558,7 @@ See [the documentation index](docs/README.md) for owning guides.
 | [`volumeprofile`](volumeprofile/doc.go) | Exact executed-volume bins, lowest-index POC, contiguous VA, half-open tick endpoints.                                                         | O(n+B) time, O(B) memory; B<=65536, checked uint64 lots.                                                                   | Session distribution, auction review, source reconciliation and compatible composite profiles.                 |
 | [`cvd`](cvd/doc.go)           | Exact classified per-record deltas, reset-anchored signed prefixes and unknown quantity.                                                       | O(n) time, O(n) detached output, O(1) auxiliary state; checked signed/unsigned domains.                                    | Order-flow research, session reconciliation and independent feed-quality gates.                                |
 | [`fvg`](fvg/doc.go)           | Confirmed three-bar gap events with exact width decisions and original bounds.                                                                 | O(n) time, O(g+1) output; O(1) auxiliary state; directional projections retain all canonical events transiently.           | Versioned event archives, partitioned replay and separate crossing studies.                                    |
+| [`pivots`](pivots/doc.go) | Strict scalar extrema with distinct Index and KnownAt; validity mask and v1 replay. | O(n+e) batch, O(min(W,n)) auxiliary, O(e) output; amortized O(1) Push. | Confirmed swings and causal pattern features; [guide](docs/pivots.md). |
 | [`rsi`](rsi/doc.go)           | Deterministic Wilder RSI over finite-positive prices: batch mask, streaming Push and snapshot continuation.                                    | One shared scalar recurrence, explicit warmup, atomic failed Push, detached checkpoints, no signal thresholds.             | Portfolio momentum-factor extraction, feed monitoring, authenticated hot-failover analytics.                   |
 | [`macd`](macd/doc.go)          | SMA-seeded fast/slow EMAs, signed Line/Signal/Histogram, batch and single-owner streaming.                                                     | Shared kernel, separate warmup masks, bitwise batch/stream parity and detached state snapshots.                            | Trend-feature pipelines, bar-feed monitoring, replayable analytics failover.                                   |
 | [`mfi`](mfi/doc.go)           | Volume-weighted typical-price Money Flow Index over a fixed transition window.                                                                 | Neumaier ring, deterministic rebase, zero-volume retention, atomic Push and detached snapshots.                            | OHLCV research features, market-feed reconciliation and checkpointed streaming analytics.                      |
@@ -589,6 +593,7 @@ interactive university explorer and output-validation policy.
 | [dispatch](examples/tsp_medical_dispatch.go) | match, matrix, tsp | Medical drone tour and six-site perfect matching; exact comparison |
 | [portfolio](examples/portfolio_risk_audit.go) | drawdown, profitfactor, series, sharpe, sortino, stats | Cashflow-free NAV and closed-cycle reconciliation; independent Sharpe/Sortino moments |
 | [execution](examples/execution_tape_audit.go) | cvd, fvg, series, sessionlevels, volumeprofile, vwap | Trade tape coverage, exact volume profile/CVD/VWAP, previous-session and confirmed gaps |
+| [pivots](examples/pivots_causal_replay.go) | pivots | Confirmed swing ledger, independent window checks, masked gaps and JSON restart |
 | [channels](examples/causal_channel_monitor.go) | atr, bbands, donchian, ema, keltner, macd, rsi | Causal volatility/momentum features; joint masks, prior range and EMA/ATR parity |
 | [volume](examples/volume_feature_replay.go) | ad, mfi, obv, series, stats | Zero-volume-safe OHLCV features; batch/stream replay |
 | [patterns](examples/telemetry_pattern_retrieval.go) | dtw, paa, sax, series, stats, tfsax | Independent telemetry queries; fractional PAA, Euclidean SAX bound, exact versus shortlist research |

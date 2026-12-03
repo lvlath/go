@@ -99,13 +99,14 @@
 //   - obv: Cumulative signed current-bar base volume.
 //   - ad: Chaikin close-location weighted volume.
 //
-// Market structure and execution evidence (5 packages)
+// Market structure and execution evidence (6 packages)
 //
 //   - vwap: Exact anchored price-volume mean.
 //   - cvd: Exact signed/unknown volume prefixes of preclassified trades.
 //   - volumeprofile: Exact execution histogram on signed price ticks and unsigned lots.
 //   - sessionlevels: Previous completed session High/Low/final Close.
 //   - fvg: Causal three-bar geometric price gaps.
+//   - pivots: Strict local extrema, two-index causality and masked stream replay.
 //
 // Risk and realized performance (4 packages)
 //
@@ -226,6 +227,8 @@
 //     workspace; four independent output buffers, no per-session allocation.
 //   - fvg: O(n) time, O(g+1) owning event storage and O(1) other workspace; directional
 //     projections retain O(g+1) transient storage, g counts all canonical events. Clone O(g+1).
+//   - pivots: O(n+e) batch, O(min(W,n)) auxiliary and O(e) owning output; amortized
+//     O(1) Push, O(W) worst-case; snapshot and restore O(len(Tail)).
 //
 // Risk and realized performance
 //
@@ -344,7 +347,7 @@
 //   - ad: First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions;
 //     not OBV's seed law.
 //
-// Market structure and execution evidence (5 packages)
+// Market structure and execution evidence (6 packages)
 //
 //   - vwap: Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit
 //     session calendar or standard-deviation bands.
@@ -356,6 +359,8 @@
 //     current-session overlay. Earliest equal extrema retain bits; first session unready.
 //   - fvg: Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future
 //     fill probability or trade action; touching is not gap.
+//   - pivots: Full valid window; equal competing extrema suppress events. Decisions
+//     must use KnownAt, not Index; gaps preserve indices, v1 snapshots preserve the suffix.
 //
 // Risk and realized performance (4 packages)
 //

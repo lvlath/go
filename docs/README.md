@@ -23,7 +23,7 @@ Rows give example routes. The nine family tables below list every component once
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 50 packages grouped into nine directions by mathematical objective, not
+The following map contains 51 packages grouped into nine directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD and VolumeProfile are independent batch
@@ -110,7 +110,7 @@ For combined programs see [examples](../examples/README.md).
 | `obv`           | [OBV.md](OBV.md)                     | [doc.go](../obv/doc.go)           | Cumulative signed current-candle base volume with compensated accumulation.                                                                 |
 | `ad`            | [AD.md](AD.md)                       | [doc.go](../ad/doc.go)            | Chaikin close-location-weighted current-candle base volume with compensated accumulation.                                                   |
 
-## Market structure and execution evidence (5)
+## Market structure and execution evidence (6)
 
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
@@ -119,6 +119,7 @@ For combined programs see [examples](../examples/README.md).
 | `volumeprofile` | [VOLUMEPROFILE.md](VOLUMEPROFILE.md) | [doc.go](../volumeprofile/doc.go) | Exact fixed-grid executed-volume histogram, lowest-index POC and contiguous left-tie value area; batch-only.                                |
 | `sessionlevels` | [SESSIONLEVELS.md](SESSIONLEVELS.md) | [doc.go](../sessionlevels/doc.go) | Exact previous completed session high, low and final close over explicit partitions, with shared readiness.                                 |
 | `fvg`           | [FVG.md](FVG.md)                     | [doc.go](../fvg/doc.go)           | Causal three-bar gap events, exact represented-width thresholds, original boundaries and confirmation indices; batch-only.                  |
+| `pivots` | [pivots.md](pivots.md) | [doc.go](../pivots/doc.go) | Confirmed strict local extrema; distinct Index/KnownAt, mask, batch and replayable stream. |
 
 ## Risk and realized performance (4)
 

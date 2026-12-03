@@ -87,13 +87,14 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`obv`](obv/doc.go): Cumulative signed current-bar base volume.
 - [`ad`](ad/doc.go): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (5)
+### Market structure and execution evidence (6)
 
 - [`vwap`](vwap/doc.go): Exact anchored price-volume mean.
 - [`cvd`](cvd/doc.go): Exact signed/unknown volume prefixes of preclassified trades.
 - [`volumeprofile`](volumeprofile/doc.go): Exact execution histogram on signed price ticks and unsigned lots.
 - [`sessionlevels`](sessionlevels/doc.go): Previous completed session High/Low/final Close.
 - [`fvg`](fvg/doc.go): Causal three-bar geometric price gaps.
+- [`pivots`](pivots/doc.go): Strict confirmed local extrema; two-index causality and masked continuation.
 
 ### Risk and realized performance (4)
 
@@ -232,13 +233,14 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`obv`:** First bar zero, prior-close direction; compensated state. No implicit reset by calendar. Read [obv charter](obv/doc.go).
 - **`ad`:** First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law. Read [ad charter](ad/doc.go).
 
-### Market structure and execution evidence (5)
+### Market structure and execution evidence (6)
 
 - **`vwap`:** Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands. Read [vwap charter](vwap/doc.go).
 - **`cvd`:** Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot. Read [cvd charter](cvd/doc.go).
 - **`volumeprofile`:** Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills. Read [volumeprofile charter](volumeprofile/doc.go).
 - **`sessionlevels`:** Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready. Read [sessionlevels charter](sessionlevels/doc.go).
 - **`fvg`:** Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap. Read [fvg charter](fvg/doc.go).
+- **`pivots`:** Gate decisions by KnownAt=Index+Right; strict ties are excluded, gaps retain indices, no Flush. Read [pivots charter](pivots/doc.go).
 
 ### Risk and realized performance (4)
 
