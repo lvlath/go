@@ -1,4 +1,15 @@
+//go:build ignore
+
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2025-2026 katalvlaran
+
 package main
+
+// WaySegment carries one historical fixture distance in kilometers.
+type WaySegment struct {
+	From, To string
+	KM       float64
+}
 
 // city codes (92)
 const (
@@ -97,9 +108,9 @@ const (
 )
 
 // ~~~~~~~~~~~~~~~~~~~~~ Transportation Network ~~~~~~~~~~~~~~~~~~~~~
-// contains (334+200+27=)561 segments of Ukrainian ways(Road|Rail|Air)
+// contains (334+200+23=)557 segments of Ukrainian ways(Road|Rail|Air)
 var (
-	// RoadNetwork contains (337) predefined segments of Ukrainian road network.
+	// RoadNetwork contains (334) predefined segments of Ukrainian road network.
 	RoadNetwork = []WaySegment{
 		{From: Alchevsk, To: Luhansk, KM: 45.9},
 		{From: Alchevsk, To: Rubizhne, KM: 78.0},

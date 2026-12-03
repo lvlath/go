@@ -1,0 +1,133 @@
+//go:build ignore
+
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2025-2026 katalvlaran
+
+// Operations risk: separate demand-level forecasts, serial dependence diagnostics,
+// and conditional variance of returns. A fixed ARIMA order is explicit; ACF/PACF
+// screen lag structure but do not choose orders or certify forecasts. GJR-GARCH
+// uses earlier variance and observed shocks, never a future return.
+package main
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"os"
+
+	"github.com/lvlath/go/acf"
+	"github.com/lvlath/go/arima"
+	"github.com/lvlath/go/gjrgarch"
+	"github.com/lvlath/go/pacf"
+	"github.com/lvlath/go/series"
+	"github.com/lvlath/go/stats"
+)
+
+func run() error {
+	ctx := context.Background()
+	levels := []float64{200, 204, 207, 211, 215, 218, 222, 225, 229, 233, 236, 240, 244, 247, 251, 254}
+	// Freeze 13 training levels; final three are matured holdout outcomes.
+	train := levels[:13]
+	d, err := series.Difference(train, 1)
+	if err != nil {
+		return err
+	}
+	if d.Valid[0] {
+		return fmt.Errorf("unexpected first difference")
+	}
+	for i := 1; i < len(d.Valid); i++ {
+		if !d.Valid[i] {
+			return fmt.Errorf("missing training difference %d", i)
+		}
+	}
+	diff := d.Values[1:]
+	ac, err := acf.ComputeDefault(diff, 3)
+	if err != nil {
+		return err
+	}
+	pc, err := pacf.ComputeCentered(ctx, diff, 3)
+	if err != nil {
+		return err
+	}
+	if ac.PairCounts[3] != len(diff)-3 || len(pc.Values) != 4 || math.Abs(ac.Values[1]-pc.Values[1]) > 1e-10 {
+		return fmt.Errorf("lag diagnostics incompatible")
+	}
+	fit, err := arima.FitIntegrated(ctx, train, 1, true)
+	if err != nil {
+		return err
+	}
+	fc, err := fit.Model.Forecast(ctx, train, 3)
+	if err != nil {
+		return err
+	}
+	losses := make([]float64, 3)
+	for i := range losses {
+		losses[i] = math.Abs(fc.Mean[i] - levels[13+i])
+		if fc.Variance[i] < 0 {
+			return fmt.Errorf("negative innovation variance")
+		}
+	}
+	report, err := stats.SummarizePopulation(losses)
+	if err != nil {
+		return err
+	}
+	r, err := series.LogReturns(train)
+	if err != nil {
+		return err
+	}
+	if r.Valid[0] {
+		return fmt.Errorf("unexpected first return")
+	}
+	for i := 1; i < len(r.Valid); i++ {
+		if !r.Valid[i] {
+			return fmt.Errorf("missing return %d", i)
+		}
+	}
+	returns := r.Values[1:]
+	model, err := gjrgarch.New(gjrgarch.Parameters{Mean: 0, Omega: 0.00002, Alpha: 0.08, Gamma: 0.15, Beta: 0.72})
+	if err != nil {
+		return err
+	}
+	v, err := model.FilterStationary(ctx, returns)
+	if err != nil {
+		return err
+	}
+	neg, err := model.InitialState(-0.03, v[len(v)-1])
+	if err != nil {
+		return err
+	}
+	pos, err := model.InitialState(0.03, v[len(v)-1])
+	if err != nil {
+		return err
+	}
+	down, err := model.ForecastNextVariance(neg)
+	if err != nil {
+		return err
+	}
+	up, err := model.ForecastNextVariance(pos)
+	if err != nil {
+		return err
+	}
+	if math.Abs(fc.Mean[2]-255) > 1e-8 || math.Abs(report.Mean-2.0/3) > 1e-8 || !(down > up && up > 0) {
+		return fmt.Errorf("holdout or leverage check failed: %g %g", fc.Mean[2], report.Mean)
+	}
+	fmt.Printf("training=%d heldout=%d ARIMA day+3=%.1f mean absolute error=%.3f\n", len(train), len(losses), fc.Mean[2], report.Mean)
+	fmt.Println("lag  pairs  ACF       PACF      prediction variance")
+	for i := range ac.Values {
+		fmt.Printf("%3d %6d %+.6f %+.6f %.6f\n", i, ac.PairCounts[i], ac.Values[i], pc.Values[i], pc.PredictionVariance[i])
+	}
+	for i, y := range fc.Mean {
+		fmt.Printf("day+%d forecast=%.3f actual=%.3f abs error=%.3f variance=%.6f\n", i+1, y, levels[len(train)+i], losses[i], fc.Variance[i])
+	}
+	fmt.Printf("GJR next variance: negative shock=%.8f positive shock=%.8f ratio=%.4f\n", down, up, down/up)
+	return nil
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	// Expected output lines:
+	// training=13 heldout=3 ARIMA day+3=255.0 mean absolute error=0.667
+}

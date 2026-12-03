@@ -1,4 +1,18 @@
 # lvlath Universal Engineering Standard (UES)
+
+## Evidence for composing packages
+
+Apply these contracts when an algorithm's output becomes an input to another algorithm. Record the owning package and version with the calling pipeline's transformation. For public API changes, follow the detailed standard below.
+
+| Boundary                             | What the contract must identify                                                                                | Acceptance case                                                                                                                                             |
+|--------------------------------------|----------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Observation → feature                | Input order, units, missing-value policy, exact window endpoints and readiness of each output                  | Append or modify a future suffix. Previously eligible causal rows retain their results. Test one row before, at and after first readiness.                  |
+| Feature → decision                   | Event time, latest required input availability, instrument and session, ownership of alignment                 | Delay one input and verify that the consumer withholds the decision or marks it unavailable. A valid numeric zero survives the join.                        |
+| Historical fit → held-out forecast   | Fitted parameters, training cutoff and when each training label matured                                        | Change a held-out label. Earlier fitted parameters and published forecasts remain identical.                                                                |
+| Stateful output → next chunk         | Which values, counters, option identity and reset boundaries a continuation supports                           | Split on warm-up or session boundaries. Compare all masks and supported numerical outputs to the continuous call within the package's stated equality rule. |
+| Forecast → score or execution ledger | Horizon, label availability and row pairing for losses, execution, fee and marking rules for financial metrics | A correct forecast with zero fills increments scored forecasts only. A partially filled position stays open until its execution rules close it.             |
+
+Choose independent references that would detect a wrong window or update order. For a previous-window breakout, include a current high above every preceding high. A reference using the implementation's deque would share its boundary errors. State clearly which checks belong to the numerical kernel and which belong to the integrating application.
 ```text
 lvlath Universal Engineering Standard (UES)
 Synchronizing engineering standard for designing, documenting, implementing,
@@ -480,15 +494,14 @@ This helper must:
   External tests must use the public facade or directly test public option values.
 
 6.2.1 No-Panic Options Law
-Public option setters and public option assembly must never use panic for
-ordinary contract validation.
+Public option setters and public option assembly must return errors rather than
+use panic, including for detected internal invariant failures.
 
 Mandatory rule:
 - invalid option input must return an error,
 - invalid callback configuration must return an error,
 - nil option values must return an error,
-- panic is reserved only for unrecoverable internal invariants that cannot be
-  triggered by valid public use.
+- explicit panic and recover are forbidden in repository-owned code (Section 24).
 
 In lvlath, option validation is part of the public contract surface and must
 participate in the sentinel-first error protocol.
@@ -772,12 +785,15 @@ Pseudocode must not:
 - imply exhaustive enumeration where only witness discovery exists.
 
 15.2 Formula Law
-Formulas are included only if they genuinely describe the implemented semantics and 
+Formulas are included only if they genuinely describe the implemented semantics and
 help understand the contract. "Formulas for the sake of quantity" are forbidden.
+Use standalone $$ display-math blocks in repository Markdown. State implemented
+units, domain, readiness, denominator and rounding rules when relevant.
 
 15.3 Visualization Law
-ASCII, Mermaid, or diagram sections must genuinely clarify the architecture or contract. 
-Decorative garbage is strictly forbidden.
+Diagrams must genuinely clarify the architecture or contract. Use the box-drawing
+palette in docs/ascii_draw_helper.md for central maps. Distinguish actual import
+edges from optional caller-side data composition. Decorative garbage is forbidden.
 
 ===============================================================================
 16. Test Governance
@@ -826,12 +842,12 @@ Additional helpers must be introduced where the domain needs them, for example:
 - map-domain assertions.
 
 Hard law:
-- `reflect.DeepEqual` must not be used where explicit structural helpers provide
-  stronger contract defense and clearer failure messages.
-- external assertion frameworks such as `testify` are forbidden in UES-grade packages.
+- The reflect package (including reflect.DeepEqual) and external assertion
+  frameworks such as testify are forbidden in repository-owned Go code.
+- Compare the actual typed structures and contract invariants (Section 24).
 
 16.6 Regression Anchors
-Every fixed bug must receive a explicitly named regression test anchor.
+Every fixed bug must receive an explicitly named regression test anchor.
 
 ===============================================================================
 17. Benchmark Governance
@@ -840,9 +856,9 @@ Every fixed bug must receive a explicitly named regression test anchor.
 17.1 Setup Integrity Law
 All graph/data building, parsing, and setup must complete before `b.ResetTimer()`.
 
-16.2 Shape Integrity Law
-The benchmark must measure exactly what is claimed. If topology policies (e.g., 
-duplicate rejection, multi-edge constraints) silently shrink the input shape, the 
+17.2 Shape Integrity Law
+The benchmark must measure exactly what is claimed. If topology policies (e.g.,
+duplicate rejection, multi-edge constraints) silently shrink the input shape, the
 benchmark must either regenerate valid input or honestly document the reduced payload.
 
 17.2.1 Algorithmic Regime Law
@@ -931,8 +947,11 @@ Examples must not be flaky.
 18.3 Package Examples vs Scenario Examples
 Strict separation:
 - `example_test.go`: stable, package-level contract and pipeline examples.
-- `examples/*.go`: powerful real-world scenarios, rich domain processes, and 
-  composition patterns demonstrating business value.
+- `examples/*.go`: powerful real-world scenarios, rich domain processes, and
+  composition patterns demonstrating business value. One standalone main file
+  per scenario, at most one companion Go dataset, no scenario subdirectories
+  or scenario _test.go files. Verify invariants inside the program and execute
+  each explicit file list in CI as specified by Section 28.2.
 
 ===============================================================================
 19. Repository Documentation Governance (`docs/*.md`)
@@ -1020,8 +1039,8 @@ tie-break rule, and any final canonicalization sort.
 If distinguishing discovery / enqueue / dequeue / process / finalize, the package 
 must explicitly choose and define what counts as a "visit".
 
-21.4 Filter Semantics Law
-Any applied filter must be strictly classified as: relation-level, edge-level, 
+22.4 Filter Semantics Law
+Any applied filter must be strictly classified as: relation-level, edge-level,
 node-level, or component-level.
 
 22.5 Path Reconstruction Law
@@ -1102,11 +1121,226 @@ AI-Hints are NOT needed where they:
 - add noise and dilute meaning.
 They must NEVER contradict the source code.
 
-22.3 AI-Hints Audit Law
+23.4 AI-Hints Audit Law
 After any contract or implementation change, an audit is mandatory:
 - delete obsolete AI-Hints,
 - update changed hints,
 - do not spawn useless ones.
+
+===============================================================================
+24. Pure-Go implementation and dependency law
+===============================================================================
+
+24.1 One module, standard-library implementations only
+- Production algorithms, package tests, examples and repository-native verification
+  helpers MUST be Go source using only the standard library and this module.
+- No third-party Go dependencies, cgo, external numerical kernels, foreign-language
+  runtimes or generated native binaries are permitted. A CI executable such as a
+  pinned linter is an engineering tool, not a dependency of an algorithm or test.
+- Keep one root go.mod. Do not introduce nested modules, runtime plugin loaders,
+  implicit network access or service infrastructure to implement mathematics.
+- Verify normal and relevant tagged/platform builds. An empty dependency list in
+  go.mod is necessary but not sufficient: inspect imports and build directives.
+
+24.2 Prohibited implementation mechanisms
+- No explicit panic or recover, imports of reflect, unsafe, or C, or //go:embed
+  in repository-owned production, tests, examples or verification Go code.
+- This rule applies to authored code, not implementation internals of the Go
+  compiler or standard library. It does not imply recovery from runtime OOM,
+  invalid unsafe behavior in a caller, or fatal Go runtime conditions.
+- Invalid input and detected invariant failure MUST follow the declared error law.
+  Do not replace a violated invariant with silent zero, truncated output or an
+  undocumented fallback. Tests use t.Fatal/t.Fatalf; CLI mains report an error
+  and exit nonzero after deferred cleanup in their run function.
+- Use concrete typed comparisons and package-declared nilability contracts.
+  Do not use reflection to discover arbitrary typed nil values. Explicitly define
+  which interface implementations and typed-nil cases are in the supported domain.
+- No assertion frameworks, test-only production exports, or linter suppressions
+  as substitutes for range proofs, readable decomposition or correct arithmetic.
+  Existing justified exceptions require a separate reviewed remediation decision.
+
+24.3 Self-contained verification data
+- Contract tests, package examples and benchmarks MUST run offline from Go source
+  alone: typed literals, bounded deterministic generators, independent oracles,
+  or files created during the test when testing a file interface.
+- No required checked-in auxiliary CSV, JSON, binary or external dataset fixture;
+  no pre-test generation script, network fetch, or hidden relative working-directory
+  dependency. Preserve meaningful historical observations in typed Go literals
+  when migrating a fixture. Do not substitute a tiny toy for a meaningful dataset.
+- Rich composite scenarios may have one companion Go data file. Record provenance,
+  units, cutoff/revision and whether observations are historical or engineered.
+  Data preparation does not establish the correctness of a mathematical kernel.
+
+===============================================================================
+25. Numeric integrity and resource admission
+===============================================================================
+
+25.1 Declare the mathematical domain and rounding contract
+- Separate exact discrete results, correctly rounded quantities, bounded or
+  compensated arithmetic, certified approximations and heuristic results.
+- A finite input does not guarantee a representable intermediate or final value.
+  Declare whether exact range or rounded representability governs each output.
+  Wide intermediates are not themselves a reason to reject an otherwise admitted
+  result. Do not silently replace overflow with unreachable, warmup or missing data.
+- Specify where zeros, signed zeros, subnormals and infinities are meaningful. No
+  universal epsilon. Ordering, exact thresholds, conditioning and convergence
+  tolerances solve different problems. Use an independent oracle for exact laws;
+  use scale-aware residuals, bounds or justified tolerances for approximate laws.
+- Batch validation phases and per-row error precedence are observable contracts.
+  Do not reorder them for speed without proving equivalence or approving a change.
+- Distinguish a computed optimum, an independently validated witness, a partial
+  result, an incumbent and a certified approximation. A witness proves feasibility;
+  it does not by itself prove global optimality.
+
+25.2 Allocation and complexity
+- Check representability of element counts, index arithmetic and required payload
+  bytes before allocation. When a contract declares a memory limit, account for
+  all payloads in scope, including requested witnesses, auxiliary buffers, retained
+  outputs and bounded in-flight work. Document exclusions such as allocator overhead.
+- Large period with short history MUST NOT cause a period-sized allocation solely
+  to publish an all-warmup result. A valid empty result and failed admission differ.
+- Describe actual algorithm and adapter complexity, not just kernel complexity.
+  Exact wide arithmetic costs and worst-case exponential algorithms need explicit
+  bounds. Runtime OOM is not a recoverable domain error or a budget guarantee.
+- Bound cancellation polling by logical work and specify phase boundaries. No hard
+  real-time claim; cancellation after final successful admission/publication cannot
+  retroactively invalidate an already committed result.
+
+===============================================================================
+26. Temporal causality, model identity and state continuation
+===============================================================================
+
+26.1 Information-set law
+- State whether each output includes the current observation, only prior observations,
+  a fixed retrospective window, or the full future-supplied sequence. Keep original
+  indices, input grids and readiness masks intact. No implicit resampling, gap filling,
+  calendar inference or training on holdout data.
+- Numerical prefix invariance on valid unchanged data is not evidence of source
+  release time, ingestion coverage or revision history. Caller-owned source, event
+  availability, units, completion assertions and revisions are explicit inputs or
+  external provenance. Never silently promote an engineered signal to a trade.
+- Distinguish a false validity/readiness flag from a defined zero. A successful
+  undefined metric is not an error unless the owning contract explicitly says so.
+- Fitted scaling, PCA, regression and inference parameters remain frozen on holdout;
+  HMM filtering and smoothing are distinct. Forecast variance, scenario distribution,
+  causal evidence, realized outcomes and policy decisions are different artifacts.
+
+26.2 Transactional state
+- Every mutable state has one owner unless its charter provides stronger concurrency
+  semantics. Error atomicity is not synchronization. Read-only shared inputs and
+  detached outputs must be documented separately from live aliases.
+- For operations promising atomic mutation, rejected input changes no committed state,
+  counter, previous observation, seed, compensation, cache or anchor. Prove the next
+  accepted observation produces the same continuation as an uninterrupted replay.
+- Do not require a Stream/Snapshot API for a batch-only algorithm. Independent
+  recurrence contracts may legitimately have different rounding and seed laws.
+
+26.3 Snapshot compatibility and replay
+- A published continuation format MUST declare its version, arithmetic identity,
+  configuration, bounded canonical representation, range/phase invariants, ownership
+  and restore atomicity. Validate before commit. Preserve exact internal accumulators
+  when reconstruction from rounded outputs loses information.
+- Validate lengths/counts, canonical encodings and representability before expensive
+  allocation or arithmetic. Use explicit compatibility/migration decisions; never
+  silently rewrite the format merely because a package moved directories.
+- Structural validation and a public configuration/model digest establish compatibility,
+  not authenticity or source history. Persist source/revision/offset/units/reset
+  policy with numeric state in a caller-owned authenticated durable envelope. Correct
+  history by replay from a verified earlier point, not by editing hidden state.
+
+===============================================================================
+27. Stochastic reproducibility
+===============================================================================
+
+- Specify RNG algorithm/version, seed, draw order and cached state where applicable.
+  Give each logical sample or path an independent identified stream; never seed by
+  worker number, scheduler order, or wall clock. Mutable streams have one owner.
+- For documented worker-independent results, reduce samples in canonical order and
+  preserve the admitted partial-prefix semantics under interruption. Test serial
+  versus parallel worker counts, not just repeated runs at one worker count.
+- Distinguish model, sampler, scenario engine, estimator and calibration. Monte Carlo
+  is a computation driver; bootstrap yields resampled indices, not automatically
+  confidence intervals; GBM/jump diffusion require explicit units and parameters.
+- No claim of cryptographic security from reproducible simulation RNG. No normal
+  approximation substituted for exact count sampling under an exact-law contract.
+
+===============================================================================
+28. Coverage, executable documentation and admission gates
+===============================================================================
+
+28.1 Coverage is measured, not inferred
+- Each algorithm package, including builder, MUST have at least 92% statement
+  coverage. Each production Go file containing instrumented statements MUST
+  independently reach 92%. A file with no instrumented statements is N/A, never
+  an invented 100%. Report package/file denominators and uncovered executable lines.
+- Use a fresh coverage profile for the declared package list and toolchain. Check
+  the profile includes all expected packages/files with executable statements;
+  missing coverage is not a pass. Do not round 91.99% into compliance. Use statement
+  weights, not average percentages or counts of covered source lines.
+- Cover all reachable public error classes, boundary cases, state transitions,
+  independent oracles and critical fast paths. Statement coverage does not imply
+  branch coverage or mathematical correctness. No dummy branches or production
+  exports created solely to manipulate the metric.
+- Existing failures are explicit backlog items, not silent waivers. Coverage policy
+  changes are a reviewed normative change; Codecov informational reporting alone
+  is not an enforcement gate.
+
+28.2 Flat composite scenario verification
+- Every canonical scenario is a single self-contained Go program in examples/,
+  with at most one optional companion Go dataset in that directory. No scenario
+  subdirectory, scenario go.mod, separate scenario _test.go, duplicated dataset
+  or new public package is introduced just to run it.
+- Standalone main files and companions may use //go:build ignore. Execute exact
+  explicit file lists, never enable the global ignore tag. A main cannot be a
+  GoDoc Example function with parameters or an inert main1/main12 entry point.
+- The program executes admission, preparation, computation, independent invariant
+  checks and reporting. It reports failures and exits nonzero; a successful CLI
+  prints its PASS marker after all checks. Avoid timing-sensitive asserted output.
+  Package unit tests and package example_test.go remain mandatory. A scenario is
+  integration evidence, not a substitute for edge cases or regression tests.
+- Maintain a deterministic scenario manifest/runner in examples/verify.go. Run
+  it explicitly in CI, since go test ./... does not select ignored standalone
+  files. The watchdog is an operational limit, not an algorithmic cancellation test.
+- Keep datasets and substantive scenario variants intact when consolidating
+  examples. Record stable source IDs, reviewed aliases and original records;
+  never conflate distinct people, vertices, price records or graph edges.
+
+28.3 Toolchain and CI truth
+- Configure setup-go from the actual go.mod version. Pin a compatible linter
+  version and schema; do not treat @latest as a lock. Execute formatting checks,
+  go test, race tests, go vet, lint, explicit scenario runner and coverage gate on
+  the selected toolchain. Separate mathematical benchmarks from setup/reporting.
+- Report commands and real exit status. A syntax-format check or successful runner
+  listing does not establish type correctness, scenario success or green CI.
+
+===============================================================================
+29. Architecture and documentation governance
+===============================================================================
+
+- Family directories classify objectives. They are not umbrella Go packages or
+  implied import layers. Use the owning domain representation; do not force a
+  scalar kernel to import graph or matrix solely for reuse by appearance.
+- A directory relocation changes Go import/type identity even if source code is
+  unchanged. Review versioning, dependencies and callers; preserve a single source
+  of mathematics. Move whole package directories, preserve package names, tests,
+  embedded literal data and error/snapshot semantics. Make mechanical import/path
+  rewrites separate from algorithm changes. No blanket text replacement of domain IDs.
+- README introduces the library and directs selection; Tutorial teaches workflows;
+  FAQ diagnoses; AGENTS governs contributor behavior; root GoDoc summarizes;
+  llms.txt indexes source and critical semantic boundaries; package charters and
+  guides own exact contracts. Maintain one complete package inventory and keep all
+  indexes synchronized. Do not turn general laws into a list of package promotions.
+- Formula statements must match implemented equations, domains, units and rounding.
+  Use standalone $$ blocks in repository Markdown for display mathematics; do not
+  invent derivations or extend a theorem beyond its assumptions. Keep GoDoc plain
+  text notation appropriate to Go tooling.
+- Use the Unicode box-drawing palette documented in docs/ascii_draw_helper.md for
+  central composition maps. Distinguish actual Go imports from caller-side artifact
+  flow; optional branches are not mandatory dependency chains. Verify names, edges,
+  anchors, source links and complete runnable examples after relocation.
+- Reduce redundancy, not mathematical content. Preserve useful examples, their
+  original data and significant diagnostic cases. A change to a public contract
+  requires synchronized source, tests, guides and compatibility notes.
 
 ===============================================================================
 Appendix A - Quality Passport

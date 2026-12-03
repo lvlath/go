@@ -8,7 +8,7 @@
   Contract status: guide to the public batch API; package charter and source are authoritative.
   Scope: finite ordered H/L/C observations, exact affine EMA(close), Wilder ATR, joint readiness.
 -->
-# Keltner Channels — EMA and Wilder ATR composition
+# Keltner Channels - EMA and Wilder ATR composition
 
 > A causal, current-inclusive volatility envelope with independently configured trend and range horizons, one shared readiness mask, and one nearest-even rounding per band.
 

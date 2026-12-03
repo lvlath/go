@@ -9,7 +9,7 @@
   Scope: closed high/low bars, exact threshold decisions, detached events and caller-side outcomes.
   License: lvlath is licensed under AGPL-3.0-only. See ../LICENSE.
 -->
-# FVG — causal three-bar fair value gaps
+# FVG - causal three-bar fair value gaps
 
 > Detect confirmed intervals without look-ahead, rounded-width false positives or future-fill suppression.
 

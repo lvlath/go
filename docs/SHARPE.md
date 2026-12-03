@@ -11,7 +11,7 @@
   License: lvlath is licensed under AGPL-3.0-only. See ../LICENSE.
 -->
 
-# Sharpe — excess-return performance and conditional annualization
+# Sharpe - excess-return performance and conditional annualization
 
 > Compare risk-adjusted returns without inventing volatility, calendars or infinite scores.
 

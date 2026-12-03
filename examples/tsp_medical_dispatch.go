@@ -1,16 +1,19 @@
+//go:build ignore
+
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2025-2026 katalvlaran
 
-// Package main demonstrates production-style medical drone dispatch planning
-// with lvlath/tsp over a deterministic Euclidean distance matrix.
+// Run: go run ./examples/tsp_medical_dispatch.go. Engineered planar distances, not flight authorization.
 package main
 
 import (
+	"flag"
 	"fmt"
-	"log"
 	"math"
+	"os"
 	"strings"
 
+	"github.com/lvlath/go/match"
 	"github.com/lvlath/go/matrix"
 	"github.com/lvlath/go/tsp"
 )
@@ -31,7 +34,7 @@ import (
 //	The resulting Euclidean matrix is symmetric and metric-compatible, which makes
 //	Christofides a suitable fast approximation strategy.
 //
-// Playground: https://go.dev/play/p/hea0Q15eHJ2
+// Playground: use the revised source; old share links may refer to a different version.
 //
 // Algorithm choice:
 //
@@ -97,7 +100,7 @@ import (
 //     against the physical drone range or battery envelope.
 //   - Do not treat local-search ATSP examples as equivalent to this symmetric
 //     Christofides example.
-func ExampleTSP_ApproxDrones() {
+func runMedicalTour() error {
 	const (
 		startVertex                    = 0
 		validatedOneSortieKilometers   = 42.0
@@ -136,12 +139,12 @@ func ExampleTSP_ApproxDrones() {
 	}
 
 	if len(waypointNames) != len(waypoints) {
-		log.Fatalf("scenario data mismatch: names=%d coordinates=%d", len(waypointNames), len(waypoints))
+		return fmt.Errorf("scenario data mismatch: names=%d coordinates=%d", len(waypointNames), len(waypoints))
 	}
 
 	dist, err := matrix.NewDense(len(waypoints), len(waypoints))
 	if err != nil {
-		log.Fatalf("build drone distance matrix: %v", err)
+		return fmt.Errorf("build drone distance matrix: %w", err)
 	}
 
 	distances := make([]float64, len(waypoints)*len(waypoints))
@@ -158,7 +161,7 @@ func ExampleTSP_ApproxDrones() {
 	}
 
 	if err = dist.Fill(distances); err != nil {
-		log.Fatalf("fill drone distance matrix: %v", err)
+		return fmt.Errorf("fill drone distance matrix: %w", err)
 	}
 
 	opts := tsp.DefaultOptions()
@@ -170,40 +173,107 @@ func ExampleTSP_ApproxDrones() {
 
 	result, err := tsp.SolveMatrix(dist, waypointNames, opts)
 	if err != nil {
-		log.Fatalf("solve medical drone route: %v", err)
+		return fmt.Errorf("solve medical drone route: %w", err)
 	}
 
 	vertexTour, err := result.VertexTour()
 	if err != nil {
-		log.Fatalf("project route waypoint names: %v", err)
+		return fmt.Errorf("project route waypoint names: %w", err)
 	}
 
+	if len(result.Tour) != len(waypoints)+1 || result.Tour[0] != startVertex || result.Tour[len(waypoints)] != startVertex {
+		return fmt.Errorf("not a closed tour")
+	}
+	seen := make(map[int]bool, len(waypoints))
+	sum := 0.0
+	for i, u := range result.Tour[:len(waypoints)] {
+		if u < 0 || u >= len(waypoints) || seen[u] {
+			return fmt.Errorf("invalid tour vertex %d", u)
+		}
+		seen[u] = true
+		v := result.Tour[i+1]
+		if v < 0 || v >= len(waypoints) {
+			return fmt.Errorf("invalid next vertex")
+		}
+		c, err := dist.At(u, v)
+		if err != nil {
+			return err
+		}
+		sum += c
+	}
+	if math.Abs(sum-result.Cost) > 1e-8 {
+		return fmt.Errorf("tour witness cost %g != %g", sum, result.Cost)
+	}
+	exact, err := tsp.HeldKarp(dist, opts)
+	if err != nil {
+		return err
+	}
+	if !exact.Optimal || exact.Cost > result.Cost+1e-8 || result.Cost > 1.5*exact.Cost+1e-8 {
+		return fmt.Errorf("metric approximation fixture bound failed")
+	}
+	// Independent even-subset matching for pairing six urgent delivery sites.
+	// This is not the odd-vertex set of the internal Christofides MST.
+	matched, err := match.Perfect(dist, []int{1, 2, 3, 4, 5, 6})
+	if err != nil {
+		return err
+	}
+	if matched == nil || !matched.Optimal || len(matched.Pairs) != 3 {
+		return fmt.Errorf("missing exact pairing artifact")
+	}
+	used := make(map[int]bool, 6)
+	pairCost := 0.0
+	for _, p := range matched.Pairs {
+		if p.U < 1 || p.V > 6 || p.U >= p.V || used[p.U] || used[p.V] {
+			return fmt.Errorf("invalid matching endpoints")
+		}
+		used[p.U], used[p.V] = true, true
+		c, err := dist.At(p.U, p.V)
+		if err != nil {
+			return err
+		}
+		pairCost += c
+	}
+	if math.Abs(pairCost-matched.Cost) > 1e-10 {
+		return fmt.Errorf("matching witness cost mismatch")
+	}
+	detailf("six-site pairing cost=%.2f pairs=%v\n", matched.Cost, matched.Pairs)
+	detailf("exact distance=%.2f; approximation=%.6f\n", exact.Cost, result.Cost/exact.Cost)
 	margin := validatedOneSortieKilometers - result.Cost
 	status := "one-sortie-approved"
 	if margin < minOperationalMarginKilometers {
 		status = "split-route-or-battery-swap-required"
 	}
 
-	fmt.Println("Medical drone dispatch route")
-	fmt.Printf("closed=%v\n", len(result.Tour) == len(waypoints)+1 &&
+	detailln("Medical drone dispatch route")
+	detailf("closed=%v\n", len(result.Tour) == len(waypoints)+1 &&
 		result.Tour[0] == startVertex &&
 		result.Tour[len(waypoints)] == startVertex)
-	fmt.Printf("waypoints=%d\n", len(waypoints))
-	fmt.Printf("distance-km=%.2f\n", result.Cost)
-	fmt.Printf("range-margin-km=%.2f\n", margin)
-	fmt.Printf("status=%s\n", status)
-	fmt.Printf("ratio=%.1f\n", result.ApproximationRatio)
-	fmt.Printf("exact=%v optimal=%v\n", result.Exact, result.Optimal)
-	fmt.Printf("route=%s\n", strings.Join(vertexTour, " -> "))
+	detailf("waypoints=%d\n", len(waypoints))
+	detailf("distance-km=%.2f\n", result.Cost)
+	detailf("range-margin-km=%.2f\n", margin)
+	detailf("status=%s\n", status)
+	detailf("ratio=%.1f\n", result.ApproximationRatio)
+	detailf("exact=%v optimal=%v\n", result.Exact, result.Optimal)
+	detailf("route=%s\n", strings.Join(vertexTour, " -> "))
 
-	// Output:
-	// Medical drone dispatch route
-	// closed=true
+	return nil
+}
+
+// Diagnostic helpers always publish computed evidence.
+func detailf(format string, args ...any) {
+	fmt.Printf(format, args...)
+}
+func detailln(args ...any) {
+	fmt.Println(args...)
+}
+
+func main() {
+	flag.Bool("v", true, "deprecated: full report is always printed")
+	flag.Parse()
+	if err := runMedicalTour(); err != nil {
+		fmt.Fprintln(os.Stderr, "runMedicalTour:", err)
+		os.Exit(1)
+	}
+	// Expected output lines:
 	// waypoints=12
-	// distance-km=43.81
-	// range-margin-km=-1.81
-	// status=split-route-or-battery-swap-required
-	// ratio=1.5
-	// exact=false optimal=false
-	// route=Central Hospital Drone Roof -> Westside Nursing Home -> University Medical Lab -> Harbor Rescue Pier -> Stadium Triage Zone -> Firehouse Relay Pad -> Emergency Pharmacy -> Children's Clinic -> Dialysis Unit East -> Blood Bank Lab -> Trauma Center North -> South Mobile Clinic -> Central Hospital Drone Roof
 }

@@ -8,7 +8,7 @@
   Scope: current-inclusive rolling statistics and two independently masked ratios.
 -->
 
-# BBANDS — Bollinger Bands, PercentB and Bandwidth
+# BBANDS - Bollinger Bands, PercentB and Bandwidth
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/lvlath/go/bbands.svg)](https://pkg.go.dev/github.com/lvlath/go/bbands)
 

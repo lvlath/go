@@ -7,7 +7,7 @@ Scope: observed equity batch, exact arithmetic, witness, ownership, validation, 
 SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 -->
-# Drawdown — sampled equity risk audit
+# Drawdown - sampled equity risk audit
 
 The package is standalone pure Go under `github.com/lvlath/go` and uses no
 other lvlath package. See the selected module's `go.mod` for the required Go version.

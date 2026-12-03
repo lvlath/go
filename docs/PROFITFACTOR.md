@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 -->
 
-# Profit Factor — exact realized trade performance
+# Profit Factor - exact realized trade performance
 
 [Package GoDoc](https://pkg.go.dev/github.com/lvlath/go/profitfactor) · [Source](../profitfactor/) · [Executable scenario](../examples/profitfactor/main.go)
 
