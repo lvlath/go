@@ -2,65 +2,118 @@
 // Copyright (C) 2025-2026 katalvlaran
 
 // Package doubleturn detects confirmed double tops and double bottoms in completed closes.
-// It composes strict local extrema from pivots with an exact geometric gate and
-// a subsequent strict neckline crossing, rather than recognizing visual shapes.
+// It composes the public pivots.Stream with an exact geometric gate and a later
+// strict neckline crossing. A geometric candidate is not yet a published event.
 //
-// # Domain and non-goals
+// # Domain and scope
 //
-// The input is one chronological grid of positive finite closes in consistent
-// units. A nil validity mask means all observations exist; false consumes its
-// original index and clears both detectors. No interpolation, high/low search,
-// trend prediction, trade execution, probability, stop or target is computed.
+// Input is one chronological grid of finalized, positive finite float64 closes in
+// consistent units. A nil validity mask admits every observation; a non-nil mask
+// must match the history length. A false flag ignores all payload bits, consumes
+// the original index and clears both layers of continuity. Options are explicit
+// and frozen for a stream: positive pivot shoulders with representable width,
+// 2 <= MinSeparation <= MaxSeparation, MaxWait >= 1, finite Tolerance in [0,1)
+// and MinDepth in (0,1). No defaults, interpolation or gap compression exist.
 //
-// # Contract laws
+// This is a close-only pattern detector, not a high/low search, preceding-trend
+// classifier, probability model, forecast, execution, stop or target engine.
+// Timestamps, source revisions, input units and actual availability are caller
+// responsibilities. The only algorithm-package dependency is pivots.
 //
-// The most recent three consecutive pivot emissions A,B,C are tested without
-// skipping repeated kinds. C.Index-A.Index lies in the inclusive separation
-// interval. The symmetry test is abs(A-C)<=Tolerance*max(A,C). For a top,
-// min(A,C)-B>=MinDepth*min(A,C); for a bottom, B-max(A,C)>=MinDepth*B.
-// All comparisons refer to exact binary64 input values as real numbers, with
-// no epsilon, rounded ratio, or rounded subtraction of the policy from one.
+// # Mathematical and temporal laws
 //
-// A candidate first exists at C.KnownAt. On bar j the old candidate expires if
-// j-C.KnownAt>MaxWait; otherwise a crossing requires 1<=j-C.KnownAt<=MaxWait.
-// Top requires prev>=B and current<B; Bottom requires prev<=B and current>B.
-// A current equality is not a crossing. On success remove the candidate, then
-// consume the newly confirmed pivot; only a qualifying new triple replaces an
-// active candidate. At most one event per bar; BreakAt is the decision index.
+// The latest three consecutive pivot emissions A,B,C since a gap are tested
+// without skipping repeated kinds. Top is Peak,Trough,Peak; Bottom is the dual.
+// C.Index-A.Index must lie in the inclusive separation interval. Let H and L
+// be the maximum and minimum endpoint prices and B the middle price. Symmetry
+// requires H-L <= Tolerance*H. Top requires B<L and L-B >= MinDepth*L;
+// Bottom requires H<B and B-H >= MinDepth*B. These are exact comparisons over
+// the real values represented by binary64, not rounded ratios or a rounded
+// complement of the depth threshold. A certified FMA sign and a fixed-width
+// integer fallback preserve inclusive equality, including subnormal inputs.
 //
-// # Errors and ownership
+// GeometryKnownAt equals C.KnownAt = C.Index+Right. Only a subsequent bar j
+// may emit an event: 1 <= j-C.KnownAt <= MaxWait. Top requires previous close
+// >= B and current close < B; Bottom requires previous close <= B and current
+// close > B. Current equality is not a crossing. Being beyond the neckline
+// at registration does not qualify; a new strict crossing is necessary.
 //
-// Batch admission orders context, options, mask, non-finite prices, nonpositive
-// prices and computation. Cancellation is polled every 256 bars and at phase ends.
-// All errors return nil batch results. Empty success returns a non-nil ledger.
-// Errors classify with errors.Is; no reflection, panic, recover or embedded fixtures.
-// DetectResult is the canonical artifact; Detect transfers its event slice. DetectTops
-// and DetectBottoms select stable subsequences after the full two-kind transition.
-// Input slices are read-only and not retained. Events and snapshots are detached.
-// A stream is single-owner; failed Push and Restore preserve committed state.
-// Nil/unconfigured Stream methods reject mutation and return zero snapshots.
-// Result.IsNil checks pointer presence only. Independent streams are concurrent-safe;
-// same-stream concurrent mutation and copying a configured stream are unsupported.
+// Each accepted valid bar evaluates and expires or consumes the old candidate
+// before registering any new confirmed pivot. A qualifying new triple replaces
+// the prior active candidate; a failing triple does not. A previous candidate
+// may emit on the same bar on which another registers, but the new one is not
+// tested until a later bar. A gap clears the FIFO, active candidate and previous
+// close. At most one event is published per bar, in strictly increasing BreakAt
+// order, without retraction, provisional publication or Flush. Unchanged valid
+// prefixes of successful histories have identical events on those prefixes.
 //
-// # Complexity and continuation
+// # Public surfaces and admission
 //
-// W=Left+Right+1; batch O(n+e) time, O(min(W,n)+e) space including e emitted events.
-// After numeric admission, no nested window grows when n<W+3 or the widest
-// possible triple cannot satisfy MinSeparation.
-// Push is amortized O(1), worst-case O(W) in nested queue growth/pruning, with O(1)
-// additional outer storage. The outer transition and exact predicates allocate no
-// heap on success; nested pivots allocates on occupancy growth. Snapshot/Restore
-// take O(W) time and space. Version 1 stores the nested suffix, previous close,
-// latest FIFO and optional candidate. Restore verifies visible strict-window
-// evidence, shared pivot identities, and replacement precedence. Structural
-// consistency is not authenticity; source history belongs to the caller.
+// DetectResult is the canonical batch artifact; Detect transfers its event
+// slice, while DetectTops and DetectBottoms select stable subsequences of the
+// full two-kind ledger without changing competition. New constructs an empty
+// single-owner Stream. Push returns an event only with ok=true and nil error.
+// Snapshot/Restore support exact continuation of a compatible state. Result.IsNil
+// reports pointer presence, satisfying core.Nilable without importing graph code.
+//
+// Batch checks nil/canceled context, options, mask shape, numeric admission and
+// computation. Nonfinite valid prices take precedence over nonpositive finite
+// prices across the admitted history; masked payloads are ignored. Cancellation
+// is polled on entry, every 256 observations or projected events and at phase
+// completion. An empty or no-event success owns a non-nil Events slice; any
+// batch error returns nil, never a partial ledger. A usable context is required;
+// a typed nil implementation is outside the admitted domain.
+//
+// ErrInput (also ErrNilContext), ErrOption, ErrShape, ErrNonFinite, ErrPrice,
+// ErrState and ErrRange classify errors with errors.Is; wrapped dependency
+// causes remain recognizable. Push checks receiver, index exhaustion, unmasked
+// price and then resource admission. Nil/unconfigured Push and Restore return
+// ErrState; Snapshot returns the zero State. The exhausted Next=MaxInt64 state
+// may be restored but cannot accept another slot.
+//
+// # Ownership, concurrency and continuation
+//
+// Inputs are read-only during batch calls and never retained; successful outputs
+// and snapshots are detached. Streams are single-owner without internal locks;
+// independent streams/calls may execute concurrently. Copying a configured
+// Stream by value or concurrent use of that stream, including Snapshot, is
+// unsupported. Failed Push and Restore preserve all committed logical state;
+// error atomicity is not synchronization.
+//
+// State version 1 stores identical Options, nested pivots.State (including its
+// Next cursor and valid suffix), prior close/validity, at most three recent
+// events and one optional active triple. Next is the next index; stored active
+// age is Next-1-C.KnownAt and may equal MaxWait. Restore checks format, options,
+// cursor, visible strict-window evidence, shared pivot identities, geometry,
+// age and replacement precedence before committing a fresh nested continuation.
+// Neither restoration nor serialization proves authenticity or reconstructs
+// historical output offsets. Persist source/grid/revision and event publication
+// cursor in a caller-owned authenticated envelope; replay corrections rather
+// than editing checkpoint geometry.
+//
+// # Complexity and resource policy
+//
+// Let W=Left+Right+1, n be observations and e be canonical events. New is O(1)
+// time and space. DetectResult and Detect take O(n+e) time with O(min(W,n))
+// auxiliary storage and O(e+1) owning ledger storage. After complete numeric
+// admission, no nested window grows if n<W+3 or if n-W-1<MinSeparation.
+// Directional projections retain full canonical cost transiently and allocate
+// a proper subset when necessary. Push is O(1) amortized and O(W) worst case
+// due to nested queue pruning/growth; outer state and exact numeric scratch are
+// O(1). The outer successful transition allocates no heap; the dependency can
+// allocate when capacities grow. Snapshot/Restore are O(1+len(Tail)) time and
+// space, bounded by O(W). No capacity depends on MaxWait. Resource admission
+// checks representability, not runtime OOM recovery or hard latency.
 //
 // # AI-Hints
 //
-// Never check a newly formed candidate on its confirmation bar. Never join at
-// C.Index or GeometryKnownAt instead of BreakAt. Never drop same-kind pivots from
-// the FIFO, replace exact geometry with rounded ratios, or snapshot on each Push.
-// Persist detector version, options, source identity, grid and output offset in
-// a caller-owned authenticated envelope. Replay corrected history from a trusted
-// checkpoint rather than editing candidate fields.
+//   - Join decisions at BreakAt and actual source availability, never at C.Index
+//     or GeometryKnownAt. Do not test freshly registered geometry on the same bar.
+//   - Preserve strict current-close crossing, inclusive age/geometry boundaries,
+//     and every emitted pivot in the FIFO, even repeated kinds.
+//   - Do not round geometric ratios, infer timestamps, compress gaps, disable
+//     competing kinds before projection, or snapshot the nested window on every Push.
+//   - Restore only compatible source-bound state. Do not infer historical
+//     authenticity, signal profitability, trade fills or a calibrated forecast
+//     from a structurally valid checkpoint or an emitted event.
 package doubleturn

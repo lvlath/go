@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -41,6 +41,7 @@
     - Exact realized Profit Factor, closed-cycle accounting, undefined states and pooled monetary reports.
     - Exact fixed-grid executed-volume aggregation, deterministic POC/VA, source coverage and safe tick decoding.
     - Causal three-bar FVG events, exact width decisions, confirmation timing, chunk replay and separate censored outcomes.
+    - Strict confirmed pivots, exact double-turn geometry, later neckline crossing, candidate priority and authenticated continuation.
     - Wilder RSI warmup masks, deterministic batch/stream semantics, state rollback and checkpoint boundaries.
     - MACD SMA-seeded EMAs, signed features, three readiness masks, checkpoint identity and hot-path ownership.
     - MFI fixed-transition OHLCV windows, zero-volume retention, compensated rebasing and checkpoint authentication.
@@ -144,6 +145,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [44. VolumeProfile FAQ: Exact Grid and Value Area](#44-volumeprofile-faq-exact-grid-and-value-area)
 - [45. SessionLevels FAQ: Manifests, Readiness, and Causality](#45-sessionlevels-faq-manifests-readiness-and-causality)
 - [46. FVG FAQ: Confirmation, Width and Replay](#46-fvg-faq-confirmation-width-and-replay)
+- [46A. DoubleTurn FAQ: Confirmation, Crossing and Checkpoints](#doubleturn-faq)
 
 **Risk and realized performance**
 
@@ -221,6 +223,8 @@ Start with the question, not the algorithm name.
 | "Where did recorded execution volume trade?" | `volumeprofile.Compute` | Exact fixed-grid lots, deterministic POC/VA and explicit undefined state. |
 | "How do I audit classified buy/sell flow over explicit periods?" | `cvd.Compute` / `ComputeStrict` / `ComputeTracked` | Exact signed prefixes, independent unknown volume and provenance; no classifier. |
 | "How do I archive a three-bar gap without future-fill leakage?" | `fvg.Detect` / `DetectResult` | Exact threshold, original endpoints, closed-bar confirmation and stable event ledger. |
+| "How do I obtain strict swings on a masked scalar series?" | `pivots.DetectResult` / `New` | Separate Index and KnownAt; strict window and v1 replay. |
+| "How do I detect a double top or bottom without premature alerts?" | `doubleturn.DetectResult` / `DetectTops` / `DetectBottoms` | Consecutive strict pivots, exact geometry, later strict neckline crossing and detached state. |
 | “How strong are smoothed up/down changes in an ordered positive price feed?” | `rsi.ComputePeriod` / `Stream.Push` | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence. |
 | “How do fast and slow price trends diverge and how does that separation change?” | `macd.ComputeDefault` / `NewDefault` | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream. |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?” | `mfi.ComputeDefault` / `NewDefault` | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint. |
@@ -276,6 +280,7 @@ closed-cycle monetary performance      -> profitfactor.Compute (one settled net 
 fixed-grid executed volume             -> volumeprofile.Compute (integer ticks/lots)
 classified execution flow              -> cvd.Compute (explicit method, resets and completeness)
 confirmed price-gap intervals          -> fvg.Detect / DetectResult (closed H/L; exact threshold, no fill state)
+confirmed double-turn breakouts        -> doubleturn.DetectResult / DetectTops / DetectBottoms (strict later crossing)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -6711,11 +6716,119 @@ can read immutable shared inputs, but concurrent input/result mutation is not
 supported. Cancellation is checked at entry, each phase's first record/every
 1024 thereafter and before publication; no partial result, no hard latency/OOM
 guarantee. See [guide](FVG.md), [tutorial](TUTORIAL.md#11aj-fvg-foundations-causal-events-and-exact-width),
-[checked examples](../fvg/example_test.go) and [standalone audit](../examples/fvg/main.go).
+[checked examples](../fvg/example_test.go) and [standalone audit](../examples/execution_tape_audit.go).
 
 ---
 
 </details>
+
+<a id="doubleturn-faq"></a>
+
+## 46A. DoubleTurn FAQ: Confirmation, Crossing and Checkpoints
+
+### Q46A.1. Why is a visually obvious M/W not in my result?
+
+The detector uses completed **closes**, not candle highs/lows or a fitted
+shape. Each pivot requires a complete strictly valid window and strict
+inequality; equal competing extrema are suppressed. The latest three
+consecutive pivot emissions must have the required kinds, separation,
+endpoint symmetry and relative depth. The third pivot is available at
+`C.KnownAt = C.Index + Right`, and even then only a candidate exists. A
+subsequent eligible crossing creates an Event. Missing or too-short history,
+failed geometry, replacement, expiry and no crossing can all produce an empty
+successful ledger. Use [pivots](pivots.md) for extrema alone; use
+[DOUBLETURN.md](DOUBLETURN.md#3-mathematics-and-exact-comparisons) for the exact
+candidate rules.
+
+### Q46A.2. Why is a touch or an earlier crossing not counted?
+
+For Top the prior close must be at or above B.Value and the current close
+strictly below. Bottom reverses the inequalities. A current equality is a
+touch, and a close still beyond an already-crossed neckline is not a new
+crossing. The old candidate is eligible only when
+`1 <= j-C.KnownAt <= MaxWait`. For `[8,10,7,9.9,8,7,6]`, shoulders 1/1,
+separation 2..8, tolerance .02, depth .1 and wait 2, geometry is known at 4,
+5 touches and 6 crosses at age 2. Wait 1 expires before bar 6. An earlier
+crossing, including on the confirmation bar, is ignored until a new strict
+post-confirmation crossing. Do not re-label a past bar based on later data.
+
+### Q46A.3. Can I skip an inconvenient pivot or choose a Top-only search?
+
+No. Consecutive same-kind emissions remain in the three-slot FIFO. New valid
+geometry replaces the previous candidate only after the old candidate has
+been checked on that bar; failed geometry leaves the previous candidate
+untouched. A break of the old candidate and registration of a new one may
+coincide. `DetectTops` and `DetectBottoms` filter the full canonical ledger;
+turning the unwanted kind off inside the automaton would change this contract.
+No exhaustive search, pending-candidate list or tie-repair mode exists.
+
+### Q46A.4. Why do seemingly equal percentages disagree at a boundary?
+
+Thresholds and prices are exact represented binary64 values. A decimal
+percentage may not be representable exactly; rounded division, rounded
+`1-MinDepth` and a universal epsilon change membership. Top depth divides
+by the smaller peak; Bottom divides by the neckline. Equality at the true
+represented threshold is admitted. Test exact dyadic values such as `.25`
+and `.5` with their `math.Nextafter` neighbors. See the independent rational
+oracle and [numeric proof](DOUBLETURN.md#33-why-the-numeric-implementation-is-exact).
+Only exact positive scaling is mathematically guaranteed to preserve decisions;
+lossy rescaling may create ties or move values across thresholds.
+
+### Q46A.5. What happens if my feed is missing one bar?
+
+Do not drop the bar and shift indices. Use a false mask in batch or
+`Push(ignoredPayload, false)` in stream. This consumes one position and
+resets both pivot and candidate continuity; even NaN under the mask is ignored.
+A true flag with NaN/Inf returns ErrNonFinite; a true nonpositive finite price
+returns ErrPrice. A failed Push does not consume a slot. Batch validates all
+unmasked prices, including warm-up and suffix observations; global nonfinite
+admission precedes a remembered nonpositive price. Empty success returns a
+non-nil result/ledger; any batch error, including cancellation, returns nil.
+Use `errors.Is`; ErrInput and ErrNilContext are the same sentinel.
+
+### Q46A.6. How do I restore without changing an alert or emitting it twice?
+
+Construct `New` with identical options and restore the complete version-1
+State, not only `PivotState.Tail` or the recent three pivots. `PivotState.Next`
+is the next observation, not the last processed one. The active age in a
+snapshot is `Next-1-Active.C.KnownAt`; age exactly MaxWait is still a valid
+stored candidate. The nested tail, PrevValid/PrevClose, Recent and Active must
+agree wherever evidence overlaps. Active may be older than Recent; newer
+qualifying geometry must have replaced it. Restore checks visible structural
+and mathematical consistency but cannot authenticate omitted history or prove
+that a historical crossing did not occur. Maintain an authenticated source
+identity/revision, grid, options and last committed output cursor outside the
+state; commit them with publication or use an idempotent event key. Rejected
+Restore leaves the receiver unchanged. Do not edit a checkpoint to correct
+history. Replay from a trusted earlier boundary. See [checkpoint details](DOUBLETURN.md#7-checkpoint-and-replay).
+
+### Q46A.7. Is a detected pattern a trading instruction or execution price?
+
+No. `BreakClose` is the observed finalized close; no fill, cost, delay,
+profitability or next-return probability is inferred. Join the sparse event at
+BreakAt and actual source availability; other features must be admitted and
+available at that same decision. A forecast-quality report compares frozen
+models on matched matured targets with and without the feature, reports
+eligible rows and events separately, and excludes incomplete target horizons
+under an explicit policy. Realized PnL, marked equity and matched return
+ratios require a separate execution/accounting ledger.
+
+### Q46A.8. What are the performance and validation limits?
+
+Batch O(n+e) includes complete validation and e emitted events; workspace is
+O(min(W,n)) with W=Left+Right+1. The outer machine and exact numeric predicate
+use fixed scratch/state; Push is amortized O(1), worst-case O(W) in nested
+queue work. Initial or later capacity growth may allocate; snapshots and
+restoration copy/rebuild the tail. No buffer depends on MaxWait. A stream
+has one owner and cannot be copied by value or used concurrently. Run the
+external oracle, race tests, fresh statement-coverage gate and real benchmark
+workloads on the selected toolchain; do not infer 100% coverage, hard latency
+or zero allocation on every call. For runnable diagnostics use the
+[five package examples](../doubleturn/example_test.go),
+[standalone surveillance](../examples/doubleturn_scenario_surveillance.go),
+[Tutorial](TUTORIAL.md#doubleturn-foundations) and [guide](DOUBLETURN.md).
+
+---
 
 <a id="13aa-drawdown-faq-exact-witness-and-nav-boundaries"></a>
 

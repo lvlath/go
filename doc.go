@@ -7,8 +7,9 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. Nine navigation families describe mathematical
-// objectives, not Go import layers or a completed directory relocation.
+// foundational representations. The catalog contains 52 packages; nine navigation
+// families describe mathematical objectives, not Go import layers or a completed
+// directory relocation.
 //
 // # Error model and invariants
 //
@@ -99,7 +100,7 @@
 //   - obv: Cumulative signed current-bar base volume.
 //   - ad: Chaikin close-location weighted volume.
 //
-// Market structure and execution evidence (6 packages)
+// Market structure and execution evidence (7 packages)
 //
 //   - vwap: Exact anchored price-volume mean.
 //   - cvd: Exact signed/unknown volume prefixes of preclassified trades.
@@ -107,6 +108,7 @@
 //   - sessionlevels: Previous completed session High/Low/final Close.
 //   - fvg: Causal three-bar geometric price gaps.
 //   - pivots: Strict local extrema, two-index causality and masked stream replay.
+//   - doubleturn: Exact consecutive-pivot geometry, strictly later neckline crossings and recoverable masked close streams.
 //
 // Risk and realized performance (4 packages)
 //
@@ -229,6 +231,8 @@
 //     projections retain O(g+1) transient storage, g counts all canonical events. Clone O(g+1).
 //   - pivots: O(n+e) batch, O(min(W,n)) auxiliary and O(e) owning output; amortized
 //     O(1) Push, O(W) worst-case; snapshot and restore O(len(Tail)).
+//   - doubleturn: O(n+e) batch, O(min(W,n)) auxiliary plus O(e+1) output; fixed outer
+//     state, amortized O(1) Push over pivots; Snapshot/Restore O(1+len(Tail)).
 //
 // Risk and realized performance
 //
@@ -347,7 +351,7 @@
 //   - ad: First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions;
 //     not OBV's seed law.
 //
-// Market structure and execution evidence (6 packages)
+// Market structure and execution evidence (7 packages)
 //
 //   - vwap: Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit
 //     session calendar or standard-deviation bands.
@@ -361,6 +365,9 @@
 //     fill probability or trade action; touching is not gap.
 //   - pivots: Full valid window; equal competing extrema suppress events. Decisions
 //     must use KnownAt, not Index; gaps preserve indices, v1 snapshots preserve the suffix.
+//   - doubleturn: Uses consecutive pivot emissions and exact geometry. Only a strict later close
+//     crossing within MaxWait emits; a touch, early crossing or provisional pivot does not.
+//     Older candidate first, new qualifying candidate second; masks clear both layers.
 //
 // Risk and realized performance (4 packages)
 //
@@ -393,6 +400,9 @@
 // configuration and revision with numeric continuation. A rejected update must
 // not commit state where the package promises atomicity. RNG and Monte Carlo
 // preserve logical path identity and canonical reduction, not worker identity.
+// Pivots retains a valid suffix; doubleturn also retains the previous close,
+// consecutive FIFO and optional active candidate. Restore under identical options
+// and authenticated source/cursor; do not reconstruct from a truncated tail.
 // HMM filtering and LSTM chunks retain model-identified state; retrospective
 // smoothing and training are not live features.
 //
@@ -420,7 +430,10 @@
 // after their observations finalize; a prior range or previous completed-session
 // reference has a different information set. Intersect masks only after joining
 // compatible indices, provenance and units. Use an earlier ready threshold for
-// pre-observation rules. A snapshot does not authenticate the caller's feed.
+// pre-observation rules. Doubleturn's actual dependency is pivots; join its sparse
+// events at BreakAt, not at C.Index or GeometryKnownAt, and retain actual availability.
+// A completed close is not an execution price. A snapshot does not authenticate
+// the caller's feed.
 //
 // Keep supervised and unsupervised training artifacts frozen for holdout rows;
 // HMM smoothing is retrospective, while filtering is causal. LSTM has no fitted

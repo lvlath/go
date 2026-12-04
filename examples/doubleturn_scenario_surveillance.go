@@ -133,3 +133,8 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+// Output:
+// review kind=1 first=6 neck=92.00 geometry=23 decision=25 close=91.00
+// review kind=2 first=34 neck=108.00 geometry=51 decision=53 close=109.00
+// PASS doubleturn surveillance: bars=55 gap=27 checkpoint=25 events=2

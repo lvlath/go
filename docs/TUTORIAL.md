@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -99,6 +99,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [42. SessionLevels Foundations: Previous Completed Session Levels](#42-sessionlevels-foundations-previous-completed-session-levels)
 - [43. FVG Foundations: Causal Events and Exact Width](#43-fvg-foundations-causal-events-and-exact-width)
 - [Pivots: strict extrema, confirmation delay and replay](pivots.md)
+- [43A. DoubleTurn Foundations: Geometry, Crossing and Replay](#doubleturn-foundations)
 
 **Risk and realized performance**
 
@@ -125,7 +126,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 51 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 52 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -167,6 +168,8 @@ closed-cycle profit factor *profitfactor.Result        Value / Valid / Reason / 
 fixed-grid traded volume   *volumeprofile.Result       BinVolumes / TotalVolume / POC / VAL / VAH / Valid / Reason
 classified-volume flow     *cvd.Result                 Delta / Cumulative / UnknownVolume / Valid / Complete / Method
 confirmed price-gap events []fvg.Gap / *fvg.Result     original boundaries / ConfirmedAt / optional BarCount and Options
+confirmed strict extrema   *pivots.Result             sparse Index / KnownAt ledger
+confirmed double turns     *doubleturn.Result         Candidate / GeometryKnownAt / BreakAt / BreakClose
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -219,6 +222,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 * Did a downside report divide by only shortfall observations, silently assume a zero target, treat `zero_downside` as a measured score, or use unavailable inflation releases?
 * Did a market-data loader drop a legitimate zero-volume candle and change the MFI rolling window?
 * Did an FVG archive backdate the event to the first bar, discard earlier events after a crossing, or use a rounded width as an exact filter?
+* Did a double-turn consumer publish at the third pivot or geometry-confirmation bar, accept a neckline touch, discard a competing pivot, or restart from a truncated price tail?
 * Did an OBV calculation add the very first candle's volume, lose Neumaier correction, or reuse a mismatched feed cursor after Restore?
 * Did an A/D calculation accidentally discard the first contribution, form 2*Close, divide by a flat spread, or authenticate a public Config digest?
 * Was a public Snapshot configuration digest mistaken for state authentication?
@@ -263,7 +267,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Stochastic computation and resampling:** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics:** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume:** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
-- **Market structure and execution evidence:** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [pivots](pivots.md).
+- **Market structure and execution evidence:** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [pivots](pivots.md), [doubleturn](DOUBLETURN.md).
 - **Risk and realized performance:** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md).
 
 The exact-search guide [DTW_SEARCH.md](DTW_SEARCH.md) extends DTW. The [UES](lvlath_UES.md) specifies engineering discipline; the [FAQ](FAQ_%26_TIPS.md) diagnoses failures.
@@ -282,7 +286,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-The following six views are caller-side composition, not a complete Go import graph. Arrows mean possible use of admitted artifacts; independent branches are alternatives. `core` owns topology and `matrix` owns dense data. Current import paths stay at the module root until an explicit relocation release. Read the [package index](README.md) for all 51 packages in the nine navigation families.
+The following six views are caller-side composition, not a complete Go import graph. Arrows mean possible use of admitted artifacts; independent branches are alternatives. `core` owns topology and `matrix` owns dense data. Current import paths stay at the module root until an explicit relocation release. Read the [package index](README.md) for all 52 packages in the nine navigation families.
 
 ### Graph + Numeric: topology and optimization
 
@@ -405,9 +409,13 @@ Filtering is causal; HMM smoothing is retrospective. ACF/PACF can guide a caller
    Price + weights + reset ─────────► vwap
    Bars + explicit session partition ► sessionlevels
    Closed first/third-bar geometry ─► fvg
+   Closed scalar series + mask ────► pivots (KnownAt)
+   Positive closes + mask ─────────► doubleturn (uses pivots; BreakAt)
 ```
 
-Only Keltner directly composes the public EMA and ATR kernels. MFI, OBV and A/D are independent candle features; CVD needs classified quantities, and VolumeProfile needs executed ticks/lots. Intersect readiness masks and retain actual availability times; FVG is sparse confirmed geometry, not a fill or lifecycle state.
+Keltner directly composes the public EMA and ATR kernels; doubleturn directly uses the public pivot stream. MFI, OBV and A/D are independent candle features; CVD needs classified quantities, and VolumeProfile needs executed ticks/lots. Intersect readiness masks and retain actual availability times; FVG is sparse confirmed geometry, not a fill or lifecycle state. Doubleturn waits
+for a strict post-geometry close crossing; neither its physical pivot index nor
+its geometry-confirmation index is a breakout decision.
 
 ### Risk: performance evidence
 
@@ -6636,11 +6644,138 @@ before publication. All failures return nil. Time O(n), O(g+1) result memory
 and O(1) other workspace; directional projections temporarily retain all `g`
 events. Input mutation during calls is unsupported. Read
 [FVG guide](FVG.md), [five checked examples](../fvg/example_test.go),
-[standalone session audit](../examples/fvg/main.go) and [FVG FAQ](FAQ_%26_TIPS.md#13ai-fvg-faq-confirmation-width-and-replay).
+[standalone session audit](../examples/execution_tape_audit.go) and [FVG FAQ](FAQ_%26_TIPS.md#13ai-fvg-faq-confirmation-width-and-replay).
 
 ---
 
 </details>
+
+<a id="doubleturn-foundations"></a>
+
+## 43A. DoubleTurn Foundations: Geometry, Crossing and Replay
+
+Begin with [pivots](pivots.md): a local extremum at i becomes available only
+when its full strict window ends at i+Right. Its Index is a location, not a
+release time. A double turn adds a second causality gate. Three consecutive
+pivot emissions A,B,C must alternate as Peak/Trough/Peak or its dual; their
+endpoint mismatch and relative neckline depth must pass exact thresholds.
+They become a candidate at C.KnownAt, not a breakout. The next eligible strict
+crossing must be later than that coordinate and within MaxWait.
+
+```text
+ Physical extrema            Confirmation / decision coordinates
+ ┌────────┐  ┌────────┐  ┌────────┐
+ │ A=105  │  │ B=92   │  │ C=104  │
+ │ i=6    │  │ i=12   │  │ i=18   │
+ └───┬────┘  └───┬────┘  └───┬────┘
+     ▼           ▼           ▼
+  known=11    known=17    known=23
+                              │
+                              ▼
+                   j=23       j=24       j=25
+                   close=94   close=92   close=91
+                   candidate  touch      BREAK
+                              ────── neck=92 ──────
+```
+
+This timeline uses 5/5 shoulders from the daily example. The close at j=23
+is 94, at j=24 it equals the neckline 92, and neither emits an event. The next close at 25 is 91, and the old candidate is consumed exactly
+once. Time bounds use index differences, not wall-clock intervals. A newer
+qualifying triple may replace an older candidate; a nonqualifying triple does
+not. The old candidate is evaluated first on each valid bar.
+
+### Build an event ledger without compressing the grid
+
+The engineered fixture below represents one USD-like close stream with two
+independent valid runs separated by a genuinely unavailable observation at
+index 11. NaN under the false flag is ignored. The second pattern is available
+at geometry index 17 and crosses at 19. We keep source row identities and
+inspect both directions from a single canonical ledger.
+
+<!-- executable: tutorial-doubleturn -->
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"os"
+
+	"github.com/lvlath/go/doubleturn"
+	"github.com/lvlath/go/pivots"
+)
+
+func run() error {
+	closes := []float64{99, 101, 104, 110, 100, 96, 104, 109.4, 102, 96, 95,
+		math.NaN(), 100, 99, 96, 104, 96.3, 100, 104, 105}
+	valid := make([]bool, len(closes))
+	for i := range valid {
+		valid[i] = i != 11 // Preserve the unavailable slot, not a shortened series.
+	}
+	opts := doubleturn.Options{
+		Pivots:        pivots.Options{Left: 1, Right: 1},
+		MinSeparation: 2, MaxSeparation: 8, MaxWait: 4,
+		Tolerance: .01, MinDepth: .05,
+	}
+	result, err := doubleturn.DetectResult(context.Background(), closes, valid, opts)
+	if err != nil {
+		return err
+	}
+	for _, e := range result.Events {
+		j := e.BreakAt // Join only at the original crossing coordinate.
+		if !valid[j] || !valid[j-1] || e.BreakClose != closes[j] || j <= e.GeometryKnownAt {
+			return fmt.Errorf("unavailable decision at %d", j)
+		}
+		fmt.Printf("kind=%d row=%d geometry=%d close=%.2f\n", e.Candidate.Kind, j, e.GeometryKnownAt, e.BreakClose)
+	}
+	return nil
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+```
+
+Expected output:
+
+```text
+kind=1 row=10 geometry=8 close=95.00
+kind=2 row=19 geometry=17 close=105.00
+```
+
+`DetectTops` and `DetectBottoms` are stable post-detection projections, not
+independent one-direction search engines. If both directions are needed, keep
+the single Result. An empty result is successful, not an error and not a
+claim that every bar had adequate history. All failures return nil; use
+`errors.Is` and keep the full admission domain, including prices outside a
+potential pattern. `Result.IsNil` tests pointer presence only.
+
+### Continue, compose and evaluate
+
+For continuous chunks use `New(opts)`, then `Push(price, valid)` for each
+original slot. `Snapshot` records the nested pivot tail and Next, previous
+close, recent FIFO and active candidate. Restore into an independent stream
+with identical options. A masked bar clears both detectors; a rejected Push
+leaves both unchanged and must not be silently counted as a gap. A finite
+lookback or last W-1 closes alone cannot recover an old pending candidate.
+Persist source revision, time grid, options and event cursor alongside the
+complete authenticated checkpoint.
+
+Caller-side joining with prior levels, ATR or volume features requires common
+instrument, units and original index; actual availability is the maximum of
+required source release times. A breakout event is not a fill or a forecast.
+Use later matured targets, unchanged parameters and paired held-out evaluation
+rather than treating event counts as realized trades. For complete exact
+inequalities, error precedence, replay example and resource bounds, see
+[DOUBLETURN.md](DOUBLETURN.md). Run
+`go test ./doubleturn -run '^Example' -count=1` and
+`go run ./examples/verify.go -only doubleturn -repeat`.
+
+---
 
 <a id="11ab-drawdown-foundations-sampled-equity-risk-and-recovery"></a>
 
@@ -7018,6 +7153,8 @@ Use chronological admitted NAV for drawdown and matched period returns for Sharp
 | Fixed-grid executed-volume distribution | `volumeprofile.Compute` / `Compute70Percent` / `ComputeFullVolume` | Exact integer bins and contiguous VA; source coverage and cutoff external. |
 | Classified signed execution-flow prefixes | `cvd.Compute` / `ComputeStrict` / `ComputeTracked` | Exact anchored CVD, separate unknown volume and completeness; explicit Method. |
 | Confirmed three-bar price intervals | `fvg.Detect` / `DetectResult` / `DetectBullish` / `DetectBearish` | Sparse causal events, original boundaries, exact width threshold; no lifecycle tracking. |
+| Strict local extrema on an original grid | `pivots.DetectResult` / `New` | Strict complete windows, Index and KnownAt, masked continuation. |
+| Confirmed double-turn neckline events | `doubleturn.DetectResult` / `DetectTops` / `DetectBottoms` / `New` | Exact geometry, later strict crossing, original BreakAt and versioned state. |
 | Causal Wilder price-strength oscillator | `rsi.ComputePeriod` / `rsi.NewPeriod` | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset. |
 | SMA-seeded MACD and trend separation | `macd.ComputeDefault` / `macd.NewDefault` | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push. |
 | Volume-weighted OHLCV price direction and rolling MFI | `mfi.ComputeDefault` / `mfi.NewDefault` | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots. |
@@ -7082,6 +7219,7 @@ closed-cycle monetary performance         -> profitfactor.Compute (not prices, r
 fixed-grid executed-volume distribution   -> volumeprofile.Compute (not OHLCV or book depth)
 classified execution flow                 -> cvd.Compute (preclassified sides, explicit reset)
 confirmed three-bar intervals             -> fvg.Detect / DetectResult (closed H/L, exact width, no future fills)
+strict swings and confirmed double turns  -> pivots.DetectResult / doubleturn.DetectResult (KnownAt vs BreakAt)
 dense topology/covariance                 -> matrix
 streaming mean/variance                   -> stats.Moments / stats.Summarize
 train-only standardization                -> stats.FitStandardizer
@@ -7292,6 +7430,11 @@ chunk replay. Never delete events using a future crossing or classify incomplete
 horizons as failures; evaluate later outcomes under a separate frozen policy.
 See [FVG foundations](#43-fvg-foundations-causal-events-and-exact-width).
 
+For doubleturn, gate at BreakAt after geometry confirmation; retain every
+consecutive pivot, the full two-kind candidate competition and original gap
+positions. Replay corrections from a trusted checkpoint and retain outcome
+censoring separately. See [DoubleTurn foundations](#doubleturn-foundations).
+
 <a id="14-where-to-go-next"></a>
 
 ## 50. Where To Go Next
@@ -7319,6 +7462,10 @@ Use this tutorial as the entry point, then move into package-specific material:
 > For causal structural price events and reproducible archival replay:
 >
 >   [`FVG.md`](FVG.md) -> [`fvg/example_test.go`](../fvg/example_test.go) -> [FVG FAQ](FAQ_%26_TIPS.md#13ai-fvg-faq-confirmation-width-and-replay)
+
+> For confirmed double turns, strict later crossings and restart-safe close feeds:
+>
+>   [`DOUBLETURN.md`](DOUBLETURN.md) → [`doubleturn/example_test.go`](../doubleturn/example_test.go) → [DoubleTurn FAQ](FAQ_%26_TIPS.md#doubleturn-faq)
 
 > For previous completed trading-day/week references:
 >

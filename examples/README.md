@@ -15,6 +15,8 @@ Use an IDE's Go file run configuration (for a companion, include both files), or
 | dispatch | `go run ./examples/tsp_medical_dispatch.go` | match, matrix, tsp | Medical drone tour and six-site perfect matching; exact comparison |
 | portfolio | `go run ./examples/portfolio_risk_audit.go` | drawdown, profitfactor, series, sharpe, sortino, stats | Cashflow-free NAV and closed-cycle reconciliation; independent Sharpe/Sortino moments |
 | execution | `go run ./examples/execution_tape_audit.go` | cvd, fvg, series, sessionlevels, volumeprofile, vwap | Trade tape coverage, exact volume profile/CVD/VWAP, previous-session and confirmed gaps |
+| pivots | `go run ./examples/pivots_causal_replay.go` | pivots | Confirmed swing ledger, independent window checks, masked gaps and JSON restart |
+| doubleturn | `go run ./examples/doubleturn_scenario_surveillance.go` | doubleturn, pivots | Confirmed neckline crossings, inclusive wait, masked reset, exact event checks and JSON replay; [guide](../docs/DOUBLETURN.md) |
 | channels | `go run ./examples/causal_channel_monitor.go` | atr, bbands, donchian, ema, keltner, macd, rsi | Causal volatility/momentum features; joint masks, prior range and EMA/ATR parity |
 | volume | `go run ./examples/volume_feature_replay.go` | ad, mfi, obv, series, stats | Zero-volume-safe OHLCV features; batch/stream replay |
 | patterns | `go run ./examples/telemetry_pattern_retrieval.go` | dtw, paa, sax, series, stats, tfsax | Independent telemetry queries; fractional PAA, Euclidean SAX bound, exact versus shortlist research |
@@ -80,4 +82,4 @@ The original 557 transport records (334 road, 200 rail, 23 air) are historical f
 
 ## Release gate
 
-Source contract reference: commit `87143a63ac9132fc7acea844ee04df866a4e47b9`. Full library compilation was blocked by unavailable checkout and Go 1.23.2 in the sandbox (module requires 1.23.4). The attached revision report distinguishes executed independent fixture oracles, parser checks and verifier tests from unexecuted package integration. Run the full verifier against the actual checkout before release.
+Use the selected source revision and its declared Go toolchain. Run the full verifier and repository gates before release; a passed selected scenario does not establish that the full library passes. Historical verification reports for earlier revisions are not current CI evidence.

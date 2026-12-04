@@ -21,7 +21,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The nine families are the approved navigation convention, not import layering. The current source directories remain at module root until a separate relocation release.
+The catalog contains 52 packages. The nine families are the approved navigation convention, not import layering. The current source directories remain at module root until a separate relocation release.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -87,7 +87,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`obv`](obv/doc.go): Cumulative signed current-bar base volume.
 - [`ad`](ad/doc.go): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (6)
+### Market structure and execution evidence (7)
 
 - [`vwap`](vwap/doc.go): Exact anchored price-volume mean.
 - [`cvd`](cvd/doc.go): Exact signed/unknown volume prefixes of preclassified trades.
@@ -95,6 +95,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`sessionlevels`](sessionlevels/doc.go): Previous completed session High/Low/final Close.
 - [`fvg`](fvg/doc.go): Causal three-bar geometric price gaps.
 - [`pivots`](pivots/doc.go): Strict confirmed local extrema; two-index causality and masked continuation.
+- [`doubleturn`](doubleturn/doc.go): Exact consecutive-pivot geometry, strict post-confirmation neckline events and replayable masked state.
 
 ### Risk and realized performance (4)
 
@@ -137,9 +138,10 @@ independent scalar kernels should not import either for cosmetic reuse.
 ### Cross-package verification gates
 
 - **Topology and numeric projections:** a weighted graph is not a BFS input. Take `core.UnweightedView` for hop count; preserve all IDs and the original cost graph. For matrix comparisons, specify the effective edge set, orientation, zero/absence policy, and vertex index map. Directed incidence omits loop columns; adjacency may retain them. Never validate a mixed graph's projection by raw edge count alone. Compare witnesses by original IDs, not just endpoints or a rounded cost.
-- **Time and model admission:** source order and timestamps stay separate from sample positions. Validate all observations, including masked rows; do not compact gaps into false adjacency. Fit `stats`, `ols`, `ridge` and `pca` only on admitted training rows; holdout transformations use the frozen model. Compare HMM filtering and smoothing as different information sets; never concatenate independent sequences across an invented transition. LSTM uses independent lengths and exact-zero padded outputs; checkpoint continuation belongs to the model ID and source revision.
+- **Time and model admission:** source order and timestamps stay separate from sample positions. Validate all observations under the owning package's mask policy; keep structural/grid checks for masked rows and inspect their payload only when that contract requires it. Do not compact gaps into false adjacency. Fit `stats`, `ols`, `ridge` and `pca` only on admitted training rows; holdout transformations use the frozen model. Compare HMM filtering and smoothing as different information sets; never concatenate independent sequences across an invented transition. LSTM uses independent lengths and exact-zero padded outputs; checkpoint continuation belongs to the model ID and source revision.
 - **Exact numeric state:** EMA's seed is a signed exact sum; ATR's seed is unsigned, over rounded TR values with a preceding close. Their affine recurrence is not MACD's private recurrence. VWAP's exact weighted sums retain zero-volume records but positive-weight readiness. Persist canonical decimal sums with count/magnitude bounds, not a rounded mean. Stream Push/Restore error atomicity is separate from source authentication. Keep the kernel's stated signed-zero rule, output range policy, and phase-local cancellation precedence; do not replace them with a universal clamp or epsilon.
 - **Market feature admission:** Donchian prior windows are valid at P, current-inclusive at P-1. BBands has three masks (band, PercentB and Bandwidth); their predicates depend on exact dispersion and center, not subtraction of rounded bands. Keltner uses the intersection of published EMA and ATR masks and one fused rounding per band; required TR failure is not masked. SessionLevels admits explicit intervals with only a final incomplete session and copies earliest equal extrema. FVG validates all bars and uses the exact first/third width comparison at confirmation, without a future crossing policy. Keep original time indices through all caller joins.
+- **Confirmed structural events:** pivots emits at KnownAt, not Index. Doubleturn directly uses that public stream; an event additionally requires a later strict crossing within MaxWait. Test confirmation-bar rejection, touch and expiry, candidate competition, exact binary64 thresholds with a rational oracle, future-prefix invariance, gaps and every restart boundary. Preserve the whole state and output cursor, not just nested Tail. Distinguish geometry/decision timing and actual source availability; no historical authenticity or execution is inferred.
 - **Executed data and ledger admission:** fixed-grid `volumeprofile` has checked integer ticks/lots and a deterministic contiguous value area. `cvd` never infers classification; unknown volume remains separate and signed prefix overflow is not repaired by reset. The exact Sell(2^63) endpoint is valid; Buy(2^63) is not. VWAP is based on admitted price/weight records, not implicit OHLCV typical price. Drawdown measures sampled equity and selects its exact witness before rounding. Sharpe uses matched excess returns, Sortino uses the full-count target downside moment, and Profit Factor uses closed-cycle fixed monetary units. Defined zero, undefined and error are separate outcomes. Annualized ratios are independently rounded under an explicit scaling convention; compare only aligned admitted inputs.
 - **Evidence and release:** use exact independent fixtures for edge/identity/count and exact-integer results; use a justified numerical tolerance for approximate oracles. Keep source-dependent input metadata, algorithm options, seed/worker IDs, result masks and diagnostic status in a report. A successful synthetic example is not a production model release or proof of performance. Record actual commands, toolchain, result and unavailable gates. Do not claim a Playground share link without a successful public module-resolution and execution check.
 
@@ -233,7 +235,7 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`obv`:** First bar zero, prior-close direction; compensated state. No implicit reset by calendar. Read [obv charter](obv/doc.go).
 - **`ad`:** First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law. Read [ad charter](ad/doc.go).
 
-### Market structure and execution evidence (6)
+### Market structure and execution evidence (7)
 
 - **`vwap`:** Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands. Read [vwap charter](vwap/doc.go).
 - **`cvd`:** Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot. Read [cvd charter](cvd/doc.go).
@@ -241,6 +243,7 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`sessionlevels`:** Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready. Read [sessionlevels charter](sessionlevels/doc.go).
 - **`fvg`:** Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap. Read [fvg charter](fvg/doc.go).
 - **`pivots`:** Gate decisions by KnownAt=Index+Right; strict ties are excluded, gaps retain indices, no Flush. Read [pivots charter](pivots/doc.go).
+- **`doubleturn`:** Positive finite finalized closes; nil mask or exact shape, false resets both layers without shifting indices. Strict consecutive FIFO (including repeated kinds), exact represented-value geometry, inclusive wait from C.KnownAt and strict current-close crossing. Check the old candidate before registering a new one; directional wrappers project the full ledger. Join at BreakAt, restore full v1 state with matching options, authenticate the source/cursor externally. Read [doubleturn charter](doubleturn/doc.go) and [guide](docs/DOUBLETURN.md).
 
 ### Risk and realized performance (4)
 
