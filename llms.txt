@@ -29,7 +29,7 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 ## Package-selection guide
 
-The 54 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 55 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Topology, paths, capacity and discrete optimization (10)
 
@@ -49,7 +49,7 @@ The 54 packages in this map are grouped by objective. A family is not an import 
 - [matrix](https://pkg.go.dev/github.com/lvlath/go/matrix): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 - [stats](https://pkg.go.dev/github.com/lvlath/go/stats): Scalar moments and immutable fitted scaling.
 
-### Time, features and alignment (8)
+### Time, features and alignment (9)
 
 - [series](https://pkg.go.dev/github.com/lvlath/go/series): Exact timestamp grids, causal returns/lags and window ranges.
 - [acf](https://pkg.go.dev/github.com/lvlath/go/acf): Fixed-window sample autocorrelation.
@@ -59,6 +59,7 @@ The 54 packages in this map are grouped by objective. A family is not an import 
 - [dtw](https://pkg.go.dev/github.com/lvlath/go/dtw): Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-length squared top-K.
 - [tfsax](https://pkg.go.dev/github.com/lvlath/go/tfsax): Research audit of exact absolute-cost DTW versus classical SAX shortlist.
 - [cusum](https://pkg.go.dev/github.com/lvlath/go/cusum): Correctly rounded two-sided scalar mean-shift alarms, frozen baseline, gap reset and transactional scalar/batch/chunk continuation.
+- [pairedloss](https://pkg.go.dev/github.com/lvlath/go/pairedloss): Exact matched forecast MAEs/Gain, independent coverage, detached trace, bounded summary and PLL1 replay.
 
 ### Fitted models and recurrent inference (4)
 
@@ -140,7 +141,7 @@ The 54 packages in this map are grouped by objective. A family is not an import 
 - [matrix contract](https://raw.githubusercontent.com/lvlath/go/main/matrix/doc.go): Preserve finite zero edges versus +Inf absence; metric closure is not topology. Directed incidence omits self-loops. Legacy QR reconstructs QᵀR; pivoted QR has its own contract. Check rank, residual, condition and convergence.
 - [stats contract](https://raw.githubusercontent.com/lvlath/go/main/stats/doc.go): DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout.
 
-### Time, features and alignment (8)
+### Time, features and alignment (9)
 
 - [series contract](https://raw.githubusercontent.com/lvlath/go/main/series/doc.go): No implicit interpolation or gap compression. Keep sample indices, masks, event availability and source revisions separate.
 - [acf contract](https://raw.githubusercontent.com/lvlath/go/main/acf/doc.go): Common-n versus lag-adjusted conventions differ; no automatic stationarity test, clipping or causal-prefix claim.
@@ -150,6 +151,7 @@ The 54 packages in this map are grouped by objective. A family is not an import 
 - [dtw contract](https://raw.githubusercontent.com/lvlath/go/main/dtw/doc.go): Cost, penalty, window and storage are explicit; certified exact search is a distinct domain from general DTW. No automatic metric or SAX pruning guarantee.
 - [tfsax contract](https://raw.githubusercontent.com/lvlath/go/main/tfsax/doc.go): Not a production trend-symbolic encoder; Complete and Exact differ. Retain research provenance and measure recall against full truth.
 - [cusum contract](https://raw.githubusercontent.com/lvlath/go/main/cusum/doc.go): Round the exact quotient once, then each full ternary accumulator independently from rounded z; reject infinite rounded z or nonnegative candidate before crossing. Up-first >=h; reset both on event or false mask. Preserve absolute Index/Next and v1 state; no partial batch, one stream owner, NewFromState does not verify independent baseline identity. No onset estimate, posterior or execution.
+- [pairedloss contract](https://raw.githubusercontent.com/lvlath/go/main/pairedloss/doc.go): Common three-way mask, validate each available component; exact Gain never derived from rounded outputs. Score may fail on a row delta while Summarize succeeds; AddRows rolls back entire chunk; exact disjoint Merge, PLL1 586 bytes, source/cursor authentication external.
 
 ### Fitted models and recurrent inference (4)
 
@@ -234,7 +236,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [matrix](https://raw.githubusercontent.com/lvlath/go/main/matrix/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/MATRICES.md).
 - [stats](https://raw.githubusercontent.com/lvlath/go/main/stats/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/STATS.md).
 
-### Time, features and alignment (8)
+### Time, features and alignment (9)
 
 - [series](https://raw.githubusercontent.com/lvlath/go/main/series/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SERIES.md).
 - [acf](https://raw.githubusercontent.com/lvlath/go/main/acf/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/ACF.md).
@@ -244,6 +246,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [dtw](https://raw.githubusercontent.com/lvlath/go/main/dtw/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/DTW.md).
 - [tfsax](https://raw.githubusercontent.com/lvlath/go/main/tfsax/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/TFSAX.md).
 - [cusum](https://raw.githubusercontent.com/lvlath/go/main/cusum/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CUSUM.md); [API](https://github.com/lvlath/go/blob/main/cusum/api.go); [types](https://github.com/lvlath/go/blob/main/cusum/types.go).
+- [pairedloss](https://raw.githubusercontent.com/lvlath/go/main/pairedloss/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PAIREDLOSS.md); [API](https://github.com/lvlath/go/blob/main/pairedloss/api.go); [types](https://github.com/lvlath/go/blob/main/pairedloss/types.go).
 
 ### Fitted models and recurrent inference (4)
 
@@ -317,7 +320,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [matrix guide](https://github.com/lvlath/go/blob/main/docs/MATRICES.md): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 - [stats guide](https://github.com/lvlath/go/blob/main/docs/STATS.md): Scalar moments and immutable fitted scaling.
 
-### Time, features and alignment (8)
+### Time, features and alignment (9)
 
 - [series guide](https://github.com/lvlath/go/blob/main/docs/SERIES.md): Exact timestamp grids, causal returns/lags and window ranges.
 - [acf guide](https://github.com/lvlath/go/blob/main/docs/ACF.md): Fixed-window sample autocorrelation.
@@ -327,6 +330,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [dtw guide](https://github.com/lvlath/go/blob/main/docs/DTW.md): Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-length squared top-K.
 - [tfsax guide](https://github.com/lvlath/go/blob/main/docs/TFSAX.md): Research audit of exact absolute-cost DTW versus classical SAX shortlist.
 - [cusum guide](https://github.com/lvlath/go/blob/main/docs/CUSUM.md): exact binary64 proof, frozen calibration, event/structured/chunk API, v1 checkpoint and atomic retry; matured-loss example, gap isolation and validation metrics.
+- [pairedloss guide](https://github.com/lvlath/go/blob/main/docs/PAIREDLOSS.md): exact width and rounding proof, mask intersections, trace/summary range, zero-baseline facade, transactional AddRows, fold Merge, PLL1 and v10 migration.
 
 ### Fitted models and recurrent inference (4)
 
@@ -402,6 +406,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Finalized positive closes + original mask → doubleturn (actual pivots dependency) → sparse confirmed BreakAt events. Exact geometry precedes a later crossing; retain actual availability, source revision and compatible checkpoint/output cursor. Join other features only on admitted aligned rows; no trade or forecast is inferred.
 - Closed OHLC + aligned mask → candleshape.Describe/Series/SeriesOHLC or Analyze/AnalyzeOHLC → index-aligned Shape values. A false mask is missing, a flat bar present but undefined; direction is independent of rounded body. Join at final OHLC availability and later pivot KnownAt/doubleturn BreakAt when required. Feed caller-prepared complete feature windows to dtw.Align or AlignMatrix; no Go import or automatic Shape adapter is implied. Keep paired matured outcome IDs and separate coverage.
 - Contiguous finalized positive closes → series.LogReturns (Values/Valid) or matched matured predictions/targets → scalar loss grid; map runs back to original slots and mask missing returns. Prior admitted training values → frozen Center/Scale/k/h. cusum.Analyze or PushBatch → absolute crossing events and complete Final; join at actual availability with morphology/pivots/doubleturn only after their own readiness. Caller-side flow, not imports; alarm counts and paired forecast losses are separate evidence.
+- Aligned candidate + baseline + matured target and independent masks → pairedloss.Score (Summary/RowDelta/Paired) or Summarize (scalar-only). AddRows/Merge → exact disjoint fold checkpoint; optionally map eligible contiguous blocks within folds to bootstrap or a selected scalar grid to frozen CUSUM. No implicit imports, no individual-forecast confidence or historical artifact rewriting.
 - Classified trades → CVD (signed/unknown prefix), VolumeProfile (tick/lot histogram), VWAP (explicit anchors). These outputs require their own representations; no single OHLCV record reconstructs the trade tape. Keep unknown labels distinct from zero volume and venue coverage.
 - Fixed training window → frozen scaling, OLS/Ridge, PCA or caller-packed LSTM tensors. HMM causal history and retrospective posterior are different artifacts. ACF/PACF can inform order choice without fitting an ARIMA model. Forecast evaluation joins only matured, aligned target observations.
 - Logical seed/path ID → RNG → GBM or Merton sampler → ordered Monte Carlo reduction. Bootstrap returns dependent-data index rows. Do not relabel incomplete samples as terminal scenarios, or empirical quantiles as calibrated real-world probabilities.
@@ -414,7 +419,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Use the owning package directory for executable examples, independent tests and benchmarks. Do not assume a particular filename, standalone executable or latest published version. Run `go test ./...`, `go test -race ./...`, `go vet ./...` and the configured lint gate on the required toolchain; measure selected workloads with `-benchmem`. Read the owning coverage gate if applicable. Frozen inputs and external replay/serialization costs must be described honestly.
 
 - [Composite scenario index](https://github.com/lvlath/go/blob/main/examples/README.md): flat standalone Go files; use explicit file lists and `go run ./examples/verify.go` on the matching checkout. A `// Output:` block states the expected default stdout. Large companion datasets may require local execution; do not invent Playground URLs.
-- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 54 owning directories, including package-local `example_test.go` where present.
+- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 55 owning directories, including package-local `example_test.go` where present.
 
 ## Optional
 

@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -57,6 +57,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [15. SAX Foundations: Symbolic Words and Euclidean Screening](#15-sax-foundations-symbolic-words-and-euclidean-screening)
 - [16. TFSAX Research Gate: Exact DTW Truth, SAX Ranking and Reproducible Evidence](#16-tfsax-research-gate-exact-dtw-truth-sax-ranking-and-reproducible-evidence)
 - [16A. CUSUM Foundations: Frozen Baselines, Matured Losses and Transactional Replay](#cusum-foundations)
+- [16B. PairedLoss Foundations: Matched Targets, Exact Gain and Replay](#pairedloss-foundations)
 
 **Fitted models and recurrent inference**
 
@@ -128,7 +129,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 54 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 55 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -170,10 +171,11 @@ closed-cycle profit factor *profitfactor.Result        Value / Valid / Reason / 
 fixed-grid traded volume   *volumeprofile.Result       BinVolumes / TotalVolume / POC / VAL / VAH / Valid / Reason
 classified-volume flow     *cvd.Result                 Delta / Cumulative / UnknownVolume / Valid / Complete / Method
 confirmed price-gap events []fvg.Gap / *fvg.Result     original boundaries / ConfirmedAt / optional BarCount and Options
-confirmed strict extrema   *pivots.Result             sparse Index / KnownAt ledger
-confirmed double turns     *doubleturn.Result         Candidate / GeometryKnownAt / BreakAt / BreakClose
-closed OHLC morphology     *candleshape.Result       aligned Shapes / Body, Upper, Lower / exact Direction / Valid, Defined
-mean-shift alarms          *cusum.Result              absolute sparse Events / complete v1 Final state
+confirmed strict extrema   *pivots.Result              sparse Index / KnownAt ledger
+confirmed double turns     *doubleturn.Result          Candidate / GeometryKnownAt / BreakAt / BreakClose
+closed OHLC morphology     *candleshape.Result         aligned Shapes / Body, Upper, Lower / exact Direction / Valid, Defined
+mean-shift alarms          *cusum.Result               absolute sparse Events / complete v1 Final state
+paired forecast evaluation pairedloss.Result           exact-pair Summary / original-index RowDelta and Paired
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -229,6 +231,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 * Did a double-turn consumer publish at the third pivot or geometry-confirmation bar, accept a neckline touch, discard a competing pivot, or restart from a truncated price tail?
 * Did a morphology consumer confuse a masked bar, a present flat bar and a measured zero body, or erase a subnormal price move by looking at the rounded fraction?
 * Did a CUSUM consumer round the numerator and recurrence prematurely, compact a masked slot, lose silent accumulators, or publish a provisional event from a rejected chunk?
+* Did a forecast audit compare different eligible cohorts, subtract rounded MAEs, compact a mask or merge overlapping folds?
 * Did an OBV calculation add the very first candle's volume, lose Neumaier correction, or reuse a mismatched feed cursor after Restore?
 * Did an A/D calculation accidentally discard the first contribution, form 2*Close, divide by a flat spread, or authenticate a public Config digest?
 * Was a public Snapshot configuration digest mistaken for state authentication?
@@ -268,7 +271,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 
 - **Topology, paths, capacity and discrete optimization:** [core](CORE.md), [builder](../builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
 - **Dense algebra and numerical statistics:** [matrix](MATRICES.md), [stats](STATS.md).
-- **Time, features and alignment:** [series](SERIES.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [cusum](CUSUM.md).
+- **Time, features and alignment:** [series](SERIES.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [cusum](CUSUM.md), [pairedloss](PAIREDLOSS.md).
 - **Fitted models and recurrent inference:** [ols](OLS.md), [ridge](RIDGE.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling:** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics:** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
@@ -292,7 +295,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-The following six views are caller-side composition, not a complete Go import graph. Arrows mean possible use of admitted artifacts; independent branches are alternatives. `core` owns topology and `matrix` owns dense data. Current import paths stay at the module root until an explicit relocation release. Read the [package index](README.md) for all 54 packages in the nine navigation families.
+The following six views are caller-side composition, not a complete Go import graph. Arrows mean possible use of admitted artifacts; independent branches are alternatives. `core` owns topology and `matrix` owns dense data. Current import paths stay at the module root until an explicit relocation release. Read the [package index](README.md) for all 55 packages in the nine navigation families.
 
 ### Graph + Numeric: topology and optimization
 
@@ -370,9 +373,15 @@ retrospective segmentation algorithm.
         Linear      Regularized        Latent      Recurrent
       predictions   predictions       factors      features
 
-   Frozen forecast + matured matched label ──► loss + mask
-                                                 │
-   Prior loss calibration ───────────────────► cusum
+   Candidate + baseline + matured matched target + masks
+                              │
+                              ▼
+                          pairedloss
+                        ┌─────┴─────┐
+                        ▼           ▼
+                   Summary/PLL1  RowDelta/Paired
+                                    ├──► bootstrap (eligible blocks)
+                                    └──► cusum (frozen calibration)
 ```
 
 Scaling is optional and fitted on training data only. LSTM receives caller-packed batch-first tensors and already trained weights, not an automatic matrix-to-LSTM conversion. PCA is an unsupervised model, not a regression target or automatic SVD fallback.
@@ -2607,6 +2616,71 @@ go run ./examples/verify.go -only cusum -repeat
 ---
 
 <a id="11c-ols-foundations-stable-qr-regression-and-frozen-prediction"></a>
+
+<a id="pairedloss-foundations"></a>
+
+## 16B. PairedLoss Foundations: Matched Targets, Exact Gain and Replay
+
+Forecast validation is not a join by array length alone. Freeze model and baseline predictions at the same decision cutoff, join on profile, decision ID, horizon and target version, and expose an actual only once its label matures. Record all scheduled slots, including outages. A valid zero baseline is an explicit comparator, not an imputed missing prediction.
+
+On each pair the exact signed difference is `abs(baseline-actual)-abs(model-actual)`. Mean it only after exact accumulation; both MAEs use the very same pairs. `Coverage=PairedCount/ActualCount`, not divided by Scheduled. Coverage and loss definition are independent. A positive Gain with low coverage can still fail a separately specified evaluation gate.
+
+The following complete program compares a candidate against zero, preserves unavailable model output and restores a transactional chunk. Input returns are illustrative scalar values, not historical exchange data.
+
+<!-- executable: tutorial-pairedloss-replay -->
+
+```go
+package main
+
+import (
+    "bytes"
+    "context"
+    "fmt"
+
+    "github.com/lvlath/go/pairedloss"
+)
+
+func main() {
+    ctx := context.Background()
+    rows := []pairedloss.Row{
+        {Actual: 1, Model: 0.5, ActualValid: true, ModelValid: true, BaselineValid: true},
+        {Actual: -1, Model: -0.5, ActualValid: true, ModelValid: true, BaselineValid: true},
+        {Actual: 2, Model: 9, ActualValid: true, BaselineValid: true},
+    }
+    report, err := pairedloss.ScoreRows(ctx, rows)
+    if err != nil { fmt.Println(err); return }
+    var first, resumed, serial pairedloss.Accumulator
+    if err = first.AddRows(ctx, rows[:1]); err != nil { fmt.Println(err); return }
+    checkpoint, err := first.MarshalBinary()
+    if err != nil { fmt.Println(err); return }
+    if err = resumed.UnmarshalBinary(checkpoint); err != nil { fmt.Println(err); return }
+    if err = resumed.AddRows(ctx, rows[1:]); err != nil { fmt.Println(err); return }
+    if err = serial.AddRows(ctx, rows); err != nil { fmt.Println(err); return }
+    a, err := resumed.MarshalBinary()
+    if err != nil { fmt.Println(err); return }
+    b, err := serial.MarshalBinary()
+    if err != nil { fmt.Println(err); return }
+    summary, err := resumed.Summary()
+    if err != nil { fmt.Println(err); return }
+    fmt.Printf("pairs=%d/%d coverage=%.3f gain=%.1f\n", report.PairedCount, report.ActualCount, report.Coverage, report.Gain)
+    fmt.Printf("trace=%v mask=%v\n", report.RowDelta, report.Paired)
+    fmt.Printf("checkpoint=%d bytes summary=%t replay=%t\n", len(a), summary == report.Summary, bytes.Equal(a,b))
+}
+```
+
+Expected:
+
+```text
+pairs=2/3 coverage=0.667 gain=0.5
+trace=[0.5 0.5 0] mask=[true true false]
+checkpoint=586 bytes summary=true replay=true
+```
+
+When the caller needs only scalar metrics use `Summarize`/`SummarizeRows` (no trace). They can succeed even when a particular RowDelta would round infinite. Use `AddRows` for resumable chunks; it changes no committed state on an error. Merge only disjoint folds with matching target identity, horizon and units. A durable external envelope must bind the PLL1 frame to source revision and cursor; restore alone does not authenticate the source. Keep old v10 publications immutable and explicitly record the new exact rounding convention.
+
+For uncertainty retain `RowDelta` and `Paired` by fold, choose only full contiguous eligible blocks, and fix the block policy before evaluation. Bootstrap generates indices, not a confidence claim; average rounded row deltas need not equal exact Gain. For mean-shift monitoring a separately calibrated CUSUM can consume a caller-selected loss grid; keep its missing slots and earlier baseline. Neither procedure turns forecast skill into PnL or individual forecast confidence.
+
+Read [PAIREDLOSS.md](PAIREDLOSS.md), [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss-faq) and the [five examples](../pairedloss/example_test.go). Run the self-checking [forecast audit](../examples/pairedloss_forecast_audit.go) via `go run ./examples/pairedloss_forecast_audit.go`.
 
 ## 17. OLS Foundations: Stable QR Regression and Frozen Prediction
 
@@ -7602,6 +7676,7 @@ Use chronological admitted NAV for drawdown and matched period returns for Sharp
 | Confirmed double-turn neckline events | `doubleturn.DetectResult` / `DetectTops` / `DetectBottoms` / `New` | Exact geometry, later strict crossing, original BreakAt and versioned state. |
 | Closed OHLC body/shadow morphology | `candleshape.Describe` / `SeriesOHLC` / `AnalyzeOHLC` | Independent exact-input ratios, original direction, separate Valid and Defined, no warm-up. |
 | Causal two-sided mean-shift evidence | `cusum.Analyze` / `Detect` / `Stream.PushBatch` | Frozen baseline, exact rounding, absolute events, dual reset and transactional continuation. |
+| Matched forecast loss and coverage | `pairedloss.Score` / `Summarize` / `Accumulator.AddRows` | Exact common-pair Gain, trace or fixed state, atomic replay. |
 | Causal Wilder price-strength oscillator | `rsi.ComputePeriod` / `rsi.NewPeriod` | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset. |
 | SMA-seeded MACD and trend separation | `macd.ComputeDefault` / `macd.NewDefault` | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push. |
 | Volume-weighted OHLCV price direction and rolling MFI | `mfi.ComputeDefault` / `mfi.NewDefault` | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots. |
@@ -7669,6 +7744,7 @@ confirmed three-bar intervals             -> fvg.Detect / DetectResult (closed H
 strict swings and confirmed double turns  -> pivots.DetectResult / doubleturn.DetectResult (KnownAt vs BreakAt)
 closed OHLC geometry                      -> candleshape.Describe / AnalyzeOHLC (Valid and Defined; independent ratios)
 sequential mean-shift monitoring          -> cusum.Analyze / Detect / Stream.PushBatch (frozen baseline; no backdating)
+compare matched matured forecasts         -> pairedloss.Score / Summarize / AddRows (exact common-pair losses)
 dense topology/covariance                 -> matrix
 streaming mean/variance                   -> stats.Moments / stats.Summarize
 train-only standardization                -> stats.FitStandardizer
@@ -7904,6 +7980,7 @@ Use this tutorial as the entry point, then move into package-specific material:
 > For sequential mean-shift monitoring and transactional continuation:
 >
 >   [`CUSUM.md`](CUSUM.md) → [`cusum/example_test.go`](../cusum/example_test.go) → [CUSUM FAQ](FAQ_%26_TIPS.md#cusum-faq)
+>   [`PAIREDLOSS.md`](PAIREDLOSS.md) → [`pairedloss/example_test.go`](../pairedloss/example_test.go) → [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
 
 > For sampled capital risk and exact recovery evidence:
 >

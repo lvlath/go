@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -44,6 +44,7 @@
     - Strict confirmed pivots, exact double-turn geometry, later neckline crossing, candidate priority and authenticated continuation.
     - Correctly rounded closed OHLC morphology, missing/flat distinction, subnormal direction, nilable results and causal cohort admission.
     - Two-sided CUSUM exact rounding, frozen baseline, dual resets, gap isolation, absolute indices and transactional chunk continuation.
+    - Exact paired forecast evaluation, independent availability, summary/trace overflow and PLL1 atomic continuation.
     - Wilder RSI warmup masks, deterministic batch/stream semantics, state rollback and checkpoint boundaries.
     - MACD SMA-seeded EMAs, signed features, three readiness masks, checkpoint identity and hot-path ownership.
     - MFI fixed-transition OHLCV windows, zero-volume retention, compensated rebasing and checkpoint authentication.
@@ -106,6 +107,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [18. DTW FAQ](#18-dtw-faq)
 - [19. TFSAX FAQ - research-only DTW retrieval and reproducible evidence](#19-tfsax-faq---research-only-dtw-retrieval-and-reproducible-evidence)
 - [19A. CUSUM FAQ: Exact Mean-Shift Evidence, Gaps and Atomic Replay](#cusum-faq)
+- [19B. PairedLoss FAQ: Matched Cohorts, Exact Gain and Checkpoints](#pairedloss-faq)
 
 **Fitted models and recurrent inference**
 
@@ -183,7 +185,7 @@ Yes. Distinct trade sequences can share the same bar extrema and total volume. R
 
 #### Which outputs should a forecast-quality report use?
 
-Compare a model and its baseline at exactly the same decision and target times. For example, score each forecast of next-close return by its absolute error once the target matures. Report the count, excluded rows and paired loss difference. To monitor sustained deterioration, feed an aligned matured-loss grid into [CUSUM](CUSUM.md) with a frozen earlier baseline; an alarm is not a replacement for the paired evaluation. For a simulated portfolio, build equity, return and closed-trade series from its execution ledger, then select [drawdown](../drawdown/doc.go), [Sharpe](../sharpe/doc.go), [Sortino](../sortino/doc.go) or [profit factor](../profitfactor/doc.go) according to their input contract.
+Compare a model and its baseline at exactly the same decision and target times. For example, score each forecast of next-close return by its absolute error once the target matures. Use [PairedLoss](PAIREDLOSS.md) to report independent counts, matched MAEs, exact Gain and coverage. Keep the original mask for downstream blocks. To monitor sustained deterioration, feed an aligned matured-loss grid into [CUSUM](CUSUM.md) with a frozen earlier baseline; an alarm is not a replacement for the paired evaluation. For a simulated portfolio, build equity, return and closed-trade series from its execution ledger, then select [drawdown](../drawdown/doc.go), [Sharpe](../sharpe/doc.go), [Sortino](../sortino/doc.go) or [profit factor](../profitfactor/doc.go) according to their input contract.
 
 ### Q1.1. I have a graph. Which package should I start with?
 
@@ -231,6 +233,7 @@ Start with the question, not the algorithm name.
 | "How do I detect a double top or bottom without premature alerts?" | `doubleturn.DetectResult` / `DetectTops` / `DetectBottoms` | Consecutive strict pivots, exact geometry, later strict neckline crossing and detached state. |
 | "How do I measure a closed candle's body and shadows across price scales?" | `candleshape.Describe` / `SeriesOHLC` / `AnalyzeOHLC` | Independent nearest-even ratios; exact direction, missing/flat distinction and no history. |
 | "How do I monitor sustained deviations in a scalar stream or matured forecast losses?" | `cusum.Analyze` / `Detect` / `Stream.PushBatch` | Frozen normalization, exact two-stage rounding, sparse crossing events and complete transactional continuation. |
+| "How do I compare candidate and baseline forecasts after labels mature?" | `pairedloss.Score` / `Summarize` / `Accumulator.AddRows` | Exact common-pair loss, coverage and transactional replay. |
 | “How strong are smoothed up/down changes in an ordered positive price feed?” | `rsi.ComputePeriod` / `Stream.Push` | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence. |
 | “How do fast and slow price trends diverge and how does that separation change?” | `macd.ComputeDefault` / `NewDefault` | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream. |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?” | `mfi.ComputeDefault` / `NewDefault` | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint. |
@@ -289,6 +292,7 @@ confirmed price-gap intervals          -> fvg.Detect / DetectResult (closed H/L;
 confirmed double-turn breakouts        -> doubleturn.DetectResult / DetectTops / DetectBottoms (strict later crossing)
 closed OHLC body and shadows           -> candleshape.Describe / AnalyzeOHLC (exact ratio rounding, two flags)
 sequential mean-shift alarms           -> cusum.Analyze / Detect / Stream.PushBatch (frozen baseline, dual reset, absolute index)
+paired forecast evaluation             -> pairedloss.Score / Summarize / AddRows (same cohort; exact Gain)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -2690,6 +2694,46 @@ examples and `go run ./examples/verify.go -only cusum -repeat`. See
 ---
 
 <a id="13b-ols-faq"></a>
+
+<a id="pairedloss-faq"></a>
+
+## 19B. PairedLoss FAQ: Matched Cohorts, Exact Gain and Checkpoints
+
+### Q19B.1. Why do both MAEs have to use the intersection?
+
+Separate available subsets can make a worse model appear better merely because it skipped difficult observations. Admit each available component as finite even if another component is missing. Count all scheduled slots and each flag independently, but include a loss only when all three flags are true. A nil mask means all available; a non-nil empty mask is a shape error for nonempty input.
+
+### Q19B.2. Why does Gain disagree with BaseMAE minus ModelMAE?
+
+For `[0,0]`, candidate `[2^54,1]`, baseline `[2^54,2]`, both rounded MAEs equal 2^53 while Gain is +0.5. The exact sums are subtracted before division and publication. Even mean(RowDelta) may differ because every row delta is already rounded. Do not overwrite Gain with either derived float operation or retroactively change v10 publications.
+
+### Q19B.3. My coverage is zero. Is the evaluation invalid?
+
+If ActualCount is positive but PairedCount is zero, CoverageDefined is true, Coverage is +0, and LossDefined is false. If no actual is available, both definition flags are false. Empty success still has non-nil empty traces. Check error then flags; `Result.IsNil` is pointer presence, not eligibility or integrity. A caller's minimum coverage or sample policy is separate from the package.
+
+### Q19B.4. Why does Score fail while Summarize succeeds?
+
+Score publishes each paired delta before final metrics; an individual exact delta may round to infinity even if the mean is finite. Summarize never rounds RowDelta. `Add` and `AddRows` never publish losses at all. An exact 2*MaxFloat64 loss is legal in the state; Summary may fail until additional observations make its mean finite. Choose the required output boundary before scanning rather than silently dropping the trace after an error.
+
+### Q19B.5. Which API should I use for zero-return baselines or huge datasets?
+
+`ScoreZeroBaseline` explicitly supplies +0 and true for every baseline slot without allocating a baseline column. Use Score for a missing or nonzero comparator. For scalar-only reports choose Summarize or SummarizeRows, which have fixed numeric workspace. For continued ingestion use zero-ready Accumulator and `AddRows` with a bounded caller-owned chunk. All use the same exact kernel; no options change the estimator.
+
+### Q19B.6. Can I average fold reports or retry only the suffix of a failed chunk?
+
+No. Merge exact independent states for disjoint comparable folds; this weights losses by paired count without intermediate rounding. Avoid overlapping decision IDs or mixed target units/horizons. AddRows checks context, validates rows in order and commits only after its final poll. After rejection retry the full chunk, with the same committed external cursor. Merge and UnmarshalBinary errors also preserve state. One mutable owner per accumulator; error atomicity is not concurrency safety.
+
+### Q19B.7. Can a valid PLL1 checkpoint still be tampered with?
+
+Yes. PLL1 checks size, magic, counts, padding and exact upper bounds, not authenticity. Store its independent 586-byte frame with authenticated source revision, fold identity, horizon, units and cursor. Never reconstruct sums from published MAE. Replaying corrected history requires the source records, not editing a checkpoint.
+
+### Q19B.8. How do I combine paired losses with bootstrap or CUSUM?
+
+Preserve original RowDelta/Paired positions and fold boundaries. Admit blocks only inside contiguous eligible runs; never concatenate across a missing slot. Fix the sampling policy and block length before evaluation. Bootstrap yields indices, not an interval automatically; a mean interval is not confidence in a single prediction. CUSUM uses a separately frozen earlier calibration and a chosen loss or delta grid; an alarm does not prove causation. Forecast accuracy and execution PnL are separate artifacts.
+
+### Q19B.9. How do I test the numerical contract?
+
+Classify sentinel errors via `errors.Is`. Compare exact bits and PLL1 bytes with independent rational/integer references; include extreme finite inputs, subnormal ties, all mask combinations, full counters and late rollback. Poll context deterministically, not with flaky timeouts. Verify all instrumented files and run the package examples plus [standalone forecast audit](../examples/pairedloss_forecast_audit.go). See [the full guide](PAIREDLOSS.md) and [tutorial](TUTORIAL.md#pairedloss-foundations).
 
 ## 20. OLS FAQ
 

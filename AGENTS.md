@@ -21,7 +21,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 54 packages. The nine families are the approved navigation convention, not import layering. The current source directories remain at module root until a separate relocation release.
+The catalog contains 55 packages. The nine families are the approved navigation convention, not import layering. The current source directories remain at module root until a separate relocation release.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -43,7 +43,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`matrix`](matrix/doc.go): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 - [`stats`](stats/doc.go): Scalar moments and immutable fitted scaling.
 
-### Time, features and alignment (8)
+### Time, features and alignment (9)
 
 - [`series`](series/doc.go): Exact timestamp grids, causal returns/lags and window ranges.
 - [`acf`](acf/doc.go): Fixed-window sample autocorrelation.
@@ -53,6 +53,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`dtw`](dtw/doc.go): Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-length squared top-K.
 - [`tfsax`](tfsax/doc.go): Research audit of exact absolute-cost DTW versus classical SAX shortlist.
 - [`cusum`](cusum/doc.go): Correctly rounded two-sided mean-shift detector; absolute sparse events, frozen baseline and transactional scalar/batch/chunk continuation.
+- [`pairedloss`](pairedloss/doc.go): Exact paired absolute forecast errors; independent coverage, detached trace, fixed-state summary/chunk, exact Merge and PLL1.
 
 ### Fitted models and recurrent inference (4)
 
@@ -146,6 +147,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - **Confirmed structural events:** pivots emits at KnownAt, not Index. Doubleturn directly uses that public stream; an event additionally requires a later strict crossing within MaxWait. Test confirmation-bar rejection, touch and expiry, candidate competition, exact binary64 thresholds with a rational oracle, future-prefix invariance, gaps and every restart boundary. Preserve the whole state and output cursor, not just nested Tail. Distinguish geometry/decision timing and actual source availability; no historical authenticity or execution is inferred.
 - **Closed-bar morphology:** CandleShape has no history, no threshold options and no dependency on pivots/doubleturn/DTW. Preserve the exact represented-input ratio (independent nearest-even rounding), including finite inexact differences and subnormal ties; do not certify a difference by finiteness or normalize by High. Keep strict Open/Close direction even when Body=+0. Admit context, mask and column dimensions before payload; poll every 256 slots and before publication, including all-masked and empty batches. Use both flags for eligibility; preserve original indices, actual final OHLC availability and matched matured labels. All facades share the scalar kernel; test column/row parity, detached result/Clone and allocation laws against the public API.
 - **Sequential mean-shift evidence:** CUSUM first rounds the exact quotient, then each entire three-term accumulator expression using rounded z; a finite intermediate is not a proof of exactness. Reject rounded infinite z or either nonnegative candidate before threshold testing; clipped negative overflow is not an error. Compare >=h, Up first, and reset both sums on event or masked slot. Preserve absolute index, skip masked payload, and maintain a non-nil empty successful event ledger. Test rational-oracle parity and every split; reject a late invalid chunk with no partial events or mutation, and poll context at admission, every 256 slots and before publication. Freeze baseline and join at actual availability; structural snapshots do not authenticate source or external delivery.
+- **Paired forecast evidence:** Align matured targets and both forecasts before scoring; validate every available component, retain independent counts and the common mask. Exact sums use 2163 bits per side; no rounded MAE or rounded RowDelta subtraction for Gain. Score checks row publication, Summarize checks summary only; AddRows does not publish and rolls back the entire chunk. Verify PLL1 canonical bytes, overflow-safe marginals and count bounds, exact merges of disjoint folds, cancellation and authenticated external cursor. Preserve v10 publications; keep gaps/folds for bootstrap.
 - **Executed data and ledger admission:** fixed-grid `volumeprofile` has checked integer ticks/lots and a deterministic contiguous value area. `cvd` never infers classification; unknown volume remains separate and signed prefix overflow is not repaired by reset. The exact Sell(2^63) endpoint is valid; Buy(2^63) is not. VWAP is based on admitted price/weight records, not implicit OHLCV typical price. Drawdown measures sampled equity and selects its exact witness before rounding. Sharpe uses matched excess returns, Sortino uses the full-count target downside moment, and Profit Factor uses closed-cycle fixed monetary units. Defined zero, undefined and error are separate outcomes. Annualized ratios are independently rounded under an explicit scaling convention; compare only aligned admitted inputs.
 - **Evidence and release:** use exact independent fixtures for edge/identity/count and exact-integer results; use a justified numerical tolerance for approximate oracles. Keep source-dependent input metadata, algorithm options, seed/worker IDs, result masks and diagnostic status in a report. A successful synthetic example is not a production model release or proof of performance. Record actual commands, toolchain, result and unavailable gates. Do not claim a Playground share link without a successful public module-resolution and execution check.
 
@@ -195,7 +197,7 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`matrix`:** Preserve finite zero edges versus +Inf absence; metric closure is not topology. Directed incidence omits self-loops. Legacy QR reconstructs QᵀR; pivoted QR has its own contract. Check rank, residual, condition and convergence. Read [matrix charter](matrix/doc.go).
 - **`stats`:** DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout. Read [stats charter](stats/doc.go).
 
-### Time, features and alignment (8)
+### Time, features and alignment (9)
 
 - **`series`:** No implicit interpolation or gap compression. Keep sample indices, masks, event availability and source revisions separate. Read [series charter](series/doc.go).
 - **`acf`:** Common-n versus lag-adjusted conventions differ; no automatic stationarity test, clipping or causal-prefix claim. Read [acf charter](acf/doc.go).
@@ -205,6 +207,7 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`dtw`:** Cost, penalty, window and storage are explicit; certified exact search is a distinct domain from general DTW. No automatic metric or SAX pruning guarantee. Read [dtw charter](dtw/doc.go).
 - **`tfsax`:** Not a production trend-symbolic encoder; Complete and Exact differ. Retain research provenance and measure recall against full truth. Read [tfsax charter](tfsax/doc.go).
 - **`cusum`:** Finite fixed Options with Scale/Threshold>0 and Allowance>=0. Analyze/AnalyzeStandardized/PushBatch return Events and Final; Detect projects events. Restore enforces v1, matching canonical options, Next>=0 and both sums in [0,h), zero at Next=0; both positive is legal. NewFromState validates saved options, not independent identity. No implicit baseline updates, early rounding, saturation, one-sided reset, gap compression or event backdating. Next=MaxInt64 rejects any slot; empty chunk can succeed. One Stream owner; Result.IsNil and Clone preserve pointer/ownership semantics. Read [charter](cusum/doc.go) and [guide](docs/CUSUM.md).
+- **`pairedloss`:** Score/ScoreRows/ScoreZeroBaseline publish trace and summary; Summarize/SummarizeRows omit trace. AddRows is atomic, Add and Merge retain exact state even if a row or summary cannot be published. Validate actual/model/baseline in order and count capacity before commit. PLL1 is 586 bytes, big-endian, structurally checked but not authenticated. Use errors.Is, independent rational/integer oracles, original-index masks and disjoint folds. Read [charter](pairedloss/doc.go) and [guide](docs/PAIREDLOSS.md).
 
 ### Fitted models and recurrent inference (4)
 

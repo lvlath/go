@@ -3,11 +3,11 @@
 
 // Package main documents lvlath, a deterministic pure-Go algorithm library for
 // graph optimization, dense numerical algebra, time series, fitted models,
-// stochastic computation, econometrics, indicators, sequential change detection, market structure and risk.
+// stochastic computation, econometrics, indicators, sequential change detection, market structure, paired forecast evaluation and risk.
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 54 packages; nine navigation
+// foundational representations. The catalog contains 55 packages; nine navigation
 // families describe mathematical objectives, not Go import layers or a completed
 // directory relocation.
 //
@@ -54,7 +54,7 @@
 //   - matrix: Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 //   - stats: Scalar moments and immutable fitted scaling.
 //
-// Time, features and alignment (8 packages)
+// Time, features and alignment (9 packages)
 //
 //   - series: Exact timestamp grids, causal returns/lags and window ranges.
 //   - acf: Fixed-window sample autocorrelation.
@@ -66,6 +66,8 @@
 //   - tfsax: Research audit of exact absolute-cost DTW versus classical SAX shortlist.
 //   - cusum: Correctly rounded two-sided mean-shift alarms, fixed baseline and
 //     transactional scalar, batch and chunk continuation.
+//   - pairedloss: Exact paired forecast losses and coverage, detached trace or bounded summary,
+//     transactional AddRows, exact Merge and PLL1 continuation.
 //
 // Fitted models and recurrent inference (4 packages)
 //
@@ -172,6 +174,8 @@
 //     Compare on frozen plans and workloads.
 //   - cusum: O(1) Push time/workspace for binary64; bounded 35-word fallback, no heap
 //     allocation on success. O(n) batch time and O(e+1) event/output space; Clone O(e+1).
+//   - pairedloss: O(n*W) batch time, W=34 fixed limbs; O(n+W) trace space or O(W)
+//     summary/chunk space, fixed exact state and no retained rows.
 //
 // Fitted models and recurrent inference
 //
@@ -287,7 +291,7 @@
 //   - stats: DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled
 //     moments have separate numeric rules; no refit on holdout.
 //
-// Time, features and alignment (8 packages)
+// Time, features and alignment (9 packages)
 //
 //   - series: No implicit interpolation or gap compression. Keep sample indices, masks, event
 //     availability and source revisions separate.
@@ -306,6 +310,9 @@
 //   - cusum: Round the exact normalized quotient, then each complete ternary expression.
 //     Freeze finite Options; reset both sums on event or gap. No onset estimate, posterior,
 //     adaptive baseline or partial batch output; NewFromState validates structure, not history.
+//   - pairedloss: Both losses use the same three-way mask; Gain is not rounded MAE
+//     subtraction. Row range and summary range differ. One owner, disjoint folds,
+//     no automatic join, model training, inference or source authentication.
 //
 // Fitted models and recurrent inference (4 packages)
 //
@@ -422,6 +429,9 @@
 // Analyze returns Events and Final; PushBatch commits a complete chunk or nothing.
 // Restore checks the existing configuration; NewFromState uses the saved options.
 // Neither verifies source or commits external delivery; preserve the output cursor.
+// PairedLoss retains exact model/base sums and independent counts. AddRows
+// commits a complete chunk or nothing; Merge requires disjoint target identities.
+// PLL1 is a structural 586-byte checkpoint, not an authenticated source cursor.
 // HMM filtering and LSTM chunks retain model-identified state; retrospective
 // smoothing and training are not live features.
 //
@@ -462,6 +472,10 @@
 // Join Event.Index at actual availability, not an inferred onset. Both sums
 // reset on false masks, so do not compact gaps. Independent alarms are not
 // proof of a reversal or forecast degradation cause.
+// PairedLoss compares both forecasts on identical matured targets with exact Gain.
+// Its RowDelta/Paired may feed caller-side block resampling or frozen CUSUM;
+// preserve original fold boundaries and gaps. A mean interval is not confidence
+// in an individual forecast; forecast accuracy is not execution evidence.
 // A completed close is not an execution price. A snapshot does not authenticate
 // the caller's feed.
 //
