@@ -3,11 +3,11 @@
 
 // Package main documents lvlath, a deterministic pure-Go algorithm library for
 // graph optimization, dense numerical algebra, time series, fitted models,
-// stochastic computation, econometrics, indicators, market structure and risk.
+// stochastic computation, econometrics, indicators, sequential change detection, market structure and risk.
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 53 packages; nine navigation
+// foundational representations. The catalog contains 54 packages; nine navigation
 // families describe mathematical objectives, not Go import layers or a completed
 // directory relocation.
 //
@@ -54,7 +54,7 @@
 //   - matrix: Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 //   - stats: Scalar moments and immutable fitted scaling.
 //
-// Time, features and alignment (7 packages)
+// Time, features and alignment (8 packages)
 //
 //   - series: Exact timestamp grids, causal returns/lags and window ranges.
 //   - acf: Fixed-window sample autocorrelation.
@@ -64,6 +64,8 @@
 //   - dtw: Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-
 //     length squared top-K.
 //   - tfsax: Research audit of exact absolute-cost DTW versus classical SAX shortlist.
+//   - cusum: Correctly rounded two-sided mean-shift alarms, fixed baseline and
+//     transactional scalar, batch and chunk continuation.
 //
 // Fitted models and recurrent inference (4 packages)
 //
@@ -168,6 +170,8 @@
 //     certified pruning.
 //   - tfsax: Full exact scan is the reference; shortlist adds encoding/ranking plus DTW refinement.
 //     Compare on frozen plans and workloads.
+//   - cusum: O(1) Push time/workspace for binary64; bounded 35-word fallback, no heap
+//     allocation on success. O(n) batch time and O(e+1) event/output space; Clone O(e+1).
 //
 // Fitted models and recurrent inference
 //
@@ -283,7 +287,7 @@
 //   - stats: DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled
 //     moments have separate numeric rules; no refit on holdout.
 //
-// Time, features and alignment (7 packages)
+// Time, features and alignment (8 packages)
 //
 //   - series: No implicit interpolation or gap compression. Keep sample indices, masks, event
 //     availability and source revisions separate.
@@ -299,6 +303,9 @@
 //     domain from general DTW. No automatic metric or SAX pruning guarantee.
 //   - tfsax: Not a production trend-symbolic encoder; Complete and Exact differ. Retain research
 //     provenance and measure recall against full truth.
+//   - cusum: Round the exact normalized quotient, then each complete ternary expression.
+//     Freeze finite Options; reset both sums on event or gap. No onset estimate, posterior,
+//     adaptive baseline or partial batch output; NewFromState validates structure, not history.
 //
 // Fitted models and recurrent inference (4 packages)
 //
@@ -411,6 +418,10 @@
 // Pivots retains a valid suffix; doubleturn also retains the previous close,
 // consecutive FIFO and optional active candidate. Restore under identical options
 // and authenticated source/cursor; do not reconstruct from a truncated tail.
+// CUSUM retains v1 Options, absolute Next and both rounded nonnegative sums.
+// Analyze returns Events and Final; PushBatch commits a complete chunk or nothing.
+// Restore checks the existing configuration; NewFromState uses the saved options.
+// Neither verifies source or commits external delivery; preserve the output cursor.
 // HMM filtering and LSTM chunks retain model-identified state; retrospective
 // smoothing and training are not live features.
 //
@@ -446,6 +457,11 @@
 // final OHLC availability, then join original indices and actual release times.
 // Prepare complete feature windows for DTW; do not compact missing rows or treat
 // a morphology candidate as a prediction. Compare losses on matched matured labels.
+// For CUSUM feed aligned closed-bar returns or matched matured losses with a
+// frozen earlier baseline; a return across a missing price is unavailable.
+// Join Event.Index at actual availability, not an inferred onset. Both sums
+// reset on false masks, so do not compact gaps. Independent alarms are not
+// proof of a reversal or forecast degradation cause.
 // A completed close is not an execution price. A snapshot does not authenticate
 // the caller's feed.
 //

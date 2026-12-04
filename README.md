@@ -7,7 +7,7 @@
   Purpose:
     This README is the public face of lvlath. It presents the library as a
     deterministic, contract-driven Go toolkit for graph algorithms, flow networks,
-    dense graph algebra, routing, exact timestamp grids, causal time-series primitives, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact Bollinger Bands, composed Keltner channels, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, causal three-bar FVG events, confirmed pivots and double-turn crossings, correctly rounded closed-bar morphology, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
+    dense graph algebra, routing, exact timestamp grids, causal time-series primitives, correctly rounded CUSUM mean-shift monitoring, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact Bollinger Bands, composed Keltner channels, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, causal three-bar FVG events, confirmed pivots and double-turn crossings, correctly rounded closed-bar morphology, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
     symbolic SAX encoding, research-only TFSAX exact-DTW/SAX retrieval audits, dependent-data block-index resampling, path-indexed parallel Monte Carlo simulation, exact-in-distribution GBM and Merton jump-diffusion paths, causal GJR-GARCH volatility, fixed-order conditional Gaussian ARIMA with anchored forecasts, frozen IFGO LSTM recurrent inference, alignment, and reproducible algorithm engineering. It should give a new reader immediate confidence in
     what lvlath can solve, how packages compose, where the formal contracts live,
     and why this repository is engineered beyond ad-hoc algorithm snippets.
@@ -50,15 +50,17 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 53 composable packages for graph topology, routing, combinatorial
+One module, 54 composable packages for graph topology, routing, combinatorial
 optimization, dense numerical algebra, time-series analysis, statistical learning,
-stochastic simulation, econometrics, market microstructure and risk measurement.
+sequential change detection, stochastic simulation, econometrics, market
+microstructure and risk measurement.
 Import the package that owns the mathematical objective, not a global facade.
 
 | What you are building | Start with | Inspect the result |
 | --- | --- | --- |
 | Resilient routing, service networks, infrastructure | [Graph + Numeric](#graph--numeric-topology-and-optimization) | Original path IDs, cuts, trees, distance matrices |
 | Sensor signatures and historical pattern search | [Time Series](#time-series-from-observations-to-patterns) | Grid evidence, aligned paths, ranked candidates |
+| Sequential monitoring of forecast errors, telemetry or returns | [CUSUM](#cusum-mean-shift) · [Time Series](#time-series-from-observations-to-patterns) | Absolute crossing indices, direction/score and restartable numeric state |
 | Calibration, feature reduction and recurrent inference | [Numeric + Machine Learning](#numeric--machine-learning) | Frozen coefficients, factors, residuals, masked states |
 | Model scenarios, conditional forecasts and dependent-data studies | [Stochastic + Econometrics](#stochastic--econometrics) | Paths, quantiles, forecasts, variance, resampled indices |
 | Causal market-feature and execution-data pipelines | [Indicators + Market](#indicators--market) | Index-aligned masks, candle morphology, confirmed events, classified volume, exact price intervals |
@@ -138,6 +140,7 @@ lvlath/
 ├── flow/                  # Ford-Fulkerson, Edmonds-Karp, Dinic
 ├── dtw/                   # temporal alignment, bounded outcomes and exact window search
 ├── series/                # exact timestamp grids, causal transforms, complete index windows
+├── cusum/                 # correctly rounded mean-shift events, transactional chunks and v1 replay
 ├── ema/                   # exact affine levels, dual seed modes, bounded restart state
 ├── atr/                   # exact True Range, Wilder ATR, signed candles and replay
 ├── donchian/              # observed ranges, explicit current-bar policy, bounded deques
@@ -196,6 +199,7 @@ lvlath/
 │   ├── DTW.md
 │   ├── DTW_SEARCH.md
 │   ├── SERIES.md
+│   ├── CUSUM.md
 │   ├── EMA.md
 │   ├── ATR.md
 │   ├── VWAP.md
@@ -340,12 +344,18 @@ input, or a caller-side composition. Consult the owning GoDoc for actual imports
             │  arima  │             │    tfsax     │
             └─────────┘             │ Research gate│
           caller order choice       └──────────────┘
+
+  Ordered scalar grid + mask ──────┐
+  Or matched matured loss + mask ──┤
+  Frozen Center/Scale/k/h ─────────┴──► cusum ──► Events / Final
 ```
 
 ACF and PACF independently consume a fixed observation window; neither is a
 causal streaming feature or automatic ARIMA order selection. PAA preserves
 fractional segment geometry. SAX's Euclidean MINDIST is not a general DTW
 pruning certificate. `tfsax` is research-only, not a new production encoder.
+CUSUM is a separate sequential detector, not a fixed-window estimator; retain
+masked slots and use prior calibration, never a fit on the monitored suffix.
 
 ### Numeric + Machine Learning
 
@@ -374,12 +384,21 @@ pruning certificate. `tfsax` is research-only, not a new production encoder.
           ▼            ▼                ▼            ▼
        Linear       Regularized      Latent       Recurrent
      predictions    predictions      factors      features
+
+     Frozen prediction + matured matched target ──► loss + mask
+                                                    │
+     Prior loss calibration ───────────────────────► cusum
+                                                    │
+                                                    ▼
+                                              Drift diagnostics
 ```
 
 Scaling is optional, train-only and model-specific. OLS/Ridge/PCA also expose
 owning fit policies; avoid double scaling. LSTM requires explicit frozen IFGO
 weights and batch-first tensors; no training or prediction head is inferred.
-HMM independently models categorical or diagonal-Gaussian hidden states.
+HMM independently models categorical or diagonal-Gaussian hidden states. CUSUM
+monitors a chosen scalar loss only after its target becomes available; a
+threshold crossing is not a posterior or a proof that a model should be released.
 
 ### Stochastic + Econometrics
 
@@ -443,9 +462,13 @@ confidence claims need separately justified sampling assumptions.
     Closed scalar series + mask ──► pivots (KnownAt)
     Positive closes + mask ────────► doubleturn (uses pivots; BreakAt)
     Closed OHLC + mask ───────────► candleshape (Valid / Defined)
-                                       │
-                                       ▼
-                         Caller-side feature join / DTW
+    Closed returns + mask + baseline ► cusum (Event.Index)
+
+    Available geometry + confirmed events + CUSUM evidence
+                              │
+                              ▼
+                     Caller-side diagnostic join
+    Complete aligned feature windows ──────────► dtw
 ```
 
 MFI, OBV and A/D independently consume OHLCV; they are not interchangeable
@@ -459,6 +482,9 @@ producer: use final OHLC, keep missing and flat observations distinct, and join
 its measured shape with confirmed pivots or double-turn events only at actual
 availability. DoubleTurn directly uses pivots; CandleShape does not import them.
 DTW consumes caller-prepared contiguous feature windows, not Shape objects.
+CUSUM independently monitors returns or other admitted scalar features with a
+frozen baseline, resets on gaps and joins at the event's actual availability;
+no claim of a genuine reversal or execution follows from this join.
 
 ### Risk: evaluation of outcomes
 
@@ -488,7 +514,7 @@ annualization is an explicit IID convention, not an inferred calendar.
 
 ## Package roles and strengths
 
-53 packages, nine navigation families, one module. Each package is listed once.
+54 packages, nine navigation families, one module. Each package is listed once.
 Families are not physical directories or compulsory import chains.
 See [the documentation index](docs/README.md) for owning guides.
 
@@ -530,6 +556,7 @@ See [the documentation index](docs/README.md) for owning guides.
 | [`sax`](sax/doc.go)           | Fixed-length symbolic words, pinned Gaussian/custom thresholds, immutable encoders and Euclidean MINDIST.                                      | Right-bin equality, SHA-256 policy identity, detached results; no false DTW pruning claim.                                 | Telemetry signatures, approximate candidate ranking, shape-change screening.                                   |
 | [`dtw`](dtw/doc.go)           | General Dynamic Time Warping, bounded classification, certified exact top-K fixed-length squared-scalar window search.                         | Aligns sequences that share a pattern but differ in speed or local timing.                                                 | Sensors, gestures, audio contours, time-series similarity.                                                     |
 | [`tfsax`](tfsax/doc.go)         | Research-only exact-DTW versus prepared SAX ranking, deterministic stress families and temporal provenance gates.                              | Explicit `Complete`/`Exact`, strict recall/NA, frozen in-memory plan; no production encoder or certified LB.               | Scientific retrieval audits, independently seeded synthetic comparison, missed-best detection.                 |
+| [`cusum`](cusum/doc.go) | Correctly rounded two-sided tabular mean-shift alarms with frozen Center/Scale and explicit k/h. | Dual reset, masked slots, absolute indices, nilable Result with Events/Final and atomic chunk replay; O(1) successful Push, O(n) batch. | Matured forecast-loss monitoring, return-regime diagnostics, sensor and service shifts. |
 
 ### 5. Statistical learning and inference (5)
 
@@ -610,6 +637,7 @@ interactive university explorer and output-validation policy.
 | [pivots](examples/pivots_causal_replay.go) | pivots | Confirmed swing ledger, independent window checks, masked gaps and JSON restart |
 | [doubleturn](examples/doubleturn_scenario_surveillance.go) | doubleturn, pivots | Strict later crossing, inclusive wait, masked reset, exact event checks and replay |
 | [candleshape](examples/candleshape_morphology_audit.go) | candleshape | Closed-bar morphology, missing/flat accounting, independent candidate indices and every chunk split |
+| [cusum](examples/cusum_scenario.go) | cusum | Frozen-baseline return shift, exact expected scores, masked gap, scalar/batch/chunk continuation and checkpoint parity |
 | [channels](examples/causal_channel_monitor.go) | atr, bbands, donchian, ema, keltner, macd, rsi | Causal volatility/momentum features; joint masks, prior range and EMA/ATR parity |
 | [volume](examples/volume_feature_replay.go) | ad, mfi, obv, series, stats | Zero-volume-safe OHLCV features; batch/stream replay |
 | [patterns](examples/telemetry_pattern_retrieval.go) | dtw, paa, sax, series, stats, tfsax | Independent telemetry queries; fractional PAA, Euclidean SAX bound, exact versus shortlist research |
@@ -689,6 +717,65 @@ application decision. Invalid warmup zeros are distinguished by `Valid`,
 not by a NaN sentinel. See [`docs/SERIES.md`](docs/SERIES.md) for exact error
 precedence, numerical stability, allocation bounds, and ownership guarantees.
 
+
+<a id="cusum-mean-shift"></a>
+
+### CUSUM: causal mean-shift evidence with exact rounding and atomic continuation
+
+[`cusum`](cusum/doc.go) monitors ordered scalar observations against a fixed
+baseline. Use it for persistent return shifts, forecast-error degradation,
+sensor residuals or service latency; it is not a probability model, a
+retrospective change-point locator or a trading rule.
+
+$$
+z_i=\operatorname{RN}_{64}((x_i-\mu_0)/\sigma_0),\qquad
+p_i=\max(0,\operatorname{RN}_{64}(P+z_i-k)),\qquad
+n_i=\max(0,\operatorname{RN}_{64}(N-z_i-k)).
+$$
+
+![CUSUM normalization](https://latex.codecogs.com/svg.image?z_i=%5Coperatorname%7BRN%7D_%7B64%7D%5Cleft%28%5Cfrac%7Bx_i-%5Cmu_0%7D%7B%5Csigma_0%7D%5Cright%29)
+
+Center and Scale have observation units; positive Scale and Threshold and
+nonnegative Allowance are required, with all options finite. Normalize once,
+then independently round each complete expression using the stored sums.
+Certified direct paths and bounded 35-word exact arithmetic avoid premature
+overflow and double rounding. Both finite candidates are checked before an
+Up-first >= Threshold crossing; either event or a false mask resets both sums.
+Gaps retain original indices and ignore payload. There is no warm-up beyond
+one valid observation.
+
+| Surface | Use |
+| --- | --- |
+| `Detect` | Sparse events only, non-nil empty slice on silence. |
+| `Analyze` / `AnalyzeStandardized` | Detached nilable Result with Events and Final; the latter selects identity normalization. |
+| `New` / `Stream.Push` | Single-owner scalar ingestion, no heap allocations on successful Push. |
+| `Stream.PushBatch` | All-or-nothing chunk, no partial events or state on error. |
+| `Snapshot` / `Restore` / `NewFromState` | Complete v1 continuation; check expected configuration and source identity separately. |
+
+For x=[1,2,2,-2,-2], Center=0, Scale=1, k=.5, h=3, the events are
+`(2, Up, 3.5)` and `(4, Down, 3)`. Mask slot 3 and only the Up remains.
+Final is the complete post-scan state, not the last alarm score. No
+saturation, implicit baseline changes or partial batch results. Complexity is
+O(1) time/workspace per binary64 Push and O(n) batch time with O(e+1) output
+space for e events. Use one Stream owner; independent streams can run in
+parallel with stable inputs.
+
+Use prior admitted training returns or matured losses for a frozen baseline;
+map `series.LogReturns` Values/Valid from contiguous positive-close runs to
+the original grid without crossing missing quotes. Join independent
+CandleShape, Pivots and DoubleTurn evidence at actual availability (KnownAt
+or BreakAt where applicable), not the retrospectively located extremum.
+A CUSUM alarm is diagnostic evidence, not proof of model drift or profit.
+
+Read [CUSUM.md](docs/CUSUM.md) for exact range/rounding proof, all APIs and
+state laws, [Tutorial](docs/TUTORIAL.md#cusum-foundations) for a matured-loss
+pipeline, [FAQ](docs/FAQ_%26_TIPS.md#cusum-faq) for recovery and errors, and
+[the five GoDoc examples](cusum/example_test.go). Run:
+
+```sh
+go test ./cusum -run '^Example' -count=1
+go run ./examples/verify.go -only cusum -repeat
+```
 
 ### PAA: fractional compression without losing observations
 
@@ -3372,6 +3459,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Strict confirmed extrema | [`docs/pivots.md`](docs/pivots.md) | Original Index versus KnownAt, strict ties and masked continuation. |
 | Confirmed double turns | [`docs/DOUBLETURN.md`](docs/DOUBLETURN.md) | Consecutive pivot geometry, later strict crossing, candidate competition and full replay. |
 | Closed OHLC morphology | [`docs/CANDLESHAPE.md`](docs/CANDLESHAPE.md) | Independent nearest-even ratios, exact direction, masks, nilable results, column admission and causal composition. |
+| Causal mean-shift alarms | [`docs/CUSUM.md`](docs/CUSUM.md) | Exact two-stage rounding, fixed baseline, dual reset, event-only/structured batch, transactional chunk and v1 continuation. |
 | Wilder RSI                          | [`docs/RSI.md`](docs/RSI.md)                     | Stable ratio math, exact seed/warmup, batch/stream equivalence, sentinels and checkpoint ABI.                                    |
 | SMA-seeded MACD                     | [`docs/MACD.md`](docs/MACD.md)                   | Appel EMA seed/recurrence, signed values, aligned masks, batch/stream parity, checkpoint safety.                                 |
 | Compensated MFI                     | [`docs/MFI.md`](docs/MFI.md)                     | Typical-price OHLCV flow, transition windows, Neumaier rebase, warmup masks and versioned state.                                 |
@@ -3970,6 +4058,7 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How do I audit signed execution flow and unknown quantity?"                                   | `cvd.Compute` / `ComputeStrict` / `ComputeTracked`                   | Aligned integer prefixes, explicit provenance, independent classification completeness.                 |
 | "How do I archive a confirmed three-bar price gap?"                                            | `fvg.Detect` / `DetectResult`                                        | Exact absolute threshold, original endpoints, third-close confirmation; no fill state.                  |
 | "How do I measure one closed candle without overflow or hidden history?" | `candleshape.Describe` / `AnalyzeOHLC` | Independent exact-input ratios, exact direction, separate Valid/Defined and original indices. |
+| "How do I monitor sustained mean shifts without backdating or losing restart state?" | `cusum.Analyze` / `New` / `Stream.PushBatch` | Frozen baseline, absolute crossing index, dual reset, explicit mask and atomic replay. |
 | "When did a strict local extremum or double-turn breakout become known?" | `pivots.DetectResult` / `doubleturn.DetectResult` | Preserve KnownAt versus BreakAt; join actual availability. |
 | "How do I compute Wilder relative strength on an ordered positive price feed?"                 | `rsi.ComputePeriod` / `rsi.NewPeriod`                                | Aligned Values+Valid or single-owner zero-allocation streaming; caller handles gaps.                    |
 | "How do fast and slow price trends diverge, and what is their smoothed separation?"            | `macd.ComputeDefault` / `macd.NewDefault`                            | Three signed aligned series with readiness masks and transactional single-owner streaming.              |
@@ -4088,6 +4177,7 @@ symmetric **metric** TSP matrix; matching alone does not establish metricity.
 | CVD treats unknown or missing observations as zero market volume, masks prefix overflow, or invents a reset | Preserve UnknownVolume and Complete, check source coverage externally, reject every unrepresentable prefix and replay from genuine origins.    |
 | FVG backdates confirmation, suppresses filled events, or compares rounded width                             | Use ConfirmedAt and actual availability, retain every historical event, use canonical exact threshold and two preceding bars for chunk replay. |
 | CandleShape loses a tiny body or shadow, infers direction from rounded zero, or compacts missing rows | Use certified/exact ratios, original Direction and both flags; keep masks and actual availability through caller joins. |
+| CUSUM emits a false alarm near a threshold, bridges a gap or duplicates events after a failed chunk | Round complete expressions independently; reset both sums on masked slots and crossings, retry the entire failed chunk, and coordinate durable event delivery with the caller cursor. |
 | BBands reconstructs width from rounded bands or reads a false mask as zero                                  | Consume independently rounded channels and their masks; preserve exact mean sign, dispersion and current-inclusive information set.            |
 | Keltner leaks warmup EMA or treats current Upper as a prior threshold                                       | Gate all bands with the joint mask; retain earlier ready bands for pre-bar references and check derived width arithmetic.                      |
 | A failed EMA event is counted or replayed twice                                                             | Check errors before advancing source offsets; persist the exact Snapshot and offset together.                                                  |

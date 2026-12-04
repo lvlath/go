@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -56,6 +56,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [14. PAA Foundations: Fractional Dimensionality Reduction](#14-paa-foundations-fractional-dimensionality-reduction)
 - [15. SAX Foundations: Symbolic Words and Euclidean Screening](#15-sax-foundations-symbolic-words-and-euclidean-screening)
 - [16. TFSAX Research Gate: Exact DTW Truth, SAX Ranking and Reproducible Evidence](#16-tfsax-research-gate-exact-dtw-truth-sax-ranking-and-reproducible-evidence)
+- [16A. CUSUM Foundations: Frozen Baselines, Matured Losses and Transactional Replay](#cusum-foundations)
 
 **Fitted models and recurrent inference**
 
@@ -127,7 +128,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 53 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 54 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -172,6 +173,7 @@ confirmed price-gap events []fvg.Gap / *fvg.Result     original boundaries / Con
 confirmed strict extrema   *pivots.Result             sparse Index / KnownAt ledger
 confirmed double turns     *doubleturn.Result         Candidate / GeometryKnownAt / BreakAt / BreakClose
 closed OHLC morphology     *candleshape.Result       aligned Shapes / Body, Upper, Lower / exact Direction / Valid, Defined
+mean-shift alarms          *cusum.Result              absolute sparse Events / complete v1 Final state
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -226,6 +228,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 * Did an FVG archive backdate the event to the first bar, discard earlier events after a crossing, or use a rounded width as an exact filter?
 * Did a double-turn consumer publish at the third pivot or geometry-confirmation bar, accept a neckline touch, discard a competing pivot, or restart from a truncated price tail?
 * Did a morphology consumer confuse a masked bar, a present flat bar and a measured zero body, or erase a subnormal price move by looking at the rounded fraction?
+* Did a CUSUM consumer round the numerator and recurrence prematurely, compact a masked slot, lose silent accumulators, or publish a provisional event from a rejected chunk?
 * Did an OBV calculation add the very first candle's volume, lose Neumaier correction, or reuse a mismatched feed cursor after Restore?
 * Did an A/D calculation accidentally discard the first contribution, form 2*Close, divide by a flat spread, or authenticate a public Config digest?
 * Was a public Snapshot configuration digest mistaken for state authentication?
@@ -265,7 +268,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 
 - **Topology, paths, capacity and discrete optimization:** [core](CORE.md), [builder](../builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
 - **Dense algebra and numerical statistics:** [matrix](MATRICES.md), [stats](STATS.md).
-- **Time, features and alignment:** [series](SERIES.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md).
+- **Time, features and alignment:** [series](SERIES.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [cusum](CUSUM.md).
 - **Fitted models and recurrent inference:** [ols](OLS.md), [ridge](RIDGE.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling:** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics:** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
@@ -289,7 +292,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-The following six views are caller-side composition, not a complete Go import graph. Arrows mean possible use of admitted artifacts; independent branches are alternatives. `core` owns topology and `matrix` owns dense data. Current import paths stay at the module root until an explicit relocation release. Read the [package index](README.md) for all 53 packages in the nine navigation families.
+The following six views are caller-side composition, not a complete Go import graph. Arrows mean possible use of admitted artifacts; independent branches are alternatives. `core` owns topology and `matrix` owns dense data. Current import paths stay at the module root until an explicit relocation release. Read the [package index](README.md) for all 54 packages in the nine navigation families.
 
 ### Graph + Numeric: topology and optimization
 
@@ -335,9 +338,15 @@ Use `core.UnweightedView` for hop-count BFS over weighted topology. Graph weight
                 ▼                             ▼
               arima                         tfsax
          caller order choice           research gate
+
+   Ordered scalar grid + mask ──────┐
+   Or matched matured loss + mask ──┤
+   Frozen Center/Scale/k/h ─────────┴──► cusum ──► Events / Final
 ```
 
-ACF and PACF independently consume a window; PACF does not require an ACF result. SAX uses PAA; Euclidean MINDIST is not a certified DTW bound. TFSAX audits exact DTW versus SAX retrieval, not a production trend encoder.
+ACF and PACF independently consume a window; PACF does not require an ACF result. SAX uses PAA; Euclidean MINDIST is not a certified DTW bound. TFSAX audits exact DTW versus SAX retrieval, not a production trend encoder. CUSUM is an independent causal scalar
+detector on an explicit grid and frozen baseline, not a window-alignment or
+retrospective segmentation algorithm.
 
 ### Numeric + Machine Learning
 
@@ -360,6 +369,10 @@ ACF and PACF independently consume a window; PACF does not require an ACF result
            ▼            ▼                ▼            ▼
         Linear      Regularized        Latent      Recurrent
       predictions   predictions       factors      features
+
+   Frozen forecast + matured matched label ──► loss + mask
+                                                 │
+   Prior loss calibration ───────────────────► cusum
 ```
 
 Scaling is optional and fitted on training data only. LSTM receives caller-packed batch-first tensors and already trained weights, not an automatic matrix-to-LSTM conversion. PCA is an unsupervised model, not a regression target or automatic SVD fallback.
@@ -415,9 +428,13 @@ Filtering is causal; HMM smoothing is retrospective. ACF/PACF can guide a caller
    Closed scalar series + mask ────► pivots (KnownAt)
    Positive closes + mask ─────────► doubleturn (uses pivots; BreakAt)
    Closed OHLC + mask ─────────────► candleshape (Valid / Defined)
-                                       │
-                                       ▼
-                         Caller feature join / DTW
+   Closed returns + mask + baseline ► cusum (Event.Index)
+
+   Available geometry + confirmed events + CUSUM evidence
+                             │
+                             ▼
+                    Caller-side diagnostic join
+   Complete aligned feature windows ──────────► dtw
 ```
 
 Keltner directly composes the public EMA and ATR kernels; doubleturn directly uses the public pivot stream. MFI, OBV and A/D are independent candle features; CVD needs classified quantities, and VolumeProfile needs executed ticks/lots. Intersect readiness masks and retain actual availability times; FVG is sparse confirmed geometry, not a fill or lifecycle state. Doubleturn waits
@@ -428,6 +445,8 @@ are available only at final OHLC availability; there is no warm-up, but a
 missing or flat observation has no measurable shape. Join with confirmed
 structural events on the original grid, not by dropping gaps or treating
 Direction as a forecast. DTW takes caller-prepared complete feature windows.
+CUSUM evidence joins at Event.Index mapped to actual availability; it is
+not a pivot, probability or execution action.
 
 ### Risk: performance evidence
 
@@ -2383,6 +2402,207 @@ Record `GeneratorVersion`, `rng.Factory.Version()`, original corpus/query hashes
 The engineering research gates are **zero certified false exclusions**, strict Recall@K **at least 0.99** on each predeclared non-adversarial family, missed-best **at most 0.01**, median speedup **at least 2×**, and measured index-memory ratio **at most 2×** the actual SAX baseline. Report each synthetic family, adversarial failures and the worst case; never optimize these criteria on the heldout Test set. These numbers are *acceptance targets*, not achieved results.
 
 `RunAvailableComparison` currently produces **two arms only**. `Run` and `ScanLBConservative` refuse to claim four-arm completion or proven floating-point DTW pruning. Until a source-backed definition, independent encoder, certified lower bound and independently audited benchmark exist, production promotion remains **NOT ADMITTED**. See [`TFSAX.md`](TFSAX.md) for the mathematical restrictions, method matrix, resource equations and reproducible evidence checklist, [`tfsax/example_test.go`](../tfsax/example_test.go) for executable stress cases, and [`examples/tfsax_go_only`](../examples/tfsax_go_only/main.go) for a completely file-free runnable comparison.
+
+---
+
+<a id="cusum-foundations"></a>
+
+## 16A. CUSUM Foundations: Frozen Baselines, Matured Losses and Transactional Replay
+
+A pointwise limit on an error does not distinguish an isolated spike from a
+persistent smaller bias. A two-sided CUSUM deducts an explicit allowance each
+step and accumulates the remaining evidence in two nonnegative directions.
+For a fixed baseline (Center, Scale), define the normalized observation and
+rounded candidates:
+
+$$
+z_i=\operatorname{RN}_{64}((x_i-\mu_0)/\sigma_0),\qquad
+p_i=\max(0,\operatorname{RN}_{64}(P+z_i-k)),\qquad
+n_i=\max(0,\operatorname{RN}_{64}(N-z_i-k)).
+$$
+
+Each complete expression is rounded to nearest-even binary64. Compare both
+finite candidates with h; Up is tested first and either crossing resets both
+sums. `Event.Index` is the current absolute slot (not the onset of a shift),
+and `Score` is the pre-reset rounded sum in normalized units. A false mask
+occupies its original slot and resets both sums without inspecting its value.
+There is no warm-up or hidden calibration. See [the numerical proof](CUSUM.md#3-mathematics-and-numerical-proof).
+
+### 16A.1. From forecast issue to an admitted loss
+
+Suppose a load forecast is issued for a target two 15-minute slots later. We
+monitor absolute error in MW, not the forecast itself or raw load level. Use a
+separate, already matured training window to set Center and Scale; k and h are
+selected before the monitored period. For a production implementation, the
+actual target publication time (not merely its nominal horizon) determines
+eligibility. Here the engineered target is released at its due slot except
+for one declared missing label. Every missing slot remains on the grid.
+
+```text
+  issue i       target/release i+2
+     │                  │
+  forecast ──────────► paired absolute loss
+                        │ original release-slot index + Valid
+  earlier matured       │
+  training losses ──► frozen Options
+                        │
+                        ▼
+                   cusum.Analyze
+                        │ Events + Final
+                        ▼
+               checkpoint / NewFromState
+                        │
+                   PushBatch suffix
+                        │
+              diagnostic review, not auto-retrain
+```
+
+The following complete example uses a small exactly calibrated training cohort:
+losses [1,3] repeated have population mean 2 MW and population scale 1 MW.
+These are explicit illustrative parameters, not recommended universal defaults.
+In a fitted pipeline use `stats.SummarizePopulation` on eligible prior errors
+and take the square root of its finite positive Variance, or another documented
+baseline estimator. The example retains issue/target pairing and all 16
+publication slots, checks exact expected events, and proves resumed chunk
+parity on the fixture. A real calibration also evaluates held-out false alarms
+and delay; passing this program is not statistical admission.
+
+<!-- executable: tutorial-cusum-matured-loss -->
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math"
+	"os"
+	"slices"
+
+	"github.com/lvlath/go/cusum"
+)
+
+func run() error {
+	const horizon, split = 2, 9
+	ctx := context.Background()
+	// Prior training errors were all available before publication slot zero.
+	// Their population mean and scale are exactly 2 and 1 MW.
+	opts := cusum.Options{Center: 2, Scale: 1, Allowance: 0.5, Threshold: 4}
+	forecast := []float64{100, 102, 104, 106, 108, 110, 111, 113, 114, 112, 110, 109, 107, 106}
+	actual := []float64{101, 105, 106, 108, 110, 115, 116, 118, 116, 116, 114, 111, 108, 108}
+	loss := make([]float64, len(forecast)+horizon)
+	valid := make([]bool, len(loss))
+	for issue, prediction := range forecast {
+		available := issue + horizon
+		if issue == 8 { // This label is absent at the declared publication slot.
+			loss[available] = math.NaN()
+			continue
+		}
+		loss[available] = math.Abs(actual[issue] - prediction)
+		valid[available] = true
+	}
+
+	whole, err := cusum.Analyze(ctx, loss, valid, opts)
+	if err != nil {
+		return err
+	}
+	first, err := cusum.Analyze(ctx, loss[:split], valid[:split], opts)
+	if err != nil {
+		return err
+	}
+	// The saved record is trusted locally; durable storage must bind source and model.
+	stream, err := cusum.NewFromState(first.Final)
+	if err != nil {
+		return err
+	}
+	second, err := stream.PushBatch(ctx, loss[split:], valid[split:])
+	if err != nil {
+		return err
+	}
+	joined := append(first.Clone().Events, second.Events...)
+	expected := []cusum.Event{{Index: 8, Side: cusum.Up, Score: 5}}
+	if !slices.Equal(joined, expected) || !slices.Equal(joined, whole.Events) || second.Final != whole.Final {
+		return errors.New("unexpected loss alarms or continuation")
+	}
+	for _, e := range joined {
+		fmt.Printf("available=%d issued=%d side=%+d score=%.1f\n", e.Index, e.Index-horizon, e.Side, e.Score)
+	}
+	fmt.Printf("checkpoint=%d final=%d P=%.1f N=%.1f\n", first.Final.Next, second.Final.Next, second.Final.Positive, second.Final.Negative)
+	return nil
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+```
+
+Expected output:
+
+```text
+available=8 issued=6 side=+1 score=5.0
+checkpoint=9 final=16 P=0.5 N=0.0
+```
+
+The alarm becomes available at slot 8, not slot 6 when the forecast was issued.
+Initial unavailable slots 0 and 1 and the missing target at slot 10 remain in
+the grid. The two later elevated errors do not bridge the gap. Down on an
+absolute error stream can indicate improvement relative to the fixed baseline;
+it does not prove that a retrained model would perform better.
+
+### 16A.2. Choose the public surface and continuation boundary
+
+| Need | API |
+| --- | --- |
+| Event ledger only | `Detect` |
+| Events plus silent accumulated evidence | `Analyze` |
+| Already standardized inputs | `AnalyzeStandardized` (Center=0, Scale=1) |
+| Real-time finalized observations | `New` + `Stream.Push` |
+| Transactional ingestion of a complete packet | `Stream.PushBatch` |
+| Resume a trusted saved state | `NewFromState`, or `New(expected)` + `Restore` |
+| Independent result ownership | `Result.Clone`; `Result.IsNil` checks pointer presence |
+
+Check errors before consuming any output. A successful empty result has a
+non-nil empty event slice; failed batches return nil and no partial events.
+A failed scalar Push leaves that slot unconsumed, whereas a failed PushBatch
+rejects the entire chunk including earlier provisional events. Use the same
+original slots for retry. `Final.Next` is an absolute index, not a count of
+valid observations or a broker offset. Preserve the exact v1 State, source
+revision, expected options, horizon, units and committed event cursor in a
+trusted outer envelope. One owner serializes all stream operations. For changed
+baseline options start a new stream; for corrected history replay from a
+verified earlier checkpoint. Neither rollback nor state validation provides
+exactly-once external delivery.
+
+### 16A.3. Connect evidence, not incompatible indices
+
+For a market pipeline, run `series.LogReturns` on contiguous positive finite
+closes, retain its `Values` and `Valid`, and explicitly map each contiguous
+run back to the original grid. A return crossing a missing close is unavailable;
+CUSUM must see the false slot rather than a compressed return series. Do not
+pass NaN prices to LogReturns or assume it accepts a validity mask. Fit baseline
+in matching units on previous training observations. A prior ATR in price units
+cannot directly normalize fractional returns. At decisions join independent
+CandleShape geometry only when Valid and Defined and final OHLC is available;
+join Pivots at KnownAt and DoubleTurn at BreakAt, not at an earlier geometric
+pivot. CUSUM events join at their current Index mapped to actual availability.
+No Go dependency on those packages is implied.
+
+To choose k/h, measure stationary false-alarm frequency, censored first-alarm
+run length, known-shift delay and eligible coverage on train/validation data;
+freeze the selection before held-out evaluation. An h of 4 is not a probability
+or confidence level. For model monitoring compare paired matured losses and
+alarm metrics separately. For exact numerical boundary cases and the complete
+failure/ownership law read [CUSUM.md](CUSUM.md); for diagnosis use
+[CUSUM FAQ](FAQ_%26_TIPS.md#cusum-faq). Run the five
+[examples](../cusum/example_test.go) and the self-verifying standalone program:
+
+```sh
+go test ./cusum -run '^Example' -count=1
+go run ./examples/verify.go -only cusum -repeat
+```
 
 ---
 
@@ -7381,6 +7601,7 @@ Use chronological admitted NAV for drawdown and matched period returns for Sharp
 | Strict local extrema on an original grid | `pivots.DetectResult` / `New` | Strict complete windows, Index and KnownAt, masked continuation. |
 | Confirmed double-turn neckline events | `doubleturn.DetectResult` / `DetectTops` / `DetectBottoms` / `New` | Exact geometry, later strict crossing, original BreakAt and versioned state. |
 | Closed OHLC body/shadow morphology | `candleshape.Describe` / `SeriesOHLC` / `AnalyzeOHLC` | Independent exact-input ratios, original direction, separate Valid and Defined, no warm-up. |
+| Causal two-sided mean-shift evidence | `cusum.Analyze` / `Detect` / `Stream.PushBatch` | Frozen baseline, exact rounding, absolute events, dual reset and transactional continuation. |
 | Causal Wilder price-strength oscillator | `rsi.ComputePeriod` / `rsi.NewPeriod` | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset. |
 | SMA-seeded MACD and trend separation | `macd.ComputeDefault` / `macd.NewDefault` | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push. |
 | Volume-weighted OHLCV price direction and rolling MFI | `mfi.ComputeDefault` / `mfi.NewDefault` | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots. |
@@ -7446,7 +7667,8 @@ fixed-grid executed-volume distribution   -> volumeprofile.Compute (not OHLCV or
 classified execution flow                 -> cvd.Compute (preclassified sides, explicit reset)
 confirmed three-bar intervals             -> fvg.Detect / DetectResult (closed H/L, exact width, no future fills)
 strict swings and confirmed double turns  -> pivots.DetectResult / doubleturn.DetectResult (KnownAt vs BreakAt)
-closed OHLC geometry                    -> candleshape.Describe / AnalyzeOHLC (Valid and Defined; independent ratios)
+closed OHLC geometry                      -> candleshape.Describe / AnalyzeOHLC (Valid and Defined; independent ratios)
+sequential mean-shift monitoring          -> cusum.Analyze / Detect / Stream.PushBatch (frozen baseline; no backdating)
 dense topology/covariance                 -> matrix
 streaming mean/variance                   -> stats.Moments / stats.Summarize
 train-only standardization                -> stats.FitStandardizer
@@ -7668,11 +7890,20 @@ checkpoint is needed, but later joins and outcome labels need provenance.
 Use a matched cohort, not a reduced denominator hidden by a filter. See
 [CandleShape foundations](#candleshape-foundations).
 
+For CUSUM preserve the complete publication grid including gaps, a frozen
+calibration and source identity, the exact v1 state and committed output cursor.
+Do not derive the continuation from an alarm, issue labels before maturity,
+or publish a rejected chunk. See [CUSUM foundations](#cusum-foundations).
+
 <a id="14-where-to-go-next"></a>
 
 ## 50. Where To Go Next
 
 Use this tutorial as the entry point, then move into package-specific material:
+
+> For sequential mean-shift monitoring and transactional continuation:
+>
+>   [`CUSUM.md`](CUSUM.md) → [`cusum/example_test.go`](../cusum/example_test.go) → [CUSUM FAQ](FAQ_%26_TIPS.md#cusum-faq)
 
 > For sampled capital risk and exact recovery evidence:
 >

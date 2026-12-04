@@ -17,6 +17,7 @@
 | Features and target                     | [pca](../pca/doc.go), [ols](../ols/doc.go) or [ridge](../ridge/doc.go)                                                                     | Fit preprocessing and models on eligible training rows. Keep the target maturity time. |
 | Market observations                     | [donchian](../donchian/doc.go), [sessionlevels](../sessionlevels/doc.go), [cvd](../cvd/doc.go) or [volumeprofile](../volumeprofile/doc.go) | Supply the correct window, session boundaries and source fields.                       |
 | Closed OHLC morphology                 | [candleshape](../candleshape/doc.go) → caller-side join with [pivots](../pivots/doc.go), [doubleturn](../doubleturn/doc.go); complete feature windows → [dtw](../dtw/doc.go) | Preserve masks, original indices and actual availability; geometry is not confirmation. |
+| Sequential change monitoring | [series](../series/doc.go) returns or matched matured forecast losses → [cusum](../cusum/doc.go) with a frozen [stats](../stats/doc.go) baseline | Keep every masked slot, actual availability, calibration identity and the committed event cursor. |
 | Model and reproducible randomness       | [rng](../rng/doc.go), [bootstrap](../bootstrap/doc.go) and [montecarlo](../montecarlo/doc.go)                                              | Record configuration and sampling unit.                                                |
 | Marked equity, returns or closed trades | [drawdown](../drawdown/doc.go), [sharpe](../sharpe/doc.go), [sortino](../sortino/doc.go), [profitfactor](../profitfactor/doc.go)           | Match the measure to its input and accounting rule.                                    |
 
@@ -24,12 +25,12 @@ Rows give example routes. The nine family tables below list every component once
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 53 packages grouped into nine directions by mathematical objective, not
+The following map contains 54 packages grouped into nine directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
 batch kernels; CandleShape also provides scalar morphology. DoubleTurn uses
-Pivots; application-level joins do not otherwise imply imports.
+Pivots; CUSUM is an independent scalar detector with transactional batch/stream/chunk replay. Application-level joins do not otherwise imply imports.
 
 For package examples, open the owning package directory and run
 `go test ./<package> -run '^Example' -count=1` with the actual package name.
@@ -58,7 +59,7 @@ For combined programs see [examples](../examples/README.md).
 | `matrix`    | [MATRICES.md](MATRICES.md)         | [doc.go](../matrix/doc.go)    | Row-major dense algebra, graph adapters, APSP, stable statistics, pivoted solves and direct economy SVD.            |
 | `stats` | [STATS.md](STATS.md) | [doc.go](../stats/doc.go) | Stable scalar moments, Chan merges, immutable fitted column standardization.                                     |
 
-## Time, features and alignment (7)
+## Time, features and alignment (8)
 
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
@@ -69,6 +70,7 @@ For combined programs see [examples](../examples/README.md).
 | `sax`    | [SAX.md](SAX.md)       | [doc.go](../sax/doc.go)    | Immutable symbolic encoders over fractional PAA, explicit normalization and compatible Euclidean MINDIST.                   |
 | `dtw`    | [DTW.md](DTW.md)       | [doc.go](../dtw/doc.go)    | Scalar, cost-matrix and multivariate alignment; bounded classifications and exact fixed-length squared-scalar top-K search. |
 | `tfsax`  | [TFSAX.md](TFSAX.md)   | [doc.go](../tfsax/doc.go)  | Research-only exact absolute-cost DTW oracle versus classical SAX TopM retrieval.                                           |
+| `cusum` | [CUSUM.md](CUSUM.md) | [doc.go](../cusum/doc.go) | Correctly rounded two-sided mean-shift detection with frozen baseline, dual reset, gap isolation, sparse Events and v1 Final; transactional scalar/chunk continuation. |
 
 ## Fitted models and recurrent inference (4)
 

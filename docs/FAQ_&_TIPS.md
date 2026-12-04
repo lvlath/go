@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -43,6 +43,7 @@
     - Causal three-bar FVG events, exact width decisions, confirmation timing, chunk replay and separate censored outcomes.
     - Strict confirmed pivots, exact double-turn geometry, later neckline crossing, candidate priority and authenticated continuation.
     - Correctly rounded closed OHLC morphology, missing/flat distinction, subnormal direction, nilable results and causal cohort admission.
+    - Two-sided CUSUM exact rounding, frozen baseline, dual resets, gap isolation, absolute indices and transactional chunk continuation.
     - Wilder RSI warmup masks, deterministic batch/stream semantics, state rollback and checkpoint boundaries.
     - MACD SMA-seeded EMAs, signed features, three readiness masks, checkpoint identity and hot-path ownership.
     - MFI fixed-transition OHLCV windows, zero-volume retention, compensated rebasing and checkpoint authentication.
@@ -104,6 +105,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [17. SAX FAQ](#17-sax-faq)
 - [18. DTW FAQ](#18-dtw-faq)
 - [19. TFSAX FAQ - research-only DTW retrieval and reproducible evidence](#19-tfsax-faq---research-only-dtw-retrieval-and-reproducible-evidence)
+- [19A. CUSUM FAQ: Exact Mean-Shift Evidence, Gaps and Atomic Replay](#cusum-faq)
 
 **Fitted models and recurrent inference**
 
@@ -181,7 +183,7 @@ Yes. Distinct trade sequences can share the same bar extrema and total volume. R
 
 #### Which outputs should a forecast-quality report use?
 
-Compare a model and its baseline at exactly the same decision and target times. For example, score each forecast of next-close return by its absolute error once the target matures. Report the count, excluded rows and paired loss difference. For a simulated portfolio, build equity, return and closed-trade series from its execution ledger, then select [drawdown](../drawdown/doc.go), [Sharpe](../sharpe/doc.go), [Sortino](../sortino/doc.go) or [profit factor](../profitfactor/doc.go) according to their input contract.
+Compare a model and its baseline at exactly the same decision and target times. For example, score each forecast of next-close return by its absolute error once the target matures. Report the count, excluded rows and paired loss difference. To monitor sustained deterioration, feed an aligned matured-loss grid into [CUSUM](CUSUM.md) with a frozen earlier baseline; an alarm is not a replacement for the paired evaluation. For a simulated portfolio, build equity, return and closed-trade series from its execution ledger, then select [drawdown](../drawdown/doc.go), [Sharpe](../sharpe/doc.go), [Sortino](../sortino/doc.go) or [profit factor](../profitfactor/doc.go) according to their input contract.
 
 ### Q1.1. I have a graph. Which package should I start with?
 
@@ -228,6 +230,7 @@ Start with the question, not the algorithm name.
 | "How do I obtain strict swings on a masked scalar series?" | `pivots.DetectResult` / `New` | Separate Index and KnownAt; strict window and v1 replay. |
 | "How do I detect a double top or bottom without premature alerts?" | `doubleturn.DetectResult` / `DetectTops` / `DetectBottoms` | Consecutive strict pivots, exact geometry, later strict neckline crossing and detached state. |
 | "How do I measure a closed candle's body and shadows across price scales?" | `candleshape.Describe` / `SeriesOHLC` / `AnalyzeOHLC` | Independent nearest-even ratios; exact direction, missing/flat distinction and no history. |
+| "How do I monitor sustained deviations in a scalar stream or matured forecast losses?" | `cusum.Analyze` / `Detect` / `Stream.PushBatch` | Frozen normalization, exact two-stage rounding, sparse crossing events and complete transactional continuation. |
 | “How strong are smoothed up/down changes in an ordered positive price feed?” | `rsi.ComputePeriod` / `Stream.Push` | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence. |
 | “How do fast and slow price trends diverge and how does that separation change?” | `macd.ComputeDefault` / `NewDefault` | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream. |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?” | `mfi.ComputeDefault` / `NewDefault` | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint. |
@@ -285,6 +288,7 @@ classified execution flow              -> cvd.Compute (explicit method, resets a
 confirmed price-gap intervals          -> fvg.Detect / DetectResult (closed H/L; exact threshold, no fill state)
 confirmed double-turn breakouts        -> doubleturn.DetectResult / DetectTops / DetectBottoms (strict later crossing)
 closed OHLC body and shadows           -> candleshape.Describe / AnalyzeOHLC (exact ratio rounding, two flags)
+sequential mean-shift alarms           -> cusum.Analyze / Detect / Stream.PushBatch (frozen baseline, dual reset, absolute index)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -2534,6 +2538,154 @@ No. It counts serialized CandidateID and SAX symbol payload only, not copied raw
 A complete independently specified representation; independent reference encoder; certified bound if pruning is claimed; train-only fitted coordinates; actual four-arm results against one DTW oracle; zero false exclusions in certified exact mode; strict Recall@K at least 0.99 on **each predeclared** non-adversarial family; missed-best rate at most 0.01; median query latency at least twice as fast with measured index memory at most twice the SAX baseline. Report all adversarial and worst-case families. The current package has **not** met the definition and four-arm evidence requirements. A negative report means *not admitted on existing evidence*, not a proof that all future representations fail.
 
 See the [complete TFSAX reference](TFSAX.md), [SAX](SAX.md), [DTW search](DTW_SEARCH.md), and [`tfsax/doc.go`](../tfsax/doc.go).
+
+---
+
+<a id="cusum-faq"></a>
+
+## 19A. CUSUM FAQ: Exact Mean-Shift Evidence, Gaps and Atomic Replay
+
+### Q19A.1. Should I choose CUSUM, HMM, Pivots, DoubleTurn or CandleShape?
+
+Use CUSUM for a sequential mean-deviation alarm against an explicit fixed
+baseline. HMM filtering computes a posterior under a fitted transition/emission
+model; pivots confirms strict local extrema; doubleturn detects a later strict
+neckline crossing; candleshape measures one closed bar. DTW aligns complete
+windows. CUSUM does not estimate the shift onset, infer a latent regime,
+classify a candle pattern or produce a trade action. It can be an independent
+diagnostic input after aligning actual availability.
+
+### Q19A.2. What units and parameter values should I choose?
+
+Center and Scale must be in the same units as x; Scale is finite and strictly
+positive. Allowance k >= 0 and Threshold h > 0 are dimensionless and finite.
+`Options{}` is invalid, and no default baseline or automatic calibration is
+supplied. Use prior admitted training observations, with explicit estimator
+and cutoff; never fit using the monitored holdout. Under an independent
+unit-variance Gaussian shift model k=delta/2 is a likelihood-ratio motivation,
+not a universal setting. Threshold h is an evidence level, not a p-value.
+Measure false alarms, censored run length, shift delay and coverage with the
+actual reset policy. Changing options starts a new stream.
+
+### Q19A.3. Why is a finite difference not enough to certify normalization?
+
+`(x-Center)/Scale` must round once from the exact represented-input quotient.
+A direct intermediate subtraction may overflow or round inexactly. With
+x=MaxFloat64, Center=-MaxFloat64 and Scale=MaxFloat64, the answer is 2.
+Dividing x and Center separately is not equivalent because it introduces two
+roundings. CUSUM uses certified direct operations or fixed 35-word exact
+magnitudes, quotient remainder and nearest-even rounding. Underflow to zero
+is allowed; only an infinite rounded z is a normalization ErrRange. See
+[the fixed-width proof](CUSUM.md#exact-arithmetic-design).
+
+### Q19A.4. Can I replace the recurrence by sequential additions, Kahan summation or a tolerance?
+
+No. The contract rounds z first and then each complete expression P+z-k and
+N-z-k once, using the previous stored binary64 sums. Two rounded additions,
+extra persistent compensation or a tolerance at h changes the ABI and may
+create a different event/reset sequence. Only a certified exact intermediate
+may be reused. A negative candidate is clipped to +0 without an overflow
+failure; infinite nonnegative candidates fail before threshold comparison.
+Both accumulators are reset after either event; `Score` is the rounded
+pre-reset candidate, not clamped to h. Per-step correct rounding is not an
+unrounded sum over the entire history.
+
+### Q19A.5. Why does a missing observation reset the detector, and can I remove it?
+
+A false mask consumes one absolute index, ignores arbitrary payload including
+NaN/Inf and resets both accumulators. It emits nothing. A measured zero with
+true mask participates in the normal recurrence; it is not a reset or a
+missing record. Compacting gaps changes index identity and evidence history.
+A true non-finite row is ErrValue and remains unconsumed. A nil mask admits
+all rows; a non-nil mask must match length even if empty. CUSUM does not infer
+sessions, timestamps or missing intervals. If source data have irregular gaps,
+construct the explicit grid and mask externally.
+
+### Q19A.6. Why do I get no events even when Final.Positive is nonzero?
+
+An event occurs only when a rounded candidate reaches or exceeds h. Subthreshold
+evidence remains in `Result.Final`; it is not published as an event. Silence
+may mean no sustained shift was detected, a high threshold, or resets due to
+missing slots. It is not proof of stationarity. `Analyze`, `AnalyzeStandardized`
+and `PushBatch` produce a non-nil `*Result` with a non-nil empty Events on
+successful silence; `Detect` returns a non-nil empty slice. Any error returns
+nil batch output. `Result.IsNil` checks pointer presence, not validity or event
+count. `Clone` independently copies the event slice and Final.
+
+### Q19A.7. What is the difference between Push and PushBatch after a late error?
+
+Scalar Push commits one slot at a time; earlier successful calls remain
+committed. On failure it returns zero Event, false and error without changing
+Next or either sum. PushBatch scans a private state copy and publishes nothing
+until the whole chunk passes, including the final context check. A late valid
+NaN rejects even events computed on earlier rows of that chunk. Fix the bad
+row and retry the full rejected chunk, not just the last row. No partial output
+or hidden event log is retained. See [the complete retry program](CUSUM.md#61-atomic-chunk-retry-and-continuation).
+
+### Q19A.8. Why was an edited checkpoint rejected? Can both sums be positive?
+
+State version must be 1, saved Options valid, Next nonnegative, both sums
+finite and in [0,h), and both zero if Next=0. Both positive is legitimate
+(e.g. k=0,h=4,z=[2,-1] produces P=N=1). Signed zeros are canonicalized.
+Restore compares canonical saved options with those of its configured
+receiver. NewFromState checks structural invariants against the saved
+options themselves, not an independently expected configuration. A damaged
+state yields ErrState, not ErrOption. A nil or zero Stream cannot be initialized
+with Restore; use New or NewFromState. Snapshot on that receiver is State{}
+(version 0), not a valid checkpoint.
+
+### Q19A.9. Why can Next==MaxInt64 be restored but not pushed?
+
+It represents an exhausted but structurally valid counter. Both valid rows and
+gaps would require an unrepresentable next index, so Push returns ErrRange
+before payload inspection. A zero-length admitted PushBatch consumes no slot
+and can succeed. Preserve exact int64 indices through storage; JSON decoding
+into float64 or JavaScript Number can lose high integer bits. Store float
+fields with binary64 bits or round-trip precision. Check source, calibration,
+ABI and committed output cursor in an authenticated caller-owned envelope.
+Transactionality of numerical state is not exactly-once delivery or history
+authentication.
+
+### Q19A.10. Which error wins, and is cancellation an atomic failure?
+
+Fresh batch: nil/already canceled context, then invalid options, then shape,
+then row failures in ascending order. PushBatch checks context, receiver, shape
+and then rows. Each row checks index capacity before mask/payload, and both
+candidate ranges before crossing. Context is polled at admission, every 256
+rows and before publication, including empty input. It is cooperative; a row
+error between polls is not superseded by a future context check. All failures
+return nil batch output; failed PushBatch does not mutate its receiver. Use
+errors.Is for ErrInput, ErrOption, ErrShape, ErrValue, ErrRange, ErrState and
+context errors. See [the error table](CUSUM.md#4-admission-errors-and-publication).
+
+### Q19A.11. How do I combine CUSUM with returns, forecast errors and confirmed price features?
+
+`series.LogReturns` accepts finite positive contiguous prices, no mask input.
+Preserve Values/Valid, compute runs independently across missing quotes and
+reinsert unavailable return slots in the grid. Freeze scale/center on earlier
+training data in matching units; avoid an ATR in raw price units for fractional
+returns. A forecast issued at i with a horizon H contributes a loss only when
+its target actually matures, possibly later than i+H. An absolute-error Up alarm
+can indicate deterioration but does not prove concept drift. Join CUSUM at
+Event.Index mapped to publication time, morphology at finalized OHLC, pivots
+at KnownAt and doubleturn at BreakAt. Intersect compatible cohorts and report
+paired held-out losses separately from alarm metrics. See [the tutorial](TUTORIAL.md#cusum-foundations).
+
+### Q19A.12. What must I benchmark and verify?
+
+Separate ordinary scalar, gap, exact-wide and dense-event batch regimes;
+include allocation counts for a million-row silent/frequent/complex-scale
+batch. O(1) scalar time/workspace is for fixed binary64, not a constant cycle
+count. Successful Push has no internal heap allocation; `Detect` can be
+allocation-free on silence, while structured results have a header and emitted
+events require O(e) storage. Benchmark storage/serialization separately. Test
+rational rounding at both stages, extrema/subnormals/ties, dual resets,
+absolute indices, all split points, rollback, source ownership, cancellation,
+nilability and future-suffix invariance through the public API. Measure >=92%
+statement coverage per instrumented production file and overall; declarations
+are N/A. Run `go test -race ./cusum`, vet, the pinned linter, five checked
+examples and `go run ./examples/verify.go -only cusum -repeat`. See
+[verification commands](CUSUM.md#complexity-and-verification).
 
 ---
 

@@ -37,6 +37,7 @@ var scenarios = []scenario{
 	{"pivots", []string{"pivots_causal_replay.go"}},
 	{"doubleturn", []string{"doubleturn_scenario_surveillance.go"}},
 	{"candleshape", []string{"candleshape_morphology_audit.go"}},
+	{"cusum", []string{"cusum_scenario.go"}},
 	{"channels", []string{"causal_channel_monitor.go"}},
 	{"volume", []string{"volume_feature_replay.go"}},
 	{"patterns", []string{"telemetry_pattern_retrieval.go"}},

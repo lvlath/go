@@ -18,6 +18,7 @@ Use an IDE's Go file run configuration (for a companion, include both files), or
 | pivots | `go run ./examples/pivots_causal_replay.go` | pivots | Confirmed swing ledger, independent window checks, masked gaps and JSON restart |
 | doubleturn | `go run ./examples/doubleturn_scenario_surveillance.go` | doubleturn, pivots | Confirmed neckline crossings, inclusive wait, masked reset, exact event checks and JSON replay; [guide](../docs/DOUBLETURN.md) |
 | candleshape | `go run ./examples/candleshape_morphology_audit.go` | candleshape | Closed-bar morphology, missing/flat accounting, independent candidate indices, scalar/series and every split boundary; [guide](../docs/CANDLESHAPE.md) |
+| cusum | `go run ./examples/cusum_scenario.go` | cusum | Frozen return baseline, masked gap and checkpoint, independently calculated event scores, scalar/batch/chunk parity; [guide](../docs/CUSUM.md) |
 | channels | `go run ./examples/causal_channel_monitor.go` | atr, bbands, donchian, ema, keltner, macd, rsi | Causal volatility/momentum features; joint masks, prior range and EMA/ATR parity |
 | volume | `go run ./examples/volume_feature_replay.go` | ad, mfi, obv, series, stats | Zero-volume-safe OHLCV features; batch/stream replay |
 | patterns | `go run ./examples/telemetry_pattern_retrieval.go` | dtw, paa, sax, series, stats, tfsax | Independent telemetry queries; fractional PAA, Euclidean SAX bound, exact versus shortlist research |
