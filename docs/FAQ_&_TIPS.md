@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -42,6 +42,7 @@
     - Exact fixed-grid executed-volume aggregation, deterministic POC/VA, source coverage and safe tick decoding.
     - Causal three-bar FVG events, exact width decisions, confirmation timing, chunk replay and separate censored outcomes.
     - Strict confirmed pivots, exact double-turn geometry, later neckline crossing, candidate priority and authenticated continuation.
+    - Correctly rounded closed OHLC morphology, missing/flat distinction, subnormal direction, nilable results and causal cohort admission.
     - Wilder RSI warmup masks, deterministic batch/stream semantics, state rollback and checkpoint boundaries.
     - MACD SMA-seeded EMAs, signed features, three readiness masks, checkpoint identity and hot-path ownership.
     - MFI fixed-transition OHLCV windows, zero-volume retention, compensated rebasing and checkpoint authentication.
@@ -146,6 +147,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [45. SessionLevels FAQ: Manifests, Readiness, and Causality](#45-sessionlevels-faq-manifests-readiness-and-causality)
 - [46. FVG FAQ: Confirmation, Width and Replay](#46-fvg-faq-confirmation-width-and-replay)
 - [46A. DoubleTurn FAQ: Confirmation, Crossing and Checkpoints](#doubleturn-faq)
+- [46B. CandleShape FAQ: Exact Ratios, Masks and Causal Features](#candleshape-faq)
 
 **Risk and realized performance**
 
@@ -225,6 +227,7 @@ Start with the question, not the algorithm name.
 | "How do I archive a three-bar gap without future-fill leakage?" | `fvg.Detect` / `DetectResult` | Exact threshold, original endpoints, closed-bar confirmation and stable event ledger. |
 | "How do I obtain strict swings on a masked scalar series?" | `pivots.DetectResult` / `New` | Separate Index and KnownAt; strict window and v1 replay. |
 | "How do I detect a double top or bottom without premature alerts?" | `doubleturn.DetectResult` / `DetectTops` / `DetectBottoms` | Consecutive strict pivots, exact geometry, later strict neckline crossing and detached state. |
+| "How do I measure a closed candle's body and shadows across price scales?" | `candleshape.Describe` / `SeriesOHLC` / `AnalyzeOHLC` | Independent nearest-even ratios; exact direction, missing/flat distinction and no history. |
 | “How strong are smoothed up/down changes in an ordered positive price feed?” | `rsi.ComputePeriod` / `Stream.Push` | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence. |
 | “How do fast and slow price trends diverge and how does that separation change?” | `macd.ComputeDefault` / `NewDefault` | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream. |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?” | `mfi.ComputeDefault` / `NewDefault` | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint. |
@@ -281,6 +284,7 @@ fixed-grid executed volume             -> volumeprofile.Compute (integer ticks/l
 classified execution flow              -> cvd.Compute (explicit method, resets and completeness)
 confirmed price-gap intervals          -> fvg.Detect / DetectResult (closed H/L; exact threshold, no fill state)
 confirmed double-turn breakouts        -> doubleturn.DetectResult / DetectTops / DetectBottoms (strict later crossing)
+closed OHLC body and shadows           -> candleshape.Describe / AnalyzeOHLC (exact ratio rounding, two flags)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -6827,6 +6831,144 @@ or zero allocation on every call. For runnable diagnostics use the
 [five package examples](../doubleturn/example_test.go),
 [standalone surveillance](../examples/doubleturn_scenario_surveillance.go),
 [Tutorial](TUTORIAL.md#doubleturn-foundations) and [guide](DOUBLETURN.md).
+
+---
+
+<a id="candleshape-faq"></a>
+
+## 46B. CandleShape FAQ: Exact Ratios, Masks and Causal Features
+
+### Q46B.1. When should I use CandleShape instead of ATR, Pivots or DoubleTurn?
+
+Use [`candleshape`](CANDLESHAPE.md) for the three relative lengths and
+Open/Close direction of one completed bar. ATR measures gap-aware range
+using a preceding close; Pivots confirms strict extrema across a window;
+DoubleTurn requires consecutive confirmed pivots and a later strict
+neckline crossing. CandleShape does not need a preceding or succeeding
+observation and does not confirm a reversal. OHLC cannot reconstruct
+aggressor side, price-level execution volume or order-book liquidity.
+
+### Q46B.2. Why do my three printed proportions not sum to exactly one?
+
+The exact rational fractions sum to one; each returned field is independently
+rounded to nearest binary64, ties to even. Summing them adds rounding.
+Do not normalize the output or replace Lower with `1-Body-Upper`.
+That can erase a small, representable shadow. The contract is correct rounding
+of each ratio, not a floating-point partition constrained to exact unity.
+See [the proof](CANDLESHAPE.md#31-geometry-and-independent-rounding).
+
+### Q46B.3. Does zero body imply a doji? What about a zero-range candle?
+
+No. For O=0, C=SmallestNonzeroFloat64, H=MaxFloat64, L=-MaxFloat64, Body
+rounds to +0 yet Direction is +1. A positive-range bar with equal Open and
+Close is measurable and has DirectionUnchanged. If all four prices are equal,
+Valid is true and Defined is false. A masked row has both flags false. Use
+both flags when admitting a shape; use Direction when deciding exact price
+equality. Never use `Body==0` as a missing-data or direction test.
+
+### Q46B.4. Why not compute `High-Low` directly, or divide prices by High first?
+
+The former may overflow even though every final fraction is finite; the
+latter may lose a two-unit body at a price near 10^16. The fast path certifies
+all four differences as exactly representable, not merely finite. Otherwise
+bounded 33-word integer magnitudes represent the exact differences and round
+the final ratio directly, including subnormals. No ErrOverflow for a valid
+finite bar, no epsilon clamp and no rounded-normal-then-subnormal shortcut.
+The guarantee concerns represented inputs: a tick already lost when decoding
+or converting a price cannot be reconstructed by this package.
+
+### Q46B.5. Why does a masked NaN not cause an error, while an empty mask can?
+
+A non-nil mask is a structural contract: its length must equal the original
+number of slots even if all entries are false. A nil mask means all present.
+Once admitted, false prevents reading the row's payload, including NaN, Inf
+or inverted bounds. Batch precedence is nil context (`ErrInput`), context
+error, mask shape, then column dimensions/output bound (`ErrShape`), then
+ascending scan. Within each present row nonfinite (`ErrValue`) precedes
+finite invalid geometry (`ErrOHLC`). A prior row's geometry error is not
+replaced by a later row's nonfinite error. Poll cancellation before positive
+multiples of 256 and before publication, including empty/all-masked calls.
+Use `errors.Is`; a failed batch returns nil, never a partially filled result.
+A correctly admitted empty batch succeeds with a non-nil empty slice.
+
+### Q46B.6. Which facade and result helpers should I use?
+
+Use `Describe` for a `Bar`, `DescribeOHLC` for four scalar values, `Series`
+for row batches, and `SeriesOHLC` for equal-length columns. `Analyze` and
+`AnalyzeOHLC` wrap the same computed slice into `*Result`; no second geometry
+kernel or extra row copy. `IsNil` is a pure pointer check, including typed nil
+behind the structural `core.Nilable` interface. `Len` is zero on nil and
+counts every slot otherwise. `At` returns `ErrNilResult` before `ErrIndex`,
+and returns a value copy of a valid index even if missing or flat. `Clone`
+returns nil on nil receiver, otherwise a detached copy preserving nil/empty
+and current bits. Neither helper validates caller edits. A shallow Result
+copy aliases Shapes; use Clone for independent mutation. Do not mutate
+borrowed inputs or a result concurrently with reads/cloning.
+
+### Q46B.7. Can I compare spot, USD-M, inverse quotes and negative spreads?
+
+Yes, within the represented geometry: each bar must use one price unit and
+finite ordered endpoints. Positive affine transformations preserve the exact
+ratios and direction when the transformed endpoints are represented exactly.
+A reciprocal or other nonlinear transformation generally changes them. USD-M
+linear contract settlement and inverse contract payoff are separate concepts;
+these ratios are not normalized monetary returns, leverage or PnL. Negative
+prices are allowed here but not in every downstream package: DoubleTurn
+requires positive closes. Check each consumer's admission independently.
+
+### Q46B.8. How do I screen hammers or pin-bars without look-ahead?
+
+After checking the scalar/batch error, test a measured shape with a caller
+policy such as `s.Valid && s.Defined && s.Lower >= .60 && s.Body <= .25`.
+The comparisons are against published rounded ratios. This is a geometry
+candidate, not proof of a trend, reversal, institutional activity or order.
+If the rule also uses a prior trend, pivot KnownAt, doubleturn BreakAt or a
+next-bar confirmation, record the latest actual availability of every input.
+Do not backdate the combined decision. Register threshold bits and rule
+version before evaluation; exact-rational threshold decisions are a different
+contract from comparing the published fields.
+
+### Q46B.9. How do I use the result with DTW, and how should I report accuracy?
+
+Select an explicit feature schema and cost. For `dtw.Align`, prepare a scalar
+channel; for `dtw.AlignMatrix`, pack complete admitted rows in a matrix. The
+DTW API does not accept a `[]Shape` or its validity mask. Do not concatenate
+noncontiguous valid rows as if adjacent, or use zero for missing/undefined.
+Freeze the reference bank, training cutoff, window, cost, scaling and label
+horizon. The filter may abstain on some queries; report eligible counts,
+coverage and matured labels for each arm and compare MAE on identical paired
+outcome IDs. A pure gate cannot change predictions on the intersection.
+A different cohort's average error is not paired improvement; no paired
+cases means NA. See the [Tutorial](TUTORIAL.md#candleshape-foundations) and
+[research protocol](CANDLESHAPE.md#62-preregistered-comparison-dtw-with-and-without-morphology).
+
+### Q46B.10. Do I need a snapshot, overlap or previous close for replay?
+
+No. Each admitted shape depends only on its own row; concatenation of
+successful chunks matches the full successful batch bit-for-bit. Preserve
+mask alignment and global offsets in chunk diagnostics. Corrections require
+new source/result revisions and only changed morphology rows need recalculation;
+windows, pivots, breakouts and later labels may have broader replay boundaries.
+Record profile/rule ID, source hash/revision, computation version, grid and
+next index. A hash or numerical prefix invariant does not prove source
+authenticity or historical availability. No Stream or Snapshot API exists.
+
+### Q46B.11. What should I benchmark and test before release?
+
+Separate ordinary exact-difference prices, finite inexact differences and
+opposite extrema; include masked and column batches. Successful scalar
+work has no heap buffers; slice batches allocate the detached output,
+Analyze adds a constant-size header, and Clone copies the current rows.
+For n original slots the batch is O(n) time/output and O(1) auxiliary;
+scalar work is O(1) for binary64, with a larger exact-path constant.
+The conservative column bound math.MaxInt/32 is not an available-memory
+budget or an OOM guarantee. Test independently against math/big.Rat, including
+midpoints, signed zeros, large nearby prices, extreme ranges, cancellation,
+column parity, nilability and ownership. Measure statement coverage per file
+and total (>=92%; N/A for noninstrumented files), race, vet, lint and allocations
+on the selected toolchain. Run the six [examples](../candleshape/example_test.go)
+and `go run ./examples/verify.go -only candleshape -repeat`; see
+[full verification commands](CANDLESHAPE.md#8-complexity-allocations-and-verification).
 
 ---
 

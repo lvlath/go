@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 52 packages; nine navigation
+// foundational representations. The catalog contains 53 packages; nine navigation
 // families describe mathematical objectives, not Go import layers or a completed
 // directory relocation.
 //
@@ -100,7 +100,7 @@
 //   - obv: Cumulative signed current-bar base volume.
 //   - ad: Chaikin close-location weighted volume.
 //
-// Market structure and execution evidence (7 packages)
+// Market structure and execution evidence (8 packages)
 //
 //   - vwap: Exact anchored price-volume mean.
 //   - cvd: Exact signed/unknown volume prefixes of preclassified trades.
@@ -109,6 +109,8 @@
 //   - fvg: Causal three-bar geometric price gaps.
 //   - pivots: Strict local extrema, two-index causality and masked stream replay.
 //   - doubleturn: Exact consecutive-pivot geometry, strictly later neckline crossings and recoverable masked close streams.
+//   - candleshape: Correctly rounded closed OHLC body/shadow proportions, exact direction,
+//     distinct presence/defined flags and row/column batch results.
 //
 // Risk and realized performance (4 packages)
 //
@@ -233,6 +235,9 @@
 //     O(1) Push, O(W) worst-case; snapshot and restore O(len(Tail)).
 //   - doubleturn: O(n+e) batch, O(min(W,n)) auxiliary plus O(e+1) output; fixed outer
 //     state, amortized O(1) Push over pivots; Snapshot/Restore O(1+len(Tail)).
+//   - candleshape: O(1) scalar work on binary64 (bounded 33-limb fallback), O(n) batch
+//     including admission and detached output, O(1) auxiliary; no column transposition.
+//     Analyze adds a constant-size header; Clone is O(n).
 //
 // Risk and realized performance
 //
@@ -351,7 +356,7 @@
 //   - ad: First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions;
 //     not OBV's seed law.
 //
-// Market structure and execution evidence (7 packages)
+// Market structure and execution evidence (8 packages)
 //
 //   - vwap: Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit
 //     session calendar or standard-deviation bands.
@@ -368,6 +373,9 @@
 //   - doubleturn: Uses consecutive pivot emissions and exact geometry. Only a strict later close
 //     crossing within MaxWait emits; a touch, early crossing or provisional pivot does not.
 //     Older candidate first, new qualifying candidate second; masks clear both layers.
+//   - candleshape: Finite signed closed OHLC; independent nearest-even ratios, exact
+//     direction even when Body rounds to zero. Masked payload unread, flat valid but
+//     undefined; no warm-up, partial batch, threshold policy or trend inference.
 //
 // Risk and realized performance (4 packages)
 //
@@ -411,7 +419,9 @@
 // as their contract requires. Keltner has no stream even though its dependencies
 // do. Drawdown depth is prefix invariant on admitted history; its final episode
 // is retrospective. Sharpe, Sortino and Profit Factor describe a complete cohort,
-// not a stateful signal. Never equate readiness, classifier completeness, a
+// not a stateful signal. CandleShape has no carry or snapshot: independent admitted
+// chunks concatenate to the full morphology result. Keep source revision and index
+// externally. Never equate readiness, classifier completeness, a
 // snapshot or model fingerprint with source availability or authenticity.
 //
 // # Composition acceptance and evidence
@@ -432,6 +442,10 @@
 // compatible indices, provenance and units. Use an earlier ready threshold for
 // pre-observation rules. Doubleturn's actual dependency is pivots; join its sparse
 // events at BreakAt, not at C.Index or GeometryKnownAt, and retain actual availability.
+// CandleShape is independent of these detectors; gate on Valid and Defined at
+// final OHLC availability, then join original indices and actual release times.
+// Prepare complete feature windows for DTW; do not compact missing rows or treat
+// a morphology candidate as a prediction. Compare losses on matched matured labels.
 // A completed close is not an execution price. A snapshot does not authenticate
 // the caller's feed.
 //

@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -100,6 +100,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [43. FVG Foundations: Causal Events and Exact Width](#43-fvg-foundations-causal-events-and-exact-width)
 - [Pivots: strict extrema, confirmation delay and replay](pivots.md)
 - [43A. DoubleTurn Foundations: Geometry, Crossing and Replay](#doubleturn-foundations)
+- [43B. CandleShape Foundations: Closed OHLC Morphology and Causal Cohorts](#candleshape-foundations)
 
 **Risk and realized performance**
 
@@ -126,7 +127,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 52 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 53 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -170,6 +171,7 @@ classified-volume flow     *cvd.Result                 Delta / Cumulative / Unkn
 confirmed price-gap events []fvg.Gap / *fvg.Result     original boundaries / ConfirmedAt / optional BarCount and Options
 confirmed strict extrema   *pivots.Result             sparse Index / KnownAt ledger
 confirmed double turns     *doubleturn.Result         Candidate / GeometryKnownAt / BreakAt / BreakClose
+closed OHLC morphology     *candleshape.Result       aligned Shapes / Body, Upper, Lower / exact Direction / Valid, Defined
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -223,6 +225,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 * Did a market-data loader drop a legitimate zero-volume candle and change the MFI rolling window?
 * Did an FVG archive backdate the event to the first bar, discard earlier events after a crossing, or use a rounded width as an exact filter?
 * Did a double-turn consumer publish at the third pivot or geometry-confirmation bar, accept a neckline touch, discard a competing pivot, or restart from a truncated price tail?
+* Did a morphology consumer confuse a masked bar, a present flat bar and a measured zero body, or erase a subnormal price move by looking at the rounded fraction?
 * Did an OBV calculation add the very first candle's volume, lose Neumaier correction, or reuse a mismatched feed cursor after Restore?
 * Did an A/D calculation accidentally discard the first contribution, form 2*Close, divide by a flat spread, or authenticate a public Config digest?
 * Was a public Snapshot configuration digest mistaken for state authentication?
@@ -267,7 +270,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Stochastic computation and resampling:** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics:** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume:** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
-- **Market structure and execution evidence:** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [pivots](pivots.md), [doubleturn](DOUBLETURN.md).
+- **Market structure and execution evidence:** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [pivots](pivots.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
 - **Risk and realized performance:** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md).
 
 The exact-search guide [DTW_SEARCH.md](DTW_SEARCH.md) extends DTW. The [UES](lvlath_UES.md) specifies engineering discipline; the [FAQ](FAQ_%26_TIPS.md) diagnoses failures.
@@ -286,7 +289,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-The following six views are caller-side composition, not a complete Go import graph. Arrows mean possible use of admitted artifacts; independent branches are alternatives. `core` owns topology and `matrix` owns dense data. Current import paths stay at the module root until an explicit relocation release. Read the [package index](README.md) for all 52 packages in the nine navigation families.
+The following six views are caller-side composition, not a complete Go import graph. Arrows mean possible use of admitted artifacts; independent branches are alternatives. `core` owns topology and `matrix` owns dense data. Current import paths stay at the module root until an explicit relocation release. Read the [package index](README.md) for all 53 packages in the nine navigation families.
 
 ### Graph + Numeric: topology and optimization
 
@@ -411,11 +414,20 @@ Filtering is causal; HMM smoothing is retrospective. ACF/PACF can guide a caller
    Closed first/third-bar geometry ─► fvg
    Closed scalar series + mask ────► pivots (KnownAt)
    Positive closes + mask ─────────► doubleturn (uses pivots; BreakAt)
+   Closed OHLC + mask ─────────────► candleshape (Valid / Defined)
+                                       │
+                                       ▼
+                         Caller feature join / DTW
 ```
 
 Keltner directly composes the public EMA and ATR kernels; doubleturn directly uses the public pivot stream. MFI, OBV and A/D are independent candle features; CVD needs classified quantities, and VolumeProfile needs executed ticks/lots. Intersect readiness masks and retain actual availability times; FVG is sparse confirmed geometry, not a fill or lifecycle state. Doubleturn waits
 for a strict post-geometry close crossing; neither its physical pivot index nor
 its geometry-confirmation index is a breakout decision.
+CandleShape independently measures one finalized OHLC slot. Its proportions
+are available only at final OHLC availability; there is no warm-up, but a
+missing or flat observation has no measurable shape. Join with confirmed
+structural events on the original grid, not by dropping gaps or treating
+Direction as a forecast. DTW takes caller-prepared complete feature windows.
 
 ### Risk: performance evidence
 
@@ -449,6 +461,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
 
 	"github.com/lvlath/go/donchian"
 )
@@ -459,7 +472,8 @@ func main() {
 	closePrice := []float64{9, 10, 11, 13}
 	rangeBefore, err := donchian.ComputeExcludeCurrent(context.Background(), high, low, 3)
 	if err != nil {
-		panic(err)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 	i := len(closePrice) - 1
 	fmt.Println(rangeBefore.Valid[i], rangeBefore.Upper[i], closePrice[i] > rangeBefore.Upper[i])
@@ -6777,6 +6791,217 @@ inequalities, error precedence, replay example and resource bounds, see
 
 ---
 
+<a id="candleshape-foundations"></a>
+
+## 43B. CandleShape Foundations: Closed OHLC Morphology and Causal Cohorts
+
+A candle has four observed prices, not a probability distribution. The body
+measures the Open-to-Close movement relative to the candle's own range; shadows
+measure excursions outside the body. Use [CandleShape](CANDLESHAPE.md) for this
+one-bar geometry, ATR for a preceding-close-aware range, Pivots for confirmed
+extrema, and DoubleTurn for later strict neckline events. None infers a trade.
+
+### Geometry and readiness
+
+For A=min(Open,Close), B=max(Open,Close), exact R=High-Low>0:
+
+$$
+\mathrm{Body}=\operatorname{RN}_{64}((B-A)/R),\quad
+\mathrm{Upper}=\operatorname{RN}_{64}((H-B)/R),\quad
+\mathrm{Lower}=\operatorname{RN}_{64}((A-L)/R).
+$$
+
+![Lower-shadow fraction](https://latex.codecogs.com/svg.image?%5Cmathrm%7BLower%7D%3D%5Cfrac%7B%5Cmin%28O%2CC%29-L%7D%7BH-L%7D)
+
+Each ratio is independently rounded to nearest binary64, ties to even. The
+exact fallback handles an unrepresentable range without computing an infinite
+denominator. Finite signed prices and subnormals are allowed. Direction is
+the original Open/Close comparison, even when Body rounds to positive zero.
+
+| Valid | Defined | Meaning | Decision |
+| --- | --- | --- | --- |
+| false | false | Masked observation | Keep slot; do not read prices |
+| true | false | Verified flat bar | Count as present; exclude from morphology |
+| true | true | Positive exact range | Eligible for caller rule |
+
+No warm-up or preceding observation is needed. A measurable doji has
+DirectionUnchanged; a nonzero movement may have an underflowed body. Check
+the error before interpreting flags. Use Describe/DescribeOHLC for one bar,
+Series/SeriesOHLC for an owning slice, or Analyze/AnalyzeOHLC for a nilable
+Result with At and Clone. No options or stream are needed.
+
+### A complete causal replay with a market-data gap
+
+An offline feature service replays 12 engineered close events of one instrument
+in one quote unit. Flag candidate bars at close t and compare two fixed next-close
+predictions only after the next slot is available. These values are authored for
+teaching, not historical exchange observations. Thresholds belong to the caller.
+The program separately counts feed presence, measurable features, selected
+observations, missing targets and pending targets.
+
+<!-- executable: tutorial-candleshape -->
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"os"
+
+	"github.com/lvlath/go/candleshape"
+)
+
+func run() error {
+	// Columns share the original 12-slot grid; slot 3 is missing.
+	open := []float64{100, 101, 105, math.NaN(), 104, 104, 105, 102, 102, 108, 107, 108}
+	high := []float64{103, 106, 106, math.Inf(1), 104, 106, 106, 103, 109, 109, 110, 109}
+	low := []float64{90, 100, 95, 999, 104, 100, 101, 93, 101, 99, 106, 99}
+	closePrice := []float64{101, 105, 104, math.NaN(), 104, 105, 102, 102, 108, 107, 108, 108}
+	valid := []bool{true, true, true, false, true, true, true, true, true, true, true, true}
+	const minLower, maxBody = 0.60, 0.25
+	const baseline, alternative = 0.0, 2.0 // Fixed predictions in quote units.
+
+	// No transposition or reads of the masked row; publication is atomic.
+	result, err := candleshape.AnalyzeOHLC(context.Background(), open, high, low, closePrice, valid)
+	if err != nil {
+		return err
+	}
+	var missing, flat, measurable, candidates, matured, gaps, pending int
+	var lossBase, lossAlt float64
+	for t, shape := range result.Shapes {
+		if !shape.Valid {
+			missing++
+			continue
+		}
+		if !shape.Defined {
+			flat++
+			continue
+		}
+		measurable++
+		// Selection uses only the measured shape of the current close.
+		if shape.Lower < minLower || shape.Body > maxBody {
+			continue
+		}
+		candidates++
+		// Separate label admission: do not score an unavailable t+1.
+		if t+1 == result.Len() {
+			pending++
+			fmt.Printf("candidate=%d label=pending\n", t)
+			continue
+		}
+		if !valid[t+1] {
+			gaps++
+			fmt.Printf("candidate=%d label=missing\n", t)
+			continue
+		}
+		// This bounded fixture uses price deltas; real labels need their own numeric admission.
+		actual := closePrice[t+1] - closePrice[t]
+		lossBase += math.Abs(actual - baseline)
+		lossAlt += math.Abs(actual - alternative)
+		matured++
+		fmt.Printf("candidate=%d label_at=%d delta=%+.0f\n", t, t+1, actual)
+	}
+	fmt.Printf("slots=%d missing=%d flat=%d measurable=%d candidates=%d\n", result.Len(), missing, flat, measurable, candidates)
+	fmt.Printf("matured=%d gaps=%d pending=%d\n", matured, gaps, pending)
+	if result.Len() == 0 || measurable == 0 || matured == 0 {
+		return fmt.Errorf("insufficient admitted evidence")
+	}
+	fmt.Printf("morphology-coverage=%.2f%% candidate-coverage=%.2f%%\n", 100*float64(measurable)/float64(result.Len()), 100*float64(candidates)/float64(measurable))
+	fmt.Printf("paired MAE baseline=%.2f alternative=%.2f\n", lossBase/float64(matured), lossAlt/float64(matured))
+	return nil
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+```
+
+```text
+candidate=0 label_at=1 delta=+4
+candidate=2 label=missing
+candidate=5 label_at=6 delta=-3
+candidate=7 label_at=8 delta=+6
+candidate=9 label_at=10 delta=+1
+candidate=11 label=pending
+slots=12 missing=1 flat=1 measurable=10 candidates=6
+matured=4 gaps=1 pending=1
+morphology-coverage=83.33% candidate-coverage=60.00%
+paired MAE baseline=3.50 alternative=3.00
+```
+
+Ten of twelve slots have a measurable shape; six satisfy the candidate rule.
+Only four of those six have an admitted one-step label. Both predictors use
+exactly the same four cases. The alternative's MAE is smaller by 0.50 quote
+units on this engineered fixture, not proof of statistical significance or
+market performance. A flat next bar can supply a valid close label: label
+admission and morphology eligibility differ. Do not replace a missing next
+slot with the next available observation, or score a pending target as zero.
+
+### Connect morphology to structural events and alignment
+
+```text
+   Final OHLC / original grid / release metadata
+           │              │              │
+           ▼              ▼              ▼
+      CandleShape       Pivots       DoubleTurn
+      dense shapes      KnownAt       BreakAt
+           │              │              │
+           └──────────────┼──────────────┘
+                          ▼
+                caller admission and join
+                          │
+             ┌────────────┴───────────┐
+             ▼                        ▼
+       complete feature windows   matured paired labels
+       dtw.Align / AlignMatrix      coverage + MAE
+```
+
+This is application data flow, not imports. DoubleTurn consumes positive
+closes and actually uses Pivots; CandleShape calls neither detector. A
+morphology condition can be joined to a structural alert only at the latest
+actual availability of the required inputs. A pivot location is not its
+KnownAt; a double-turn geometry event is not BreakAt. Keep both the event
+index and the index whose shape is tested (e.g. breakout-bar shape versus an
+earlier pivot-bar shape). The union of required inputs determines timing.
+
+For scalar DTW prepare an explicit channel such as Lower; for multivariate
+DTW pack contiguous admitted `[Body,Upper,Lower]` rows into a matrix and use
+`dtw.AlignMatrix`. Choose cost, reference bank, window and frozen training
+split first. Because the exact fractions sum to one, using all three is a
+metric weighting choice rather than three independent features. Missing or
+flat slots cannot be silently compressed into adjacent samples. DTW returns
+an alignment, not a forecast; a separate predictor must use eligible
+reference outcomes. Compare matched matured cases and report each arm's
+coverage. See the [research protocol](CANDLESHAPE.md#62-preregistered-comparison-dtw-with-and-without-morphology)
+and [DTW guide](DTW.md). The runnable replay above uses two fixed forecasts,
+not a fitted DTW predictor or a claimed cross-package backtest.
+
+### Ownership, replay and verification
+
+AnalyzeOHLC publishes a detached slice in a Result without a second row
+buffer. Len counts all slots; At copies a row and reports ErrNilResult or
+ErrIndex for bad queries, not for missing observations. Clone detaches current
+rows, preserving even caller edits and nil versus empty. Inputs must remain
+read-only during calls; result mutation during reads/cloning is unsupported.
+Recompute changed morphology rows into a new result revision; neighboring
+stateful features may need different replay boundaries. Successful chunks
+concatenate without carry or overlap. Cancellation or a rejected present row
+returns nil batch output; empty aligned success is non-nil. Scalar time and
+space are O(1) for binary64. Batch time/output are O(n), auxiliary O(1);
+columns avoid transposition and exact fallback has a larger fixed cost.
+
+See the six [package examples](../candleshape/example_test.go),
+[standalone audit](../examples/candleshape_morphology_audit.go),
+[FAQ](FAQ_%26_TIPS.md#candleshape-faq) and [full guide](CANDLESHAPE.md).
+Run `go test ./candleshape -run '^Example' -count=1` and
+`go run ./examples/verify.go -only candleshape -repeat` from the module root.
+
+---
+
 <a id="11ab-drawdown-foundations-sampled-equity-risk-and-recovery"></a>
 
 ## 44. Drawdown Foundations: Sampled Equity Risk and Recovery
@@ -7155,6 +7380,7 @@ Use chronological admitted NAV for drawdown and matched period returns for Sharp
 | Confirmed three-bar price intervals | `fvg.Detect` / `DetectResult` / `DetectBullish` / `DetectBearish` | Sparse causal events, original boundaries, exact width threshold; no lifecycle tracking. |
 | Strict local extrema on an original grid | `pivots.DetectResult` / `New` | Strict complete windows, Index and KnownAt, masked continuation. |
 | Confirmed double-turn neckline events | `doubleturn.DetectResult` / `DetectTops` / `DetectBottoms` / `New` | Exact geometry, later strict crossing, original BreakAt and versioned state. |
+| Closed OHLC body/shadow morphology | `candleshape.Describe` / `SeriesOHLC` / `AnalyzeOHLC` | Independent exact-input ratios, original direction, separate Valid and Defined, no warm-up. |
 | Causal Wilder price-strength oscillator | `rsi.ComputePeriod` / `rsi.NewPeriod` | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset. |
 | SMA-seeded MACD and trend separation | `macd.ComputeDefault` / `macd.NewDefault` | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push. |
 | Volume-weighted OHLCV price direction and rolling MFI | `mfi.ComputeDefault` / `mfi.NewDefault` | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots. |
@@ -7220,6 +7446,7 @@ fixed-grid executed-volume distribution   -> volumeprofile.Compute (not OHLCV or
 classified execution flow                 -> cvd.Compute (preclassified sides, explicit reset)
 confirmed three-bar intervals             -> fvg.Detect / DetectResult (closed H/L, exact width, no future fills)
 strict swings and confirmed double turns  -> pivots.DetectResult / doubleturn.DetectResult (KnownAt vs BreakAt)
+closed OHLC geometry                    -> candleshape.Describe / AnalyzeOHLC (Valid and Defined; independent ratios)
 dense topology/covariance                 -> matrix
 streaming mean/variance                   -> stats.Moments / stats.Summarize
 train-only standardization                -> stats.FitStandardizer
@@ -7435,6 +7662,12 @@ consecutive pivot, the full two-kind candidate competition and original gap
 positions. Replay corrections from a trusted checkpoint and retain outcome
 censoring separately. See [DoubleTurn foundations](#doubleturn-foundations).
 
+For CandleShape, preserve source grid, quote units and final OHLC availability.
+Separate presence, defined geometry and exact direction. No arithmetic
+checkpoint is needed, but later joins and outcome labels need provenance.
+Use a matched cohort, not a reduced denominator hidden by a filter. See
+[CandleShape foundations](#candleshape-foundations).
+
 <a id="14-where-to-go-next"></a>
 
 ## 50. Where To Go Next
@@ -7466,6 +7699,10 @@ Use this tutorial as the entry point, then move into package-specific material:
 > For confirmed double turns, strict later crossings and restart-safe close feeds:
 >
 >   [`DOUBLETURN.md`](DOUBLETURN.md) → [`doubleturn/example_test.go`](../doubleturn/example_test.go) → [DoubleTurn FAQ](FAQ_%26_TIPS.md#doubleturn-faq)
+
+> For closed OHLC shape, exact direction and causal feature cohorts:
+>
+>   [`CANDLESHAPE.md`](CANDLESHAPE.md) → [`candleshape/example_test.go`](../candleshape/example_test.go) → [CandleShape FAQ](FAQ_%26_TIPS.md#candleshape-faq)
 
 > For previous completed trading-day/week references:
 >

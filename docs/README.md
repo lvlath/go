@@ -16,6 +16,7 @@
 | Aligned series                          | [series](../series/doc.go) → [paa](../paa/doc.go), [sax](../sax/doc.go) or [dtw](../dtw/doc.go)                                            | Choose clock, representation and scale before comparing distances.                     |
 | Features and target                     | [pca](../pca/doc.go), [ols](../ols/doc.go) or [ridge](../ridge/doc.go)                                                                     | Fit preprocessing and models on eligible training rows. Keep the target maturity time. |
 | Market observations                     | [donchian](../donchian/doc.go), [sessionlevels](../sessionlevels/doc.go), [cvd](../cvd/doc.go) or [volumeprofile](../volumeprofile/doc.go) | Supply the correct window, session boundaries and source fields.                       |
+| Closed OHLC morphology                 | [candleshape](../candleshape/doc.go) → caller-side join with [pivots](../pivots/doc.go), [doubleturn](../doubleturn/doc.go); complete feature windows → [dtw](../dtw/doc.go) | Preserve masks, original indices and actual availability; geometry is not confirmation. |
 | Model and reproducible randomness       | [rng](../rng/doc.go), [bootstrap](../bootstrap/doc.go) and [montecarlo](../montecarlo/doc.go)                                              | Record configuration and sampling unit.                                                |
 | Marked equity, returns or closed trades | [drawdown](../drawdown/doc.go), [sharpe](../sharpe/doc.go), [sortino](../sortino/doc.go), [profitfactor](../profitfactor/doc.go)           | Match the measure to its input and accounting rule.                                    |
 
@@ -23,11 +24,12 @@ Rows give example routes. The nine family tables below list every component once
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 51 packages grouped into nine directions by mathematical objective, not
+The following map contains 53 packages grouped into nine directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
-not a re-exporting facade. FVG, CVD and VolumeProfile are independent batch
-kernels; application-level joins do not imply imports.
+not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
+batch kernels; CandleShape also provides scalar morphology. DoubleTurn uses
+Pivots; application-level joins do not otherwise imply imports.
 
 For package examples, open the owning package directory and run
 `go test ./<package> -run '^Example' -count=1` with the actual package name.
@@ -110,7 +112,7 @@ For combined programs see [examples](../examples/README.md).
 | `obv`           | [OBV.md](OBV.md)                     | [doc.go](../obv/doc.go)           | Cumulative signed current-candle base volume with compensated accumulation.                                                                 |
 | `ad`            | [AD.md](AD.md)                       | [doc.go](../ad/doc.go)            | Chaikin close-location-weighted current-candle base volume with compensated accumulation.                                                   |
 
-## Market structure and execution evidence (6)
+## Market structure and execution evidence (8)
 
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
@@ -120,6 +122,8 @@ For combined programs see [examples](../examples/README.md).
 | `sessionlevels` | [SESSIONLEVELS.md](SESSIONLEVELS.md) | [doc.go](../sessionlevels/doc.go) | Exact previous completed session high, low and final close over explicit partitions, with shared readiness.                                 |
 | `fvg`           | [FVG.md](FVG.md)                     | [doc.go](../fvg/doc.go)           | Causal three-bar gap events, exact represented-width thresholds, original boundaries and confirmation indices; batch-only.                  |
 | `pivots` | [pivots.md](pivots.md) | [doc.go](../pivots/doc.go) | Confirmed strict local extrema; distinct Index/KnownAt, mask, batch and replayable stream. |
+| `doubleturn` | [DOUBLETURN.md](DOUBLETURN.md) | [doc.go](../doubleturn/doc.go) | Exact consecutive-pivot geometry, strict later neckline crossing and replayable masked close stream. |
+| `candleshape` | [CANDLESHAPE.md](CANDLESHAPE.md) | [doc.go](../candleshape/doc.go) | Independently rounded closed OHLC body/shadow proportions, exact direction, separate presence and defined flags, row/column batches and detached results. |
 
 ## Risk and realized performance (4)
 

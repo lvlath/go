@@ -7,7 +7,7 @@
   Purpose:
     This README is the public face of lvlath. It presents the library as a
     deterministic, contract-driven Go toolkit for graph algorithms, flow networks,
-    dense graph algebra, routing, exact timestamp grids, causal time-series primitives, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact Bollinger Bands, composed Keltner channels, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, causal three-bar FVG events, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
+    dense graph algebra, routing, exact timestamp grids, causal time-series primitives, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact Bollinger Bands, composed Keltner channels, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, causal three-bar FVG events, confirmed pivots and double-turn crossings, correctly rounded closed-bar morphology, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
     symbolic SAX encoding, research-only TFSAX exact-DTW/SAX retrieval audits, dependent-data block-index resampling, path-indexed parallel Monte Carlo simulation, exact-in-distribution GBM and Merton jump-diffusion paths, causal GJR-GARCH volatility, fixed-order conditional Gaussian ARIMA with anchored forecasts, frozen IFGO LSTM recurrent inference, alignment, and reproducible algorithm engineering. It should give a new reader immediate confidence in
     what lvlath can solve, how packages compose, where the formal contracts live,
     and why this repository is engineered beyond ad-hoc algorithm snippets.
@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 51 composable packages for graph topology, routing, combinatorial
+One module, 53 composable packages for graph topology, routing, combinatorial
 optimization, dense numerical algebra, time-series analysis, statistical learning,
 stochastic simulation, econometrics, market microstructure and risk measurement.
 Import the package that owns the mathematical objective, not a global facade.
@@ -61,7 +61,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | Sensor signatures and historical pattern search | [Time Series](#time-series-from-observations-to-patterns) | Grid evidence, aligned paths, ranked candidates |
 | Calibration, feature reduction and recurrent inference | [Numeric + Machine Learning](#numeric--machine-learning) | Frozen coefficients, factors, residuals, masked states |
 | Model scenarios, conditional forecasts and dependent-data studies | [Stochastic + Econometrics](#stochastic--econometrics) | Paths, quantiles, forecasts, variance, resampled indices |
-| Causal market-feature and execution-data pipelines | [Indicators + Market](#indicators--market) | Index-aligned masks, classified volume, exact price intervals |
+| Causal market-feature and execution-data pipelines | [Indicators + Market](#indicators--market) | Index-aligned masks, candle morphology, confirmed events, classified volume, exact price intervals |
 | Portfolio or strategy reporting | [Risk](#risk-evaluation-of-outcomes) | Drawdown witness, excess-return ratios, exact monetary totals |
 
 **Start here:** [Install](#installation) · [Package catalog](#package-roles-and-strengths) ·
@@ -153,6 +153,8 @@ lvlath/
 ├── cvd/                   # exact classified-flow prefixes, provenance and completeness
 ├── fvg/                   # causal confirmed gap events, exact width threshold, batch-only
 ├── pivots/                # strict local extrema, KnownAt causality, replayable stream
+├── doubleturn/            # strict later neckline crossings and masked pivot replay
+├── candleshape/           # exact closed OHLC morphology, row/column batches and detached results
 ├── paa/                   # fractional PAA, exact rational geometry, detached averages
 ├── sax/                   # symbolic PAA words, SHA-256 policy identity, Euclidean MINDIST
 ├── tfsax/                 # research-only exact-DTW/SAX comparison; no TFSAX encoder or certified pruning
@@ -205,7 +207,9 @@ lvlath/
 │   ├── VOLUMEPROFILE.md
 │   ├── CVD.md
 │   ├── FVG.md
-│   ├── pivots.md
+│   ├── PIVOTS.md
+│   ├── DOUBLETURN.md
+│   ├── CANDLESHAPE.md
 │   ├── DONCHIAN.md
 │   ├── BBANDS.md
 │   ├── KELTNER.md
@@ -216,6 +220,7 @@ lvlath/
 │   ├── HMM.md
 │   ├── ACF.md
 │   ├── PACF.md
+│   ├── RSI.md
 │   ├── MACD.md
 │   ├── MFI.md
 │   ├── OBV.md
@@ -435,7 +440,12 @@ confidence claims need separately justified sampling assumptions.
     Price + volume + anchors ─────► vwap
     Bars + session membership ────► sessionlevels
     Three-bar geometry ───────────► fvg
-    Closed scalar series + mask ──► pivots ──► caller-side patterns (KnownAt)
+    Closed scalar series + mask ──► pivots (KnownAt)
+    Positive closes + mask ────────► doubleturn (uses pivots; BreakAt)
+    Closed OHLC + mask ───────────► candleshape (Valid / Defined)
+                                       │
+                                       ▼
+                         Caller-side feature join / DTW
 ```
 
 MFI, OBV and A/D independently consume OHLCV; they are not interchangeable
@@ -444,7 +454,11 @@ Donchian's previous-window policy, previous completed session levels and FVG
 third-bar confirmation preserve different information sets. Join by original
 index and availability, not by dropping warmup cells. VWAP uses explicit
 price/weight/reset data; CVD tracks unknown quantity; VolumeProfile counts
-executed lots, not resting liquidity.
+executed lots, not resting liquidity. CandleShape is an independent numerical
+producer: use final OHLC, keep missing and flat observations distinct, and join
+its measured shape with confirmed pivots or double-turn events only at actual
+availability. DoubleTurn directly uses pivots; CandleShape does not import them.
+DTW consumes caller-prepared contiguous feature windows, not Shape objects.
 
 ### Risk: evaluation of outcomes
 
@@ -474,7 +488,7 @@ annualization is an explicit IID convention, not an inferred calendar.
 
 ## Package roles and strengths
 
-51 packages, nine navigation families, one module. Each package is listed once.
+53 packages, nine navigation families, one module. Each package is listed once.
 Families are not physical directories or compulsory import chains.
 See [the documentation index](docs/README.md) for owning guides.
 
@@ -594,6 +608,8 @@ interactive university explorer and output-validation policy.
 | [portfolio](examples/portfolio_risk_audit.go) | drawdown, profitfactor, series, sharpe, sortino, stats | Cashflow-free NAV and closed-cycle reconciliation; independent Sharpe/Sortino moments |
 | [execution](examples/execution_tape_audit.go) | cvd, fvg, series, sessionlevels, volumeprofile, vwap | Trade tape coverage, exact volume profile/CVD/VWAP, previous-session and confirmed gaps |
 | [pivots](examples/pivots_causal_replay.go) | pivots | Confirmed swing ledger, independent window checks, masked gaps and JSON restart |
+| [doubleturn](examples/doubleturn_scenario_surveillance.go) | doubleturn, pivots | Strict later crossing, inclusive wait, masked reset, exact event checks and replay |
+| [candleshape](examples/candleshape_morphology_audit.go) | candleshape | Closed-bar morphology, missing/flat accounting, independent candidate indices and every chunk split |
 | [channels](examples/causal_channel_monitor.go) | atr, bbands, donchian, ema, keltner, macd, rsi | Causal volatility/momentum features; joint masks, prior range and EMA/ATR parity |
 | [volume](examples/volume_feature_replay.go) | ad, mfi, obv, series, stats | Zero-volume-safe OHLCV features; batch/stream replay |
 | [patterns](examples/telemetry_pattern_retrieval.go) | dtw, paa, sax, series, stats, tfsax | Independent telemetry queries; fractional PAA, Euclidean SAX bound, exact versus shortlist research |
@@ -2088,6 +2104,67 @@ Snapshot, fill state or proof of liquidity, execution or predictive value.
 
 See [guide](docs/FVG.md), [tutorial](docs/TUTORIAL.md), [FAQ](docs/FAQ_%26_TIPS.md), [package charter](fvg/doc.go), [five checked examples](fvg/example_test.go) and [standalone session audit](examples/execution_tape_audit.go).
 
+### CandleShape: correctly rounded geometry of one closed OHLC bar
+
+Use [`candleshape`](candleshape/doc.go) when the desired feature is the relative
+size of the body and shadows, not a rolling range or a confirmed reversal.
+For A=min(Open,Close), B=max(Open,Close) and exact R=High-Low>0:
+
+$$
+(\mathrm{Body},\mathrm{Upper},\mathrm{Lower})=
+\left(\operatorname{RN}_{64}((B-A)/R),\operatorname{RN}_{64}((H-B)/R),\operatorname{RN}_{64}((A-L)/R)\right).
+$$
+
+![Body ratio](https://latex.codecogs.com/svg.image?%5Cmathrm%7BBody%7D%3D%5Cfrac%7B%7CC-O%7C%7D%7BH-L%7D)
+
+Each quotient is independently rounded to nearest-even binary64. Direction
+comes from comparing Close with Open, not from a rounded body. Finite signed
+prices, subnormals and opposite extrema are admitted. No overflow is raised
+merely because the exact range exceeds MaxFloat64. A certified direct path
+and a bounded 33-word exact fallback implement the same law.
+
+| State | Valid | Defined | Consumer meaning |
+| --- | --- | --- | --- |
+| Missing | false | false | No admitted bar; no price payload read |
+| Flat | true | false | Present, but no measurable range |
+| Positive range | true | true | Three dimensionless features and original direction |
+
+`Describe` / `DescribeOHLC` handle a single closed bar; `Series` / `SeriesOHLC`
+return detached slices from rows or aligned columns; `Analyze` / `AnalyzeOHLC`
+return `*Result` with `IsNil`, `Len`, `At` and `Clone`. No warm-up, options,
+state, hidden fill or partial result. Batch time is O(n), output O(n), with
+O(1) numeric workspace and no intermediate row copy for columns. Scalar work
+is O(1) for binary64. Use `Series` when a result header is unnecessary.
+
+Example: for `(O,H,L,C)=(10,15,5,12)` the shape is `(.2,.3,.5,+1)`.
+For a present closed bar, a caller may select `s.Defined && s.Lower >= .60 &&
+s.Body <= .25` on the published rounded ratios. This is a geometry candidate,
+not proof of a hammer reversal or order execution. Availability is the final
+OHLC release. Join confirmed pivot features at KnownAt and double-turn events
+at BreakAt (and their actual availability), not at retrospective locations.
+Use complete feature windows and fixed model/cost policies for DTW; do not
+compress gaps or compare losses on different populations as paired evidence.
+
+Read [CANDLESHAPE.md](docs/CANDLESHAPE.md) for the proof, API, nilability,
+errors, resource model and complete runnable examples. See the
+[Tutorial](docs/TUTORIAL.md#candleshape-foundations), [FAQ](docs/FAQ_%26_TIPS.md#candleshape-faq)
+and [standalone audit](examples/candleshape_morphology_audit.go). Run:
+
+```sh
+go test ./candleshape -run '^Example' -count=1
+go run ./examples/verify.go -only candleshape -repeat
+```
+
+### DoubleTurn: strict later crossings, not retrospective pivot labels
+
+[`doubleturn`](doubleturn/doc.go) consumes finite positive closes and an optional
+original-index mask. It directly uses `pivots`, checks consecutive confirmed
+extrema with exact represented-input geometry, and emits only a later strict
+neckline crossing within MaxWait. A touch or a crossing on the third pivot's
+confirmation bar does not qualify. See [DOUBLETURN.md](docs/DOUBLETURN.md),
+[the tutorial](docs/TUTORIAL.md#doubleturn-foundations) and the
+[executable surveillance](examples/doubleturn_scenario_surveillance.go).
+
 ### RSI: one Wilder recurrence for batch factors and online price streams
 
 `github.com/lvlath/go/rsi` computes **Wilder Relative Strength Index** over
@@ -3292,6 +3369,9 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Executed-volume profile             | [`docs/VOLUMEPROFILE.md`](docs/VOLUMEPROFILE.md) | Exact fixed-grid volumes and deterministic POC/VA.                                                                               |
 | Classified execution flow           | [`docs/CVD.md`](docs/CVD.md)                     | Signed prefixes, method provenance and completeness.                                                                             |
 | Confirmed price-gap events          | [`docs/FVG.md`](docs/FVG.md)                     | Exact width predicate, confirmation, ownership, chunk replay and later outcomes.                                                 |
+| Strict confirmed extrema | [`docs/pivots.md`](docs/pivots.md) | Original Index versus KnownAt, strict ties and masked continuation. |
+| Confirmed double turns | [`docs/DOUBLETURN.md`](docs/DOUBLETURN.md) | Consecutive pivot geometry, later strict crossing, candidate competition and full replay. |
+| Closed OHLC morphology | [`docs/CANDLESHAPE.md`](docs/CANDLESHAPE.md) | Independent nearest-even ratios, exact direction, masks, nilable results, column admission and causal composition. |
 | Wilder RSI                          | [`docs/RSI.md`](docs/RSI.md)                     | Stable ratio math, exact seed/warmup, batch/stream equivalence, sentinels and checkpoint ABI.                                    |
 | SMA-seeded MACD                     | [`docs/MACD.md`](docs/MACD.md)                   | Appel EMA seed/recurrence, signed values, aligned masks, batch/stream parity, checkpoint safety.                                 |
 | Compensated MFI                     | [`docs/MFI.md`](docs/MFI.md)                     | Typical-price OHLCV flow, transition windows, Neumaier rebase, warmup masks and versioned state.                                 |
@@ -3889,6 +3969,8 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How do I audit where recorded volume traded?"                                                 | `volumeprofile.Compute`                                              | Exact fixed-grid histogram and deterministic contiguous VA; caller supplies source coverage.            |
 | "How do I audit signed execution flow and unknown quantity?"                                   | `cvd.Compute` / `ComputeStrict` / `ComputeTracked`                   | Aligned integer prefixes, explicit provenance, independent classification completeness.                 |
 | "How do I archive a confirmed three-bar price gap?"                                            | `fvg.Detect` / `DetectResult`                                        | Exact absolute threshold, original endpoints, third-close confirmation; no fill state.                  |
+| "How do I measure one closed candle without overflow or hidden history?" | `candleshape.Describe` / `AnalyzeOHLC` | Independent exact-input ratios, exact direction, separate Valid/Defined and original indices. |
+| "When did a strict local extremum or double-turn breakout become known?" | `pivots.DetectResult` / `doubleturn.DetectResult` | Preserve KnownAt versus BreakAt; join actual availability. |
 | "How do I compute Wilder relative strength on an ordered positive price feed?"                 | `rsi.ComputePeriod` / `rsi.NewPeriod`                                | Aligned Values+Valid or single-owner zero-allocation streaming; caller handles gaps.                    |
 | "How do fast and slow price trends diverge, and what is their smoothed separation?"            | `macd.ComputeDefault` / `macd.NewDefault`                            | Three signed aligned series with readiness masks and transactional single-owner streaming.              |
 | "Which typical-price directions received more traded volume in the last P transitions?"        | `mfi.ComputeDefault` / `mfi.NewDefault`                              | Bounded OHLCV MFI, explicit warmup validity and compensated rolling state.                              |
@@ -4005,6 +4087,7 @@ symmetric **metric** TSP matrix; matching alone does not establish metricity.
 | VolumeProfile selects a grid from later trades or ignores out-of-grid zero-lot records                      | Freeze grid before evaluation; admit every price and preserve external source coverage.                                                        |
 | CVD treats unknown or missing observations as zero market volume, masks prefix overflow, or invents a reset | Preserve UnknownVolume and Complete, check source coverage externally, reject every unrepresentable prefix and replay from genuine origins.    |
 | FVG backdates confirmation, suppresses filled events, or compares rounded width                             | Use ConfirmedAt and actual availability, retain every historical event, use canonical exact threshold and two preceding bars for chunk replay. |
+| CandleShape loses a tiny body or shadow, infers direction from rounded zero, or compacts missing rows | Use certified/exact ratios, original Direction and both flags; keep masks and actual availability through caller joins. |
 | BBands reconstructs width from rounded bands or reads a false mask as zero                                  | Consume independently rounded channels and their masks; preserve exact mean sign, dispersion and current-inclusive information set.            |
 | Keltner leaks warmup EMA or treats current Upper as a prior threshold                                       | Gate all bands with the joint mask; retain earlier ready bands for pre-bar references and check derived width arithmetic.                      |
 | A failed EMA event is counted or replayed twice                                                             | Check errors before advancing source offsets; persist the exact Snapshot and offset together.                                                  |
