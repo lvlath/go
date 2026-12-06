@@ -78,98 +78,101 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 **Getting started**
 
-- [1. Choosing the right package](#1-choosing-the-right-package)
+- [1. Choosing the right package](#faq-choosing-the-right-package)
 
-**Topology, paths, capacity and discrete optimization**
+**Graph**
 
-- [2. Core graph modeling](#2-core-graph-modeling)
-- [3. BFS FAQ](#3-bfs-faq)
-- [4. DFS FAQ](#4-dfs-faq)
-- [5. Dijkstra FAQ](#5-dijkstra-faq)
-- [6. MST FAQ](#6-mst-faq)
-- [7. Flow FAQ](#7-flow-faq)
-- [8. Match FAQ](#8-match-faq)
-- [9. TSP FAQ](#9-tsp-faq)
-- [10. Builder and gridgraph tips](#10-builder-and-gridgraph-tips)
+- [2. Core graph modeling](#faq-core-graph-modeling)
+- [3. BFS FAQ](#faq-bfs-faq)
+- [4. DFS FAQ](#faq-dfs-faq)
+- [5. Dijkstra FAQ](#faq-dijkstra-faq)
+- [6. MST FAQ](#faq-mst-faq)
+- [7. Flow FAQ](#faq-flow-faq)
+- [8. Match FAQ](#faq-match-faq)
+- [9. TSP FAQ](#faq-tsp-faq)
+- [10. Builder and gridgraph tips](#faq-builder-and-gridgraph-tips)
 
-**Dense algebra and numerical statistics**
+**Numeric**
 
-- [11. Matrix FAQ](#11-matrix-faq)
-- [12. Stats FAQ](#12-stats-faq)
+- [11. Matrix FAQ](#faq-matrix-faq)
+- [12. Stats FAQ](#faq-stats-faq)
 
 **Time, features and alignment**
 
-- [13. Series FAQ](#13-series-faq)
-- [14. ACF FAQ - estimators, scaled numerics and fixed windows](#14-acf-faq---estimators-scaled-numerics-and-fixed-windows)
-- [15. PACF FAQ - covariance, recurrence and safe interpretation](#15-pacf-faq---covariance-recurrence-and-safe-interpretation)
-- [16. PAA FAQ](#16-paa-faq)
-- [17. SAX FAQ](#17-sax-faq)
-- [18. DTW FAQ](#18-dtw-faq)
-- [19. TFSAX FAQ - research-only DTW retrieval and reproducible evidence](#19-tfsax-faq---research-only-dtw-retrieval-and-reproducible-evidence)
-- [19A. CUSUM FAQ: Exact Mean-Shift Evidence, Gaps and Atomic Replay](#cusum-faq)
-- [19B. PairedLoss FAQ: Matched Cohorts, Exact Gain and Checkpoints](#pairedloss-faq)
+- [13. Series FAQ](#faq-series-faq)
+- [14. ACF FAQ - estimators, scaled numerics and fixed windows](#faq-acf-faq---estimators-scaled-numerics-and-fixed-windows)
+- [15. PACF FAQ - covariance, recurrence and safe interpretation](#faq-pacf-faq---covariance-recurrence-and-safe-interpretation)
+- [16. PAA FAQ](#faq-paa-faq)
+- [17. SAX FAQ](#faq-sax-faq)
+- [18. DTW FAQ](#faq-dtw-faq)
+- [19. TFSAX FAQ - research-only DTW retrieval and reproducible evidence](#faq-tfsax-faq---research-only-dtw-retrieval-and-reproducible-evidence)
+- [20. Pivots FAQ: Confirmation, Strict Ties and Replay](#pivots-faq)
+- [21. CUSUM FAQ: Exact Mean-Shift Evidence, Gaps and Atomic Replay](#cusum-faq)
 
 **Fitted models and recurrent inference**
 
-- [20. OLS FAQ](#20-ols-faq)
-- [21. Ridge FAQ](#21-ridge-faq)
-- [22. PCA FAQ](#22-pca-faq)
-- [23. LSTM FAQ: IFGO Inference, Masking and Streaming Replay](#23-lstm-faq-ifgo-inference-masking-and-streaming-replay)
+- [22. OLS FAQ](#faq-ols-faq)
+- [23. Ridge FAQ](#faq-ridge-faq)
+- [24. PCA FAQ](#faq-pca-faq)
+- [25. LSTM FAQ: IFGO Inference, Masking and Streaming Replay](#faq-lstm-faq-ifgo-inference-masking-and-streaming-replay)
 
 **Stochastic computation and resampling**
 
-- [24. RNG FAQ: replay, ownership and numeric safety](#24-rng-faq-replay-ownership-and-numeric-safety)
-- [25. Bootstrap FAQ - dependent-data blocks, replay, and safe partial results](#25-bootstrap-faq---dependent-data-blocks-replay-and-safe-partial-results)
-- [26. Monte Carlo FAQ: Replay, Scheduling, Numerics and Partial Results](#26-monte-carlo-faq-replay-scheduling-numerics-and-partial-results)
-- [27. GBM FAQ: Exact Lognormal Steps, Units, Overflow and Complete Paths](#27-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-paths)
-- [28. Jump Diffusion FAQ: Merton Compensation, Poisson Counts and Replay](#28-jump-diffusion-faq-merton-compensation-poisson-counts-and-replay)
+- [26. RNG FAQ: replay, ownership and numeric safety](#faq-rng-faq-replay-ownership-and-numeric-safety)
+- [27. Bootstrap FAQ - dependent-data blocks, replay, and safe partial results](#faq-bootstrap-faq---dependent-data-blocks-replay-and-safe-partial-results)
+- [28. Monte Carlo FAQ: Replay, Scheduling, Numerics and Partial Results](#faq-monte-carlo-faq-replay-scheduling-numerics-and-partial-results)
+- [29. GBM FAQ: Exact Lognormal Steps, Units, Overflow and Complete Paths](#faq-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-paths)
+- [30. Jump Diffusion FAQ: Merton Compensation, Poisson Counts and Replay](#faq-jump-diffusion-faq-merton-compensation-poisson-counts-and-replay)
 
 **Hidden regimes and econometrics**
 
-- [29. HMM FAQ - causal regimes, smoothing, decoding and EM](#29-hmm-faq---causal-regimes-smoothing-decoding-and-em)
-- [30. ARIMA FAQ: Conditional Gaussian Fit, Schur Constraints and Anchored Forecasts](#30-arima-faq-conditional-gaussian-fit-schur-constraints-and-anchored-forecasts)
-- [31. GJR-GARCH FAQ: Causal Variance, Leverage, QMLE and Model Release](#31-gjr-garch-faq-causal-variance-leverage-qmle-and-model-release)
+- [31. HMM FAQ - causal regimes, smoothing, decoding and EM](#faq-hmm-faq---causal-regimes-smoothing-decoding-and-em)
+- [32. ARIMA FAQ: Conditional Gaussian Fit, Schur Constraints and Anchored Forecasts](#faq-arima-faq-conditional-gaussian-fit-schur-constraints-and-anchored-forecasts)
+- [33. GJR-GARCH FAQ: Causal Variance, Leverage, QMLE and Model Release](#faq-gjr-garch-faq-causal-variance-leverage-qmle-and-model-release)
 
 **Trend, momentum, range and candle volume**
 
-- [32. EMA FAQ: Exact Smoothing, Seeds, and Checkpoints](#32-ema-faq-exact-smoothing-seeds-and-checkpoints)
-- [33. RSI FAQ: Wilder streaming, readiness and checkpoints](#33-rsi-faq-wilder-streaming-readiness-and-checkpoints)
-- [34. MACD FAQ - SMA seeding, signed values, batch/stream replay and feature safety](#34-macd-faq---sma-seeding-signed-values-batchstream-replay-and-feature-safety)
-- [35. ATR FAQ: Signed Candles, Readiness, and Replay](#35-atr-faq-signed-candles-readiness-and-replay)
-- [36. BBands FAQ: Exact Dispersion and Independent Masks](#36-bbands-faq-exact-dispersion-and-independent-masks)
-- [37. Keltner FAQ: Joint Readiness, Rounding and Causality](#37-keltner-faq-joint-readiness-rounding-and-causality)
-- [38. Donchian FAQ: Windows, Errors, and Range Safety](#38-donchian-faq-windows-errors-and-range-safety)
-- [39. MFI FAQ: Volume-weighted transitions, compensated windows and authenticated replay](#39-mfi-faq-volume-weighted-transitions-compensated-windows-and-authenticated-replay)
-- [40. OBV FAQ: cumulative signed volume and replay safety](#40-obv-faq-cumulative-signed-volume-and-replay-safety)
-- [41. AD FAQ: Close-Location Volume, Precision and Checkpoint Safety](#41-ad-faq-close-location-volume-precision-and-checkpoint-safety)
+- [34. EMA FAQ: Exact Smoothing, Seeds, and Checkpoints](#faq-ema-faq-exact-smoothing-seeds-and-checkpoints)
+- [35. RSI FAQ: Wilder streaming, readiness and checkpoints](#faq-rsi-faq-wilder-streaming-readiness-and-checkpoints)
+- [36. MACD FAQ - SMA seeding, signed values, batch/stream replay and feature safety](#faq-macd-faq---sma-seeding-signed-values-batchstream-replay-and-feature-safety)
+- [37. ATR FAQ: Signed Candles, Readiness, and Replay](#faq-atr-faq-signed-candles-readiness-and-replay)
+- [38. BBands FAQ: Exact Dispersion and Independent Masks](#faq-bbands-faq-exact-dispersion-and-independent-masks)
+- [39. Keltner FAQ: Joint Readiness, Rounding and Causality](#faq-keltner-faq-joint-readiness-rounding-and-causality)
+- [40. Donchian FAQ: Windows, Errors, and Range Safety](#faq-donchian-faq-windows-errors-and-range-safety)
+- [41. MFI FAQ: Volume-weighted transitions, compensated windows and authenticated replay](#faq-mfi-faq-volume-weighted-transitions-compensated-windows-and-authenticated-replay)
+- [42. OBV FAQ: cumulative signed volume and replay safety](#faq-obv-faq-cumulative-signed-volume-and-replay-safety)
+- [43. AD FAQ: Close-Location Volume, Precision and Checkpoint Safety](#faq-ad-faq-close-location-volume-precision-and-checkpoint-safety)
 
 **Market structure and execution evidence**
 
-- [42. VWAP FAQ: Anchors, Exact Means, and Continuation](#42-vwap-faq-anchors-exact-means-and-continuation)
-- [43. CVD FAQ: Anchored Flow and Provenance](#43-cvd-faq-anchored-flow-and-provenance)
-- [44. VolumeProfile FAQ: Exact Grid and Value Area](#44-volumeprofile-faq-exact-grid-and-value-area)
-- [45. SessionLevels FAQ: Manifests, Readiness, and Causality](#45-sessionlevels-faq-manifests-readiness-and-causality)
-- [46. FVG FAQ: Confirmation, Width and Replay](#46-fvg-faq-confirmation-width-and-replay)
-- [46A. DoubleTurn FAQ: Confirmation, Crossing and Checkpoints](#doubleturn-faq)
-- [46B. CandleShape FAQ: Exact Ratios, Masks and Causal Features](#candleshape-faq)
+- [44. VWAP FAQ: Anchors, Exact Means, and Continuation](#faq-vwap-faq-anchors-exact-means-and-continuation)
+- [45. CVD FAQ: Anchored Flow and Provenance](#faq-cvd-faq-anchored-flow-and-provenance)
+- [46. VolumeProfile FAQ: Exact Grid and Value Area](#faq-volumeprofile-faq-exact-grid-and-value-area)
+- [47. SessionLevels FAQ: Manifests, Readiness, and Causality](#faq-sessionlevels-faq-manifests-readiness-and-causality)
+- [48. FVG FAQ: Confirmation, Width and Replay](#faq-fvg-faq-confirmation-width-and-replay)
+- [49. DoubleTurn FAQ: Confirmation, Crossing and Checkpoints](#doubleturn-faq)
+- [50. CandleShape FAQ: Exact Ratios, Masks and Causal Features](#candleshape-faq)
 
-**Risk and realized performance**
+**Evaluation: risk, realized performance and forecast quality**
 
-- [47. Drawdown FAQ: Exact Witness and NAV Boundaries](#47-drawdown-faq-exact-witness-and-nav-boundaries)
-- [48. Sharpe FAQ: Undefined Scores and Scaling](#48-sharpe-faq-undefined-scores-and-scaling)
-- [49. Sortino FAQ: Full-Count Downside and Reporting](#49-sortino-faq-full-count-downside-and-reporting)
-- [50. Profit Factor FAQ: Exact Money and Undefined States](#50-profit-factor-faq-exact-money-and-undefined-states)
+- [51. Drawdown FAQ: Exact Witness and NAV Boundaries](#faq-drawdown-faq-exact-witness-and-nav-boundaries)
+- [52. Sharpe FAQ: Undefined Scores and Scaling](#faq-sharpe-faq-undefined-scores-and-scaling)
+- [53. Sortino FAQ: Full-Count Downside and Reporting](#faq-sortino-faq-full-count-downside-and-reporting)
+- [54. Profit Factor FAQ: Exact Money and Undefined States](#faq-profit-factor-faq-exact-money-and-undefined-states)
+- [55. PairedLoss FAQ: Matched Cohorts, Exact Gain and Checkpoints](#pairedloss-faq)
 
 **Engineering and recipes**
 
-- [51. Errors and diagnostics](#51-errors-and-diagnostics)
-- [52. Determinism and concurrency](#52-determinism-and-concurrency)
-- [53. Testing tips](#53-testing-tips)
-- [54. Benchmark tips](#54-benchmark-tips)
-- [55. Documentation tips](#55-documentation-tips)
-- [56. Quick recipes](#56-quick-recipes)
+- [56. Errors and diagnostics](#faq-errors-and-diagnostics)
+- [57. Determinism and concurrency](#faq-determinism-and-concurrency)
+- [58. Testing tips](#faq-testing-tips)
+- [59. Benchmark tips](#faq-benchmark-tips)
+- [60. Documentation tips](#faq-documentation-tips)
+- [61. Quick recipes](#faq-quick-recipes)
 
 ---
+
+<a id="faq-choosing-the-right-package"></a>
 
 ## 1. Choosing the right package
 
@@ -334,6 +337,8 @@ gaps for the other. See [`SERIES.md`](SERIES.md) and [Series FAQ](#13-series-faq
 
 ---
 
+<a id="faq-core-graph-modeling"></a>
+
 ## 2. Core graph modeling
 
 ### Q2.1. Why does graph construction use options?
@@ -395,6 +400,8 @@ No, not if you need reproducible results. `core` protects its internal storage, 
 Use a clone/view or run algorithms against stable topology.
 
 ---
+
+<a id="faq-bfs-faq"></a>
 
 ## 3. BFS FAQ
 
@@ -471,6 +478,8 @@ Then assert partial-result fields exactly as the BFS contract defines.
 
 ---
 
+<a id="faq-dfs-faq"></a>
+
 ## 4. DFS FAQ
 
 ### Q4.1. Why is `dfs.Result.Order` not the order I expected?
@@ -526,6 +535,8 @@ Topological order is defined over directed acyclic graphs. For an edge `u -> v`,
 If your graph contains undirected edges, decide whether they represent missing direction, bidirectional dependency, or a different problem.
 
 ---
+
+<a id="faq-dijkstra-faq"></a>
 
 ## 5. Dijkstra FAQ
 
@@ -755,6 +766,8 @@ Use it to reduce caller boilerplate, not as a different asymptotic algorithm.
 
 <a id="9-mst-faq"></a>
 
+<a id="faq-mst-faq"></a>
+
 ## 6. MST FAQ
 
 ### Q6.1. Why does MST reject my graph?
@@ -910,6 +923,8 @@ NaN:                    rejected
 
 ---
 
+<a id="faq-flow-faq"></a>
+
 ## 7. Flow FAQ
 
 ### Q7.1. Which max-flow algorithm should I choose?
@@ -952,6 +967,8 @@ Residual state is part of the algorithm result, not just debug output.
 ---
 
 <a id="10a-match-faq"></a>
+
+<a id="faq-match-faq"></a>
 
 ## 8. Match FAQ
 
@@ -1018,6 +1035,8 @@ Read [`MATCH.md`](MATCH.md), [`../match/doc.go`](../match/doc.go), and executabl
 ---
 
 <a id="10-tsp-faq"></a>
+
+<a id="faq-tsp-faq"></a>
 
 ## 9. TSP FAQ
 
@@ -1224,6 +1243,8 @@ The package stabilizes published costs so deterministic output does not depend o
 
 <a id="14-builder-and-gridgraph-tips"></a>
 
+<a id="faq-builder-and-gridgraph-tips"></a>
+
 ## 10. Builder and gridgraph tips
 
 ### Q10.1. When should I use `builder`?
@@ -1271,6 +1292,8 @@ Reproducibility is part of the benchmark/test contract.
 ---
 
 <a id="6-matrix-faq"></a>
+
+<a id="faq-matrix-faq"></a>
 
 ## 11. Matrix FAQ
 
@@ -1551,6 +1574,8 @@ fixtures before relying on a deployment-specific accuracy threshold.
 
 ---
 
+<a id="faq-stats-faq"></a>
+
 ## 12. Stats FAQ
 
 ### Q12.1. When should I use `stats` instead of statistics already present in `matrix`?
@@ -1668,6 +1693,8 @@ For derivations, runnable examples, data-flow diagrams, and file boundaries, rea
 ---
 
 <a id="11-series-faq"></a>
+
+<a id="faq-series-faq"></a>
 
 ## 13. Series FAQ
 
@@ -1816,6 +1843,8 @@ read [`SERIES.md`](SERIES.md), [`series/doc.go`](../series/doc.go), and
 ---
 
 <a id="13f-acf-faq---estimators-scaled-numerics-and-fixed-windows"></a>
+
+<a id="faq-acf-faq---estimators-scaled-numerics-and-fixed-windows"></a>
 
 ## 14. ACF FAQ - estimators, scaled numerics and fixed windows
 
@@ -1994,6 +2023,8 @@ illustrative, not p-values.
 
 <a id="13t-pacf-faq---covariance-recurrence-and-safe-interpretation"></a>
 
+<a id="faq-pacf-faq---covariance-recurrence-and-safe-interpretation"></a>
+
 ## 15. PACF FAQ - covariance, recurrence and safe interpretation
 
 ### Q15.1. How is PACF different from ordinary ACF?
@@ -2142,6 +2173,8 @@ numerical contract see [`PACF.md`](PACF.md).
 
 <a id="13-paa-faq"></a>
 
+<a id="faq-paa-faq"></a>
+
 ## 16. PAA FAQ
 
 ### Q16.1. When should I use `paa` instead of `series`, `stats`, or `dtw`?
@@ -2198,6 +2231,8 @@ Use external `package paa_test` tests, `errors.Is`, exact rational overlap oracl
 <summary>Browse questions on sequence models, indicators, volume and risk measures</summary>
 
 <a id="13a-sax-faq"></a>
+
+<a id="faq-sax-faq"></a>
 
 ## 17. SAX FAQ
 
@@ -2265,6 +2300,8 @@ Validate cadence and gaps with `series.Validate` first if you have timestamps, c
 ---
 
 <a id="8-dtw-faq"></a>
+
+<a id="faq-dtw-faq"></a>
 
 ## 18. DTW FAQ
 
@@ -2480,6 +2517,8 @@ change these performance counters but not the final sorted Hits.
 
 <a id="13u-tfsax-faq---research-only-dtw-retrieval-and-reproducible-evidence"></a>
 
+<a id="faq-tfsax-faq---research-only-dtw-retrieval-and-reproducible-evidence"></a>
+
 ## 19. TFSAX FAQ - research-only DTW retrieval and reproducible evidence
 
 ### Q19.1. Is `tfsax` a finished symbolic time-series encoder?
@@ -2545,11 +2584,35 @@ See the [complete TFSAX reference](TFSAX.md), [SAX](SAX.md), [DTW search](DTW_SE
 
 ---
 
+<a id="pivots-faq"></a>
+
+## 20. Pivots FAQ: Confirmation, Strict Ties and Replay
+
+### Q20.1. Why is a peak shown at an earlier index than the alert?
+
+Index identifies the extremum; KnownAt=Index+Right identifies the mathematical confirmation slot. Actual source availability can be later. Join other features and decisions only after all required inputs are available.
+
+### Q20.2. Why does a flat plateau or missing right shoulder produce no event?
+
+A strict extremum must exceed (or be below) every other member of the full window. Equal competing values suppress it. False masks consume original indices and clear the suffix; no gap compression or artificial flush is permitted.
+
+### Q20.3. Can I use a pivot as a completed DoubleTurn or a trading fill?
+
+No. DoubleTurn requires consecutive confirmed geometry, then a strictly later neckline crossing; CandleShape measures one finalized bar without predicting the next. A pivot alone proves neither. Keep event identity, availability and application policy separate.
+
+### Q20.4. How do I recover after a checkpoint or a failed chunk?
+
+Use the owning stream's documented v1 state, with compatible options, cursor and valid suffix. Bind source identity and output cursor externally. Compare batch and scalar/restart ledgers against an independent window scan, including ties, gaps and short history. Read [pivots.md](pivots.md) and the [structure surveillance program](../examples/market_structure_surveillance.go).
+
+---
+
 <a id="cusum-faq"></a>
 
-## 19A. CUSUM FAQ: Exact Mean-Shift Evidence, Gaps and Atomic Replay
+## 21. CUSUM FAQ: Exact Mean-Shift Evidence, Gaps and Atomic Replay
 
-### Q19A.1. Should I choose CUSUM, HMM, Pivots, DoubleTurn or CandleShape?
+<a id="q19a1-should-i-choose-cusum-hmm-pivots-doubleturn-or-candleshape"></a>
+
+### Q21.1. Should I choose CUSUM, HMM, Pivots, DoubleTurn or CandleShape?
 
 Use CUSUM for a sequential mean-deviation alarm against an explicit fixed
 baseline. HMM filtering computes a posterior under a fitted transition/emission
@@ -2559,7 +2622,9 @@ windows. CUSUM does not estimate the shift onset, infer a latent regime,
 classify a candle pattern or produce a trade action. It can be an independent
 diagnostic input after aligning actual availability.
 
-### Q19A.2. What units and parameter values should I choose?
+<a id="q19a2-what-units-and-parameter-values-should-i-choose"></a>
+
+### Q21.2. What units and parameter values should I choose?
 
 Center and Scale must be in the same units as x; Scale is finite and strictly
 positive. Allowance k >= 0 and Threshold h > 0 are dimensionless and finite.
@@ -2571,7 +2636,9 @@ not a universal setting. Threshold h is an evidence level, not a p-value.
 Measure false alarms, censored run length, shift delay and coverage with the
 actual reset policy. Changing options starts a new stream.
 
-### Q19A.3. Why is a finite difference not enough to certify normalization?
+<a id="q19a3-why-is-a-finite-difference-not-enough-to-certify-normalization"></a>
+
+### Q21.3. Why is a finite difference not enough to certify normalization?
 
 `(x-Center)/Scale` must round once from the exact represented-input quotient.
 A direct intermediate subtraction may overflow or round inexactly. With
@@ -2582,7 +2649,9 @@ magnitudes, quotient remainder and nearest-even rounding. Underflow to zero
 is allowed; only an infinite rounded z is a normalization ErrRange. See
 [the fixed-width proof](CUSUM.md#exact-arithmetic-design).
 
-### Q19A.4. Can I replace the recurrence by sequential additions, Kahan summation or a tolerance?
+<a id="q19a4-can-i-replace-the-recurrence-by-sequential-additions-kahan-summation-or-a-tolerance"></a>
+
+### Q21.4. Can I replace the recurrence by sequential additions, Kahan summation or a tolerance?
 
 No. The contract rounds z first and then each complete expression P+z-k and
 N-z-k once, using the previous stored binary64 sums. Two rounded additions,
@@ -2594,7 +2663,9 @@ Both accumulators are reset after either event; `Score` is the rounded
 pre-reset candidate, not clamped to h. Per-step correct rounding is not an
 unrounded sum over the entire history.
 
-### Q19A.5. Why does a missing observation reset the detector, and can I remove it?
+<a id="q19a5-why-does-a-missing-observation-reset-the-detector-and-can-i-remove-it"></a>
+
+### Q21.5. Why does a missing observation reset the detector, and can I remove it?
 
 A false mask consumes one absolute index, ignores arbitrary payload including
 NaN/Inf and resets both accumulators. It emits nothing. A measured zero with
@@ -2605,7 +2676,9 @@ all rows; a non-nil mask must match length even if empty. CUSUM does not infer
 sessions, timestamps or missing intervals. If source data have irregular gaps,
 construct the explicit grid and mask externally.
 
-### Q19A.6. Why do I get no events even when Final.Positive is nonzero?
+<a id="q19a6-why-do-i-get-no-events-even-when-finalpositive-is-nonzero"></a>
+
+### Q21.6. Why do I get no events even when Final.Positive is nonzero?
 
 An event occurs only when a rounded candidate reaches or exceeds h. Subthreshold
 evidence remains in `Result.Final`; it is not published as an event. Silence
@@ -2616,7 +2689,9 @@ successful silence; `Detect` returns a non-nil empty slice. Any error returns
 nil batch output. `Result.IsNil` checks pointer presence, not validity or event
 count. `Clone` independently copies the event slice and Final.
 
-### Q19A.7. What is the difference between Push and PushBatch after a late error?
+<a id="q19a7-what-is-the-difference-between-push-and-pushbatch-after-a-late-error"></a>
+
+### Q21.7. What is the difference between Push and PushBatch after a late error?
 
 Scalar Push commits one slot at a time; earlier successful calls remain
 committed. On failure it returns zero Event, false and error without changing
@@ -2626,7 +2701,9 @@ NaN rejects even events computed on earlier rows of that chunk. Fix the bad
 row and retry the full rejected chunk, not just the last row. No partial output
 or hidden event log is retained. See [the complete retry program](CUSUM.md#61-atomic-chunk-retry-and-continuation).
 
-### Q19A.8. Why was an edited checkpoint rejected? Can both sums be positive?
+<a id="q19a8-why-was-an-edited-checkpoint-rejected-can-both-sums-be-positive"></a>
+
+### Q21.8. Why was an edited checkpoint rejected? Can both sums be positive?
 
 State version must be 1, saved Options valid, Next nonnegative, both sums
 finite and in [0,h), and both zero if Next=0. Both positive is legitimate
@@ -2638,7 +2715,9 @@ state yields ErrState, not ErrOption. A nil or zero Stream cannot be initialized
 with Restore; use New or NewFromState. Snapshot on that receiver is State{}
 (version 0), not a valid checkpoint.
 
-### Q19A.9. Why can Next==MaxInt64 be restored but not pushed?
+<a id="q19a9-why-can-nextmaxint64-be-restored-but-not-pushed"></a>
+
+### Q21.9. Why can Next==MaxInt64 be restored but not pushed?
 
 It represents an exhausted but structurally valid counter. Both valid rows and
 gaps would require an unrepresentable next index, so Push returns ErrRange
@@ -2650,7 +2729,9 @@ ABI and committed output cursor in an authenticated caller-owned envelope.
 Transactionality of numerical state is not exactly-once delivery or history
 authentication.
 
-### Q19A.10. Which error wins, and is cancellation an atomic failure?
+<a id="q19a10-which-error-wins-and-is-cancellation-an-atomic-failure"></a>
+
+### Q21.10. Which error wins, and is cancellation an atomic failure?
 
 Fresh batch: nil/already canceled context, then invalid options, then shape,
 then row failures in ascending order. PushBatch checks context, receiver, shape
@@ -2662,7 +2743,9 @@ return nil batch output; failed PushBatch does not mutate its receiver. Use
 errors.Is for ErrInput, ErrOption, ErrShape, ErrValue, ErrRange, ErrState and
 context errors. See [the error table](CUSUM.md#4-admission-errors-and-publication).
 
-### Q19A.11. How do I combine CUSUM with returns, forecast errors and confirmed price features?
+<a id="q19a11-how-do-i-combine-cusum-with-returns-forecast-errors-and-confirmed-price-features"></a>
+
+### Q21.11. How do I combine CUSUM with returns, forecast errors and confirmed price features?
 
 `series.LogReturns` accepts finite positive contiguous prices, no mask input.
 Preserve Values/Valid, compute runs independently across missing quotes and
@@ -2675,7 +2758,9 @@ Event.Index mapped to publication time, morphology at finalized OHLC, pivots
 at KnownAt and doubleturn at BreakAt. Intersect compatible cohorts and report
 paired held-out losses separately from alarm metrics. See [the tutorial](TUTORIAL.md#cusum-foundations).
 
-### Q19A.12. What must I benchmark and verify?
+<a id="q19a12-what-must-i-benchmark-and-verify"></a>
+
+### Q21.12. What must I benchmark and verify?
 
 Separate ordinary scalar, gap, exact-wide and dense-event batch regimes;
 include allocation counts for a million-row silent/frequent/complex-scale
@@ -2688,56 +2773,22 @@ absolute indices, all split points, rollback, source ownership, cancellation,
 nilability and future-suffix invariance through the public API. Measure >=92%
 statement coverage per instrumented production file and overall; declarations
 are N/A. Run `go test -race ./cusum`, vet, the pinned linter, five checked
-examples and `go run ./examples/verify.go -only cusum -repeat`. See
+examples and `go run ./examples/verify.go -only quality -repeat`. See
 [verification commands](CUSUM.md#complexity-and-verification).
 
 ---
 
 <a id="13b-ols-faq"></a>
 
-<a id="pairedloss-faq"></a>
+<a id="faq-ols-faq"></a>
 
-## 19B. PairedLoss FAQ: Matched Cohorts, Exact Gain and Checkpoints
+<a id="20-ols-faq"></a>
 
-### Q19B.1. Why do both MAEs have to use the intersection?
+## 22. OLS FAQ
 
-Separate available subsets can make a worse model appear better merely because it skipped difficult observations. Admit each available component as finite even if another component is missing. Count all scheduled slots and each flag independently, but include a loss only when all three flags are true. A nil mask means all available; a non-nil empty mask is a shape error for nonempty input.
+<a id="q201-why-do-i-need-ols-if-matrixsolveleastsquares-already-exists"></a>
 
-### Q19B.2. Why does Gain disagree with BaseMAE minus ModelMAE?
-
-For `[0,0]`, candidate `[2^54,1]`, baseline `[2^54,2]`, both rounded MAEs equal 2^53 while Gain is +0.5. The exact sums are subtracted before division and publication. Even mean(RowDelta) may differ because every row delta is already rounded. Do not overwrite Gain with either derived float operation or retroactively change v10 publications.
-
-### Q19B.3. My coverage is zero. Is the evaluation invalid?
-
-If ActualCount is positive but PairedCount is zero, CoverageDefined is true, Coverage is +0, and LossDefined is false. If no actual is available, both definition flags are false. Empty success still has non-nil empty traces. Check error then flags; `Result.IsNil` is pointer presence, not eligibility or integrity. A caller's minimum coverage or sample policy is separate from the package.
-
-### Q19B.4. Why does Score fail while Summarize succeeds?
-
-Score publishes each paired delta before final metrics; an individual exact delta may round to infinity even if the mean is finite. Summarize never rounds RowDelta. `Add` and `AddRows` never publish losses at all. An exact 2*MaxFloat64 loss is legal in the state; Summary may fail until additional observations make its mean finite. Choose the required output boundary before scanning rather than silently dropping the trace after an error.
-
-### Q19B.5. Which API should I use for zero-return baselines or huge datasets?
-
-`ScoreZeroBaseline` explicitly supplies +0 and true for every baseline slot without allocating a baseline column. Use Score for a missing or nonzero comparator. For scalar-only reports choose Summarize or SummarizeRows, which have fixed numeric workspace. For continued ingestion use zero-ready Accumulator and `AddRows` with a bounded caller-owned chunk. All use the same exact kernel; no options change the estimator.
-
-### Q19B.6. Can I average fold reports or retry only the suffix of a failed chunk?
-
-No. Merge exact independent states for disjoint comparable folds; this weights losses by paired count without intermediate rounding. Avoid overlapping decision IDs or mixed target units/horizons. AddRows checks context, validates rows in order and commits only after its final poll. After rejection retry the full chunk, with the same committed external cursor. Merge and UnmarshalBinary errors also preserve state. One mutable owner per accumulator; error atomicity is not concurrency safety.
-
-### Q19B.7. Can a valid PLL1 checkpoint still be tampered with?
-
-Yes. PLL1 checks size, magic, counts, padding and exact upper bounds, not authenticity. Store its independent 586-byte frame with authenticated source revision, fold identity, horizon, units and cursor. Never reconstruct sums from published MAE. Replaying corrected history requires the source records, not editing a checkpoint.
-
-### Q19B.8. How do I combine paired losses with bootstrap or CUSUM?
-
-Preserve original RowDelta/Paired positions and fold boundaries. Admit blocks only inside contiguous eligible runs; never concatenate across a missing slot. Fix the sampling policy and block length before evaluation. Bootstrap yields indices, not an interval automatically; a mean interval is not confidence in a single prediction. CUSUM uses a separately frozen earlier calibration and a chosen loss or delta grid; an alarm does not prove causation. Forecast accuracy and execution PnL are separate artifacts.
-
-### Q19B.9. How do I test the numerical contract?
-
-Classify sentinel errors via `errors.Is`. Compare exact bits and PLL1 bytes with independent rational/integer references; include extreme finite inputs, subnormal ties, all mask combinations, full counters and late rollback. Poll context deterministically, not with flaky timeouts. Verify all instrumented files and run the package examples plus [standalone forecast audit](../examples/pairedloss_forecast_audit.go). See [the full guide](PAIREDLOSS.md) and [tutorial](TUTORIAL.md#pairedloss-foundations).
-
-## 20. OLS FAQ
-
-### Q20.1. Why do I need `ols` if `matrix.SolveLeastSquares` already exists?
+### Q22.1. Why do I need `ols` if `matrix.SolveLeastSquares` already exists?
 
 `matrix` solves a **given** rectangular linear system using pivoted QR.
 `ols` defines the regression model around that solver: intercept semantics,
@@ -2749,7 +2800,9 @@ Use `stats` when you need moments or a stand-alone fitted feature transform,
 response vector must be explained by a stable linear factor model. These
 packages do not silently substitute for one another.
 
-### Q20.2. Why does `FitDefault` center features even though Standardize is false?
+<a id="q202-why-does-fitdefault-center-features-even-though-standardize-is-false"></a>
+
+### Q22.2. Why does `FitDefault` center features even though Standardize is false?
 
 The explicit intercept basis is `design=[ones, x-trainingMean]` with unit
 scales; this is a numerically useful *change of coordinates*, not a change of
@@ -2762,7 +2815,9 @@ When `NoIntercept=true`, centering is completely forbidden. With
 exactly positive zero. This prevents the hidden-constant defect of fitting
 `x-mean` while publicly advertising an origin-constrained model.
 
-### Q20.3. Why did `Predict` return `2.999999999999999` for an exact line?
+<a id="q203-why-did-predict-return-2999999999999999-for-an-exact-line"></a>
+
+### Q22.3. Why did `Predict` return `2.999999999999999` for an exact line?
 
 Because Householder QR, coefficient back-conversion and FMA calculations
 round in IEEE-754 `float64`. A few ULPs of error are normal; the exact
@@ -2782,7 +2837,9 @@ The test snippet assumes an existing `predicted` slice, `t *testing.T`, and
 or alter an exact `NoIntercept`/rank/ownership assertion to placate a bad
 float-equality test.
 
-### Q20.4. Why does a constant or duplicate feature return `ErrRankDeficient`?
+<a id="q204-why-does-a-constant-or-duplicate-feature-return-errrankdeficient"></a>
+
+### Q22.4. Why does a constant or duplicate feature return `ErrRankDeficient`?
 
 OLS v0.1 requires **full numerical column rank**. Duplicate predictors do
 not identify separate coefficients; a constant predictor alongside an
@@ -2795,7 +2852,9 @@ Do not silently drop a predictor, introduce a pseudoinverse, or reduce the
 rank tolerance until a dependent model produces coefficients. A nonzero
 constant *without* an intercept can be a valid rank-one predictor.
 
-### Q20.5. Why are `ConditionEstimate` and `ResidualSumSquares` not p-values?
+<a id="q205-why-are-conditionestimate-and-residualsumsquares-not-p-values"></a>
+
+### Q22.5. Why are `ConditionEstimate` and `ResidualSumSquares` not p-values?
 
 `ConditionEstimate` measures the induced 1-norm condition estimate
 `kappa_1(R)` of the **transformed QR triangular factor**; standardizing
@@ -2808,7 +2867,9 @@ test. Financial and industrial data may be autocorrelated or
 heteroskedastic; OLS intentionally does not invent IID Gaussian t/F tests,
 p-values, or confidence intervals.
 
-### Q20.6. Can I standardize test data again before calling `Predict`?
+<a id="q206-can-i-standardize-test-data-again-before-calling-predict"></a>
+
+### Q22.6. Can I standardize test data again before calling `Predict`?
 
 No. `FitStandardized` learned training means and population scales
 (`DDOF=0`) once. It then converted slopes and intercept back to physical
@@ -2820,7 +2881,9 @@ A 0-row inference matrix with the trained number of columns is valid and
 returns a **non-nil empty** prediction slice; a different feature count is
 `ErrShape`. Input matrices must remain unchanged during each prediction.
 
-### Q20.7. Can I mutate `FitResult.Model`, a coefficient slice, or input matrix?
+<a id="q207-can-i-mutate-fitresultmodel-a-coefficient-slice-or-input-matrix"></a>
+
+### Q22.7. Can I mutate `FitResult.Model`, a coefficient slice, or input matrix?
 
 The exported `FitResult` fields are caller-owned metadata. Replacing
 `result.Model` does not mutate the previously retained `*ols.Model`.
@@ -2835,7 +2898,9 @@ zero-value result is still present; check the error returned by `Fit` to
 establish training success. Nil `Model.Predict` returns `ErrNilInput`, while
 nil `Model.Coefficients` returns `(nil,0)` because it has no error result.
 
-### Q20.8. What happens if all inputs are finite but SSE overflows?
+<a id="q208-what-happens-if-all-inputs-are-finite-but-sse-overflows"></a>
+
+### Q22.8. What happens if all inputs are finite but SSE overflows?
 
 An individual residual near `1e200` is finite, but its square may exceed
 `math.MaxFloat64`. `ols` uses a scaled sum-of-squares accumulator so it does
@@ -2844,7 +2909,9 @@ cannot be represented, Fit returns `nil, ErrOverflow`. Failing Fit never
 publishes a partial model, and a canceled Predict never publishes a partial
 prediction slice.
 
-### Q20.9. What is the public validation and cancellation order?
+<a id="q209-what-is-the-public-validation-and-cancellation-order"></a>
+
+### Q22.9. What is the public validation and cancellation order?
 
 `Fit`: context → RankTolerance → nil/typed-nil → shape/count → finite input
 cells → QR rank → coefficient/SSE computation. A canceled context takes
@@ -2853,7 +2920,9 @@ Use `errors.Is(err, ols.ErrRankDeficient)`, not string comparisons;
 wrapped QR/stats roots remain available to `errors.Is`. Cancellation is
 cooperative, including after the non-context-taking stats fitter returns.
 
-### Q20.10. Which realistic regression scenarios are included?
+<a id="q2010-which-realistic-regression-scenarios-are-included"></a>
+
+### Q22.10. Which realistic regression scenarios are included?
 
 Five executable `// Output:` examples cover a 24-month CAPM beta and alpha
 with a stress scenario, a 24-point industrial sensor calibration, a strict
@@ -2867,15 +2936,23 @@ See [`OLS.md`](OLS.md), [`ols/doc.go`](../ols/doc.go), and
 
 <a id="13c-ridge-faq"></a>
 
-## 21. Ridge FAQ
+<a id="faq-ridge-faq"></a>
 
-### Q21.1. When should I use `ridge` rather than `ols` or a raw matrix QR solve?
+<a id="21-ridge-faq"></a>
+
+## 23. Ridge FAQ
+
+<a id="q211-when-should-i-use-ridge-rather-than-ols-or-a-raw-matrix-qr-solve"></a>
+
+### Q23.1. When should I use `ridge` rather than `ols` or a raw matrix QR solve?
 
 Use `ols` when the unregularized linear factor model is identifiable under its full-column-rank contract. Use `ridge` when your **explicit modeling decision** is to control slope magnitude and accept shrinkage bias, especially with duplicated/correlated predictors or `p>n`. Use `matrix.SolveLeastSquares` for a general rectangular least-squares system that already has its design and RHS and does not need a regression-specific training transform or public objective diagnostics.
 
 The canonical Ridge objective is **`SSE/(2*n) + Lambda/2*sum(theta_j²)`**. `Lambda` must be finite and strictly positive. `Lambda=0` returns `ridge.ErrInvalidOption`; it does not invoke OLS. The package does not choose Lambda, cross-validate, compute p-values or provide a statistical uncertainty model.
 
-### Q21.2. Which API fits my data, and what does the Lambda argument mean?
+<a id="q212-which-api-fits-my-data-and-what-does-the-lambda-argument-mean"></a>
+
+### Q23.2. Which API fits my data, and what does the Lambda argument mean?
 
 | Need | Call | Important contract |
 | --- | --- | --- |
@@ -2887,51 +2964,71 @@ The canonical Ridge objective is **`SSE/(2*n) + Lambda/2*sum(theta_j²)`**. `Lam
 
 These are wrappers over the one canonical `Fit`. None performs automatic hyperparameter selection or changes the penalty when a solve fails. In particular, a standardized `theta` and the physical `beta` differ: `theta_j=beta_j*trainingScale_j`. Therefore the same numeric Lambda does not define an equivalent objective with `Standardize=true` versus false.
 
-### Q21.3. Why is the intercept never penalized?
+<a id="q213-why-is-the-intercept-never-penalized"></a>
+
+### Q23.3. Why is the intercept never penalized?
 
 The affine model is `y≈b+X*beta`. An intercept represents the output level when the selected feature reference is zero. Shrinking it with L2 would incorrectly pull that level toward zero. Ridge therefore creates **exactly p penalty rows**, with zeros in the intercept column, and puts `sqrt(n*Lambda)` only on slope diagonals. An original constant feature is **not the same as an intercept**: its slope remains penalized, and the explicit unpenalized intercept can absorb the constant level.
 
 At `X=[-1,1]`, `y=[4,4]`, with any finite positive Lambda, the optimal intercept is `4`, both residuals vanish, and the slope is zero. This is a useful oracle for catching accidental intercept penalization.
 
-### Q21.4. Why must `NoIntercept + Standardize` be scale-only?
+<a id="q214-why-must-nointercept--standardize-be-scale-only"></a>
+
+### Q23.4. Why must `NoIntercept + Standardize` be scale-only?
 
 Centering would change the physical prediction law. If `z=(x-mean)/scale` and an apparently zero-intercept model fits `theta*z`, then in original units the output is `x*(theta/scale) - mean*(theta/scale)`: **the second term is a hidden intercept**. The origin-constrained mode must instead use `z=x/scale`, ensuring that `Predict([0,...,0])` returns exactly positive zero. The population scales (`DDOF=0`, `stats.UnitScaleConstant`) are learned only on training rows and are never fitted again during inference.
 
-### Q21.5. Why can a correct huge-Lambda coefficient become `-0` in naive QR?
+<a id="q215-why-can-a-correct-huge-lambda-coefficient-become--0-in-naive-qr"></a>
+
+### Q23.5. Why can a correct huge-Lambda coefficient become `-0` in naive QR?
 
 A safe `sqrt(n)*sqrt(Lambda)` prevents intermediate multiplication overflow, but it does **not** prevent loss of precision during `Qᵀ*y` in Householder QR. With `NoIntercept=true`, `X=[1,2]`, `y=[1,2]`, and `Lambda=1e100`, the exact optimum is `5/(5+2e100) ≈ 2.5e-100`. This is a representable, nonzero coefficient. If the augmented matrix is fed to QR in the naive row order `[1,2,sqrt(2*Lambda)]ᵀ`, subtracting large RHS components during a reflector can destroy the tiny projection, producing `-0`.
 
 `ridge` protects this by constructing the canonical augmented model, then passing a **mathematically equivalent QR representation** that moves the *zero-response penalty rows first*, places slope columns before the optional intercept, and equilibrates columns by strictly positive divisors. If `P` is a row permutation, `C` a column permutation and `D` positive diagonal, the solver sees `P*A*C*D^-1` and `P*yAug`; the recovered canonical coefficients are `C*D^-1*gamma`. This is preconditioning, **not** a silent change of Lambda. Full mathematics and the independent oracles are documented in [`RIDGE.md`](RIDGE.md#21-why-the-qr-representation-needs-its-own-coordinate-system).
 
-### Q21.6. Does strict Lambda>0 guarantee the numerical QR solver will always succeed?
+<a id="q216-does-strict-lambda0-guarantee-the-numerical-qr-solver-will-always-succeed"></a>
+
+### Q23.6. Does strict Lambda>0 guarantee the numerical QR solver will always succeed?
 
 No. The penalty establishes positive definiteness of the **exact slope Hessian**. With an intercept and at least one row, the exact augmented matrix has full column rank. But float64 can still underflow an extremely small penalty contribution or fail the QR relative rank cutoff. `RankTolerance=0` selects the `matrix` solver's dimension-dependent automatic cutoff; positive tolerances are relative to the pivoted QR diagonal of the *equilibrated* system. A numerical rank failure returns `ErrRankDeficient` (also matching `matrix.ErrRankDeficient` when reported by that dependency). Never decrease tolerance or increase Lambda automatically to make a test pass.
 
-### Q21.7. Can Ridge fit `p>n` or duplicated columns?
+<a id="q217-can-ridge-fit-pn-or-duplicated-columns"></a>
+
+### Q23.7. Can Ridge fit `p>n` or duplicated columns?
 
 Yes, when the augmented QR rank is accepted. The original `n × p` matrix may be wide or have repeated columns; the additional `p` diagonal penalty rows make the regularized slope problem algebraically identifiable. `ridge` does **not** drop duplicates, expose a pseudoinverse, or change into OLS. For perfectly duplicated inputs and equal penalty weights, the exact optimum assigns equal slopes in the matching symmetric coordinates. Unit-scale constant features remain present and penalized, not silently discarded.
 
-### Q21.8. How should I interpret `ResidualSumSquares`, `Penalty`, and `Objective`?
+<a id="q218-how-should-i-interpret-residualsumsquares-penalty-and-objective"></a>
+
+### Q23.8. How should I interpret `ResidualSumSquares`, `Penalty`, and `Objective`?
 
 `ResidualSumSquares` is **unscaled** original-unit training SSE. `Penalty` is the already-normalized term `Lambda*sum(theta_j²)/2` in training optimization coordinates; it never includes the intercept. `Objective` equals `ResidualSumSquares/(2*n) + Penalty`. With `Standardize=false`, `theta=beta`; otherwise use the learned training scales to interpret the implicit penalty. The public `Coefficients()` method returns original-unit beta, so recomputing penalty from its output after standardized training is generally **wrong**.
 
 A low training Objective is not a cross-validated loss, holdout MAE, confidence interval, or portfolio-risk guarantee. For a performance claim, measure an independent, suitably ordered validation dataset with exactly the same frozen model and feature schema.
 
-### Q21.9. How do I choose Lambda without leaking future information?
+<a id="q219-how-do-i-choose-lambda-without-leaking-future-information"></a>
+
+### Q23.9. How do I choose Lambda without leaking future information?
 
 This package deliberately has no automatic selection policy. In financial, industrial and temporal settings, define training/validation splits **in time order** and choose Lambda using a separate application-controlled sweep. Fit population means/scales only on the candidate's training fold; compute validation error using physical heldout features and the fitted `Model.Predict`. For the final model, refit on the intended training period with the selected explicit Lambda, then test once on untouched evaluation data. A good result for a synthetic fixture is not evidence of performance on live measurements.
 
-### Q21.10. What do empty batches, nil receivers, and typed nils mean?
+<a id="q2110-what-do-empty-batches-nil-receivers-and-typed-nils-mean"></a>
+
+### Q23.10. What do empty batches, nil receivers, and typed nils mean?
 
 A successful fit returns a non-nil `*ridge.FitResult` implementing `core.Nilable`. `(*FitResult)(nil).IsNil()` is true, including behind an interface; `(&FitResult{}).IsNil()` is false because this tests pointer **presence**, not training success. Nil `(*Model).Coefficients()` returns `(nil,0)`, while nil or unfitted `Model.Predict` returns `ErrNilInput`. `Predict` accepts a detached, non-nil empty result for a `0 × trainedFeatureCount` matrix; an incompatible feature width returns `ErrShape`. A nil context produces `ErrInvalidOption`; cancellation preserves `ctx.Err()`.
 
-### Q21.11. What is the failure order, and can an output be partially returned?
+<a id="q2111-what-is-the-failure-order-and-can-an-output-be-partially-returned"></a>
+
+### Q23.11. What is the failure order, and can an output be partially returned?
 
 `Fit`: context → Lambda and rank options → nil/typed-nil → shape/checked allocation → entire input finiteness → transformation/QR rank → physical coefficients/SSE/Penalty/Objective. `Predict`: context → model/matrix presence → shape/size → *all* input finiteness → row calculation. `ErrNonFinite` means an invalid source observation; `ErrOverflow` means unrepresentable derived arithmetic or size. Matrix/stats root causes remain available via `errors.Is` when wrapped.
 
 Both APIs return **nil output on error**, not partially filled results. Neither retains or mutates caller-owned training matrices. Do not mutate a matrix during either training or inference; successful Model inference can be called concurrently with stable inputs and independent per-call buffers.
 
-### Q21.12. What real-world scenarios and numeric oracles are executable?
+<a id="q2112-what-real-world-scenarios-and-numeric-oracles-are-executable"></a>
+
+### Q23.12. What real-world scenarios and numeric oracles are executable?
 
 Six deterministic `// Output:` examples model a chronological multi-factor portfolio holdout plus macro stress tests, 64-channel optical spectroscopy trained on only ten mixtures, AR(12) monthly energy demand against a seasonal-naive baseline, strict-zero dosimetry with an illustrative alarm threshold, the inability to identify 32 channel sensitivities from a single observation, and nonzero extreme-Lambda coefficients. All data are **synthetic engineering fixtures**, not market feeds or certified safety measurements. The independent test suite also checks correlated factors, wide systems, large Lambda with and without intercept, `Lambda=math.MaxFloat64`, original-unit predictions, and `core.Nilable`.
 
@@ -2941,61 +3038,93 @@ For the precise contract, see [`RIDGE.md`](RIDGE.md), [`ridge/doc.go`](../ridge/
 
 <a id="13d-pca-faq"></a>
 
-## 22. PCA FAQ
+<a id="faq-pca-faq"></a>
 
-### Q22.1. Why does PCA reject `ThinSVD` instead of silently running the covariance solver?
+<a id="22-pca-faq"></a>
+
+## 24. PCA FAQ
+
+<a id="q221-why-does-pca-reject-thinsvd-instead-of-silently-running-the-covariance-solver"></a>
+
+### Q24.1. Why does PCA reject `ThinSVD` instead of silently running the covariance solver?
 
 `ThinSVD` is a reserved, **unimplemented PCA solver selection**. `pca.Fit` returns `ErrUnsupportedSolver` before reading matrix data, even though `matrix.SVD` is now available as a separate decomposition API. A covariance eigensolver squares the conditioning burden and cannot be relabeled direct SVD. Use `CovarianceEigen` only when its numeric acceptance and validation requirements are appropriate; there is no hidden fallback or automatic PCA integration.
 
-### Q22.2. How are `Components=0` and `RankTolerance=0` interpreted?
+<a id="q222-how-are-components0-and-ranktolerance0-interpreted"></a>
+
+### Q24.2. How are `Components=0` and `RankTolerance=0` interpreted?
 
 `Components=0` retains all **detected numerical-rank** directions. `RankTolerance=0` selects `epsilon*max(n,d)` relative to the **covariance eigenvalue spectrum**. If a caller explicitly requests more directions than the detected rank, the result is nil with `ErrRankDeficient`. A smaller threshold does not magically restore information lost when forming covariance.
 
-### Q22.3. Does the result's explained-variance ratio sum to one?
+<a id="q223-does-the-results-explained-variance-ratio-sum-to-one"></a>
+
+### Q24.3. Does the result's explained-variance ratio sum to one?
 
 Only when the retained eigenvalues account for the full accepted nonnegative covariance trace, within floating-point rounding. The denominator always uses the **complete accepted spectrum**. For `k<rank`, a positive omitted tail means the sum of published ratios is below one. Do not renormalize truncated ratios or treat high training variance retention as proven holdout reconstruction quality.
 
-### Q22.4. Why do I get `ErrNotConverged` or `ErrNumerical` for apparently simple data?
+<a id="q224-why-do-i-get-errnotconverged-or-errnumerical-for-apparently-simple-data"></a>
+
+### Q24.4. Why do I get `ErrNotConverged` or `ErrNumerical` for apparently simple data?
 
 These errors describe **different** failures. `ErrNotConverged` means Jacobi exhausted the configured rotation budget; `errors.Is(err,matrix.ErrMatrixEigenFailed)` also remains true. `ErrNumerical` means the returned covariance/eigenpairs fail PSD, symmetry, orthogonality or equation-residual acceptance. A very loose `EigenTolerance` can let Jacobi stop prematurely but **cannot** relax the independent PCA publication check. Never suppress either error or clip all negative eigenvalues.
 
-### Q22.5. Why does Transform not center each incoming test batch?
+<a id="q225-why-does-transform-not-center-each-incoming-test-batch"></a>
+
+### Q24.5. Why does Transform not center each incoming test batch?
 
 Re-centering changes the coordinate origin and introduces holdout leakage. `Model.Transform(ctx,x)` uses **only** the fitted population parameters (if enabled) plus the independent frozen two-part covariance center in prepared coordinates. A single out-of-range observation must retain a nonzero score rather than being translated to zero because its one-row batch mean equals itself.
 
-### Q22.6. Is `Components()` a writable view? Is `FitResult.IsNil()` a fit-status check?
+<a id="q226-is-components-a-writable-view-is-fitresultisnil-a-fit-status-check"></a>
+
+### Q24.6. Is `Components()` a writable view? Is `FitResult.IsNil()` a fit-status check?
 
 No. `Components()` returns a detached `d×k` matrix whose mutation cannot change the fitted model. `FitResult.IsNil()` satisfies `core.Nilable`: a nil receiver is absent, while `&pca.FitResult{}` is present but unfitted. Check `Fit`'s error and the `Model` returned on success. Concurrent read-only inference on the same fitted model is safe because each call owns its workspace; caller mutation of input matrices during calls is not.
 
-### Q22.7. How do I use PCA for industrial SPE or Hotelling T² alerts?
+<a id="q227-how-do-i-use-pca-for-industrial-spe-or-hotelling-t²-alerts"></a>
+
+### Q24.7. How do I use PCA for industrial SPE or Hotelling T² alerts?
 
 Compute residuals from the frozen model, then independently calibrate a domain-specific threshold using **healthy validation data excluded from Fit**. Equal physical units permit an unweighted physical-unit SPE; mixed units require justified scaling or a single-channel diagnostic. The current `pca` package **does not** publish `SPE`, `T²`, threshold fitting, Nelson–Siegel estimation, anomaly root-cause attribution or automatic safety decisions. Do not mistake a demonstration's calibrated engineering threshold for a certified alarm limit.
 
-### Q22.8. How should I interpret repeated eigenvalues, very high condition numbers, or rotation limits?
+<a id="q228-how-should-i-interpret-repeated-eigenvalues-very-high-condition-numbers-or-rotation-limits"></a>
+
+### Q24.8. How should I interpret repeated eigenvalues, very high condition numbers, or rotation limits?
 
 Signs are canonicalized by the first maximum-absolute coordinate, but repeated eigenspaces permit rotations of the entire basis. Compare projectors only across **completely retained** degenerate subspaces. Covariance rank is more fragile than direct SVD for nearly dependent features; do not force a full-rank result with a smaller tolerance. `MaxRotations=0` means checked `50*d*d` Jacobi rotations, not sweeps. The underlying `matrix.EigenSym` has no context-aware internal cancellation hook.
 
-### Q22.9. Can I use PCA with constant features, or interpret all zero-rank outputs as valid?
+<a id="q229-can-i-use-pca-with-constant-features-or-interpret-all-zero-rank-outputs-as-valid"></a>
+
+### Q24.9. Can I use PCA with constant features, or interpret all zero-rank outputs as valid?
 
 Without standardization, a constant feature is allowed if other columns provide positive total covariance variance; its centered contribution vanishes. With `Standardize=true`, `stats.RejectConstant` rejects **any exactly constant training column** through `ErrZeroVariance`, rather than silently removing it. A constant *entire* training batch is also `ErrZeroVariance`. A nonzero spectrum can still have no eigenvalue above an excessively high user rank cutoff: this is `ErrRankDeficient`, not an acceptable zero-column fitted Model. No successful Fit publishes a `Model` with `k=0`.
 
-### Q22.10. How should I select k and compare alternative PCA models without leakage?
+<a id="q2210-how-should-i-select-k-and-compare-alternative-pca-models-without-leakage"></a>
+
+### Q24.10. How should I select k and compare alternative PCA models without leakage?
 
 Fix the chronological/entity partition first. Fit means, scales and eigenvectors on **training rows**; choose `k`, rank policy and application-specific thresholds using only training and designated calibration/validation data, then keep an untouched final holdout for reporting. A high in-sample `ExplainedVarianceRatio` is not proof of good holdout reconstruction, anomaly detection recall or future yield-curve forecasting. Compare model variants in the same feature units and against a training-only baseline.
 
-### Q22.11. How does physical residual energy differ from the model's training residual?
+<a id="q2211-how-does-physical-residual-energy-differ-from-the-models-training-residual"></a>
+
+### Q24.11. How does physical residual energy differ from the model's training residual?
 
 `FitResult.ReconstructionResidual` is a **single Frobenius norm over all training rows in prepared coordinates**, not a per-observation SPE. `Model.Reconstruct(ctx,observations)` returns **original-unit** approximations. For a standardized model, summing raw squared differences between original and reconstructed columns produces a **physical-unit weighted mixture**, not automatically the standardized training objective. `Model` intentionally exposes no public scale snapshot; if a downstream score needs a dimensionless metric, define and freeze a separate, audited weighting policy. For equal-unit sensor channels an original-unit SPE is meaningful once calibrated separately.
 
-### Q22.12. Does a PCA yield-curve factor represent Nelson–Siegel level, slope, or curvature?
+<a id="q2212-does-a-pca-yield-curve-factor-represent-nelsonsiegel-level-slope-or-curvature"></a>
+
+### Q24.12. Does a PCA yield-curve factor represent Nelson–Siegel level, slope, or curvature?
 
 Not automatically. PCA eigenvectors diagonalize **sample covariance** for the selected maturities and observation window. Their signs are fixed for display, but economically named level/slope/curvature interpretations require inspecting maturity loadings and checking stability on holdout curves. Nelson–Siegel uses a separate parametric yield-curve model, which `pca` does not fit; PCA scores also do not predict tomorrow's yields.
 
-### Q22.13. What must I validate before admitting PCA to a production analytics pipeline?
+<a id="q2213-what-must-i-validate-before-admitting-pca-to-a-production-analytics-pipeline"></a>
+
+### Q24.13. What must I validate before admitting PCA to a production analytics pipeline?
 
 Use the exact repository toolchain; check `go test ./pca -count=1`, `go test -race ./pca`, `go test ./...`, `go vet ./...`, and `golangci-lint run`. Independently test extreme covariance construction, residual identities, repeated-subspace projectors, holdout-only evaluation, and numeric error classification through `errors.Is`. Benchmark **real** dependencies, not a compatibility stand-in. See [`PCA.md`](PCA.md) for the full API and [`pca/example_test.go`](../pca/example_test.go) for executable workflows.
 
-### Q22.14. Why can an accurate covariance still produce incorrectly centered scores?
+<a id="q2214-why-can-an-accurate-covariance-still-produce-incorrectly-centered-scores"></a>
+
+### Q24.14. Why can an accurate covariance still produce incorrectly centered scores?
 
 A single `float64` mean cannot always encode the training origin used by
 `matrix.Covariance` to accumulate stable moments. For `base=2^450` and
@@ -3008,7 +3137,9 @@ separately from the original-unit population-standardizer parameters.
 there is no refit or recentering on a future batch. This stabilizes the model
 coordinate system, not the underlying covariance eigensolver's approximation.
 
-### Q22.15. Why does an overflowing raw infinity norm not imply PCA overflow?
+<a id="q2215-why-does-an-overflowing-raw-infinity-norm-not-imply-pca-overflow"></a>
+
+### Q24.15. Why does an overflowing raw infinity norm not imply PCA overflow?
 
 The raw absolute row sum of covariance entries is an internal scale diagnostic,
 not a published PCA eigenvalue. A rank-one covariance can have a finite leading
@@ -3024,9 +3155,15 @@ or the `ErrUnsupportedSolver` policy for `ThinSVD`.
 
 <a id="13s-lstm-faq-ifgo-inference-masking-and-streaming-replay"></a>
 
-## 23. LSTM FAQ: IFGO Inference, Masking and Streaming Replay
+<a id="faq-lstm-faq-ifgo-inference-masking-and-streaming-replay"></a>
 
-### Q23.1. When should I use `lstm`, and what is it actually predicting?
+<a id="23-lstm-faq-ifgo-inference-masking-and-streaming-replay"></a>
+
+## 25. LSTM FAQ: IFGO Inference, Masking and Streaming Replay
+
+<a id="q231-when-should-i-use-lstm-and-what-is-it-actually-predicting"></a>
+
+### Q25.1. When should I use `lstm`, and what is it actually predicting?
 
 Use `lstm` to compute **deterministic hidden features** from a single frozen,
 previously trained, one-direction LSTM layer. The package does **not** train
@@ -3042,7 +3179,9 @@ or `dtw` to align two existing sequences. LSTM is appropriate only when a
 trained recurrent representation has established value on a chronological
 holdout under the correct feature schema.
 
-### Q23.2. Which gate order can be passed to `Import`?
+<a id="q232-which-gate-order-can-be-passed-to-import"></a>
+
+### Q25.2. Which gate order can be passed to `Import`?
 
 **Exactly `i, f, g, o`**, the PyTorch single-layer gate order:
 
@@ -3059,7 +3198,9 @@ a shape-compatible gate permutation can produce plausible but mathematically
 wrong hidden vectors with no validation error. The external exporter must
 translate and independently verify its exact ABI before numerical import.
 
-### Q23.3. Why is there only one `Bias`, not PyTorch's two bias vectors?
+<a id="q233-why-is-there-only-one-bias-not-pytorchs-two-bias-vectors"></a>
+
+### Q25.3. Why is there only one `Bias`, not PyTorch's two bias vectors?
 
 `Weights.Bias` holds an **already-combined** `4H`-vector:
 
@@ -3071,7 +3212,9 @@ the full nonnil `Bias` array. A missing Bias is `ErrNilInput`; an incorrectly
 sized nonnil Bias is `ErrShape`. The combined vector is copied and checked
 for NaN/Inf during `Import`.
 
-### Q23.4. What is the correct shape of `Tensor3` and `State`?
+<a id="q234-what-is-the-correct-shape-of-tensor3-and-state"></a>
+
+### Q25.4. What is the correct shape of `Tensor3` and `State`?
 
 Input `Tensor3` is **batch-first** `[B,T,D]`, and its flat address is
 `(b*T+t)*D+d`. A returned sequence has `[B,T,H]`. `Final.Hidden` and
@@ -3083,7 +3226,9 @@ dimension when building a Go `State`. It must not transpose batch and hidden
 axes. `B>=1`, `D>=1`, and `T>=0`; feature count `D` must equal the imported
 model's width. A zero-time tensor is valid and can have nil Data.
 
-### Q23.5. What does `lengths=nil` mean? Can I infer lengths from zero-filled padding?
+<a id="q235-what-does-lengthsnil-mean-can-i-infer-lengths-from-zero-filled-padding"></a>
+
+### Q25.5. What does `lengths=nil` mean? Can I infer lengths from zero-filled padding?
 
 `lengths=nil` means **all `T` steps in every batch row are valid**. A nonnil
 mask has exactly `B` entries, and each `lengths[b]` is an integer in
@@ -3094,7 +3239,9 @@ physical feature after calibration.
 Supply explicit lengths when rows end early. A mask with wrong length or
 out-of-range entries returns `ErrInvalidOption`, not a best-effort result.
 
-### Q23.6. Why are padded `Result.Sequence` cells zero instead of the last hidden state?
+<a id="q236-why-are-padded-resultsequence-cells-zero-instead-of-the-last-hidden-state"></a>
+
+### Q25.6. Why are padded `Result.Sequence` cells zero instead of the last hidden state?
 
 Padding is a **non-observation**, not an extra recurrent transition.
 For `t>=lengths[b]`, both `h` and `c` remain unchanged; the optional
@@ -3106,7 +3253,9 @@ valid step. Do not read the last row of `Sequence` as the final state when a
 batch contains padding. `ReturnSequence=false` gives an entirely zero-valued
 `Tensor3`, while Final is still published.
 
-### Q23.7. Why does a NaN in masked padding reject the entire batch?
+<a id="q237-why-does-a-nan-in-masked-padding-reject-the-entire-batch"></a>
+
+### Q25.7. Why does a NaN in masked padding reject the entire batch?
 
 Input validation covers **every element of `input.Data`**, not just active
 steps. The mask changes the recurrence, not the validity of the supplied
@@ -3117,7 +3266,9 @@ position returns `nil, ErrNonFinite`, even when that row's length is zero.
 Fix data ingestion and source-quality gates upstream; do not use masking as
 an excuse to accept corrupt serialized numeric payloads.
 
-### Q23.8. What happens when `T=0` or one row has `lengths[b]=0`?
+<a id="q238-what-happens-when-t0-or-one-row-has-lengthsb0"></a>
+
+### Q25.8. What happens when `T=0` or one row has `lengths[b]=0`?
 
 No gate step runs for that row. Both hidden and cell states remain equal to
 its supplied initial state (or all zeros when `initial==nil`). For `T=0`,
@@ -3128,7 +3279,9 @@ slice is exactly zero.
 The **full input** still must pass dimensional, mask, and numeric validation.
 A zero-time call does not authorize a wrong ModelID or malformed state.
 
-### Q23.9. How do I split a session into chunks without changing its result?
+<a id="q239-how-do-i-split-a-session-into-chunks-without-changing-its-result"></a>
+
+### Q25.9. How do I split a session into chunks without changing its result?
 
 Pass a successfully completed result to the next call:
 
@@ -3151,7 +3304,9 @@ ordered valid observations, ModelID and initial state yields **bit-identical**
 full versus chunked hidden/cell values; independent PyTorch backends are a
 separate numerical comparison, not this replay contract.
 
-### Q23.10. What makes a checkpoint compatible with a Model?
+<a id="q2310-what-makes-a-checkpoint-compatible-with-a-model"></a>
+
+### Q25.10. What makes a checkpoint compatible with a Model?
 
 `State.ModelID` must exactly equal `model.ID()`. The fingerprint hashes a
 version tag, D/H dimensions, and all normalized binary64 weight and bias
@@ -3165,7 +3320,9 @@ feature schema, normalization policy, checkpoint content and external
 source-offset mapping. Neither `ModelID` nor `InferChunk` authenticates a
 transport stream.
 
-### Q23.11. Does an overflowing affine combination simply saturate sigmoid to 1?
+<a id="q2311-does-an-overflowing-affine-combination-simply-saturate-sigmoid-to-1"></a>
+
+### Q25.11. Does an overflowing affine combination simply saturate sigmoid to 1?
 
 **No.** `sigmoid(1000)` may legitimately round to one for finite input;
 `sigmoid(+Inf)` following an overflowed `Wx+Uh+b` is not a correct
@@ -3178,7 +3335,9 @@ Do not catch and replace `ErrOverflow` with zeros, 1s, or a fabricated
 probability. Reassess the feature scales, imported weights and model
 conditioning, and reject the failed inference atomically.
 
-### Q23.12. Is the package guaranteed bitwise identical to PyTorch CPU double?
+<a id="q2312-is-the-package-guaranteed-bitwise-identical-to-pytorch-cpu-double"></a>
+
+### Q25.12. Is the package guaranteed bitwise identical to PyTorch CPU double?
 
 No universal cross-framework bitwise guarantee is made. The weight layout
 and mathematical recurrence match PyTorch's supported single-layer IFGO
@@ -3193,7 +3352,9 @@ A version/hash mismatch is not fixed by silently increasing test tolerance.
 Keep the source fixture, architecture and backend recorded, and treat new
 exports as a reviewed compatibility event.
 
-### Q23.13. Why is there no Python export script or parser in the Go package?
+<a id="q2313-why-is-there-no-python-export-script-or-parser-in-the-go-package"></a>
+
+### Q25.13. Why is there no Python export script or parser in the Go package?
 
 No Python runtime, checkpoint loader or PyTorch package is needed to run
 or test `lstm`. The external reference data are **frozen Go literals**
@@ -3206,7 +3367,9 @@ provides finite `matrix.Matrix` and `[]float64` values. Do **not** deserialize
 arbitrary pickle data inside numerical inference or treat a file name as
 weight identity.
 
-### Q23.14. What do `ErrNilInput`, `ErrShape`, `ErrInvalidOption`, `ErrStateVersion`, `ErrNonFinite`, and `ErrOverflow` mean?
+<a id="q2314-what-do-errnilinput-errshape-errinvalidoption-errstateversion-errnonfinite-and-erroverflow-mean"></a>
+
+### Q25.14. What do `ErrNilInput`, `ErrShape`, `ErrInvalidOption`, `ErrStateVersion`, `ErrNonFinite`, and `ErrOverflow` mean?
 
 | Sentinel | Typical failure |
 | :--- | :--- |
@@ -3224,7 +3387,9 @@ A failure returns **nil Result**; there is no usable partial batch or stream.
 Lower-level `Matrix.At` read errors retain their own identity alongside
 `ErrShape` via `errors.Join`.
 
-### Q23.15. What does `(*Result).IsNil()` actually guarantee?
+<a id="q2315-what-does-resultisnil-actually-guarantee"></a>
+
+### Q25.15. What does `(*Result).IsNil()` actually guarantee?
 
 It implements the `core.Nilable` convention using only `return r==nil`.
 It is safe on a typed-nil `*Result`, and does **not** inspect whether
@@ -3233,7 +3398,9 @@ errors return nil result, but an independently constructed `&lstm.Result{}`
 will report `IsNil()==false` and is not a successful computation artifact.
 Always inspect the returned `error` before using results.
 
-### Q23.16. Can one imported Model serve many goroutines?
+<a id="q2316-can-one-imported-model-serve-many-goroutines"></a>
+
+### Q25.16. Can one imported Model serve many goroutines?
 
 Yes: `Import` deeply copies the weights, and `Infer` allocates its own
 workspace per call, without mutable global caches or locks. Concurrent
@@ -3243,7 +3410,9 @@ state matrix, or previous `Result.Final` while a goroutine is reading it.
 Successful results are detached; later caller-side mutations cannot change
 the Model or future calls. A model fingerprint does not implement a lock.
 
-### Q23.17. Why is `ReturnSequence=false` not a zero-allocation call?
+<a id="q2317-why-is-returnsequencefalse-not-a-zero-allocation-call"></a>
+
+### Q25.17. Why is `ReturnSequence=false` not a zero-allocation call?
 
 It avoids the optional `[B,T,H]` output buffer but still creates detached
 `[B,H]` hidden and cell matrices and per-call working state. There are no
@@ -3256,7 +3425,9 @@ Measure your own workload with `go test -run '^$' -bench BenchmarkInfer -benchme
 use realistic B/T/D/H and compare both sequence policies. Avoid concluding
 "zero allocations" from a single favorable benchmark shape.
 
-### Q23.18. How should I connect LSTM to `series`, `stats` and other models?
+<a id="q2318-how-should-i-connect-lstm-to-series-stats-and-other-models"></a>
+
+### Q25.18. How should I connect LSTM to `series`, `stats` and other models?
 
 Validate timestamp spacing and choose complete windows using `series`
 *before* forming the row-major tensor. Fit feature scaling on the training
@@ -3275,9 +3446,15 @@ and [`lstm/example_test.go`](../lstm/example_test.go).
 
 <a id="13h-rng-faq-replay-ownership-and-numeric-safety"></a>
 
-## 24. RNG FAQ: replay, ownership and numeric safety
+<a id="faq-rng-faq-replay-ownership-and-numeric-safety"></a>
 
-### Q24.1. Why does lvlath need a dedicated `rng` package?
+<a id="24-rng-faq-replay-ownership-and-numeric-safety"></a>
+
+## 26. RNG FAQ: replay, ownership and numeric safety
+
+<a id="q241-why-does-lvlath-need-a-dedicated-rng-package"></a>
+
+### Q26.1. Why does lvlath need a dedicated `rng` package?
 
 A simulation using an unpinned standard-library or process-global PRNG may
 change when a toolchain changes, or when a different number of worker goroutines
@@ -3285,7 +3462,9 @@ consumes values in a different order. `rng` fixes the integer recurrence,
 SHA-derived initial state and transformation/consumption rules behind an immutable
 factory. The goal is reproducible **numerical experiments**, not random secrets.
 
-### Q24.2. What do `seed` and `pathID` mean, and can I use zero?
+<a id="q242-what-do-seed-and-pathid-mean-and-can-i-use-zero"></a>
+
+### Q26.2. What do `seed` and `pathID` mean, and can I use zero?
 
 Both are unrestricted `uint64`. `seed=0` is a fully valid, reproducible seed.
 `pathID` is the logical trajectory, bootstrap replication, sensor session or
@@ -3299,14 +3478,18 @@ replay := factory.Stream(0, 42)
 fmt.Println(first.Uint64() == replay.Uint64()) // true
 ```
 
-### Q24.3. Is `Factory` thread-safe? Is `RNG` thread-safe?
+<a id="q243-is-factory-thread-safe-is-rng-thread-safe"></a>
+
+### Q26.3. Is `Factory` thread-safe? Is `RNG` thread-safe?
 
 `Factory` is stateless and safe for simultaneous calls, including a nil or
 zero-value receiver. Each returned stream is an independent **mutable**
 object; concurrent calls on the same stream are unsupported. Use one stream
 per logical trial and write each trial's result to a disjoint output index.
 
-### Q24.4. What does `Version()` actually protect?
+<a id="q244-what-does-version-actually-protect"></a>
+
+### Q26.4. What does `Version()` actually protect?
 
 It returns `pcg-dxsm128-sha256le-u52-boxmuller-v1` and identifies the
 pinned raw state recurrence, seed encoding, 52-bit uniform conversion and
@@ -3314,14 +3497,18 @@ cosine-first cached Box-Muller protocol. Persist this alongside the seed,
 logical path mapping, input dataset revision, model parameters and reduction
 order. A bare seed is insufficient for a long-term reproducibility record.
 
-### Q24.5. Does SHA-256 guarantee independent or disjoint streams?
+<a id="q245-does-sha-256-guarantee-independent-or-disjoint-streams"></a>
+
+### Q26.5. Does SHA-256 guarantee independent or disjoint streams?
 
 No. SHA-256 derives reproducible starting states from a fixed 38-byte
 preimage, but independent/disjoint PCG subsequences are not mathematically
 certified by hashing. Statistical acceptance and model assumptions belong to
 the consuming experiment.
 
-### Q24.6. Why exactly 52 bits for `UniformOpen`?
+<a id="q246-why-exactly-52-bits-for-uniformopen"></a>
+
+### Q26.6. Why exactly 52 bits for `UniformOpen`?
 
 The 52-bit midpoint conversion has the **exact** interval
 `[2^-53,1-2^-53]` in binary64. It therefore never returns `0` or `1`.
@@ -3330,7 +3517,9 @@ Using the analogous 53-bit midpoint conversion can round the maximum code to
 `UniformOpenFromUint64(^uint64(0))` expose the two endpoint cases to black-box
 tests without inventing test-only production hooks.
 
-### Q24.7. Can I call `Uint64()` between two `Normal()` calls?
+<a id="q247-can-i-call-uint64-between-two-normal-calls"></a>
+
+### Q26.7. Can I call `Uint64()` between two `Normal()` calls?
 
 Yes, and its effect is defined. On the first `Normal`, two uniforms are
 consumed and the sine half is cached. An intervening `Uint64()` consumes one
@@ -3339,7 +3528,9 @@ cached sine, consuming zero raw words. Thus `Normal -> Uint64 -> Normal`
 consumes precisely **three** raw draws. `UniformOpen` interleaving has the
 same cache-preservation rule.
 
-### Q24.8. Why does `FillNormal` not continue the previous batch?
+<a id="q248-why-does-fillnormal-not-continue-the-previous-batch"></a>
+
+### Q26.8. Why does `FillNormal` not continue the previous batch?
 
 Every `FillNormal(seed,pathID,dst)` creates a **new** stream, fills its caller-
 owned buffer, and then discards that temporary state. For an odd length, the
@@ -3347,7 +3538,9 @@ unused second normal from the final pair disappears with the stream. To
 continue across chunks, retain one `RNG` and call `Normal()` repeatedly.
 `FillUint64` and `FillUniformOpen` follow the same fresh-stream-per-call rule.
 
-### Q24.9. What does `Factory.IsNil()` mean? Where is `rng.Result`?
+<a id="q249-what-does-factoryisnil-mean-where-is-rngresult"></a>
+
+### Q26.9. What does `Factory.IsNil()` mean? Where is `rng.Result`?
 
 `Factory.IsNil()` reports whether the pointer is nil. A nil factory is still
 fully functional because Stream/Version do not dereference it. The private
@@ -3356,14 +3549,18 @@ stream supports optional `IsNil()` without adding it to the three-method
 package produces mutable streams, **not** a successful/partial `Result`
 artifact; inventing `Result` or Options would violate the narrow ABI.
 
-### Q24.10. Are the RNG outputs cryptographically secure?
+<a id="q2410-are-the-rng-outputs-cryptographically-secure"></a>
+
+### Q26.10. Are the RNG outputs cryptographically secure?
 
 No. PCG-DXSM is for fast deterministic numerical draws; SHA-256 for state
 derivation does not make the resulting PCG bitstream secure. Use
 `crypto/rand` directly for keys, salts, tokens and security-sensitive
 randomness in an appropriate application layer.
 
-### Q24.11. Does an unchanged path guarantee a bit-identical final Monte Carlo price?
+<a id="q2411-does-an-unchanged-path-guarantee-a-bit-identical-final-monte-carlo-price"></a>
+
+### Q26.11. Does an unchanged path guarantee a bit-identical final Monte Carlo price?
 
 Not by itself. If workers add partial float64 totals in completion order,
 non-associativity can change the last bits. Publish `payoffs[path]` into a
@@ -3371,7 +3568,9 @@ disjoint slot, join workers, then reduce by ascending path index. Also keep
 model parameters, draw-call order and the platform's math implementation in
 scope: normal transcendental last bits are not universally portable.
 
-### Q24.12. Can I sample arbitrary block starts using `Uint64()%n`?
+<a id="q2412-can-i-sample-arbitrary-block-starts-using-uint64n"></a>
+
+### Q26.12. Can I sample arbitrary block starts using `Uint64()%n`?
 
 Not if unbiased integer sampling is required. Modulo is biased when `n` does
 not divide `2^64`. The RNG examples use a **32-element** population, where
@@ -3380,7 +3579,9 @@ correctly tested rejection sampler; the existing `bootstrap` package already
 owns its own index and replay contract. `rng` does not introduce a separate
 bounded-integer API in this revision.
 
-### Q24.13. Does this package already change `bootstrap.SampleIndices`?
+<a id="q2413-does-this-package-already-change-bootstrapsampleindices"></a>
+
+### Q26.13. Does this package already change `bootstrap.SampleIndices`?
 
 No consumer migration is implied by delivering `rng`. The existing bootstrap
 contract has index laws, cancellation semantics and a published `Result.RNG`
@@ -3388,7 +3589,9 @@ replay identifier. Changing its stream provider requires a **separate**
 source-level compatibility audit and golden-vector decision; silently changing
 its historical replicated indices would be a breaking change.
 
-### Q24.14. How do I validate the package efficiently?
+<a id="q2414-how-do-i-validate-the-package-efficiently"></a>
+
+### Q26.14. How do I validate the package efficiently?
 
 Use fixed goldens for SHA/state/raw words; independent `math/big.Int` unsigned
 128-bit arithmetic; direct forced endpoint values; exact Box-Muller
@@ -3412,9 +3615,15 @@ see [`RNG.md`](RNG.md), [`rng/doc.go`](../rng/doc.go) and
 
 <a id="13g-bootstrap-faq---dependent-data-blocks-replay-and-safe-partial-results"></a>
 
-## 25. Bootstrap FAQ - dependent-data blocks, replay, and safe partial results
+<a id="faq-bootstrap-faq---dependent-data-blocks-replay-and-safe-partial-results"></a>
 
-### Q25.1. What does `bootstrap` return, and why only indices?
+<a id="25-bootstrap-faq---dependent-data-blocks-replay-and-safe-partial-results"></a>
+
+## 27. Bootstrap FAQ - dependent-data blocks, replay, and safe partial results
+
+<a id="q251-what-does-bootstrap-return-and-why-only-indices"></a>
+
+### Q27.1. What does `bootstrap` return, and why only indices?
 
 `bootstrap.SampleIndices(ctx, rows, plan)` returns `*bootstrap.Result` with
 `Indices [][]int`, `Completed int` and `RNG AlgorithmID`. Every index
@@ -3424,7 +3633,9 @@ This prevents hidden copying of market data, value normalization or
 model fitting during sampling. Clients gather their chosen aligned rows
 and compute statistics in a separate stage.
 
-### Q25.2. Which block mode should I choose?
+<a id="q252-which-block-mode-should-i-choose"></a>
+
+### Q27.2. Which block mode should I choose?
 
 - `MovingBlocks`: one uniform start in `0..rows-B` for each fixed block,
   then strictly consecutive indices **without wrap**. Choose when the
@@ -3439,7 +3650,9 @@ and compute statistics in a separate stage.
 All modes validate `1<=B<=rows` and use the same 256-MiB result budget.
 Changing `Kind` changes the probability law; there is no implicit fallback.
 
-### Q25.3. Does `BlockLength=1` always mean IID sampling?
+<a id="q253-does-blocklength1-always-mean-iid-sampling"></a>
+
+### Q27.3. Does `BlockLength=1` always mean IID sampling?
 
 Yes. The three modes sample one uniformly chosen original index for each
 output position when `B=1`. Given the same RNG factory, `Seed`, and logical
@@ -3447,7 +3660,9 @@ replicate ID, the emitted rows are identical because the stationary kernel
 skips its otherwise redundant Bernoulli trial. For `B>1`, do not replace
 blocks with IID draws: the time-dependence objective would be lost.
 
-### Q25.4. Can the output row be longer than the available history?
+<a id="q254-can-the-output-row-be-longer-than-the-available-history"></a>
+
+### Q27.4. Can the output row be longer than the available history?
 
 Yes. `Length` controls the requested number of **output indices**, while
 `rows` controls the allowable source index domain. Multiple independently
@@ -3455,7 +3670,9 @@ selected blocks can repeat original observations. Every returned position
 still satisfies `0<=index<rows`. Huge lengths must pass checked output-size
 and budget validation before allocation.
 
-### Q25.5. Why is raw `uint64 % bound` forbidden?
+<a id="q255-why-is-raw-uint64--bound-forbidden"></a>
+
+### Q27.5. Why is raw `uint64 % bound` forbidden?
 
 For a uniform 8-bit source with 256 possible words and bound=3, naive
 modulo counts the residues 86/85/85 times. Rejection discards exactly
@@ -3465,7 +3682,9 @@ arithmetic, rejects `word<threshold`, and only then evaluates `word%b`.
 The accepted count is an exact multiple of `b`; no floating-point
 probability is involved. A `word%b` *after* rejection is correct.
 
-### Q25.6. Can a `uint64` accepted remainder overflow native `int`?
+<a id="q256-can-a-uint64-accepted-remainder-overflow-native-int"></a>
+
+### Q27.6. Can a `uint64` accepted remainder overflow native `int`?
 
 Under the validated public contract, no: `1<=bound<=MaxInt`, so
 `0<=word%uint64(bound)<bound<=MaxInt`. The adapter nevertheless performs an
@@ -3474,7 +3693,9 @@ conversion boundary and makes its safety condition auditable independently
 of the unsigned-mapping proof. `ErrOverflow` normally classifies the
 separate output-byte arithmetic before sampling.
 
-### Q25.7. Is `Seed=0` allowed? How do I replay a particular ensemble?
+<a id="q257-is-seed0-allowed-how-do-i-replay-a-particular-ensemble"></a>
+
+### Q27.7. Is `Seed=0` allowed? How do I replay a particular ensemble?
 
 Zero is an ordinary reproducible seed. Each replicate `r` obtains the
 separate logical stream `Factory.Stream(Seed,uint64(r))`, not a stream
@@ -3483,7 +3704,9 @@ assigned by goroutine or execution order. Persist `rows`, the entire
 A replay requires the same RNG factory version and bootstrap mapping
 revision; a seed alone is not enough.
 
-### Q25.8. If I increase `Replicates`, do earlier rows change?
+<a id="q258-if-i-increase-replicates-do-earlier-rows-change"></a>
+
+### Q27.8. If I increase `Replicates`, do earlier rows change?
 
 No. With the same `rows`, `Length`, `BlockLength`, `Kind`, `Seed`, and accepted
 RNG revision, increasing `Replicates` from 2 to 5 must preserve the **exact
@@ -3491,7 +3714,9 @@ first two rows**. This is stronger than merely preserving distributional
 properties: it is byte-for-byte integer equality. Separate invocations
 can run concurrently because each facade owns its result and streams.
 
-### Q25.9. Can I split a large ensemble into independent calls?
+<a id="q259-can-i-split-a-large-ensemble-into-independent-calls"></a>
+
+### Q27.9. Can I split a large ensemble into independent calls?
 
 Not with the current API while claiming exactly the same path IDs.
 Every call begins at replicate `r=0`. Two calls with identical `Seed`
@@ -3499,7 +3724,9 @@ repeat the same streams; changing the seed creates a *different* ensemble,
 not logical replicates `r=N..2N-1` from the original Plan. A true chunking
 contract would require an explicit replicate offset; none exists here.
 
-### Q25.10. Why does `SampleIndices` sometimes return both Result and error?
+<a id="q2510-why-does-sampleindices-sometimes-return-both-result-and-error"></a>
+
+### Q27.10. Why does `SampleIndices` sometimes return both Result and error?
 
 Only **completed** replicate rows are published. If context cancellation
 interrupts replicate `r`, its partially written row is discarded; the result
@@ -3509,7 +3736,9 @@ all rows have committed can still return the full Result **and an error**
 if observed at the final context gate. Never report a non-nil Result as
 full success without checking `err`.
 
-### Q25.11. What if cancellation occurs before the first result row?
+<a id="q2511-what-if-cancellation-occurs-before-the-first-result-row"></a>
+
+### Q27.11. What if cancellation occurs before the first result row?
 
 Two distinct cases are intentional. An already-canceled context at API
 admission returns `(nil,ctx.Err())`, as does any invalid plan (with its
@@ -3519,7 +3748,9 @@ complete first row returns a **non-nil `Result`** with `Completed=0` and
 Tests trigger these transitions by deterministic context polling, never
 by fragile sleeps or timing assumptions.
 
-### Q25.12. What is checked by the 256-MiB resource ceiling?
+<a id="q2512-what-is-checked-by-the-256-mib-resource-ceiling"></a>
+
+### Q27.12. What is checked by the 256-MiB resource ceiling?
 
 `MaxResultBytes` is the logical sum of `Replicates * Length * sizeof(int)`
 and `Replicates * sizeof([]int)` (row headers on the native architecture).
@@ -3529,7 +3760,9 @@ representable size exceeds 256 MiB. The ceiling does not include all Go
 heap metadata or guarantee that an admitted allocation survives system OOM.
 No panic/recover-based OOM recovery is provided.
 
-### Q25.13. Why are some block transitions discontinuous?
+<a id="q2513-why-are-some-block-transitions-discontinuous"></a>
+
+### Q27.13. Why are some block transitions discontinuous?
 
 Every new Moving/Circular block starts independently. A large jump at a
 boundary is legal; within one fixed block, Moving is strictly consecutive,
@@ -3538,7 +3771,9 @@ to be a smooth continuation, so detecting boundaries by examining indices
 alone is unsound. Tests must use the known fixed block boundaries or
 independent transition-law oracles, not visual guesses.
 
-### Q25.14. Does `StationaryBlocks` make my original data stationary?
+<a id="q2514-does-stationaryblocks-make-my-original-data-stationary"></a>
+
+### Q27.14. Does `StationaryBlocks` make my original data stationary?
 
 No. The **resampling index chain** has a uniform invariant distribution
 when started uniformly, and its transition kernel is time-homogeneous.
@@ -3547,7 +3782,9 @@ calendar effects and long memory. Index-process stationarity neither
 proves those assumptions away nor guarantees a valid confidence interval
 for an arbitrary source process or estimator.
 
-### Q25.15. Can I use the result directly with OLS or Ridge?
+<a id="q2515-can-i-use-the-result-directly-with-ols-or-ridge"></a>
+
+### Q27.15. Can I use the result directly with OLS or Ridge?
 
 Use each returned index to gather the **same source row** from the feature
 matrix X and response y. Then fit a new model per replicate outside
@@ -3556,7 +3793,9 @@ resampling of X and y destroys their joint relationship. Block bootstrap
 is not Newey-West HAC covariance; residual bootstrap and pairs bootstrap
 are also distinct inferential procedures requiring explicit assumptions.
 
-### Q25.16. Can I bootstrap a `series` with timestamp gaps?
+<a id="q2516-can-i-bootstrap-a-series-with-timestamp-gaps"></a>
+
+### Q27.16. Can I bootstrap a `series` with timestamp gaps?
 
 Only after **explicitly** deciding what adjacency means. `series.Validate`
 reports missing time-grid slots but does not interpolate them. The bootstrap
@@ -3565,7 +3804,9 @@ indices are separated by missing timestamps, bootstrap blocks may not be
 contiguous in clock time. Reject, segment or repair the grid in application
 code under a justified policy before resampling.
 
-### Q25.17. Can I obtain Ljung-Box null p-values by simply bootstrapping ACF?
+<a id="q2517-can-i-obtain-ljung-box-null-p-values-by-simply-bootstrapping-acf"></a>
+
+### Q27.17. Can I obtain Ljung-Box null p-values by simply bootstrapping ACF?
 
 No. Block resampling an autocorrelated window tends to preserve some of its
 serial dependence; it does not enforce the null hypothesis of zero
@@ -3573,7 +3814,9 @@ autocorrelation. `acf.ComputeDefault` evaluates fixed-window coefficients
 and is not a hypothesis-test engine. An empirical null generator must be
 separately specified and validated for that hypothesis and data model.
 
-### Q25.18. What should I do after a sampling error?
+<a id="q2518-what-should-i-do-after-a-sampling-error"></a>
+
+### Q27.18. What should I do after a sampling error?
 
 Use `errors.Is(err, bootstrap.ErrInvalidOption)`, `ErrOverflow`, `ErrBudget`,
 `context.Canceled` or `context.DeadlineExceeded`, as appropriate. An invalid
@@ -3582,7 +3825,9 @@ carry complete prefix rows. Decide explicitly whether your application can
 use a partial ensemble. Do **not** silently retry with shorter blocks,
 truncate input data or change the RNG seed, since each alters the experiment.
 
-### Q25.19. What are the useful executables and documentation sources?
+<a id="q2519-what-are-the-useful-executables-and-documentation-sources"></a>
+
+### Q27.19. What are the useful executables and documentation sources?
 
 `bootstrap/example_test.go` provides five real-world synthetic pipelines:
 portfolio 99% VaR / fractional-tail ES, paired dependent regression, turbine
@@ -3597,9 +3842,15 @@ to be live financial or certified industrial measurements.
 
 <a id="13n-monte-carlo-faq-replay-scheduling-numerics-and-partial-results"></a>
 
-## 26. Monte Carlo FAQ: Replay, Scheduling, Numerics and Partial Results
+<a id="faq-monte-carlo-faq-replay-scheduling-numerics-and-partial-results"></a>
 
-### Q26.1. When should I use `montecarlo` instead of `rng`, `bootstrap` or `stats`?
+<a id="26-monte-carlo-faq-replay-scheduling-numerics-and-partial-results"></a>
+
+## 28. Monte Carlo FAQ: Replay, Scheduling, Numerics and Partial Results
+
+<a id="q261-when-should-i-use-montecarlo-instead-of-rng-bootstrap-or-stats"></a>
+
+### Q28.1. When should I use `montecarlo` instead of `rng`, `bootstrap` or `stats`?
 
 Use `rng` when you need a **single version-pinned mutable stream** and will write your own execution orchestration. Use `montecarlo` when you need to execute **many independent model paths** with bounded parallelism, canonical path-ordered summaries and optional exact quantiles. Use `bootstrap` when you want **block-resampled index rows from an existing dependent sequence**; it does not sample a financial/physical model or estimate your statistic. Use `stats` for scalar moments that your application updates directly, not for a versioned trial scheduler.
 
@@ -3614,11 +3865,15 @@ stats.Moments            -> caller-controlled scalar updates / merges (no driver
 
 See [`RNG.md`](RNG.md), [`BOOTSTRAP.md`](BOOTSTRAP.md), [`STATS.md`](STATS.md) and [`MONTECARLO.md`](MONTECARLO.md).
 
-### Q26.2. What is the canonical API, and what do the convenience wrappers change?
+<a id="q262-what-is-the-canonical-api-and-what-do-the-convenience-wrappers-change"></a>
+
+### Q28.2. What is the canonical API, and what do the convenience wrappers change?
 
 `montecarlo.Run(ctx,plan,sampler)` is canonical. `Estimate(ctx,paths,seed,sampler)` selects serial mean-only execution. `EstimateParallel(ctx,paths,seed,workers,sampler)` selects mean-only parallel execution. `RunWithQuantiles(ctx,plan,levels,sampler)` **replaces** `plan.Quantiles` with its `levels` argument; it does not combine old and new levels. `RunWithSamples(ctx,plan,sampler)` enables `RetainSamples`. Every wrapper delegates to `Run`, preserving validation, errors, memory policy and result semantics.
 
-### Q26.3. How should I implement `Sampler` without breaking replay?
+<a id="q263-how-should-i-implement-sampler-without-breaking-replay"></a>
+
+### Q28.3. How should I implement `Sampler` without breaking replay?
 
 Implement the two-method interface:
 
@@ -3633,23 +3888,33 @@ Keep the output dimension constant and positive, and return precisely that many 
 
 A sampler used with `Workers>1` must support concurrent `Sample` calls. If the model needs mutable state, move it to path-local variables or synchronize and prove that the state cannot affect draw sequences.
 
-### Q26.4. Why is the RNG stream constructed per path rather than per worker?
+<a id="q264-why-is-the-rng-stream-constructed-per-path-rather-than-per-worker"></a>
+
+### Q28.4. Why is the RNG stream constructed per path rather than per worker?
 
 Worker scheduling is nondeterministic. Deriving streams from worker slot numbers changes which random words a path receives when you change parallelism. The driver uses `rng.Factory.Stream(Plan.Seed,pathID)` for **every** issued logical path. Persist `Result.RNG` (the factory's version), base seed, model parameters and model revision if you need replay across deployments.
 
-### Q26.5. What exactly is bitwise invariant across `Workers=1,2,4,8`?
+<a id="q265-what-exactly-is-bitwise-invariant-across-workers1248"></a>
+
+### Q28.5. What exactly is bitwise invariant across `Workers=1,2,4,8`?
 
 For **complete successful runs** with the same deterministic concurrency-safe sampler, seed, path count, platform and underlying implementation: retained path values, every feature's mean/variance/SE, and requested empirical quantiles are bitwise reproducible. The coordinator uses path IDs in ascending order for every `stats.Moments.Update`; workers never merge partial moments. This is not a cross-platform floating-point equivalence guarantee, and partial-run `Completed` can vary with timing.
 
-### Q26.6. What prevents an OOM if path zero runs much slower than every other path?
+<a id="q266-what-prevents-an-oom-if-path-zero-runs-much-slower-than-every-other-path"></a>
+
+### Q28.6. What prevents an OOM if path zero runs much slower than every other path?
 
 The dispatcher issues only IDs `i` satisfying `nextReduce <= i < nextReduce+2W`, with the upper end capped by `Paths` and `W=min(Paths,max(1,Workers))`. If path zero has not reduced, `nextReduce` cannot advance and the pool cannot issue path 8 at `W=4`. Accepted outcomes and the pending reorder map remain `O(W*d)` in addition to application model costs. There is no Paths-sized job queue or one goroutine per path.
 
-### Q26.7. Can I compute variance independently in every worker and merge it later?
+<a id="q267-can-i-compute-variance-independently-in-every-worker-and-merge-it-later"></a>
+
+### Q28.7. Can I compute variance independently in every worker and merge it later?
 
 Not while preserving this contract. Although `stats.Moments.Merge` is valid for intentionally partitioned statistics, different worker counts induce different merge trees and floating-point rounding. `montecarlo` deliberately reduces through one coordinator in **ascending `pathID` and feature index**. Worker-local accumulation would violate complete-run bitwise worker-count parity.
 
-### Q26.8. What do `Mean`, `SampleVariance`, and `MeanStandardError` each mean?
+<a id="q268-what-do-mean-samplevariance-and-meanstandarderror-each-mean"></a>
+
+### Q28.8. What do `Mean`, `SampleVariance`, and `MeanStandardError` each mean?
 
 - `Mean[j]`: arithmetic sample mean of outcome coordinate `j` across `Completed` committed paths.
 - `SampleVariance[j]`: Bessel-corrected **sample** variance with denominator `Completed-1`, not population variance.
@@ -3657,27 +3922,39 @@ Not while preserving this contract. Although `stats.Moments.Merge` is valid for 
 
 The last value does **not** measure variability of a physical payoff itself, uncertainty in model assumptions or a validated forecast error bound. Use the sample standard deviation `sqrt(SampleVariance[j])` if your question concerns spread of the simulated outcomes.
 
-### Q26.9. Why use `stats.Moments` rather than `mean(x*x)-mean(x)*mean(x)`?
+<a id="q269-why-use-statsmoments-rather-than-meanxx-meanxmeanx"></a>
+
+### Q28.9. Why use `stats.Moments` rather than `mean(x*x)-mean(x)*mean(x)`?
 
 Raw second-moment subtraction loses small variance at large mean offsets; squaring large finite numbers can also overflow before the final variance is divided by `n-1`. The existing `stats.Moments` kernel uses compensated scaled Welford updates and its independently protected mean. A constant `math.MaxFloat64` input can have finite mean `MaxFloat64` and exact zero variance. Variance is still a floating-point approximation, not an unlimited-precision rational quantity.
 
-### Q26.10. Why can a finite variance produce a nonzero SE when `variance/n` underflows to zero?
+<a id="q2610-why-can-a-finite-variance-produce-a-nonzero-se-when-variancen-underflows-to-zero"></a>
+
+### Q28.10. Why can a finite variance produce a nonzero SE when `variance/n` underflows to zero?
 
 The driver evaluates `sqrt(variance)/sqrt(n)` instead of computing `sqrt(variance/n)` in that order. The two expressions are mathematically equal, but dividing a tiny subnormal variance by large `n` may round to zero **before** square root, even though the actual standard error is representable. This ordering avoids that preventable intermediate underflow; it is not a guarantee of correct rounding in every binary64 case.
 
-### Q26.11. Are `Quantiles` exact, and must the levels be sorted?
+<a id="q2611-are-quantiles-exact-and-must-the-levels-be-sorted"></a>
+
+### Q28.11. Are `Quantiles` exact, and must the levels be sorted?
 
 They are exact **empirical order-statistic quantiles** over every simulated sample, without histogram approximation or reservoir subsampling. Interpolation is still performed in binary64. The caller must provide strictly increasing, distinct, finite levels in `[0,1]`; duplicates, descending values, `NaN`, infinities and out-of-range probabilities are `ErrInvalidOption`. The driver never silently sorts levels. `QuantileLevels` is a detached copy on execution results.
 
-### Q26.12. Why not use `a+f*(b-a)` for all interpolated quantiles?
+<a id="q2612-why-not-use-afb-a-for-all-interpolated-quantiles"></a>
+
+### Q28.12. Why not use `a+f*(b-a)` for all interpolated quantiles?
 
 For opposite-sign values `a=-math.MaxFloat64`, `b=+math.MaxFloat64`, `(b-a)` overflows, even though `Q(0.5)=0` is representable. For opposite signs the kernel uses `(1-f)*a+f*b`; for same signs it can safely use the bounded difference form. Exact `p=0` and `p=1` endpoints preserve observed extremes. This avoids the specific overflowing subtraction but does not turn float64 into arbitrary precision.
 
-### Q26.13. Why can a run fail even though the requested median is representable?
+<a id="q2613-why-can-a-run-fail-even-though-the-requested-median-is-representable"></a>
+
+### Q28.13. Why can a run fail even though the requested median is representable?
 
 `Run` must publish **all required moments** on complete success. For observations `[-MaxFloat64,+MaxFloat64]`, the type-7 median is zero, but sample variance is not representable as finite binary64. The run returns `ErrOverflow`, `Complete=false` and no quantile matrix; it must not masquerade as a successful partial set of statistics.
 
-### Q26.14. Why did `RetainSamples=false` still trigger `ErrBudget`?
+<a id="q2614-why-did-retainsamplesfalse-still-trigger-errbudget"></a>
+
+### Q28.14. Why did `RetainSamples=false` still trigger `ErrBudget`?
 
 A request for exact quantiles requires storing all `Paths*d` values even when the public `Samples` matrix is omitted. The checked optional-buffer budget accounts for one raw sample backing, one `Paths`-length sort column when quantiles exist, and a `q*d` quantile output:
 
@@ -3685,51 +3962,75 @@ A request for exact quantiles requires storing all `Paths*d` values even when th
 
 `MaxSamplesBytes=0` selects the default **64 MiB**, not unlimited memory. The limit is about these buffers, not process RSS or allocations within the sampler. Check for `ErrBudget` before increasing a ceiling or dropping exact quantiles intentionally.
 
-### Q26.15. Is the memory ceiling a guarantee that `Run` cannot run out of RAM?
+<a id="q2615-is-the-memory-ceiling-a-guarantee-that-run-cannot-run-out-of-ram"></a>
+
+### Q28.15. Is the memory ceiling a guarantee that `Run` cannot run out of RAM?
 
 No. It checks optional raw/sort/quantile buffer arithmetic **before the first sampler call** and protects against impossible sizes. It excludes sampler-managed arrays, per-path RNG/returned vectors, `stats.Moments`, channel/map metadata, goroutine stacks and runtime overhead. Even representable admitted `make` calls may fail at the OS/runtime level. Total application memory planning remains the caller's responsibility.
 
-### Q26.16. How does a partial result preserve an exact prefix?
+<a id="q2616-how-does-a-partial-result-preserve-an-exact-prefix"></a>
+
+### Q28.16. How does a partial result preserve an exact prefix?
 
 `Completed=k` means exactly IDs `[0,k)` were accepted and reduced in that order. A successful later path `k+2` is never counted if path `k` failed or did not finish. A terminal sampler/context error stops future dispatch; the coordinator drains accepted jobs and can still reduce earlier successes as their gaps close. The exact `k` after cancellation depends on timing. Never interpret it as “the number of successful outcomes anywhere in the window.”
 
-### Q26.17. Are the moment vectors and quantiles always available after cancellation?
+<a id="q2617-are-the-moment-vectors-and-quantiles-always-available-after-cancellation"></a>
+
+### Q28.17. Are the moment vectors and quantiles always available after cancellation?
 
 `Quantiles` is **nil on any unsuccessful run**, even if `Completed>=2`. For `Completed<2`, `Mean`, `SampleVariance` and `MeanStandardError` are nil. With `Completed>=2`, a successful final summary may describe that exact prefix; but if materializing required numeric statistics fails, the vectors can remain nil. Consumers must inspect `err`, `Complete`, `Completed` and field presence instead of guessing.
 
-### Q26.18. Can `Completed==Requested` occur when `Complete==false`?
+<a id="q2618-can-completedrequested-occur-when-completefalse"></a>
+
+### Q28.18. Can `Completed==Requested` occur when `Complete==false`?
 
 Yes. All path vectors may have been reduced before a final `stats.Moments.Summary(1)` reports an unrepresentable variance, or context may cancel during final quantile sorting. `Completed` means *paths reduced*, not *all requested statistics published*. The only successful full experiment is `err==nil && result!=nil && result.Complete`.
 
-### Q26.19. What exactly is `Samples`, and is it detached from the sampler?
+<a id="q2619-what-exactly-is-samples-and-is-it-detached-from-the-sampler"></a>
+
+### Q28.19. What exactly is `Samples`, and is it detached from the sampler?
 
 On a complete retained run, `Samples` is a `matrix.Matrix` backed by an owning `*matrix.Dense` with rows in path-ID order. On an interrupted retained run with `Completed>0`, it is a private `matrix.Matrix` prefix view exposing exactly `Completed × d`; its originally allocated full `Paths × d` Dense backing remains retained, but inaccessible rows cannot be queried through the view. `Samples.Clone()` produces an independently owned compact matrix for those visible rows. The driver copies returned sampler slices before publication, so result matrices and vectors do not alias a sampler's output buffer.
 
-### Q26.20. Can my sampler reuse the same `[]float64` buffer across concurrent paths?
+<a id="q2620-can-my-sampler-reuse-the-same-float64-buffer-across-concurrent-paths"></a>
+
+### Q28.20. Can my sampler reuse the same `[]float64` buffer across concurrent paths?
 
 Only with a genuinely race-free ownership protocol. The worker copies the returned slice *after* `Sample` returns. If another goroutine mutates that same backing array while the worker copies, it is a race and the resulting vector may be corrupted. Returning a fresh per-path slice is the simplest safe approach; a model may use a pool only if its transfer and reuse policy prevents overlapping read/write access.
 
-### Q26.21. Does `Result.IsNil()` tell me that the experiment was completed?
+<a id="q2621-does-resultisnil-tell-me-that-the-experiment-was-completed"></a>
+
+### Q28.21. Does `Result.IsNil()` tell me that the experiment was completed?
 
 No. The method implements the `core.Nilable` convention and returns `true` **only** for a nil `*Result` receiver. A non-nil partial or numerically failed result is still non-nil. `Complete` and `err` are the separate success protocol. The result's public slices and matrices are caller-owned and must not be mutated concurrently without synchronization.
 
-### Q26.22. What are the exact validation and runtime error classes?
+<a id="q2622-what-are-the-exact-validation-and-runtime-error-classes"></a>
+
+### Q28.22. What are the exact validation and runtime error classes?
 
 Preflight order: `ctx` presence/pre-cancellation -> `Paths`/`Workers`/`Quantiles` -> sampler presence (including `IsNil()` if exposed) -> positive `Dimension()` -> checked integer sizes and budget -> sampling. Classify with `errors.Is`: `ErrInvalidOption`, `ErrNilInput`, `ErrOverflow`, `ErrBudget` before work; `ErrShape`/`ErrNonFinite` for invalid successful sample vectors; `ErrDomain`/`ErrOverflow` for dependency/statistic failures; original context and user-sampler causes are preserved. Competing runtime error causes are first-*observed*, not ordered by path ID.
 
-### Q26.23. What happens if my `Sampler.Sample` panics?
+<a id="q2623-what-happens-if-my-samplersample-panics"></a>
+
+### Q28.23. What happens if my `Sampler.Sample` panics?
 
 A panic is not swallowed, returned as `ErrDomain`, converted to a zero vector, or automatically propagated to the `Run` caller's goroutine. `Sample` executes inside a worker goroutine and the package uses neither `recover()` nor `panic()` nor `reflect`. An unhandled sampler panic has the normal Go process-terminating semantics. It does **not** guarantee orderly pool cleanup. Return an error for recoverable model failures; if you need to isolate untrusted panic-prone simulation code, use a supervised separate process.
 
-### Q26.24. Can cancellation forcibly stop a slow or blocked sampler?
+<a id="q2624-can-cancellation-forcibly-stop-a-slow-or-blocked-sampler"></a>
+
+### Q28.24. Can cancellation forcibly stop a slow or blocked sampler?
 
 No. The driver cancels its child context, stops issuing new work, drains accepted outcomes and waits for its workers. A sampler that never checks `ctx.Done()` or never returns can prevent `Run` from returning. A timeout on the **caller context** is a cooperative cancellation request, not a Go goroutine-kill primitive. Structure long path simulations to check `ctx.Err()` at meaningful stages.
 
-### Q26.25. How do I compute VaR and Expected Shortfall correctly?
+<a id="q2625-how-do-i-compute-var-and-expected-shortfall-correctly"></a>
+
+### Q28.25. How do I compute VaR and Expected Shortfall correctly?
 
 For a sampler returning **signed losses**, request the desired high quantile such as `0.99` through `RunWithQuantiles` and interpret it in the same loss units as the sampler. A quantile is **not** Expected Shortfall. One exact empirical tail calculation can replay the same per-path streams with a second sampler that returns `[lossIfInTail,tailIndicator]` under an explicit `loss>=VaR` tie convention; `mean(tailLoss)/mean(tailIndicator)` is then the conditional tail mean if the count is nonzero. That two-pass pipeline is demonstrated in [`../montecarlo/example_test.go`](../montecarlo/example_test.go). Its statistical validity still depends on the chosen loss model and the simulation ensemble.
 
-### Q26.26. How should I benchmark and verify a production Monte Carlo integration?
+<a id="q2626-how-should-i-benchmark-and-verify-a-production-monte-carlo-integration"></a>
+
+### Q28.26. How should I benchmark and verify a production Monte Carlo integration?
 
 Test analytical oracles for means, Bessel variance, SE and type-7 quantiles; full-success bit parity for workers 1/2/4/8; a blocked path-zero barrier verifying the `2W` issue limit; cancellation with strict prefix/quantiles-nil semantics; budget/overflow checks **before Sample**; wrong shape/nonfinite/error wrapping; and detached ownership. Use only external `package montecarlo_test` tests, `errors.Is`, race checks, `go vet`, and the repository `golangci-lint`. Bench separately with dimension `1` versus `32`, paths `1,000` versus `100,000`, workers `1` versus `4`, and mean-only/retained/quantiles modes. Report `allocs/op` and real model work; avoid treating timing-based cancellations as deterministic unit-test oracles. See [`MONTECARLO.md`](MONTECARLO.md#13-verification-and-benchmark-regimes).
 
@@ -3737,13 +4038,21 @@ Test analytical oracles for means, Bessel variance, SE and type-7 quantiles; ful
 
 <a id="13o-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-paths"></a>
 
-## 27. GBM FAQ: Exact Lognormal Steps, Units, Overflow and Complete Paths
+<a id="faq-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-paths"></a>
 
-### Q27.1. When should I choose `gbm` rather than `rng` or `montecarlo`?
+<a id="27-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-paths"></a>
+
+## 29. GBM FAQ: Exact Lognormal Steps, Units, Overflow and Complete Paths
+
+<a id="q271-when-should-i-choose-gbm-rather-than-rng-or-montecarlo"></a>
+
+### Q29.1. When should I choose `gbm` rather than `rng` or `montecarlo`?
 
 Use `rng` to obtain reproducible normal draws, `gbm` to transform those draws into one **positive scalar geometric Brownian motion path**, and `montecarlo` to run and summarize many independent paths. `gbm.Simulate` owns the model transition, not parameter estimation, dividend calendars, instrument-specific payouts, parallel scheduling or statistical confidence intervals. For a complete cross-package example, see [GBM's Monte Carlo bridge](GBM.md#10-monte-carlo-option-pricing-bridge).
 
-### Q27.2. Is the simulated process really exact, or is this Euler–Maruyama?
+<a id="q272-is-the-simulated-process-really-exact-or-is-this-eulermaruyama"></a>
+
+### Q29.2. Is the simulated process really exact, or is this Euler–Maruyama?
 
 The requested endpoints use **exact-in-distribution conditional lognormal transitions** for constant `mu` and `sigma`:
 
@@ -3755,15 +4064,21 @@ $$
 
 There is no Euler–Maruyama time-discretization bias for these endpoints. There *is* finite-precision arithmetic error, RNG approximation, and model risk. Simulating only discrete endpoints also says nothing about a continuous-time barrier crossing between them.
 
-### Q27.3. Is `TimeYears` the automatic default when `Unit` is omitted?
+<a id="q273-is-timeyears-the-automatic-default-when-unit-is-omitted"></a>
+
+### Q29.3. Is `TimeYears` the automatic default when `Unit` is omitted?
 
 `TimeYears` has enum value zero, so a zero-valued `TimeUnit` happens to identify years. **This is not permission to forget units.** Set `Unit` explicitly in both `Parameters` and `TimeGrid`, especially in multi-source applications. Invalid enums or mismatched units are `ErrInvalidOption`; GBM does not infer seconds from a small timestamp or infer years from a large drift.
 
-### Q27.4. Why can't I combine annual drift with second-based grid timestamps?
+<a id="q274-why-cant-i-combine-annual-drift-with-second-based-grid-timestamps"></a>
+
+### Q29.4. Why can't I combine annual drift with second-based grid timestamps?
 
 The drift has units `1/Unit`, while volatility has units `1/sqrt(Unit)`. Applying annual coefficients to seconds silently multiplies modeled growth and variance by the wrong time scale. `Parameters.Unit != TimeGrid.Unit` is therefore rejected before any normal draw. There is no hidden 252-session, 365-day or 365.25-day conversion.
 
-### Q27.5. How do I deliberately convert annual parameters to seconds?
+<a id="q275-how-do-i-deliberately-convert-annual-parameters-to-seconds"></a>
+
+### Q29.5. How do I deliberately convert annual parameters to seconds?
 
 Choose and document a calendar convention in **caller code**. If `secondsPerYear` expresses that convention, use
 
@@ -3776,51 +4091,75 @@ secondsVolatility := annualVolatility / math.Sqrt(secondsPerYear)
 
 Both coefficients must be converted. Dividing volatility by `secondsPerYear` instead of its square root changes the diffusion distribution. The library never chooses this constant.
 
-### Q27.6. Are Unix timestamps or arbitrary nonuniform grids valid?
+<a id="q276-are-unix-timestamps-or-arbitrary-nonuniform-grids-valid"></a>
+
+### Q29.6. Are Unix timestamps or arbitrary nonuniform grids valid?
 
 Irregular spacing is valid; **epoch timestamps are not directly suitable** because the first grid entry must be numerically zero. Rebase observations to elapsed time and use a consistent unit, such as seconds since the first tick. Every later value must be finite and strictly greater than its predecessor. `gbm` does not sort, resample, interpolate or create missing observations. A large `int64` nanosecond feed should be checked and carefully converted before use; adjacent distinct integers can collapse to equal float64 timestamps.
 
-### Q27.7. Why is `[0]` a valid grid?
+<a id="q277-why-is-0-a-valid-grid"></a>
+
+### Q29.7. Why is `[0]` a valid grid?
 
 It represents a request for the known initial observation only. On success, the result contains exactly `Times=[0]`, `Values=[Initial]`, `Complete=true`, and **zero** `Normal()` calls even when `Volatility>0`. The argument `random` must still pass non-nil validation. `SimulateTerminal(..., horizon=0, ...)` is the corresponding wrapper.
 
-### Q27.8. Why does zero volatility still require a non-nil RNG?
+<a id="q278-why-does-zero-volatility-still-require-a-non-nil-rng"></a>
+
+### Q29.8. Why does zero volatility still require a non-nil RNG?
 
 The canonical public validation law does not change with model parameters. A missing generator is `ErrNilInput` for both deterministic and stochastic paths. Once validated, `sigma==0` follows the analytic `Initial*exp(mu*t)` path and does not call `Normal`, `UniformOpen` or `Uint64`. This both saves entropy and makes draw-count replay straightforward.
 
-### Q27.9. How many Gaussian draws will a stochastic path consume?
+<a id="q279-how-many-gaussian-draws-will-a-stochastic-path-consume"></a>
+
+### Q29.9. How many Gaussian draws will a stochastic path consume?
 
 A successful `n`-timestamp path with `sigma>0` calls `random.Normal()` exactly `n-1` times in increasing step order. A step that produces a nonfinite draw or unrepresentable price may consume its own draw but is excluded from the published result. Cancellation detected before a step consumes no draw for that step. The underlying pinned RNG's *raw word* consumption is different because Box–Muller caches a spare Gaussian variate.
 
-### Q27.10. Why not compute `S * exp(increment)` directly?
+<a id="q2710-why-not-compute-s--expincrement-directly"></a>
+
+### Q29.10. Why not compute `S * exp(increment)` directly?
 
 Because the intermediate `exp(increment)` can overflow even when `S * exp(increment)` is mathematically representable. For example, a very small `Initial=1e-300` and a log increase of about `1000` yield a finite positive result despite `math.Exp(1000)` being infinite. The implementation accumulates log growth relative to the unchanged starting value and converts to a `float64` price only when publishing a complete step.
 
-### Q27.11. Why can `sigma*sigma*dt` also fail for valid inputs?
+<a id="q2711-why-can-sigmasigmadt-also-fail-for-valid-inputs"></a>
+
+### Q29.11. Why can `sigma*sigma*dt` also fail for valid inputs?
 
 For `sigma=1e160` and `dt=1e-320`, the direct `sigma*sigma` intermediate exceeds `MaxFloat64` even though `sigma*sqrt(dt)` is approximately one. The GBM kernel computes the interval and its square root in extended-exponent arithmetic, then constructs the Itô correction from the scale. An **actually unrepresentable output** remains `ErrOverflow`; the method does not promise exact-real arithmetic or unlimited exponents.
 
-### Q27.12. Are positive subnormal prices permitted?
+<a id="q2712-are-positive-subnormal-prices-permitted"></a>
+
+### Q29.12. Are positive subnormal prices permitted?
 
 Yes. All **strictly positive, finite** float64 values, including subnormals, are valid published prices. If a computed new price rounds to exactly zero or infinity, the step fails with `ErrOverflow`. The package never substitutes `math.SmallestNonzeroFloat64` or an arbitrary epsilon as a fabricated price floor.
 
-### Q27.13. Is `Result.Values[len-1]` always the requested terminal price?
+<a id="q2713-is-resultvalueslen-1-always-the-requested-terminal-price"></a>
+
+### Q29.13. Is `Result.Values[len-1]` always the requested terminal price?
 
 Only when `err==nil`, `result!=nil` and `result.Complete==true`. A runtime failure returns only the completed prefix, including time zero, with `Times` and `Values` of equal length. **The failed time step is not included**, so the last published value may be an earlier observation. In particular, do not price a maturity payoff or estimate full-horizon risk from an incomplete prefix.
 
-### Q27.14. Does GBM return a partial result for invalid inputs?
+<a id="q2714-does-gbm-return-a-partial-result-for-invalid-inputs"></a>
+
+### Q29.14. Does GBM return a partial result for invalid inputs?
 
 No. Nil context, units mismatch, nil/empty grid, duplicate times, nonfinite coefficients and physical-domain errors fail **preflight** with a nil `*Result`. Only failures **after** preflight may return a non-nil prefix: cancellation observed before a step, nonfinite `Normal()` or an unrepresentable computed price. `Complete=false` accompanies the runtime error; there is no successful incomplete simulation.
 
-### Q27.15. Can cancellation interrupt `random.Normal()` immediately?
+<a id="q2715-can-cancellation-interrupt-randomnormal-immediately"></a>
+
+### Q29.15. Can cancellation interrupt `random.Normal()` immediately?
 
 No. `gbm` checks `ctx.Err()` before each new step; the `rng.RNG.Normal` interface itself takes no context. A cancellation occurring during `Normal` or numeric arithmetic is normally noticed at a later iteration boundary, not forcibly in the middle of an operation. A cancellation that arrives after the last step's check can coexist with a complete result. Pre-canceled contexts instead return `nil, ctx.Err()` before any simulation work.
 
-### Q27.16. Which error wins when several inputs are invalid?
+<a id="q2716-which-error-wins-when-several-inputs-are-invalid"></a>
+
+### Q29.16. Which error wins when several inputs are invalid?
 
 The order is **context → units → RNG presence → grid presence/length → origin and ascending timestamp scan → parameter finiteness → parameter domain → runtime**. In the timestamp scan, each point is checked for NaN/Inf before strict order. Consequently a nonfinite grid point is `ErrNonFinite`, a finite duplicate is `ErrOrder`, and a unit mismatch wins before either. For the exact validation matrix, see [`GBM.md`](GBM.md#5-validation-and-error-precedence).
 
-### Q27.17. Should I compare `err == gbm.ErrOverflow`?
+<a id="q2717-should-i-compare-err--gbmerroverflow"></a>
+
+### Q29.17. Should I compare `err == gbm.ErrOverflow`?
 
 No. Sentinels are classified through `errors.Is`, which remains correct when an adapter wraps the error:
 
@@ -3835,7 +4174,9 @@ if errors.Is(err, context.Canceled) {
 
 Do not branch on `err.Error()` or string fragments. The package defines distinct `ErrInvalidOption`, `ErrNilInput`, `ErrEmptyInput`, `ErrOrder`, `ErrNonFinite`, `ErrDomain` and `ErrOverflow` sentinels.
 
-### Q27.18. Which of the four public facades should I use?
+<a id="q2718-which-of-the-four-public-facades-should-i-use"></a>
+
+### Q29.18. Which of the four public facades should I use?
 
 | Goal | API |
 | :--- | :--- |
@@ -3846,39 +4187,57 @@ Do not branch on `err.Error()` or string fragments. The package defines distinct
 
 `SimulateTerminal` still returns `*Result`, not a bare price. `SimulateSeeded` is **not** appropriate for creating a new RNG inside `montecarlo.Sampler.Sample`, because the driver already provides the logical path's stream.
 
-### Q27.19. How do I bridge a GBM path into `montecarlo.Sampler` safely?
+<a id="q2719-how-do-i-bridge-a-gbm-path-into-montecarlosampler-safely"></a>
+
+### Q29.19. How do I bridge a GBM path into `montecarlo.Sampler` safely?
 
 Implement `Dimension() int` and `Sample(ctx,pathID,random)` in your application. Pass the **supplied** `random rng.RNG` to `gbm.SimulateTerminal` or `Simulate`. Return the GBM error unchanged; guard `result==nil || !result.Complete` before constructing a payoff; validate the resulting payoff as finite. Then `montecarlo.Run` can reduce full-horizon samples by path ID. Do not convert `Complete=false` into a successful row. A [complete, runnable call-pricing sampler](GBM.md#10-monte-carlo-option-pricing-bridge) shows the interface.
 
-### Q27.20. Can a terminal-only simulation price an Asian or barrier option?
+<a id="q2720-can-a-terminal-only-simulation-price-an-asian-or-barrier-option"></a>
+
+### Q29.20. Can a terminal-only simulation price an Asian or barrier option?
 
 Not when the payoff depends on intermediate values. `SimulateTerminal` returns `[S0,S(T)]` for positive `T`; it cannot describe observed path extrema or averages. Use an explicit time grid for discretely monitored payoffs. **Even then**, a GBM endpoint grid does not certify that a continuous barrier was never crossed between two observations. Continuous monitoring requires additional bridge mathematics outside this package.
 
-### Q27.21. Does this package turn exchange sessions or nanosecond `series` grids into GBM time?
+<a id="q2721-does-this-package-turn-exchange-sessions-or-nanosecond-series-grids-into-gbm-time"></a>
+
+### Q29.21. Does this package turn exchange sessions or nanosecond `series` grids into GBM time?
 
 No. `series.Validate` uses signed integer nanoseconds and optional cadence checks; GBM uses elapsed `float64` timestamps and **three explicit unit labels**. When composing them, the caller is responsible for checking source integrity, choosing a time origin, converting to elapsed years/days/seconds, and ensuring strict ordering survives floating conversion. There is no automatic trading calendar, interpolation or 252-session annualization.
 
-### Q27.22. What drift should I supply for a risk-neutral dividend-paying call?
+<a id="q2722-what-drift-should-i-supply-for-a-risk-neutral-dividend-paying-call"></a>
+
+### Q29.22. What drift should I supply for a risk-neutral dividend-paying call?
 
 Under a **caller-chosen** constant-rate risk-neutral model, use `Parameters.Drift=r-q` where `r` is the interest rate and `q` the continuous dividend yield, both per chosen time unit. The transition already subtracts `sigma²/2` in **log coordinates**. Double-subtracting it from the input drift is wrong. Discount a terminal call payoff externally by `exp(-r*T)`. The package neither decides whether the measure is risk-neutral nor fits the model.
 
-### Q27.23. Does a simulated GBM path prove future market prices are lognormal?
+<a id="q2723-does-a-simulated-gbm-path-prove-future-market-prices-are-lognormal"></a>
+
+### Q29.23. Does a simulated GBM path prove future market prices are lognormal?
 
 No. Many observed series exhibit jumps, stochastic volatility, leverage effects, serial dependence, calendar discontinuities or changes in regime. GBM is useful as an explicit baseline or scenario generator, not a universal market model. Calibrate and backtest outside GBM; distinguish estimation uncertainty, Monte Carlo sampling error, market-model risk and liquidity/transaction-cost effects.
 
-### Q27.24. Are `TimeGrid` inputs and returned slices independent?
+<a id="q2724-are-timegrid-inputs-and-returned-slices-independent"></a>
+
+### Q29.24. Are `TimeGrid` inputs and returned slices independent?
 
 The caller owns the input `TimeGrid.Values`, which is borrowed read-only during the operation; GBM does not retain or modify it. `Result.Times` and `Result.Values` are detached caller-owned slices, including on runtime failure. Each simulation has its own numeric workspace. Different goroutines may share a stable grid and copied model values but **must not share the same mutable `rng.RNG` concurrently**. Concurrent mutation of an input slice while it is read is unsupported.
 
-### Q27.25. Is `Result.IsNil()` equivalent to `Complete`?
+<a id="q2725-is-resultisnil-equivalent-to-complete"></a>
+
+### Q29.25. Is `Result.IsNil()` equivalent to `Complete`?
 
 No. `(*Result)(nil).IsNil()` returns true; a non-nil incomplete Result returns false. `IsNil` implements `core.Nilable` pointer-presence semantics, not mathematical success, valid-horizon status, ownership, or a price-domain check. Always inspect **both** the returned error and `Complete`.
 
-### Q27.26. How do I make standalone path replay stable?
+<a id="q2726-how-do-i-make-standalone-path-replay-stable"></a>
+
+### Q29.26. How do I make standalone path replay stable?
 
 Use `gbm.SimulateSeeded` or one explicit `rng.Factory.Stream(seed,pathID)` for each logical path. Persist the same model coefficients and units, ordered grid, base seed, logical path ID, RNG revision (`Factory.Version()`) and GBM implementation version when strict audit replay matters. Never derive path ID from a worker slot or reseed after partial failure expecting the prior stream's advanced state to roll back. Identical results across Go/math backends are not promised to the last bit.
 
-### Q27.27. What do meaningful GBM tests and benchmarks measure?
+<a id="q2727-what-do-meaningful-gbm-tests-and-benchmarks-measure"></a>
+
+### Q29.27. What do meaningful GBM tests and benchmarks measure?
 
 Use independent `sigma=0` analytic solutions, zero-shock Itô-correction oracles, controlled `Normal` sequences, irregular grids, zero-RNG consumption, exact prefix lengths, all sentinel precedence families, positive subnormal boundaries, extreme sigma/tiny-dt cancellation, ownership isolation and Monte Carlo worker 1/4 replay. Keep tests in `package gbm_test` through public API. Benchmark grid lengths **100 and 10,000** with `sigma=0` and `sigma>0`, after prebuilding fixtures; record allocations as well as time. A fixed-precision `math/big` square root has meaningful constant cost even though path complexity is `O(n)`. See [GBM verification](GBM.md#12-testing-benchmarking-and-limitations).
 
@@ -3886,9 +4245,15 @@ Use independent `sigma=0` analytic solutions, zero-shock Itô-correction oracles
 
 <a id="13p-jump-diffusion-faq-merton-compensation-poisson-counts-and-replay"></a>
 
-## 28. Jump Diffusion FAQ: Merton Compensation, Poisson Counts and Replay
+<a id="faq-jump-diffusion-faq-merton-compensation-poisson-counts-and-replay"></a>
 
-### Q28.1. When should I use `jumpdiffusion` instead of `gbm`?
+<a id="28-jump-diffusion-faq-merton-compensation-poisson-counts-and-replay"></a>
+
+## 30. Jump Diffusion FAQ: Merton Compensation, Poisson Counts and Replay
+
+<a id="q281-when-should-i-use-jumpdiffusion-instead-of-gbm"></a>
+
+### Q30.1. When should I use `jumpdiffusion` instead of `gbm`?
 
 Use `gbm` when a continuous lognormal diffusion with constant drift and
 volatility is the actual assumed model. Use `jumpdiffusion` when you
@@ -3898,7 +4263,9 @@ positive-price `Result` paths; jumpdiffusion is still **experimental** as a
 modeling component and does not calibrate itself to observed crash tails.
 The diffusion uses `gbm.Parameters`, not a duplicate parameter type.
 
-### Q28.2. Does this model actually simulate the times of individual jumps?
+<a id="q282-does-this-model-actually-simulate-the-times-of-individual-jumps"></a>
+
+### Q30.2. Does this model actually simulate the times of individual jumps?
 
 No. For `a=lambda*dt`, it draws the integer count `N~Poisson(a)` and one
 aggregate normal log jump `N*m+sqrt(N)*s*Z` when needed. The returned
@@ -3907,7 +4274,9 @@ and subsequent recovery inside an interval. Continuous-barrier probability,
 intrastep extrema, order-book dynamics and event-by-event sequences need a
 different simulator.
 
-### Q28.3. Why is `LogJumpMean` not the drift compensator?
+<a id="q283-why-is-logjumpmean-not-the-drift-compensator"></a>
+
+### Q30.3. Why is `LogJumpMean` not the drift compensator?
 
 `m=E[Y]` is the mean of the *logarithm* of one price multiplier. The price
 jumps by `e^Y`, so its expected **relative arithmetic** jump is
@@ -3916,7 +4285,9 @@ if the error looks small on one sample. At `s>0`, Jensen's inequality already
 shows why the extra `s^2/2` matters. `math.Expm1` preserves precision when
 the exponent is near zero.
 
-### Q28.4. What exactly do Compensated and Uncompensated mean?
+<a id="q284-what-exactly-do-compensated-and-uncompensated-mean"></a>
+
+### Q30.4. What exactly do Compensated and Uncompensated mean?
 
 `Compensated` (zero-value enum) subtracts `lambda*k` from the proportional
 drift before the Itô `sigma^2/2` correction. The mathematical expected price
@@ -3926,7 +4297,9 @@ same sampled jump/normal sequences for identical RNG states; the deterministic
 drift differs. **Neither setting chooses a real-world versus risk-neutral
 probability measure automatically.**
 
-### Q28.5. Can I put `r-q` into `Diffusion.Drift` and directly price an option?
+<a id="q285-can-i-put-r-q-into-diffusiondrift-and-directly-price-an-option"></a>
+
+### Q30.5. Can I put `r-q` into `Diffusion.Drift` and directly price an option?
 
 Only if you have **separately selected and justified** a risk-neutral jump
 measure consistent with the model. Under that assumption, compensated
@@ -3936,14 +4309,18 @@ The caller still computes the contractual payoff and discounts it by
 See the checked `ExampleSimulateTerminal_optionPricing` for a caller-owned
 `montecarlo.Sampler` and a put–call-parity diagnostic.
 
-### Q28.6. Why not replace a large Poisson count by a Gaussian approximation?
+<a id="q286-why-not-replace-a-large-poisson-count-by-a-gaussian-approximation"></a>
+
+### Q30.6. Why not replace a large Poisson count by a Gaussian approximation?
 
 Because `N` is an **integer random variable**. Rounded normals change low
 count probabilities and the compound-jump distribution, and can destroy tail
 risk comparisons. The package uses product inversion at `0<a<30` and
 Hörmann PTRS at `30<=a<=2^40`. There is **no Gaussian fallback**.
 
-### Q28.7. Why does the Poisson algorithm switch at `a=30`?
+<a id="q287-why-does-the-poisson-algorithm-switch-at-a30"></a>
+
+### Q30.7. Why does the Poisson algorithm switch at `a=30`?
 
 For small means, product inversion typically takes `O(a+1)` open uniforms;
 for large means, this is wasteful. PTRS proposes a count with transformed
@@ -3953,7 +4330,9 @@ bounded expected work in the intended regime. The threshold is a
 RNG sequences. A statistical distribution check does not prove byte-level
 sequence parity across the boundary.
 
-### Q28.8. Can the rejection loop hang indefinitely on a bad RNG?
+<a id="q288-can-the-rejection-loop-hang-indefinitely-on-a-bad-rng"></a>
+
+### Q30.8. Can the rejection loop hang indefinitely on a bad RNG?
 
 No. Both methods are bounded by `2^20` attempts **per interval**, with a
 context check on each attempt. Exhaustion returns `ErrBudget` and the already
@@ -3962,7 +4341,9 @@ completed path prefix. `UniformOpen` values must be finite and strictly in
 `ErrNonFinite`. A custom RNG that blocks inside its method cannot be forcibly
 interrupted by a Go context - this is a limitation of the external interface.
 
-### Q28.9. What are the mean and count limits?
+<a id="q289-what-are-the-mean-and-count-limits"></a>
+
+### Q30.9. What are the mean and count limits?
 
 The per-interval Poisson mean is restricted to `0<=lambda*dt<=2^40`.
 An accepted count must be at most `2^53-1`, so it converts to a float64
@@ -3970,7 +4351,9 @@ integer without loss of integer precision. Too large an interval mean is
 `ErrDomain` **before entropy consumption for that interval**. Values are
 checked per interval, not only for the model's total horizon.
 
-### Q28.10. Why is `lambda*dt` evaluated with extended precision?
+<a id="q2810-why-is-lambdadt-evaluated-with-extended-precision"></a>
+
+### Q30.10. Why is `lambda*dt` evaluated with extended precision?
 
 Subtracting two large but distinct finite timestamps and then multiplying
 by a very small intensity can lose a positive result in binary64. The
@@ -3979,7 +4362,9 @@ before the `2^40` range check. If the positive product cannot survive its
 required float64 representation (rounds to zero), the simulator returns
 `ErrOverflow`; it does **not** pretend the model had `lambda=0`.
 
-### Q28.11. What happens when `Intensity=0`?
+<a id="q2811-what-happens-when-intensity0"></a>
+
+### Q30.11. What happens when `Intensity=0`?
 
 After validating both jump coefficients (`m` and `s` still must be finite,
 and `s>=0`), `Simulate` calls **`gbm.Simulate` directly**. This preserves
@@ -3988,7 +4373,9 @@ There are zero Poisson uniforms and zero jump normals. The result is a new
 `jumpdiffusion.Result` wrapper over the detached GBM path, not the same
 `*gbm.Result` pointer.
 
-### Q28.12. When do stochastic draws occur, exactly?
+<a id="q2812-when-do-stochastic-draws-occur-exactly"></a>
+
+### Q30.12. When do stochastic draws occur, exactly?
 
 For each positive-intensity admitted step: `Normal()` for diffusion only if
 `sigma>0`; then `UniformOpen()` attempts for Poisson; then **one** jump
@@ -3997,7 +4384,9 @@ normal call is skipped. One-point `[0]` grids consume no interval draws.
 Because `rng` may cache a Box–Muller normal, **method order**, not just the
 normal count, is part of replay identity.
 
-### Q28.13. Why does the package not generate `N` Gaussian jump draws?
+<a id="q2813-why-does-the-package-not-generate-n-gaussian-jump-draws"></a>
+
+### Q30.13. Why does the package not generate `N` Gaussian jump draws?
 
 The sum of `N` independent `Normal(m,s^2)` marks is conditionally
 `Normal(N*m,N*s^2)`. The implementation uses `N*m+sqrt(N)*s*Z` for
@@ -4005,7 +4394,9 @@ The sum of `N` independent `Normal(m,s^2)` marks is conditionally
 produces exactly `N*m` with **no jump normal draw**. This preserves the
 fixed-grid *distribution*, not the path of individually timestamped marks.
 
-### Q28.14. Is `s=0, m=0` really a no-jump simulation?
+<a id="q2814-is-s0-m0-really-a-no-jump-simulation"></a>
+
+### Q30.14. Is `s=0, m=0` really a no-jump simulation?
 
 The sampled count still exists and consumes Poisson uniforms for every
 positive-intensity interval, but its price multiplier is exactly one. With
@@ -4014,7 +4405,9 @@ the realized counts. Do **not** remove those count draws as an optimization:
 it would change the documented RNG consumption protocol. To suppress all
 jump entropy, use **`Intensity=0`**, which delegates to GBM.
 
-### Q28.15. Which of the five facades should I use?
+<a id="q2815-which-of-the-five-facades-should-i-use"></a>
+
+### Q30.15. Which of the five facades should I use?
 
 | Need | Public method |
 | :--- | :--- |
@@ -4027,7 +4420,9 @@ jump entropy, use **`Intensity=0`**, which delegates to GBM.
 All return the canonical `*Result` with `Times`, `Values` and `Complete`.
 There is no alternate solver or automatic policy selection in the wrappers.
 
-### Q28.16. What physical time unit is `Intensity` in?
+<a id="q2816-what-physical-time-unit-is-intensity-in"></a>
+
+### Q30.16. What physical time unit is `Intensity` in?
 
 It is **expected jumps per `Diffusion.Unit`**. If the grid is in seconds,
 `Intensity=50` means 50 expected arrivals *per second*. If the grid is in
@@ -4037,7 +4432,9 @@ root time. The package never assumes 252 trading days, 365 calendar days or
 an exchange schedule; choose a conversion externally and apply it to the
 grid, drift, volatility **and** intensity.
 
-### Q28.17. Why can valid finite jump parameters still cause `ErrOverflow`?
+<a id="q2817-why-can-valid-finite-jump-parameters-still-cause-erroverflow"></a>
+
+### Q30.17. Why can valid finite jump parameters still cause `ErrOverflow`?
 
 A finite `m,s` can make `exp(m+s^2/2)-1` unrepresentable as a finite
 float64. `Compensated` computes and validates `k` before simulation and
@@ -4046,7 +4443,9 @@ returns a nil result with `ErrOverflow`. Wide arithmetic avoids premature
 valid. `Uncompensated` skips this calculation; a simulated price may still
 fail at its publication boundary.
 
-### Q28.18. Why is a positive subnormal price accepted but zero rejected?
+<a id="q2818-why-is-a-positive-subnormal-price-accepted-but-zero-rejected"></a>
+
+### Q30.18. Why is a positive subnormal price accepted but zero rejected?
 
 The model starts at `S0>0`; a strictly positive subnormal is still a valid
 binary64 price. Zero is not. `jumpdiffusion` accumulates anchored log growth
@@ -4055,7 +4454,9 @@ candidate becomes `0` or infinity, it returns `ErrOverflow` with the
 previously completed prefix. There is **no epsilon clamp** and no
 `S_previous*exp(increment)` intermediate that can overflow unnecessarily.
 
-### Q28.19. What is an incomplete `Result`, and can I price with its last value?
+<a id="q2819-what-is-an-incomplete-result-and-can-i-price-with-its-last-value"></a>
+
+### Q30.19. What is an incomplete `Result`, and can I price with its last value?
 
 No. A runtime failure publishes the completed pairs only, with
 `len(Times)==len(Values)>=1`, `Complete=false` and non-nil error.
@@ -4065,7 +4466,9 @@ invalid input or pre-canceled context instead returns **nil result**.
 A `montecarlo.Sampler` must reject a failed/incomplete path, not use its
 last completed mark as if it were the requested expiry.
 
-### Q28.20. What error category takes precedence for invalid inputs?
+<a id="q2820-what-error-category-takes-precedence-for-invalid-inputs"></a>
+
+### Q30.20. What error category takes precedence for invalid inputs?
 
 Nil context, pre-canceled context, unit/convention mismatch, RNG/grid
 presence, grid origin/order and nonfinite timestamps, parameter finiteness,
@@ -4075,7 +4478,9 @@ at a later index. `ErrBudget` and runtime `ErrDomain`/`ErrOverflow` carry
 completed prefixes. Use `errors.Is`, never error-string matching. Zero
 intensity preserves relevant underlying `gbm` sentinels through `errors.Is`.
 
-### Q28.21. How should I implement `montecarlo.Sampler` correctly?
+<a id="q2821-how-should-i-implement-montecarlosampler-correctly"></a>
+
+### Q30.21. How should I implement `montecarlo.Sampler` correctly?
 
 Use the path-specific `rng.RNG` supplied by `Sampler.Sample`; call
 `SimulateTerminal` or `Simulate` with an immutable model; check **both**
@@ -4084,7 +4489,9 @@ Do not create `SimulateSeeded` inside the Sampler: the driver already keys
 streams by `(Seed,pathID)`. Store seed, path ID semantics, RNG version,
 model coefficients and grid for replay; scheduler worker IDs are not path IDs.
 
-### Q28.22. Is a modeled flash crash frequency a validated real-world probability?
+<a id="q2822-is-a-modeled-flash-crash-frequency-a-validated-real-world-probability"></a>
+
+### Q30.22. Is a modeled flash crash frequency a validated real-world probability?
 
 No. A fixed-seed stress scenario describes **outcomes under chosen parameters**.
 Confidence intervals or Monte Carlo standard errors measure sampling error,
@@ -4092,7 +4499,9 @@ not errors in jump arrival assumptions, jump magnitudes, market volatility,
 liquidity, clustering or calibration. The model has independent homogeneous
 Poisson arrivals and Gaussian log-jump sizes, not self-exciting arrival rates.
 
-### Q28.23. Does the package require NumPy or Python?
+<a id="q2823-does-the-package-require-numpy-or-python"></a>
+
+### Q30.23. Does the package require NumPy or Python?
 
 **No.** The Go implementation only calls methods of `rng.RNG` and Go
 standard-library numerics. `poisson.go` cites the published PTRS parameterization
@@ -4102,7 +4511,9 @@ source attribution and the NumPy BSD-3-Clause notice, **not** a dependency.
 Do not remove it without a provenance/licensing review of the adapted PTRS
 source. See [`JUMPDIFFUSION.md`](JUMPDIFFUSION.md#13-algorithm-provenance-and-license-notices).
 
-### Q28.24. What tests protect the mathematical contract?
+<a id="q2824-what-tests-protect-the-mathematical-contract"></a>
+
+### Q30.24. What tests protect the mathematical contract?
 
 The external-package suite covers JD01–JD08, fixed-seed compensated moment
 checks, independent Poisson frequencies, exact count/draw-order fixtures,
@@ -4120,93 +4531,141 @@ and [`GBM FAQ`](#27-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-pa
 
 <a id="13e-hmm-faq---causal-regimes-smoothing-decoding-and-em"></a>
 
-## 29. HMM FAQ - causal regimes, smoothing, decoding and EM
+<a id="faq-hmm-faq---causal-regimes-smoothing-decoding-and-em"></a>
 
-#### Q29.1. When do I use `FilterStep`, `FilterWithHistory`, `Smooth` or `Decode`?
+<a id="29-hmm-faq---causal-regimes-smoothing-decoding-and-em"></a>
+
+## 31. HMM FAQ - causal regimes, smoothing, decoding and EM
+
+<a id="q291-when-do-i-use-filterstep-filterwithhistory-smooth-or-decode"></a>
+
+#### Q31.1. When do I use `FilterStep`, `FilterWithHistory`, `Smooth` or `Decode`?
 
 They return different mathematical objects. `FilterStep(ctx,prev,x)` returns the causal `P(z_t|x_0:t)` for one new observation and a detachable `FilterState`. `FilterWithHistory` returns those same *causal* distributions at each time, `Smooth` returns `P(z_t|x_0:T-1)` using **future** observations, and `Decode` returns the maximum-joint-probability sequence of states. Viterbi is not the per-row argmax of smoothed probabilities. For online alerts and historically faithful backtests, only the **causal** APIs are appropriate.
 
-#### Q29.2. Can adding tomorrow's observation change today's posterior?
+<a id="q292-can-adding-tomorrows-observation-change-todays-posterior"></a>
+
+#### Q31.2. Can adding tomorrow's observation change today's posterior?
 
 For a successful causal filter, **no**. At time `t` the recursion reads only the previous normalized log posterior, fixed transition parameters and the current emission score. Appending future observations leaves all preceding filtered rows unchanged (subject to the original and appended calls both succeeding). Smoothing intentionally *can* revise them; in an absorbing two-state model, an initial reassuring event can later be reclassified after successive alarms. See [`HMM.md`](HMM.md#4-causal-forward-and-stateful-replay).
 
-#### Q29.3. Why does `LogLikelihood` remain finite on 100,000 small-probability observations?
+<a id="q293-why-does-loglikelihood-remain-finite-on-100000-small-probability-observations"></a>
+
+#### Q31.3. Why does `LogLikelihood` remain finite on 100,000 small-probability observations?
 
 The package never multiplies hundreds of raw probabilities together. It works in log space and normalizes each Forward step with `LogSumExp`. `LogSumExp(all -Inf)` returns exactly `-Inf` and is classified as `ErrImpossibleSequence` if no categorical state can produce an observation. Gaussian log densities are **not** probabilities and can be positive. Finite inputs that lead to an unrepresentable log-density or total yield `ErrOverflow`, not `ErrImpossibleSequence`.
 
-#### Q29.4. What are the accepted categorical and Gaussian shapes?
+<a id="q294-what-are-the-accepted-categorical-and-gaussian-shapes"></a>
+
+#### Q31.4. What are the accepted categorical and Gaussian shapes?
 
 Categorical construction requires `Prior[K]`, `Transition[K,K]` and `Emission[K,A]` where `K,A>=1`; observations are `[]uint32` with each symbol `<A`. Gaussian construction requires `Prior[K]`, `Transition[K,K]`, `Means[K,D]`, and `Variances[K,D]` with `D>=1`, finite means and strictly positive finite variances. Gaussian observations are `matrix.Matrix` with **T rows, D columns**. Inputs with missing values, unknown symbols, NaN and infinities are rejected. A numeric signal cannot be used directly as a categorical index without a stable encoder.
 
-#### Q29.5. Why does a model with zero transitions or emissions fail at runtime?
+<a id="q295-why-does-a-model-with-zero-transitions-or-emissions-fail-at-runtime"></a>
+
+#### Q31.5. Why does a model with zero transitions or emissions fail at runtime?
 
 Exact zero probabilities are legal and remain zero after constructor validation. If at some step every hidden state has zero possible path mass, the sequence is **impossible under the chosen model**, not numerically too small. `Filter`, `Smooth` and `Decode` return nil result plus `ErrImpossibleSequence`; they do not synthesize tiny epsilon mass or a `NaN` posterior. For Gaussian densities with positive variances, the mathematical support is the whole real feature space; nonrepresentable arithmetic is an overflow problem instead.
 
-#### Q29.6. Why is a previous `FilterState` rejected after retraining?
+<a id="q296-why-is-a-previous-filterstate-rejected-after-retraining"></a>
+
+#### Q31.6. Why is a previous `FilterState` rejected after retraining?
 
 `FilterState.ModelID` is a SHA-256 digest of normalized parameters, emission family, dimensions and algorithm revision. `FilterStep` checks the ID, K log posterior elements, `Steps>=1`, finite accumulated log evidence, and log normalization within `1e-12`. Retraining changes parameters and normally changes the ID. **Never** fix an `ErrStateVersion` by editing the public string: initialize a new filter or explicitly migrate the application state under an external, mathematically justified policy. Copying a Go struct does **not** deep-copy its `LogPosterior` slice; call `append([]float64(nil), old.LogPosterior...)` when an independent editable copy is required.
 
-#### Q29.7. What does `Pseudocount` do in Baum–Welch?
+<a id="q297-what-does-pseudocount-do-in-baumwelch"></a>
+
+#### Q31.7. What does `Pseudocount` do in Baum–Welch?
 
 `Pseudocount=lambda>=0` corresponds to symmetric Dirichlet MAP prior `alpha=1+lambda` over prior/transition rows and categorical emission rows. Its optimization target is **data log likelihood plus `lambda * sum(log(simplex cell))`**. With `lambda=0`, the penalty is disabled completely, including exact zero cells. Gaussian means and variances are not Dirichlet-regularized. Never test only whether raw log likelihood increases when `lambda>0`; the objective used for convergence has changed.
 
-#### Q29.8. Why can't I merge independent training sessions into one long series?
+<a id="q298-why-cant-i-merge-independent-training-sessions-into-one-long-series"></a>
+
+#### Q31.8. Why can't I merge independent training sessions into one long series?
 
 With independent sequences, each one gets its **own** initial hidden state drawn from Prior. Prior counts sum `gamma_0` over **every** sequence; transition counts sum `xi_t` over **only** `t<T_s-1` inside that sequence. Concatenating sessions invents transitions across boundaries and changes the statistical model. Two independent length-one sessions provide exactly zero observed within-sequence transitions, though both contribute prior and emission responsibilities.
 
-#### Q29.9. Why does `FitGaussian` reject a positive initial variance below the floor?
+<a id="q299-why-does-fitgaussian-reject-a-positive-initial-variance-below-the-floor"></a>
+
+#### Q31.9. Why does `FitGaussian` reject a positive initial variance below the floor?
 
 `NewGaussian` accepts any strictly positive finite diagonal variance. `FitGaussian` additionally requires **initial variance >= effective `VarianceFloor`**, which defaults to `1e-8` in *feature²* units. The constrained M-step uses `max(empiricalVariance,VarianceFloor)`-it does not add the floor as noise. If the seed is outside the constrained feasible domain, it is `ErrInvalidOption`, not a silently repaired start. Scaling training features changes the physical interpretation of the variance floor; freeze preprocessing units first.
 
-#### Q29.10. What happens to a dead hidden state with zero posterior occupancy?
+<a id="q2910-what-happens-to-a-dead-hidden-state-with-zero-posterior-occupancy"></a>
+
+#### Q31.10. What happens to a dead hidden state with zero posterior occupancy?
 
 No state is deleted or randomly reseeded. With `lambda=0`, a categorical emission row or transition row with no expected counts keeps its previous values. Gaussian means and variances for a zero-occupancy state remain unchanged. With `lambda>0`, zero-count categorical/transition simplexes are normalized from the pseudocount and become uniform. `Diagnostics.Occupancy` reports final posterior expected visits; its length remains K.
 
-#### Q29.11. Does an EM error always mean a nil model?
+<a id="q2911-does-an-em-error-always-mean-a-nil-model"></a>
+
+#### Q31.11. Does an EM error always mean a nil model?
 
 **No.** Invalid options, invalid input, impossible observations or context cancellation return nil. `ErrNotConverged` means the iteration budget was exhausted and returns the **last accepted immutable model** with `Converged=false`; `ErrNumerical` on objective decline returns the last accepted model for diagnosis. Neither constitutes a successful fit. A lower candidate is **never accepted**. An objective decline of at most two binary64 ULPs that also meets the caller's convergence threshold classifies the previously accepted model as numerically stationary; no declining score is appended. Larger declines still produce `ErrNumerical`. Callers must never silently accept a degraded model. Use `errors.Is` and inspect `Diagnostics.Objective`, `Iterations`, `Converged`, and `Occupancy`.
 
-#### Q29.12. What does `IsNil()` test, and is an empty result valid?
+<a id="q2912-what-does-isnil-test-and-is-an-empty-result-valid"></a>
+
+#### Q31.12. What does `IsNil()` test, and is an empty result valid?
 
 `FilterResult`, `SmoothResult`, `DecodeResult`, `CategoricalFitResult`, and `GaussianFitResult` each implement `core.Nilable`. Their `IsNil()` checks **only whether the receiver pointer is nil**, including typed nil held in an interface. A non-nil zero-valued result is not necessarily a valid inference artifact. A successful `FilterResult` may intentionally have `Posterior==nil` when `ReturnHistory=false`; check `Last` instead. Do not treat a nil history matrix as a failed filter.
 
-#### Q29.13. How are input matrices validated without `reflect`?
+<a id="q2913-how-are-input-matrices-validated-without-reflect"></a>
+
+#### Q31.13. How are input matrices validated without `reflect`?
 
 Supported pointer-backed lvlath matrix types implement the nil-safe `IsNil()` convention. The HMM checks the interface for nil, optionally calls `IsNil`, validates dimensions and finite cells via `Matrix.At`, then copies values into private row-major buffers. A custom pointer-backed matrix must implement `IsNil()` to make its typed-nil discoverable without reflection. `*matrix.Dense` is useful for efficient reads, but the O(TK²) transition hot path already operates on private flat parameters and does not access another package's unexported backing slice.
 
-#### Q29.14. Is immutable model inference safe from multiple goroutines?
+<a id="q2914-is-immutable-model-inference-safe-from-multiple-goroutines"></a>
+
+#### Q31.14. Is immutable model inference safe from multiple goroutines?
 
 Independent `Filter`, `Smooth`, `Decode`, and `FilterStep` calls use per-call workspaces and do not mutate fitted parameters. They are safe concurrently **only while caller-owned input matrices/slices remain unchanged**. Public `FilterState.LogPosterior`, histories, and diagnostics are mutable by their owners and require synchronization if shared for writes. There is no snapshot isolation across concurrent `matrix.Set` calls and no public mutable streaming accumulator.
 
-#### Q29.15. How much memory do long sequences use?
+<a id="q2915-how-much-memory-do-long-sequences-use"></a>
+
+#### Q31.15. How much memory do long sequences use?
 
 Categorical `FilterDefault` requires O(K) live workspace plus immutable model; `FilterWithHistory` returns a T×K matrix. `Smooth` uses O(TK) messages and a detached T×K result; Viterbi stores T×K predecessor indexes. EM additionally materializes `(T_s-1)*K²` pair responsibilities for one sequence at a time. Gaussian batch inference also copies T×D observation cells on input validation. These are **peak live space**, not a promise of zero per-observation allocations: current batch filtering still creates per-step snapshots. Memory budgets are caller-owned even when integer allocation products are checked.
 
-#### Q29.16. Where can I see practical, executable scenarios and independent proofs?
+<a id="q2916-where-can-i-see-practical-executable-scenarios-and-independent-proofs"></a>
+
+#### Q31.16. Where can I see practical, executable scenarios and independent proofs?
 
 [`hmm/example_test.go`](../hmm/example_test.go) exercises clickstream intent, live market regime monitoring, retrospective incident interpretation, industrial state decoding, and independent-session EM. [`examples/hmm`](../examples/hmm) (when installed) shows a standalone synthetic streaming regime scenario. The `hmm_test` suite checks exact tiny hidden-path enumeration, prefix invariance, state detachment, long-sequence log evidence, Viterbi ties, MAP objective behavior and concurrent inference. The worked formulas and decision boundaries are in [`HMM.md`](HMM.md). Real deployments must separately validate regime semantics, policy thresholds and out-of-sample calibration.
 
-#### Q29.17. Why can a normalized log posterior fail after a very large Gaussian observation?
+<a id="q2917-why-can-a-normalized-log-posterior-fail-after-a-very-large-gaussian-observation"></a>
+
+#### Q31.17. Why can a normalized log posterior fail after a very large Gaussian observation?
 
 When all states share an emission score near `-5e15`, calculating `log(p)+emission` in raw coordinates may erase the small `log(p)` distinctions. Subtracting a rounded full likelihood then fails to recover them: even equal states can sum to `0.7357` instead of `1`. The current Forward kernel removes the common emission **before** prediction is added, normalizes locally, and accumulates log evidence separately. `FilterStep` retains the original strict `1e-12` state normalization rule; do not increase that threshold to hide a damaged checkpoint.
 
-#### Q29.18. How can `x-mean` overflow when the Gaussian log density is finite?
+<a id="q2918-how-can-x-mean-overflow-when-the-gaussian-log-density-is-finite"></a>
+
+#### Q31.18. How can `x-mean` overflow when the Gaussian log density is finite?
 
 For `x=+1.1e308`, `mean=-1.1e308`, `variance=MaxFloat64`, the physical difference is too large for float64, but the standardized residual is finite. The kernel uses direct subtraction whenever it is finite, otherwise `x/sqrt(variance)-mean/sqrt(variance)`; it then calculates the negative half-square in a safe order. A genuinely unrepresentable complete density still returns `ErrOverflow`.
 
-#### Q29.19. Why must Viterbi differentiate an impossible path from log-score overflow?
+<a id="q2919-why-must-viterbi-differentiate-an-impossible-path-from-log-score-overflow"></a>
+
+#### Q31.19. Why must Viterbi differentiate an impossible path from log-score overflow?
 
 A categorical zero transition makes a path **structurally impossible**. Two finite Gaussian log densities can instead add to less than `-MaxFloat64` while the hidden trajectory remains mathematically supported. Viterbi tracks reachability independently of score, with exceptional wide arithmetic for overflowed candidates. If its winning supported path has an unrepresentable final cost, expect `ErrOverflow`, not `ErrImpossibleSequence`. A losing overflowed branch is not allowed to corrupt a finite winner.
 
-#### Q29.20. Why is integer-safe `rows*cols` still insufficient for a matrix buffer?
+<a id="q2920-why-is-integer-safe-rowscols-still-insufficient-for-a-matrix-buffer"></a>
+
+#### Q31.20. Why is integer-safe `rows*cols` still insufficient for a matrix buffer?
 
 A Go slice also needs addressable **bytes**. For `float64` the checked bound is `rows*cols <= MaxInt/8`; for Viterbi backpointers it is `MaxInt/(IntSize/8)`. Custom virtual matrices with enormous declared shapes are rejected with `ErrOverflow` before their first `At()` read. This prevents the arithmetic `makeslice` panic, but it cannot guarantee available physical memory for every representable buffer.
 
-#### Q29.21. How does the Gaussian M-step avoid cancellation at `1e8±1`?
+<a id="q2921-how-does-the-gaussian-m-step-avoid-cancellation-at-1e81"></a>
+
+#### Q31.21. How does the Gaussian M-step avoid cancellation at `1e8±1`?
 
 The E-step computes responsibilities under the same immutable old model in two deterministic passes. The first pass obtains a weighted new mean using compensated scaled differences; the second evaluates squared deviations **around that new mean**, normalized before summing. Therefore `[1e8-1,1e8+1]` has fitted population variance `1`, and `[-1e154,0,1e154]` can produce the finite population variance about `6.67e307`. A changed scalar feature scale requires a consistent external preprocessing policy and a corresponding squared-unit `VarianceFloor`.
 
-#### Q29.22. Does `Pseudocount=1e308` necessarily make categorical EM invalid?
+<a id="q2922-does-pseudocount1e308-necessarily-make-categorical-em-invalid"></a>
+
+#### Q31.22. Does `Pseudocount=1e308` necessarily make categorical EM invalid?
 
 No. A 2-symbol row with finite expected counts `[1,1]` and a symmetric Dirichlet pseudocount `1e308` still has exact probabilities `[0.5,0.5]`. The package scales counts and lambda before summation rather than computing the overflowing raw denominator `total+2*lambda`. An *actually* unrepresentable penalized objective is a separate numerical failure; it is not grounds for manufacturing a zero-probability row.
 
@@ -4214,9 +4673,15 @@ No. A 2-symbol row with finite expected counts `[1,1]` and a symmetric Dirichlet
 
 <a id="13r-arima-faq-conditional-gaussian-fit-schur-constraints-and-anchored-forecasts"></a>
 
-## 30. ARIMA FAQ: Conditional Gaussian Fit, Schur Constraints and Anchored Forecasts
+<a id="faq-arima-faq-conditional-gaussian-fit-schur-constraints-and-anchored-forecasts"></a>
 
-### Q30.1. When is ARIMA preferable to ACF, GJR-GARCH, GBM or HMM?
+<a id="30-arima-faq-conditional-gaussian-fit-schur-constraints-and-anchored-forecasts"></a>
+
+## 32. ARIMA FAQ: Conditional Gaussian Fit, Schur Constraints and Anchored Forecasts
+
+<a id="q301-when-is-arima-preferable-to-acf-gjr-garch-gbm-or-hmm"></a>
+
+### Q32.1. When is ARIMA preferable to ACF, GJR-GARCH, GBM or HMM?
 
 Use `arima` for an explicitly chosen fixed-order **conditional mean model**
 for a single, uniformly sampled scalar series, with future level predictions
@@ -4228,7 +4693,9 @@ ARIMA's single innovation variance is constant under the fitted model.
 `hmm` models latent regime probabilities. Do not turn any of these into a
 joint pipeline without stating the additional modeling assumption.
 
-### Q30.2. Which data and orders are allowed?
+<a id="q302-which-data-and-orders-are-allowed"></a>
+
+### Q32.2. Which data and orders are allowed?
 
 `Order{AR:p,Difference:d,MA:q}` requires `0<=p,q<=8`, `0<=d<=2`, with
 `Order{}` an ordinary white-noise model. All data must be finite and in
@@ -4242,7 +4709,9 @@ After differencing, `N=n-d`, the conditioning span is `b=max(p,q)`, and
 forecast from `n>=d+b+1` levels even when that is too short to estimate
 all of its coefficients from scratch.
 
-### Q30.3. Does `Drift` mean unconditional level growth?
+<a id="q303-does-drift-mean-unconditional-level-growth"></a>
+
+### Q32.3. Does `Drift` mean unconditional level growth?
 
 No. It is the literal intercept `c` in
 `y[t]=c+sum(phi_i*y[t-i])+epsilon[t]+sum(theta_j*epsilon[t-j])`, where
@@ -4254,7 +4723,9 @@ intercept can represent an average acceleration, not a constant trend.
 `FitWithoutDrift` fixes `c=0`; `FitWithDrift` fits it. `New` does neither:
 it validates explicitly supplied `Parameters.Drift` without an inclusion flag.
 
-### Q30.4. Why does ARIMA not have an exact Kalman log likelihood?
+<a id="q304-why-does-arima-not-have-an-exact-kalman-log-likelihood"></a>
+
+### Q32.4. Why does ARIMA not have an exact Kalman log likelihood?
 
 This package implements **conditional Gaussian** likelihood with
 `b=max(p,q)`. It sets `epsilon[t]=0` for `t<b`, uses those samples only
@@ -4269,7 +4740,9 @@ initialization and is **not** a hidden fallback. Comparisons with
 statsmodels/R require matching this conditioning, MA sign and drift
 convention first.
 
-### Q30.5. Why does a constant series fail instead of producing zero variance?
+<a id="q305-why-does-a-constant-series-fail-instead-of-producing-zero-variance"></a>
+
+### Q32.5. Why does a constant series fail instead of producing zero variance?
 
 Exactly zero effective SSE would require `log(0)` in a profiled Gaussian
 likelihood and a nonpositive innovation variance. This version has no
@@ -4278,7 +4751,9 @@ of inventing a variance floor or marking an undefined objective as success.
 For caller-supplied `New` parameters, `InnovationVariance` must be finite
 and strictly positive.
 
-### Q30.6. What happens to an AR/MA root at exactly one?
+<a id="q306-what-happens-to-an-arma-root-at-exactly-one"></a>
+
+### Q32.6. What happens to an AR/MA root at exactly one?
 
 `New` checks the AR polynomial `1-sum(phi_i*z^i)` and MA polynomial
 `1+sum(theta_j*z^j)` using a Schur step-down recurrence. Every reflection
@@ -4289,7 +4764,9 @@ rounded to exactly +/-1 rather than silently clipping it.
 The MA check uses **negative** theta as its stable-polynomial coefficients;
 reversing this sign would change the model.
 
-### Q30.7. Where do the integration anchors come from?
+<a id="q307-where-do-the-integration-anchors-come-from"></a>
+
+### Q32.7. Where do the integration anchors come from?
 
 From the original observed `history` passed to *this particular* Forecast
 call. For `d=1`, the first predicted level adds the predicted difference
@@ -4305,7 +4782,9 @@ future levels = [9, 12, 15]
 Do not initialize either anchor at zero. Do not pass pre-differenced data
 to a model that still specifies `Difference>0`.
 
-### Q30.8. How is the MA part forecast when future errors are unknown?
+<a id="q308-how-is-the-ma-part-forecast-when-future-errors-are-unknown"></a>
+
+### Q32.8. How is the MA part forecast when future errors are unknown?
 
 `Forecast` recomputes historical conditional residuals using the same
 burn-in as `Fit`. A historical innovation at index `t` can enter a future
@@ -4315,7 +4794,9 @@ error. For `theta=+0.5`, `history=[0,2]` and `b=1`, we obtain
 `epsilon[0]=0`, `epsilon[1]=2`, and the first two predicted means `[1,0]`.
 The sign of the first forecast is a useful independent test.
 
-### Q30.9. Why are integrated forecast variances increasing?
+<a id="q309-why-are-integrated-forecast-variances-increasing"></a>
+
+### Q32.9. Why are integrated forecast variances increasing?
 
 The stationary ARMA impulse response satisfies `psi[0]=1` and
 `psi[j]=theta[j]+sum(phi_i*psi[j-i])`; apply one cumulative sum for `d=1`
@@ -4328,7 +4809,9 @@ These are **innovation-only marginal** uncertainties. There is no
 `H x H` forecast covariance, estimated-parameter uncertainty, joint
 simultaneous-horizon band or tail-risk calibration guarantee.
 
-### Q30.10. Which convenience wrapper should I select?
+<a id="q3010-which-convenience-wrapper-should-i-select"></a>
+
+### Q32.10. Which convenience wrapper should I select?
 
 | Purpose | Canonical facade |
 | --- | --- |
@@ -4343,7 +4826,9 @@ simultaneous-horizon band or tail-risk calibration guarantee.
 Wrappers preserve the result type and error classes; none invents an
 alternative likelihood or silently chooses a model order.
 
-### Q30.11. What does `ErrNotConverged` publish?
+<a id="q3011-what-does-errnotconverged-publish"></a>
+
+### Q32.11. What does `ErrNotConverged` publish?
 
 A **last accepted** `FitResult` with `Diagnostics.Converged=false` and
 `ErrNotConverged`. It may be inspected for model development, but is not a
@@ -4370,7 +4855,9 @@ if err != nil || fit == nil || !fit.Diagnostics.Converged {
 This snippet assumes `ctx`, `observed` and `opts` are already defined;
 for a complete runnable pipeline use [`ARIMA.md`](ARIMA.md).
 
-### Q30.12. What is the error precedence?
+<a id="q3012-what-is-the-error-precedence"></a>
+
+### Q32.12. What is the error precedence?
 
 For `Fit`: context, order/solver options, nil input, empty input,
 effective sample length, then nonfinite input and numerical evaluation.
@@ -4384,7 +4871,9 @@ returns `ctx.Err()` **before** other validation. Use `errors.Is`; no failure
 is diagnosed through substrings in error text. `ErrNonFinite` describes
 invalid **caller data**; `ErrOverflow` describes invalid **computed data**.
 
-### Q30.13. Are returned arrays detached and is the model thread-safe?
+<a id="q3013-are-returned-arrays-detached-and-is-the-model-thread-safe"></a>
+
+### Q32.13. Are returned arrays detached and is the model thread-safe?
 
 Yes. `New` owns copies of input coefficient slices. `Model.Parameters()`
 returns new AR/MA slices; returned forecast means/variances and accepted
@@ -4396,7 +4885,9 @@ The caller may **not** mutate a history slice during a Forecast call.
 only**, including when a typed-nil pointer is stored in `core.Nilable`.
 They do not test convergence or field completeness.
 
-### Q30.14. Is `Model.ID()` proof of source-data integrity?
+<a id="q3014-is-modelid-proof-of-source-data-integrity"></a>
+
+### Q32.14. Is `Model.ID()` proof of source-data integrity?
 
 No. It is a deterministic SHA-256 **content identifier** of the model
 method/version, order, canonical binary64 parameters, drift and variance.
@@ -4406,7 +4897,9 @@ authorization or external checkpoint content. Authenticate externally and
 keep a separate model registry/source-lineage record. A nil or zero-value
 model returns an empty ID; a zero-value model cannot forecast.
 
-### Q30.15. Can I append future observations and still claim prefix causality?
+<a id="q3015-can-i-append-future-observations-and-still-claim-prefix-causality"></a>
+
+### Q32.15. Can I append future observations and still claim prefix causality?
 
 A forecast at a fixed origin reads only the history supplied to that call.
 To evaluate a chronological holdout, fit on a **frozen training prefix**;
@@ -4416,7 +4909,9 @@ Using the whole dataset before splitting or conditioning on a future
 observation invalidates a predictive backtest. A new origin intentionally
 has more information and therefore may produce a different forecast.
 
-### Q30.16. Is the forecast computation linear in horizon memory?
+<a id="q3016-is-the-forecast-computation-linear-in-horizon-memory"></a>
+
+### Q32.16. Is the forecast computation linear in horizon memory?
 
 Yes. The horizon impulse buffer and marginal variance arrays require
 `O(H)` space. Historical residual reconstruction adds `O(N)` workspace,
@@ -4425,7 +4920,9 @@ never forms a dense `H x H` covariance matrix. Avoid interpreting this as
 a guaranteed memory limit for arbitrarily large H; allocation-size guards
 cannot predict operating-system OOM.
 
-### Q30.17. What should I check before approving an ARIMA baseline?
+<a id="q3017-what-should-i-check-before-approving-an-arima-baseline"></a>
+
+### Q32.17. What should I check before approving an ARIMA baseline?
 
 Establish cadence and missing-data policy; justify `p,d,q` and drift;
 require `err==nil` **and** convergence; test that residual behavior is
@@ -4446,9 +4943,15 @@ thresholds, economic consequences and approvals remain outside ARIMA.
 
 <a id="13q-gjr-garch-faq-causal-variance-leverage-qmle-and-model-release"></a>
 
-## 31. GJR-GARCH FAQ: Causal Variance, Leverage, QMLE and Model Release
+<a id="faq-gjr-garch-faq-causal-variance-leverage-qmle-and-model-release"></a>
 
-### Q31.1. When should I use GJR-GARCH rather than GBM, Merton jumps, ACF or HMM?
+<a id="31-gjr-garch-faq-causal-variance-leverage-qmle-and-model-release"></a>
+
+## 33. GJR-GARCH FAQ: Causal Variance, Leverage, QMLE and Model Release
+
+<a id="q311-when-should-i-use-gjr-garch-rather-than-gbm-merton-jumps-acf-or-hmm"></a>
+
+### Q33.1. When should I use GJR-GARCH rather than GBM, Merton jumps, ACF or HMM?
 
 Use `gjrgarch` to **measure conditional return variance and its sign-dependent
 persistence**. `gbm` and `jumpdiffusion` simulate price-path distributions
@@ -4458,7 +4961,9 @@ models latent states with filtering and future-conditioned smoothing. None of
 these packages automatically establishes an empirical GJR fit. Combining them
 requires an application-owned modeling assumption, not a hidden adapter.
 
-### Q31.2. Why does `Filter` return the initial variance as its first element?
+<a id="q312-why-does-filter-return-the-initial-variance-as-its-first-element"></a>
+
+### Q33.2. Why does `Filter` return the initial variance as its first element?
 
 The contract defines `h[t]` as the variance **assigned to return[t] before
 return[t] is observed**. Thus `h[0]=initialVariance`, and its first residual
@@ -4466,7 +4971,9 @@ may influence only `h[1]`. Using `epsilon[0]` inside `h[0]` would leak the
 observation into its own risk estimate. Appending a valid future suffix cannot
 revise an existing variance prefix when the starting variance is fixed.
 
-### Q31.3. What is stored in `State` and how do I resume an online filter?
+<a id="q313-what-is-stored-in-state-and-how-do-i-resume-an-online-filter"></a>
+
+### Q33.3. What is stored in `State` and how do I resume an online filter?
 
 `InitialState(firstReturn,h0)` constructs `State{LastResidual:epsilon[0],
 LastVariance:h[0],Steps:1,ModelID:...}`. `Step(previous,nextReturn)` consumes
@@ -4478,7 +4985,9 @@ returns `ErrStateVersion`; do not invent a posterior from zero-value fields.
 The identity is a **model-compatibility hash**, not authentication of a mutable
 external checkpoint.
 
-### Q31.4. Does the current return determine its own predicted variance?
+<a id="q314-does-the-current-return-determine-its-own-predicted-variance"></a>
+
+### Q33.4. Does the current return determine its own predicted variance?
 
 **No.** For each call:
 
@@ -4493,7 +5002,9 @@ The incoming residual must be recorded only after the next variance is fixed.
 `ForecastNextVariance(oldState)` uses the same prior shock without changing
 state; it can be queried *before* the next market observation arrives.
 
-### Q31.5. Is a negative Gamma invalid or a mistake?
+<a id="q315-is-a-negative-gamma-invalid-or-a-mistake"></a>
+
+### Q33.5. Is a negative Gamma invalid or a mistake?
 
 Not necessarily. Valid parameters satisfy `Omega>0`, `Alpha>=0`, `Beta>=0`,
 `Alpha+Gamma>=0`, and `rho=Alpha+Beta+Gamma/2<1`. Negative `Gamma`
@@ -4501,7 +5012,9 @@ is legitimate when downside shocks produce a **smaller** subsequent conditional
 variance response than equal-sized positive shocks. The indicator is strictly
 `epsilon<0`, so `+0` and `-0` use the nonnegative-shock coefficient.
 
-### Q31.6. Why is persistence `Alpha+Beta+Gamma/2` instead of `Alpha+Beta+Gamma`?
+<a id="q316-why-is-persistence-alphabetagamma2-instead-of-alphabetagamma"></a>
+
+### Q33.6. Why is persistence `Alpha+Beta+Gamma/2` instead of `Alpha+Beta+Gamma`?
 
 For **symmetric**, unit-variance standardized innovations,
 `E[z²*I(z<0)]=1/2`. Only half the asymmetric shock contribution enters
@@ -4509,7 +5022,9 @@ the unconditional second-moment recurrence. The resulting stationary level
 is `Omega/(1-rho)`. For skewed innovation distributions the expectation must
 be rederived; GJR-GARCH v1 deliberately does not support a skewed likelihood.
 
-### Q31.7. Why is the first forecast different from the remaining horizons?
+<a id="q317-why-is-the-first-forecast-different-from-the-remaining-horizons"></a>
+
+### Q33.7. Why is the first forecast different from the remaining horizons?
 
 The first forecast is based on the **known** last residual: its exact sign and
 magnitude are in `State`. Later residuals are unknown. `ForecastVariance`
@@ -4518,7 +5033,9 @@ onward. `ForecastVolatility` returns `sqrt(E[h])`, not `E[sqrt(h)]` or a
 full predictive distribution. A 10-day Gaussian `z*sqrt(sum(forecastVariances))`
 is a planning proxy, not a calibrated tail-risk or VaR/ES guarantee.
 
-### Q31.8. Does a variance floor repair an otherwise invalid fit?
+<a id="q318-does-a-variance-floor-repair-an-otherwise-invalid-fit"></a>
+
+### Q33.8. Does a variance floor repair an otherwise invalid fit?
 
 **No.** `VarianceFloor` is a hard feasibility bound in **squared return
 units**. Fit requires `Omega>=VarianceFloor` and nonnegative shock/lag
@@ -4528,7 +5045,9 @@ its derivatives, and the stochastic model. `New` has no QMLE floor requirement;
 therefore constructing a valid `Model` does **not** prove that the model is a
 feasible candidate for a particular Fit policy.
 
-### Q31.9. How is QMLE different from maximum likelihood and from the fit result?
+<a id="q319-how-is-qmle-different-from-maximum-likelihood-and-from-the-fit-result"></a>
+
+### Q33.9. How is QMLE different from maximum likelihood and from the fit result?
 
 The Gaussian conditional log-likelihood is used as a **quasi**-likelihood:
 innovations need not actually be Gaussian for it to be a useful estimation
@@ -4538,7 +5057,9 @@ quantity. `Diagnostics.Objective[0]` corresponds to the requested initial
 point; later entries correspond only to accepted optimizer moves. A lower
 training objective does not certify predictive accuracy or standard errors.
 
-### Q31.10. Why does the initial variance affect the analytic gradient?
+<a id="q3110-why-does-the-initial-variance-affect-the-analytic-gradient"></a>
+
+### Q33.10. Why does the initial variance affect the analytic gradient?
 
 Every evaluated parameter candidate uses `h[0]=Omega/(1-rho)`, not a frozen
 variance from the initial solver iterate. Changing `Omega`, `Alpha`, `Gamma`
@@ -4548,7 +5069,9 @@ analytic score differentiates those dependencies and the explicit
 produce superficially decreasing objectives, but it is **not** the derivative
 of the documented likelihood.
 
-### Q31.11. Can `EvaluateGaussianQMLE` score held-out data?
+<a id="q3111-can-evaluategaussianqmle-score-held-out-data"></a>
+
+### Q33.11. Can `EvaluateGaussianQMLE` score held-out data?
 
 It evaluates a **fixed candidate** with a fresh stationary `h[0]` and returns
 `Objective`, `LogLikelihood`, `Gradient`, and `Observations`; it neither fits
@@ -4559,7 +5082,9 @@ from the last training State and score each observation using the variance
 forecast *before* updating with that same observation. The runnable pipeline
 is in [`GJRGARCH.md`](GJRGARCH.md#5-conditional-gaussian-qmle-and-analytic-score).
 
-### Q31.12. What if `Fit` returns a model together with `ErrNotConverged`?
+<a id="q3112-what-if-fit-returns-a-model-together-with-errnotconverged"></a>
+
+### Q33.12. What if `Fit` returns a model together with `ErrNotConverged`?
 
 Keep the prior production model. A non-nil `*FitResult` can be a **diagnostic
 candidate**, not an approved replacement. Inspect both `errors.Is(err,
@@ -4568,7 +5093,9 @@ checks pointer presence only. A canceled context before initial evaluation
 returns `nil,ctx.Err()`; a later cancellation can return the last validated
 candidate with `ctx.Err()`. No false success or unmarked fallback is allowed.
 
-### Q31.13. Which input errors take precedence?
+<a id="q3113-which-input-errors-take-precedence"></a>
+
+### Q33.13. Which input errors take precedence?
 
 For Fit the order is context, option validation including `Initial`, nil
 input, empty input, full nonfinite scan, then numerical computation. A nil
@@ -4578,7 +5105,9 @@ original context error. `ErrNonFinite` is invalid **caller input**;
 posterior h is `ErrStateVersion`. Classify every branch with `errors.Is`;
 never match error-message text.
 
-### Q31.14. Are models shareable, and do returned arrays alias caller data?
+<a id="q3114-are-models-shareable-and-do-returned-arrays-alias-caller-data"></a>
+
+### Q33.14. Are models shareable, and do returned arrays alias caller data?
 
 `Model` is immutable and safe for independent concurrent read-only inference
 with stable inputs. `State` is a copied value; the caller must serialize
@@ -4588,7 +5117,9 @@ mutated or retained, but concurrent mutation during a call is unsupported.
 mutable diagnostics while sharing the safe immutable model. A successful
 `Step` and `ForecastNextVariance` avoid result-slice allocations.
 
-### Q31.15. What do I need before using a GJR estimate for collateral or VaR?
+<a id="q3115-what-do-i-need-before-using-a-gjr-estimate-for-collateral-or-var"></a>
+
+### Q33.15. What do I need before using a GJR estimate for collateral or VaR?
 
 Validate a continuous return sampling frequency and mask-aware price
 conversion; retain raw source timestamps; choose the economic shock law and
@@ -4607,9 +5138,15 @@ conditional variance is one input to a risk framework, not its release gate.
 
 <a id="13v-ema-faq-exact-smoothing-seeds-and-checkpoints"></a>
 
-## 32. EMA FAQ: Exact Smoothing, Seeds, and Checkpoints
+<a id="faq-ema-faq-exact-smoothing-seeds-and-checkpoints"></a>
 
-### Q32.1. Which EMA entry point should I use?
+<a id="32-ema-faq-exact-smoothing-seeds-and-checkpoints"></a>
+
+## 34. EMA FAQ: Exact Smoothing, Seeds, and Checkpoints
+
+<a id="q321-which-ema-entry-point-should-i-use"></a>
+
+### Q34.1. Which EMA entry point should I use?
 
 Use `ema.ComputeSMA(ctx, values, period)` for a first-P-mean seed and
 `ema.ComputeFirst(ctx, values, period)` for immediate first-observation readiness.
@@ -4619,7 +5156,9 @@ facade. `NewSMA`, `NewFirst`, and `New` select the same policies for
 There is no `ComputeDefault`, default period, or `WithAlpha` API. `Options{}`
 returns `ErrInvalidOption`; period must satisfy `1 <= Period < MaxInt`.
 
-### Q32.2. Why are the first output values zero? Is an empty history an error?
+<a id="q322-why-are-the-first-output-values-zero-is-an-empty-history-an-error"></a>
+
+### Q34.2. Why are the first output values zero? Is an empty history an error?
 
 In SMA mode, indexes before `Period-1` contain `+0/false`: the seed is not ready.
 A true zero is `+0/true`. Never infer readiness from payload alone. Nil and empty
@@ -4628,7 +5167,9 @@ context/options checks. A shorter-than-period SMA history also succeeds, fully
 masked. `Result.IsNil()` returns only `r==nil`, including typed-nil interface use.
 There is no `ErrInsufficient` or single-input `ErrShape` in EMA.
 
-### Q32.3. Does EMA accept negative values, -0, and subnormals?
+<a id="q323-does-ema-accept-negative-values--0-and-subnormals"></a>
+
+### Q34.3. Does EMA accept negative values, -0, and subnormals?
 
 Yes. All finite binary64 values are admitted; NaN and either infinity are not.
 Negative values can represent signed residuals, power export, or other physical
@@ -4636,7 +5177,9 @@ levels. Every zero output is canonical +0. P1 directly returns the current input
 without involving the preceding state; -0 becoming +0 is the explicit bit-identity
 exception. Correctly rounded underflow to +0 is successful and can be valid.
 
-### Q32.4. Why does another EMA implementation disagree by a few bits?
+<a id="q324-why-does-another-ema-implementation-disagree-by-a-few-bits"></a>
+
+### Q34.4. Why does another EMA implementation disagree by a few bits?
 
 Compare seed, input domain, period, arithmetic order, and zero policy first.
 This package uses an exact sum for SMA seeding and one nearest-even rounding of
@@ -4645,7 +5188,9 @@ Rounded alpha, a running seed mean, FMA grouping, or an unrounded entire-history
 formula need not match. A matching period number does not imply matching bits.
 The private MACD kernel is not silently replaced or imported by EMA.
 
-### Q32.5. Why not simplify the step to previous + alpha*(x-previous)?
+<a id="q325-why-not-simplify-the-step-to-previous--alphax-previous"></a>
+
+### Q34.5. Why not simplify the step to previous + alpha*(x-previous)?
 
 Because `x-previous` can overflow for equal opposite MaxFloat64 inputs even
 when the weighted mean is exactly zero at P3. FMA cannot recover the lost finite
@@ -4654,7 +5199,9 @@ The implementation combines exact binary64 integer units and exact integer
 weights; convexity then guarantees a finite result between finite operands.
 See the [numerical proof](EMA.md#3-exact-mathematics-and-finite-range-proof).
 
-### Q32.6. Is SeedSum just debugging data? Why can its string be so long?
+<a id="q326-is-seedsum-just-debugging-data-why-can-its-string-be-so-long"></a>
+
+### Q34.6. Is SeedSum just debugging data? Why can its string be so long?
 
 No. During incomplete SMA warmup, Current is deliberately +0 and SeedSum is
 necessary for continuation. It stores an exact signed integer in units of the
@@ -4668,7 +5215,9 @@ a 660-byte maximum ASCII string, grammar `0|-?[1-9][0-9]*`, and the magnitude
 bound `abs(sum) <= Count*MaxBinary64Units`. `+1`, `-0`, leading zeros, Unicode
 digits, whitespace, and exponent notation are rejected.
 
-### Q32.7. Why does Restore reject a snapshot that looks reasonable?
+<a id="q327-why-does-restore-reject-a-snapshot-that-looks-reasonable"></a>
+
+### Q34.7. Why does Restore reject a snapshot that looks reasonable?
 
 Check `Version==1`, `Algorithm=="ema/affine-rn/v1"`, and exact Options equality
 with a target already constructed by New. Current must be finite and zero-canonical.
@@ -4681,7 +5230,9 @@ the target. Nil Restore returns `ErrNilInput`; Restore on Stream{} returns
 `ErrStateVersion`. Saved Options mismatch is not a constructor option error.
 Do not change the version label to force acceptance of incompatible arithmetic.
 
-### Q32.8. Does Restore prove that the checkpoint or its source offset is authentic?
+<a id="q328-does-restore-prove-that-the-checkpoint-or-its-source-offset-is-authentic"></a>
+
+### Q34.8. Does Restore prove that the checkpoint or its source offset is authentic?
 
 No. Checks validate necessary schema, phase, finite-value, and magnitude conditions;
 they do not reconstruct historical observations or prove provenance. The snapshot
@@ -4691,7 +5242,9 @@ and atomically persist the numeric state with its last accepted source event.
 Read the [failover example](../ema/example_test.go) and
 [complete replay program](EMA.md#7-complete-checkpoint-and-replay-program).
 
-### Q32.9. How should I serialize a snapshot without losing its meaning?
+<a id="q329-how-should-i-serialize-a-snapshot-without-losing-its-meaning"></a>
+
+### Q34.9. How should I serialize a snapshot without losing its meaning?
 
 Use a typed Snapshot or typed envelope with exact uint64 fields and finite binary64
 round trips. Keep SeedSum as a string. Decoding through `map[string]any` converts
@@ -4705,7 +5258,9 @@ already supplied oversized string without a new allocation, but cannot undo a
 huge allocation performed by your transport. A period outside a 32-bit target's
 int range is not made portable by matching the snapshot version.
 
-### Q32.10. Can I retry an invalid or canceled observation?
+<a id="q3210-can-i-retry-an-invalid-or-canceled-observation"></a>
+
+### Q34.10. Can I retry an invalid or canceled observation?
 
 Yes. A failed Push returns Value{} and leaves all recurrence fields untouched.
 Do not advance your source offset on failure. This complete law-demo contrasts
@@ -4791,7 +5346,9 @@ Do not generalize the code into silently discarding all errors. A gap or bad
 measurement may require pausing the feed or replaying corrected history. A
 successful warmup Value{} is different: its nil error means Count did advance.
 
-### Q32.11. Which error wins when several things are wrong?
+<a id="q3211-which-error-wins-when-several-things-are-wrong"></a>
+
+### Q34.11. Which error wins when several things are wrong?
 
 Compute: context, options, output-size admission, finite-input scan, calculation.
 Push: context, receiver state, finite input, counter capacity, candidate, final
@@ -4800,7 +5357,9 @@ After entry, an input error racing cancellation has no fixed ordering beyond
 which is detected first. Restore has no context argument. Use `errors.Is`, not
 string matching. [Complete error table](EMA.md#4-readiness-values-and-error-precedence).
 
-### Q32.12. Can cancellation arrive after the last check?
+<a id="q3212-can-cancellation-arrive-after-the-last-check"></a>
+
+### Q34.12. Can cancellation arrive after the last check?
 
 Yes. Checks are cooperative, not a scheduling barrier. A cancellation observed
 before publication prevents commit; one arriving after the final check cannot
@@ -4809,7 +5368,9 @@ in each of its two scans and immediately before publishing. Push checks at entry
 and just before commit. A custom Context must be a valid implementation; its
 own allocations and work are outside EMA's hot-path guarantee.
 
-### Q32.13. What does Count exhaustion mean? Does Reset change the period?
+<a id="q3213-what-does-count-exhaustion-mean-does-reset-change-the-period"></a>
+
+### Q34.13. What does Count exhaustion mean? Does Reset change the period?
 
 Count tracks accepted observations, including SMA warmup. Count==MaxUint64 can
 be restored for a mature stream, but another Push returns ErrOverflow rather
@@ -4817,7 +5378,9 @@ than wrapping. Reset clears count/current/seed and keeps Options; it deliberatel
 starts a new history, not a hidden continuation after overflow. To change period
 or seed, construct a new stream and apply the desired history policy explicitly.
 
-### Q32.14. May I share a Stream or copy a Result?
+<a id="q3214-may-i-share-a-stream-or-copy-a-result"></a>
+
+### Q34.14. May I share a Stream or copy a Result?
 
 One Stream has one owner; concurrent Push/Reset/Restore/Snapshot needs an external
 lock. Error atomicity does not mean thread safety. Independent streams/batches
@@ -4825,7 +5388,9 @@ are safe with stable inputs. Each successful Compute owns its arrays, but an
 ordinary value-copy of Result shares those arrays. Result.IsNil checks pointer
 presence only and says nothing about safe concurrent mutation or readiness.
 
-### Q32.15. Why did Push allocate in my service benchmark?
+<a id="q3215-why-did-push-allocate-in-my-service-benchmark"></a>
+
+### Q34.15. Why did Push allocate in my service benchmark?
 
 Separate library work from your caller's work. Preconstruct the stream and fixture,
 reuse a context, and exclude JSON, Snapshot, logging, formatting, and transport
@@ -4834,7 +5399,9 @@ seed completion. Snapshot may allocate a nonzero seed string; a custom Context.E
 can allocate independently. Run `TestStream_ZeroAllocsPush` and the mature,
 warmup, and adversarial Push benchmarks on the deployment toolchain.
 
-### Q32.16. Does period mean duration? Can I correct or repeatedly push an open bar?
+<a id="q3216-does-period-mean-duration-can-i-correct-or-repeatedly-push-an-open-bar"></a>
+
+### Q34.16. Does period mean duration? Can I correct or repeatedly push an open bar?
 
 Period counts observations. EMA neither resamples time nor recognizes duplicate
 sequence IDs or bar revisions. Repeated Push calls are new observations. Admit
@@ -4842,7 +5409,9 @@ only caller-selected available observations, handle gaps explicitly, and keep th
 same cadence/units/instrument. Corrected history requires replay from a checkpoint
 before the first changed observation, or Reset and a complete recomputation.
 
-### Q32.17. Is the returned level a previous-baseline anomaly score or a Keltner channel?
+<a id="q3217-is-the-returned-level-a-previous-baseline-anomaly-score-or-a-keltner-channel"></a>
+
+### Q34.17. Is the returned level a previous-baseline anomaly score or a Keltner channel?
 
 Neither. Push's returned level includes the current sample. To score against a
 prior baseline, retain the previous accepted Value before calling Push and guard
@@ -4852,7 +5421,9 @@ and aligned readiness; this package provides no ATR, bands, or trading decisions
 Use [Keltner](KELTNER.md) for the published EMA/ATR composition.
 See the [latency tutorial](TUTORIAL.md#11w-ema-foundations-exact-levels-readiness-and-replay).
 
-### Q32.18. How do I check correctness without a loose floating tolerance?
+<a id="q3218-how-do-i-check-correctness-without-a-loose-floating-tolerance"></a>
+
+### Q34.18. How do I check correctness without a loose floating tolerance?
 
 Use the exact represented inputs in an independent rational oracle, rounding each
 seed and affine step separately. Compare bits, masks, errors, and snapshots; test
@@ -4866,9 +5437,15 @@ allocation boundaries are in [EMA.md](EMA.md#10-executable-verification-and-benc
 
 <a id="13i-rsi-faq-wilder-streaming-readiness-and-checkpoints"></a>
 
-## 33. RSI FAQ: Wilder streaming, readiness and checkpoints
+<a id="faq-rsi-faq-wilder-streaming-readiness-and-checkpoints"></a>
 
-### Q33.1. When should I use `rsi` instead of `series`, `acf` or `stats`?
+<a id="33-rsi-faq-wilder-streaming-readiness-and-checkpoints"></a>
+
+## 35. RSI FAQ: Wilder streaming, readiness and checkpoints
+
+<a id="q331-when-should-i-use-rsi-instead-of-series-acf-or-stats"></a>
+
+### Q35.1. When should I use `rsi` instead of `series`, `acf` or `stats`?
 
 Use `rsi` for the **relative strength of smoothed positive versus negative
 price changes**, computed causally in supplied price order. `series` validates
@@ -4881,7 +5458,9 @@ published RSI values, provided both complete evaluations succeed.
 `rsi` has no trading recommendation, fixed 30/70 rule, automatic period
 selection, timestamp interpretation or source freshness check.
 
-### Q33.2. Why does RSI(14) need 15 prices before its first valid output?
+<a id="q332-why-does-rsi14-need-15-prices-before-its-first-valid-output"></a>
+
+### Q35.2. Why does RSI(14) need 15 prices before its first valid output?
 
 The first price defines the baseline. Each **subsequent** price contributes
 one signed difference, and Wilder's initial means require exactly `P`
@@ -4897,7 +5476,9 @@ Valid =[F,F,T,T]
 A nonempty short history returns successfully with all `Valid=false`. It is
 not an `ErrEmptyInput`: only an allocated slice of length zero is empty.
 
-### Q33.3. Is RSI=0 always a price-collapse signal?
+<a id="q333-is-rsi0-always-a-price-collapse-signal"></a>
+
+### Q35.3. Is RSI=0 always a price-collapse signal?
 
 No. `Values[i]==0` with `Valid[i]==false` means **no computed RSI** during
 warmup. `Values[i]==0` with `Valid[i]==true` can be a mathematically valid
@@ -4905,7 +5486,9 @@ loss-only result. A flat valid history has neither gains nor losses and returns
 Inspect the mask before any chart, feature extraction or downstream
 statistical calculation; no NaN warmup marker is used.
 
-### Q33.4. Which API should I call, and is `Latest` O(1) memory?
+<a id="q334-which-api-should-i-call-and-is-latest-o1-memory"></a>
+
+### Q35.4. Which API should I call, and is `Latest` O(1) memory?
 
 | Task | API |
 | --- | --- |
@@ -4920,7 +5503,9 @@ validity flag. It therefore costs **O(n) time and O(n) temporary output
 memory**. For persistent feeds, `Push` is O(1) time and state, with zero heap
 allocations per call after stream construction.
 
-### Q33.5. What happens when `Period` is zero, negative or extremely large?
+<a id="q335-what-happens-when-period-is-zero-negative-or-extremely-large"></a>
+
+### Q35.5. What happens when `Period` is zero, negative or extremely large?
 
 `Period=0` normalizes to 14; an explicitly positive `Period` is used exactly.
 Negative values and any period whose required `Period+1` overflows Go `int`
@@ -4929,7 +5514,9 @@ arbitrary maximum such as 14/28/1000. A large valid period may require an
 impractically long warmup, but is not quietly reduced. Streams with default
 and explicit 14 share the same normalized checkpoint `Config`.
 
-### Q33.6. Why does the package not use `100*g/(g+loss)` or clamp to [0,100]?
+<a id="q336-why-does-the-package-not-use-100ggloss-or-clamp-to-0100"></a>
+
+### Q35.6. Why does the package not use `100*g/(g+loss)` or clamp to [0,100]?
 
 The sum `g+loss` can overflow even when the ratio is a finite, valid RSI.
 Computing `gain/loss` first can also overflow for a tiny positive loss.
@@ -4941,7 +5528,9 @@ nonfinite, negative or invalid internal value is `ErrOverflow`, not a
 manufactured boundary RSI. It is never repaired with a clamp or an
 application-specific numerical epsilon.
 
-### Q33.7. Is the initial arithmetic mean exact in `float64`?
+<a id="q337-is-the-initial-arithmetic-mean-exact-in-float64"></a>
+
+### Q35.7. Is the initial arithmetic mean exact in `float64`?
 
 The seed is mathematically the mean of the first P gains and of the first P
 losses. The implementation computes it incrementally with divisor `k` at seed
@@ -4951,7 +5540,9 @@ exact-binary-input mean algorithm from `stats`, nor is a universal
 correctly-rounded mean promised. Changing the seed accumulator would change
 observable batch/stream bits and checkpoint continuity.
 
-### Q33.8. Are batch and stream results bitwise identical?
+<a id="q338-are-batch-and-stream-results-bitwise-identical"></a>
+
+### Q35.8. Are batch and stream results bitwise identical?
 
 For the **same valid input sequence**, the same normalized period and the
 same floating-point execution environment, yes: both invoke the same private
@@ -4965,7 +5556,9 @@ Do not expect bitwise identity after changing close representation, running a
 different algorithm version/toolchain, resetting only one side, or comparing
 under different floating-point environments.
 
-### Q33.9. Does a rejected `Push` corrupt the next delta or trigger a reset?
+<a id="q339-does-a-rejected-push-corrupt-the-next-delta-or-trigger-a-reset"></a>
+
+### Q35.9. Does a rejected `Push` corrupt the next delta or trigger a reset?
 
 No. `Push` returns an error **without updating** the previous price, Count,
 gain mean or loss mean. The next valid price is compared with the **last
@@ -4975,7 +5568,9 @@ missing observation. If the caller *also* knows that a feed sequence or clock
 interval was lost, it must handle that discontinuity explicitly, normally by
 calling `Reset` and rebuilding the seed.
 
-### Q33.10. Can I use RSI over an irregular or timestamped feed?
+<a id="q3310-can-i-use-rsi-over-an-irregular-or-timestamped-feed"></a>
+
+### Q35.10. Can I use RSI over an irregular or timestamped feed?
 
 `rsi` accepts only price numbers, in caller-defined sequence order. It has no
 timestamp field, bar calendar or gap interpolator. Validate the sampling grid
@@ -4985,7 +5580,9 @@ inserted close. If a discontinuity invalidates the intended consecutive-change
 interpretation, start a fresh stream with `Reset()` or compute on independently
 segmented, validated windows. Never feed manufactured zeros as gaps.
 
-### Q33.11. Which errors take precedence?
+<a id="q3311-which-errors-take-precedence"></a>
+
+### Q35.11. Which errors take precedence?
 
 `Compute`: options → nil history → non-nil empty history → first invalid
 price **by ascending index** (per-element nonfinite before domain) →
@@ -4998,7 +5595,9 @@ in the same call. `Restore`: nil receiver → uninitialized stream → snapshot
 version/configuration/structure; all malformed snapshot classes return
 `ErrStateVersion`. Classify with `errors.Is`, never error message text.
 
-### Q33.12. What exactly does a Snapshot contain?
+<a id="q3312-what-exactly-does-a-snapshot-contain"></a>
+
+### Q35.12. What exactly does a Snapshot contain?
 
 `Snapshot.Algorithm` is `"rsi/wilder/v1"`; `Config` is lowercase hex SHA-256 of
 those UTF-8 bytes followed by **LE64(normalized period)**. `Count` is the
@@ -5012,7 +5611,9 @@ The checkpoint does **not** include timestamps, exchange sequence IDs,
 bar-price definitions or the complete price history. Persist that provenance
 at the application boundary.
 
-### Q33.13. Does `Config` make a checkpoint tamper-proof?
+<a id="q3313-does-config-make-a-checkpoint-tamper-proof"></a>
+
+### Q35.13. Does `Config` make a checkpoint tamper-proof?
 
 No. It identifies the **algorithm version and normalized period**, not the
 mutable Count or mean values. It has no secret key and is not an HMAC.
@@ -5022,7 +5623,9 @@ serialization preserves the exact binary64 bits. The
 [`ExampleStream_Snapshot`](../rsi/example_test.go) demonstrates a deterministic
 HMAC-protected transfer with an illustrative key, not production key management.
 
-### Q33.14. What does `Restore` reject, and can it prove historical provenance?
+<a id="q3314-what-does-restore-reject-and-can-it-prove-historical-provenance"></a>
+
+### Q35.14. What does `Restore` reject, and can it prove historical provenance?
 
 It rejects foreign algorithm IDs, mismatched configuration hashes, a
 `FloatState` length other than three, nonempty `IntState`, nonfinite or
@@ -5036,7 +5639,9 @@ later counts. `Restore` enforces **necessary structural/numeric invariants**;
 it does not authenticate the source or certify that every accepted snapshot
 was ever produced by valid historical calls.
 
-### Q33.15. What happens with nil, zero-value and exhausted streams?
+<a id="q3315-what-happens-with-nil-zero-value-and-exhausted-streams"></a>
+
+### Q35.15. What happens with nil, zero-value and exhausted streams?
 
 `(*Stream)(nil).Push` and `.Restore` return `ErrNilInput`;
 `(&Stream{}).Push` and `.Restore` return `ErrStateVersion`.
@@ -5046,7 +5651,9 @@ stream with `Count=MaxUint64` rejects the **next valid** `Push` with
 `ErrOverflow` and leaves its state unchanged. `(*Result)(nil).IsNil()`
 returns true without reflection or a panic.
 
-### Q33.16. Can multiple goroutines share a Stream?
+<a id="q3316-can-multiple-goroutines-share-a-stream"></a>
+
+### Q35.16. Can multiple goroutines share a Stream?
 
 Not without external synchronization. `Stream` owns private mutable recurrence
 state and no internal lock. Its `Push`, `Reset`, `Snapshot` and `Restore`
@@ -5057,7 +5664,9 @@ input arrays, but concurrent mutation of those arrays by the caller is
 unsupported. Successful result and snapshot slices are detached and
 caller-owned.
 
-### Q33.17. How should I test and benchmark RSI?
+<a id="q3317-how-should-i-test-and-benchmark-rsi"></a>
+
+### Q35.17. How should I test and benchmark RSI?
 
 Test independent manual and high-precision reference fixtures, period-one and
 flat cases, short warmup, extreme finite prices, all invalid price categories,
@@ -5087,9 +5696,15 @@ operational scenarios in [`../rsi/example_test.go`](../rsi/example_test.go).
 
 <a id="13j-macd-faq---sma-seeding-signed-values-batchstream-replay-and-feature-safety"></a>
 
-## 34. MACD FAQ - SMA seeding, signed values, batch/stream replay and feature safety
+<a id="faq-macd-faq---sma-seeding-signed-values-batchstream-replay-and-feature-safety"></a>
 
-### Q34.1. What does a MACD Result represent?
+<a id="34-macd-faq---sma-seeding-signed-values-batchstream-replay-and-feature-safety"></a>
+
+## 36. MACD FAQ - SMA seeding, signed values, batch/stream replay and feature safety
+
+<a id="q341-what-does-a-macd-result-represent"></a>
+
+### Q36.1. What does a MACD Result represent?
 
 `macd.Result` holds three **separate, index-aligned** `Series` values:
 `Line = fast price EMA - slow price EMA`, `Signal = EMA(valid Line)`, and
@@ -5099,7 +5714,9 @@ of the exact input length. It is a descriptive trend-separation feature,
 The package does not fetch quotes, select candle boundaries or choose a risk
 threshold for a trading engine.
 
-### Q34.2. Why is the seed an SMA rather than the first price?
+<a id="q342-why-is-the-seed-an-sma-rather-than-the-first-price"></a>
+
+### Q36.2. Why is the seed an SMA rather than the first price?
 
 The first `P` samples of **each EMA's own input sequence** establish an
 ordinary arithmetic mean. Only after that does EMA smoothing use the factor
@@ -5109,7 +5726,9 @@ seed starts at the **first valid Line**, not the first close. Seeding from
 be silently substituted as an optimization. `Fast=1` is the legitimate
 single-sample special case.
 
-### Q34.3. Is MACD smoothing the same as RSI's Wilder smoothing?
+<a id="q343-is-macd-smoothing-the-same-as-rsis-wilder-smoothing"></a>
+
+### Q36.3. Is MACD smoothing the same as RSI's Wilder smoothing?
 
 No. The conventional MACD recurrence uses **`alpha=2/(P+1)`** whereas
 `rsi` uses Wilder's **`alpha=1/P`** for its gain/loss averages *after*
@@ -5119,7 +5738,9 @@ Same period integers and the word "EMA" do not make their warmup or numerical
 outputs interchangeable. See [MACD mathematics](MACD.md#3-mathematics-and-warmup-proof)
 and [RSI mathematics](RSI.md).
 
-### Q34.4. When does each output become valid?
+<a id="q344-when-does-each-output-become-valid"></a>
+
+### Q36.4. When does each output become valid?
 
 For normalized `(Fast, Slow, Signal)`, the first `Line.Valid=true` is at
 **index `Slow-1`**, after `Slow` accepted closes. `Signal.Valid` and
@@ -5128,7 +5749,9 @@ For normalized `(Fast, Slow, Signal)`, the first `Line.Valid=true` is at
 for Line and **34 closes** for all three outputs. A shorter nonempty batch
 is successful, but its unready fields remain `(Values=0, Valid=false)`.
 
-### Q34.5. Does a zero histogram mean the signal is missing?
+<a id="q345-does-a-zero-histogram-mean-the-signal-is-missing"></a>
+
+### Q36.5. Does a zero histogram mean the signal is missing?
 
 No. An invalid warmup cell is `Histogram.Values[i]==0` **and**
 `Histogram.Valid[i]==false`. A fully computed histogram can also be exactly
@@ -5139,7 +5762,9 @@ In streaming mode Histogram has no dedicated validity flag:
 `Point.SignalValid` is its validity flag. Check this boolean rather than
 `Histogram==0` before using a point.
 
-### Q34.6. Which prices are legal, and may the indicator be negative?
+<a id="q346-which-prices-are-legal-and-may-the-indicator-be-negative"></a>
+
+### Q36.6. Which prices are legal, and may the indicator be negative?
 
 All *input closes* must be strictly positive finite `float64` values,
 including positive subnormals and very large finite numbers. Zero, negative
@@ -5149,7 +5774,9 @@ A negative Signal is a normal mathematical state. Do not apply the price
 validator to any intermediate or feed signed returns into `Compute` as if
 they were closing prices.
 
-### Q34.7. Which validation error wins when a batch has multiple bad prices?
+<a id="q347-which-validation-error-wins-when-a-batch-has-multiple-bad-prices"></a>
+
+### Q36.7. Which validation error wins when a batch has multiple bad prices?
 
 `Compute` checks options first, then nil input, empty input, **all nonfinite
 prices**, and finally **all nonpositive finite prices**. As a result,
@@ -5158,7 +5785,9 @@ negative price appears earlier. A `Push` validates only its one price after
 checking nil/uninitialized receiver state. Both APIs classify errors via
 `errors.Is`; neither returns usable partial output on an error.
 
-### Q34.8. Can finite prices still cause arithmetic overflow?
+<a id="q348-can-finite-prices-still-cause-arithmetic-overflow"></a>
+
+### Q36.8. Can finite prices still cause arithmetic overflow?
 
 Yes. `ErrOverflow` is not the same as `ErrNonFinite`: an individually valid
 close may contribute to an unrepresentable **derived** Histogram under an
@@ -5170,7 +5799,9 @@ not promise exact real-number arithmetic. A failed numeric commit gate
 rejects the entire `Push` without committing fast, slow,
 signal or count.
 
-### Q34.9. Why can the same periods disagree with a charting service?
+<a id="q349-why-can-the-same-periods-disagree-with-a-charting-service"></a>
+
+### Q36.9. Why can the same periods disagree with a charting service?
 
 Check the source candle history, price adjustments, first accepted index,
 missing-bar decisions and seed convention. Some libraries seed price EMAs
@@ -5181,7 +5812,9 @@ in *this* package share one kernel, but their bitwise parity is guaranteed
 only for the same input/order/options and floating-point execution
 conditions, not for arbitrary external implementations.
 
-### Q34.10. Does failed Push partially advance the fast EMA?
+<a id="q3410-does-failed-push-partially-advance-the-fast-ema"></a>
+
+### Q36.10. Does failed Push partially advance the fast EMA?
 
 No. A `Push` computes fast, slow, Signal and Histogram in a **private
 candidate** and commits only after all checks succeed. Whether failure
@@ -5190,7 +5823,9 @@ histogram, `Point{}` is returned and the existing stream is unchanged.
 The caller may correct and resend a price, but must separately guard
 source-sequence IDs to prevent a duplicate accepted close.
 
-### Q34.11. What exactly does Snapshot preserve?
+<a id="q3411-what-exactly-does-snapshot-preserve"></a>
+
+### Q36.11. What exactly does Snapshot preserve?
 
 For an initialized Stream, `Algorithm` is exactly `"macd/sma-ema/v2"`;
 `Config` is lowercase SHA-256 of that ASCII version plus LE64-encoded
@@ -5201,7 +5836,9 @@ Both slices are detached copies. Snapshot works **during warmup** as well
 as after full readiness; no historical prices are needed to continue.
 An uninitialized or nil Stream produces a zero Snapshot.
 
-### Q34.12. Does the SHA-256 Config authenticate my checkpoint?
+<a id="q3412-does-the-sha-256-config-authenticate-my-checkpoint"></a>
+
+### Q36.12. Does the SHA-256 Config authenticate my checkpoint?
 
 **No.** It fingerprints only algorithm/version/period configuration and
 is not an HMAC, digital signature, checksum of the mutable means, or proof
@@ -5211,7 +5848,9 @@ A mathematically plausible but forged mean can still pass. Authenticate
 the **whole checkpoint plus source offset** in the application and do not
 assume `Restore` prevents replay or record replacement by a malicious peer.
 
-### Q34.13. How should I restart after a crash or feed gap?
+<a id="q3413-how-should-i-restart-after-a-crash-or-feed-gap"></a>
+
+### Q36.13. How should I restart after a crash or feed gap?
 
 For failover: create `New` with the **same normalized options**, securely
 load the checkpoint, `Restore`, and submit the **first unseen** close after
@@ -5228,7 +5867,9 @@ accepted price prefix, using the same normalized options, and publish a
 new v2 checkpoint with the next source offset. A new label or digest is
 not a numerical repair. See [MACD migration](MACD.md#migration-from-v1-to-v2).
 
-### Q34.14. May several goroutines share one Stream?
+<a id="q3414-may-several-goroutines-share-one-stream"></a>
+
+### Q36.14. May several goroutines share one Stream?
 
 No. `Stream` has no locks; `Push`, `Reset`, `Restore` and `Snapshot` may not
 race with mutation. One logical instrument/cadence/parameter stream has
@@ -5239,7 +5880,9 @@ construction, but Snapshot allocates two small detached slices; parsing,
 network IO, authentication and caller logging are outside the 0-allocation
 promise.
 
-### Q34.15. How do I combine MACD with RSI, ACF or learned models?
+<a id="q3415-how-do-i-combine-macd-with-rsi-acf-or-learned-models"></a>
+
+### Q36.15. How do I combine MACD with RSI, ACF or learned models?
 
 Validate timestamp cadence with an explicit `series` policy, construct
 **positive closes** without inserting placeholder zeros, then compute MACD
@@ -5251,7 +5894,9 @@ provenance decision. Fit `stats`, `ols`, `ridge`, `pca` or `hmm` only under
 their own training and holdout rules; a causal MACD column does not make
 an otherwise leaky pipeline safe.
 
-### Q34.16. Can I compare raw histograms across instruments or trade a crossover?
+<a id="q3416-can-i-compare-raw-histograms-across-instruments-or-trade-a-crossover"></a>
+
+### Q36.16. Can I compare raw histograms across instruments or trade a crossover?
 
 MACD values inherit **price units**. A 0.5 histogram on a $10 asset is not
 numerically equivalent to 0.5 on a $1,000 asset. Any normalization, spread
@@ -5260,7 +5905,9 @@ belongs to the caller. A crossover detector must have **two consecutive
 valid histograms** and an explicit zero policy; the first valid histogram
 is not automatically a sign change. No MACD result certifies future returns.
 
-### Q34.17. Is `Result.IsNil()` a validity check?
+<a id="q3417-is-resultisnil-a-validity-check"></a>
+
+### Q36.17. Is `Result.IsNil()` a validity check?
 
 No. It implements the `core.Nilable` pointer-presence convention:
 `var result *macd.Result; result.IsNil()` is true, while
@@ -5269,7 +5916,9 @@ readiness masks or data provenance. On a batch error `Compute` returns
 a **nil Result**, not a partially filled object. On successful short
 history it returns an allocated Result with unready masks.
 
-### Q34.18. What must MACD tests and benchmarks prove independently?
+<a id="q3418-what-must-macd-tests-and-benchmarks-prove-independently"></a>
+
+### Q36.18. What must MACD tests and benchmarks prove independently?
 
 Verify SMA seeds and warmup against exact-rational oracles, not solely
 batch/stream self-comparison. Then test per-index bitwise parity, extreme
@@ -5298,23 +5947,33 @@ The full mathematical contract and operational workflows are in
 
 <a id="13w-atr-faq-signed-candles-readiness-and-replay"></a>
 
-## 35. ATR FAQ: Signed Candles, Readiness, and Replay
+<a id="faq-atr-faq-signed-candles-readiness-and-replay"></a>
 
-### Q35.1. Why is the first range not measured from zero or today's close?
+<a id="35-atr-faq-signed-candles-readiness-and-replay"></a>
+
+## 37. ATR FAQ: Signed Candles, Readiness, and Replay
+
+<a id="q351-why-is-the-first-range-not-measured-from-zero-or-todays-close"></a>
+
+### Q37.1. Why is the first range not measured from zero or today's close?
 
 There is no previous observation before the first accepted bar. Its TR is exactly
 `RN64(high-low)`. Later bars use the previous **accepted** close. Substituting zero,
 open, or current close changes the measurement and can fabricate a gap, especially
 for signed prices. Reset intentionally starts a new first-bar calculation.
 
-### Q35.2. Does `Valid=false` invalidate both TR and ATR?
+<a id="q352-does-validfalse-invalidate-both-tr-and-atr"></a>
+
+### Q37.2. Does `Valid=false` invalidate both TR and ATR?
 
 No. TR is always measured on a successful call. `Valid` describes ATR only; ATR
 is +0 until index P-1. A short history is successful but unready. Do not erase TR
 or drop its row during warmup. Empty input returns a nonnil Result with nonnil
 empty channels; `Result.IsNil()` remains only a pointer-presence check.
 
-### Q35.3. Why does EMA with a similar period disagree?
+<a id="q353-why-does-ema-with-a-similar-period-disagree"></a>
+
+### Q37.3. Why does EMA with a similar period disagree?
 
 ATR has an exact mean seed over rounded TR and uses Wilder weights (P-1,1)/P.
 EMA's weights and source quantity differ. Even a floating delta update can round
@@ -5322,21 +5981,27 @@ differently from the exact affine rational. Compare TR0, seed, masks, rounding,
 and every subsequent represented operand before blaming a different chart.
 Period one is exact: ATR and TR have identical bits at every index.
 
-### Q35.4. Is zero a missing period or a ready flat-range measurement?
+<a id="q354-is-zero-a-missing-period-or-a-ready-flat-range-measurement"></a>
+
+### Q37.4. Is zero a missing period or a ready flat-range measurement?
 
 `Options{Period:0}` is invalid. `ComputeDefault` and `NewDefault` explicitly choose
 `DefaultPeriod=14`; they do not change that rule. Conversely, a measured ATR=0
 with Valid=true is legitimate. Check the mask first and prohibit division by zero
 in the consumer. The package supplies no NATR, risk budget, or position size.
 
-### Q35.5. Can negative prices produce `ErrBar` merely because of their sign?
+<a id="q355-can-negative-prices-produce-errbar-merely-because-of-their-sign"></a>
+
+### Q37.5. Can negative prices produce `ErrBar` merely because of their sign?
 
 No. All finite signs are allowed. `ErrBar` means low>high or close outside the
 interval. NaN/Inf means `ErrNonFinite`, checked before geometry at the same index.
 No clamp repairs invalid candles. A valid interval can still produce `ErrOverflow`
 when its mandatory TR rounds to infinity; a potentially finite ATR does not hide it.
 
-### Q35.6. Which error wins when several inputs are wrong?
+<a id="q356-which-error-wins-when-several-inputs-are-wrong"></a>
+
+### Q37.6. Which error wins when several inputs are wrong?
 
 Context precedes options and shape. Mixed nil/nonempty channels give ErrNilInput;
 other unequal lengths give ErrShape. Then bars are checked in increasing index
@@ -5345,7 +6010,9 @@ earlier bad candle beats a later NaN, and a later invalid candle can beat an
 earlier would-be numerical overflow. Concurrent cancellation returns the first
 detected failure rather than promising a race order. Use errors.Is, never text.
 
-### Q35.7. Why does a warmup checkpoint need a long SeedSum string?
+<a id="q357-why-does-a-warmup-checkpoint-need-a-long-seedsum-string"></a>
+
+### Q37.7. Why does a warmup checkpoint need a long SeedSum string?
 
 It stores the exact integer sum in units of 2^-1074. A rounded running mean loses
 information needed when later values complete the seed. The fixed representation
@@ -5354,7 +6021,9 @@ Count*MaxBinary64Units. Signs, whitespace, leading zeros, malformed text, wrong
 Options, and invalid phases fail Restore without changing state. Limit the
 external message before JSON parsing too: Restore cannot undo a decoder allocation.
 
-### Q35.8. Does Restore prove a snapshot came from the claimed instrument?
+<a id="q358-does-restore-prove-a-snapshot-came-from-the-claimed-instrument"></a>
+
+### Q37.8. Does Restore prove a snapshot came from the claimed instrument?
 
 No. Version=1 and Algorithm=atr/wilder-rn/v1 identify the continuation law, not
 source authenticity. Another finite PreviousClose or plausible seed can describe
@@ -5363,7 +6032,9 @@ persist instrument, adjustment basis, bar duration, revision, and next source
 offset atomically with the snapshot. Preserve binary64 values and integer Count
 losslessly; JSON decoded through an untyped float can lose large counts.
 
-### Q35.9. How do I handle rejection, restart, and historical correction?
+<a id="q359-how-do-i-handle-rejection-restart-and-historical-correction"></a>
+
+### Q37.9. How do I handle rejection, restart, and historical correction?
 
 A failed Push returns Value{} and changes nothing; retry the corrected current
 row without advancing the cursor. A restart restores Snapshot into a constructed
@@ -5372,7 +6043,9 @@ accepted historical row requires a checkpoint before that row and replay of the
 corrected suffix. Appending the correction cannot undo the old contribution.
 One Stream needs one owner or external synchronization.
 
-### Q35.10. Should I compare a new range with today's or yesterday's ATR?
+<a id="q3510-should-i-compare-a-new-range-with-todays-or-yesterdays-atr"></a>
+
+### Q37.10. Should I compare a new range with today's or yesterday's ATR?
 
 That is consumer semantics. A pre-event review uses the previously ready ATR,
 so the new shock does not lift its own threshold. A descriptive current-volatility
@@ -5380,7 +6053,9 @@ report can use the updated ATR. Neither is an automatically calibrated probabili
 or trade signal. The executable monitor uses a stated illustrative multiplier and
 explicitly skips normalization of a ready zero.
 
-### Q35.11. Where are complete examples and allocation boundaries?
+<a id="q3511-where-are-complete-examples-and-allocation-boundaries"></a>
+
+### Q37.11. Where are complete examples and allocation boundaries?
 
 Run `go test ./atr -run '^Example' -count=1` for six deterministic pipelines.
 The [source guide](ATR.md#7-practical-use) distinguishes a pinned vendor demo
@@ -5394,9 +6069,15 @@ state does not mean hard real-time scheduling or unlimited physical memory.
 
 <a id="13ae-bbands-faq-exact-dispersion-and-independent-masks"></a>
 
-## 36. BBands FAQ: Exact Dispersion and Independent Masks
+<a id="faq-bbands-faq-exact-dispersion-and-independent-masks"></a>
 
-### Q36.1. Which entry point should I choose?
+<a id="36-bbands-faq-exact-dispersion-and-independent-masks"></a>
+
+## 38. BBands FAQ: Exact Dispersion and Independent Masks
+
+<a id="q361-which-entry-point-should-i-choose"></a>
+
+### Q38.1. Which entry point should I choose?
 
 Use `bbands.Compute(ctx, x, opts)` for a stored explicit configuration;
 `ComputePopulation(ctx,x,P,k)` selects DDOF=0 and `ComputeSample(ctx,x,P,k)`
@@ -5405,7 +6086,9 @@ The wrappers return all channels and masks and preserve canonical errors.
 `Options{}` is invalid; P>=1, P>DDOF and finite k>0 are required. Sample
 variance does not make sense at P=1. No API silently changes the estimator.
 
-### Q36.2. Why is PercentB valid when all three bands coincide?
+<a id="q362-why-is-percentb-valid-when-all-three-bands-coincide"></a>
+
+### Q38.2. Why is PercentB valid when all three bands coincide?
 
 The published bands are rounded independently. At a large origin, a small
 nonzero exact width can disappear in their binary64 difference. For
@@ -5414,7 +6097,9 @@ yet PercentB is approximately 7.571068 and Bandwidth is about 1.885618e-17.
 The exact centered numerator and exact width determine the ratios. Never
 subtract the displayed bands or divide by their difference.
 
-### Q36.3. Is PercentB outside [0,1] a numerical error?
+<a id="q363-is-percentb-outside-01-a-numerical-error"></a>
+
+### Q38.3. Is PercentB outside [0,1] a numerical error?
 
 No. For positive exact width, PercentB below zero or above one describes an
 observation beyond the exact lower or upper band respectively. Do not clamp
@@ -5423,7 +6108,9 @@ also hide a tiny excursion; consumers compare at published binary64 resolution.
 These are current-inclusive bands, not a prior-bar breakout threshold. Use
 an explicit previous-window reference when that information set is required.
 
-### Q36.4. Why are three masks necessary? Is zero missing?
+<a id="q364-why-are-three-masks-necessary-is-zero-missing"></a>
+
+### Q38.4. Why are three masks necessary? Is zero missing?
 
 | Full-window condition | Valid | PercentBValid | BandwidthValid |
 | --- | --- | --- | --- |
@@ -5440,7 +6127,9 @@ variance/std; neither rounded value may be used for the masks. BW is a ratio
 with a nonpositive mean, use the absolute bands and independently valid
 position rather than inventing a denominator or taking abs(mean).
 
-### Q36.5. What happens with an oversized period, invalid input or overflow?
+<a id="q365-what-happens-with-an-oversized-period-invalid-input-or-overflow"></a>
+
+### Q38.5. What happens with an oversized period, invalid input or overflow?
 
 A valid P>len(x) gives all warmup and does not allocate a P-sized buffer.
 Nil/empty x is successful after context and options admission, with eight
@@ -5456,7 +6145,9 @@ underflow to signed zero and remain valid. Polling is cooperative at the
 1024-observation stride, window boundaries and final publication; cancellation
 and another concurrently discovered failure follow first-observed order.
 
-### Q36.6. How do I use the features in an as-of report or model?
+<a id="q366-how-do-i-use-the-features-in-an-as-of-report-or-model"></a>
+
+### Q38.6. How do I use the features in an as-of report or model?
 
 Admit closed observations, units, timestamps, source revisions and gaps
 externally. Intersect the masks required by the model at the original indices;
@@ -5467,7 +6158,9 @@ current width in its own strict minimum. No 95% future-price coverage or
 execution guarantee follows from two standard deviations. Corrected input
 requires recomputing affected windows; there is no Stream or Snapshot.
 
-### Q36.7. How expensive is the calculation and can I share results?
+<a id="q367-how-expensive-is-the-calculation-and-can-i-share-results"></a>
+
+### Q38.7. How expensive is the calculation and can I share results?
 
 With n observations and W=max(0,n-P+1), time is O(n+W*P) bounded-width arithmetic
 operations, output is O(n) (43*n raw payload bytes), and scratch is O(1) for
@@ -5477,7 +6170,9 @@ O(n) general rolling engine. Independent calls may read immutable shared input;
 results own distinct slices. Shallow copies alias their backing arrays. IsNil
 reports pointer presence only. The payload-size check is not OOM recovery.
 
-### Q36.8. How do I reproduce numerical evidence?
+<a id="q368-how-do-i-reproduce-numerical-evidence"></a>
+
+### Q38.8. How do I reproduce numerical evidence?
 
 Run `go test ./bbands -run '^Example' -count=1 -v`, the external oracle/regression
 suite and a fresh coverage profile. Preserve exact signed residual magnitude
@@ -5492,9 +6187,15 @@ including the historical EIA fixture and separate engineered controls.
 
 <a id="13af-keltner-faq-joint-readiness-rounding-and-causality"></a>
 
-## 37. Keltner FAQ: Joint Readiness, Rounding and Causality
+<a id="faq-keltner-faq-joint-readiness-rounding-and-causality"></a>
 
-### Q37.1. Which entry point and preset should I choose?
+<a id="37-keltner-faq-joint-readiness-rounding-and-causality"></a>
+
+## 39. Keltner FAQ: Joint Readiness, Rounding and Causality
+
+<a id="q371-which-entry-point-and-preset-should-i-choose"></a>
+
+### Q39.1. Which entry point and preset should I choose?
 
 Use `Compute` when storing explicit `Options`. `ComputeSMA` and `ComputeFirst`
 select only the seed and accept the caller's two periods and multiplier.
@@ -5502,7 +6203,9 @@ select only the seed and accept the caller's two periods and multiplier.
 not the original typical-price formula or a universal platform default.
 `Options{}` is invalid; EMA P must be below MaxInt, while ATR Q may equal MaxInt.
 
-### Q37.2. Why is Middle zero even though EMA has already started?
+<a id="q372-why-is-middle-zero-even-though-ema-has-already-started"></a>
+
+### Q39.2. Why is Middle zero even though EMA has already started?
 
 All bands have one readiness mask: `EMA.Valid && ATR.Valid`. First seed is ready
 at index 0 internally, SMA at P-1; ATR at Q-1. Before their maximum the three
@@ -5511,7 +6214,9 @@ not missing. Call EMA directly if you independently need its earlier level.
 A short successful history can have no ready rows, and First can be ready with
 P>n when ATR is ready. `IsNil()` tests pointer presence, not readiness.
 
-### Q37.3. Why does an invalid candle lose to a later NaN?
+<a id="q373-why-does-an-invalid-candle-lose-to-a-later-nan"></a>
+
+### Q39.3. Why does an invalid candle lose to a later NaN?
 
 Context/options/shape/capacity precede a whole-history finite pass and only
 then a whole-history geometry pass. Thus a later nonfinite observation wins
@@ -5520,7 +6225,9 @@ Keltner has its own documented admission. Empty H/L/C accepts all combinations
 of nil and zero-length slices. A nil channel mixed with nonempty history returns
 `ErrNilInput`; unequal non-nil lengths give `ErrShape`. Every failure returns nil.
 
-### Q37.4. Why does overflow occur during warmup?
+<a id="q374-why-does-overflow-occur-during-warmup"></a>
+
+### Q39.4. Why does overflow occur during warmup?
 
 ATR must compute all required True Ranges, even while Keltner has no ready row.
 An unrepresentable rounded TR cannot be skipped; `errors.Is` matches both
@@ -5530,7 +6237,9 @@ MaxFloat64 that rounds to MaxFloat64 succeeds; do not import BBands' strict
 exact-range rule. Separately rounding the width changes results at cancellation
 and subnormal boundaries. No clamping or partial result is permitted.
 
-### Q37.5. Can I recover ATR from the bands or assume the close is inside?
+<a id="q375-can-i-recover-atr-from-the-bands-or-assume-the-close-is-inside"></a>
+
+### Q39.5. Can I recover ATR from the bands or assume the close is inside?
 
 No exact recovery is guaranteed. `Upper-Lower` is the difference of two
 independently rounded outputs; it may be zero with positive ATR, or overflow
@@ -5541,7 +6250,9 @@ outside. Negative prices are valid, and a flat individual candle after a gap
 can have positive TR. Do not normalize by a zero or signed center without an
 explicit meaningful policy.
 
-### Q37.6. How do I combine BBands and Keltner to audit a squeeze?
+<a id="q376-how-do-i-combine-bbands-and-keltner-to-audit-a-squeeze"></a>
+
+### Q39.6. How do I combine BBands and Keltner to audit a squeeze?
 
 On the same admitted bar and source revision, require `kc.Valid[i]` and
 `bb.Valid[i]`. Strict containment is `bb.Lower[i] > kc.Lower[i] &&
@@ -5552,7 +6263,9 @@ BBands' ratio masks are not the band masks; still check the error of the entire
 BBands call. This is caller-side composition, not a Result field, proprietary
 TTM reproduction, momentum oscillator or trade instruction.
 
-### Q37.7. What was actually known before the bar closed?
+<a id="q377-what-was-actually-known-before-the-bar-closed"></a>
+
+### Q39.7. What was actually known before the bar closed?
 
 A current-inclusive channel uses current close and H/L; it cannot supply a
 pre-close threshold. A previously admitted `Upper[i-1]` may be a prior
@@ -5562,7 +6275,9 @@ Use [Donchian](DONCHIAN.md) exclude-current for an observed prior-only extrema
 window, a different mathematical feature. Check event-time source availability,
 not only array index or Valid.
 
-### Q37.8. Can I append, recover or mutate outputs independently?
+<a id="q378-can-i-append-recover-or-mutate-outputs-independently"></a>
+
+### Q39.8. Can I append, recover or mutate outputs independently?
 
 The API is batch-only, with no Stream/Snapshot even though EMA and ATR have
 streams. Replaying a suffix reseeds both dependencies. Preserve the original
@@ -5572,7 +6287,9 @@ or Q bars. Later invalid data may reject the entire longer call. Independent
 calls may share immutable inputs; never mutate inputs during execution. Each
 output channel is detached, but copying the Result struct shares its slices.
 
-### Q37.9. How do cancellation and performance affect service operation?
+<a id="q379-how-do-cancellation-and-performance-affect-service-operation"></a>
+
+### Q39.9. How do cancellation and performance affect service operation?
 
 Use an active non-nil context. The pipeline polls during validation, public
 EMA/ATR computation and assembly, between dependencies and before publication.
@@ -5582,7 +6299,9 @@ after the last check cannot undo publication. Time O(n); raw owning output is
 not allocate period-sized arrays. Admission bounds arithmetic, not physical RAM;
 there is no partial result or latency guarantee.
 
-### Q37.10. How should I verify a change?
+<a id="q3710-how-should-i-verify-a-change"></a>
+
+### Q39.10. How should I verify a change?
 
 Run the external tests, rational oracle, public dependency parity, both fuzz
 targets, race detector and all five checked examples. Use fresh overall/per-file
@@ -5597,9 +6316,15 @@ revision is fetched during examples.
 
 <a id="13x-donchian-faq-windows-errors-and-range-safety"></a>
 
-## 38. Donchian FAQ: Windows, Errors, and Range Safety
+<a id="faq-donchian-faq-windows-errors-and-range-safety"></a>
 
-### Q38.1. Which entry point should a caller use?
+<a id="38-donchian-faq-windows-errors-and-range-safety"></a>
+
+## 40. Donchian FAQ: Windows, Errors, and Range Safety
+
+<a id="q381-which-entry-point-should-a-caller-use"></a>
+
+### Q40.1. Which entry point should a caller use?
 
 Use `ComputeIncludeCurrent(ctx,h,l,p)` for a finalized-bar range overlay, and
 `ComputeExcludeCurrent(ctx,h,l,p)` for a previous-bar baseline. Use canonical
@@ -5607,7 +6332,9 @@ Use `ComputeIncludeCurrent(ctx,h,l,p)` for a finalized-bar range overlay, and
 only select ExcludeCurrent; they preserve all channels, errors, context polls,
 and numerical evaluation. There is no default period: Options{} is invalid.
 
-### Q38.2. Why can my close never break the inclusive upper boundary?
+<a id="q382-why-can-my-close-never-break-the-inclusive-upper-boundary"></a>
+
+### Q40.2. Why can my close never break the inclusive upper boundary?
 
 For a consistent candle, close[t]<=high[t]<=UpperInclude[t]. The current high is
 already in the maximum, so close[t]>UpperInclude[t] cannot be true. That is the
@@ -5616,14 +6343,18 @@ no historical breakout. Exclude uses [t-P,t-1]; include uses [t-P+1,t]. Both are
 causal once their required observations are available. Neither authorizes a fill
 at the signal close or authenticates a historical data revision.
 
-### Q38.3. Why do the first ready indices differ by one?
+<a id="q383-why-do-the-first-ready-indices-differ-by-one"></a>
+
+### Q40.3. Why do the first ready indices differ by one?
 
 Include has its first P observations at P-1. Exclude needs P earlier observations,
 so readiness starts at P. With P=1, include returns current H/L; exclude row zero
 is masked and row one returns row zero's H/L. No first-row history is invented.
 On an accepted history, ready exclude row t equals include row t-1 bit for bit.
 
-### Q38.4. Are empty, short, nil, and zero-valued results interchangeable?
+<a id="q384-are-empty-short-nil-and-zero-valued-results-interchangeable"></a>
+
+### Q40.4. Are empty, short, nil, and zero-valued results interchangeable?
 
 No. Equal empty inputs, including nil/empty combinations, succeed with a non-nil
 Result and four non-nil empty channels. A short history succeeds with +0 payloads
@@ -5631,7 +6362,9 @@ and false masks: n<P for include, n<=P for exclude. A complete all-zero window i
 valid. IsNil checks only the pointer; it does not test readiness or field shape.
 Every error returns a nil result. Check err, then Valid, before consuming values.
 
-### Q38.5. Which error wins, and can one error match two categories?
+<a id="q385-which-error-wins-and-can-one-error-match-two-categories"></a>
+
+### Q40.5. Which error wins, and can one error match two categories?
 
 Entry precedence is context, options, then shape. Nil/nonempty matches both
 ErrShape and ErrNilInput; a non-nil empty slice paired with a nonempty one matches
@@ -5680,7 +6413,9 @@ nonfinite=true bar=false result-nil=true
 Concurrent cancellation and an input failure after entry have no prescribed winner.
 An already canceled context wins before options. Do not classify errors by text.
 
-### Q38.6. Why does an invalid last bar reject exclude-current output?
+<a id="q386-why-does-an-invalid-last-bar-reject-exclude-current-output"></a>
+
+### Q40.6. Why does an invalid last bar reject exclude-current output?
 
 ExcludeCurrent selects numerical windows; it does not exempt any supplied row
 from validation. The last bar and wholly masked histories are checked. A future
@@ -5688,7 +6423,9 @@ invalid row can reject the entire call although admissible future rows cannot
 change earlier numerical results. There is no partial-prefix publication mode.
 Keep a previously successful artifact in the application until its replacement succeeds.
 
-### Q38.7. Are signed prices and signed zeros legal?
+<a id="q387-are-signed-prices-and-signed-zeros-legal"></a>
+
+### Q40.7. Are signed prices and signed zeros legal?
 
 All finite signs are legal when high>=low. For high=-1 and low=-5, the P1 midpoint
 is -3. Equal extrema select the latest index, including ties between +0 and -0.
@@ -5696,7 +6433,9 @@ The selected H/L bits are preserved. An exact-zero midpoint is +0; a negative
 nonzero mean can correctly underflow to -0. All masked payloads are strictly +0.
 Display rounding and numeric equality do not prove bitwise equivalence.
 
-### Q38.8. How can Middle be finite while a width overflows?
+<a id="q388-how-can-middle-be-finite-while-a-width-overflows"></a>
+
+### Q40.8. How can Middle be finite while a width overflows?
 
 The exact mean lies between finite bounds; the kernel avoids overflowing the sum
 or difference and avoids premature subnormal loss. Conversely, MaxFloat64 minus
@@ -5705,7 +6444,9 @@ caller-side subtraction, denominator positivity, and quotient finiteness before
 normalizing. ErrOverflow from Compute concerns packed-output size, not a correctly
 computed mean or a later arithmetic expression outside the package.
 
-### Q38.9. Will Period=MaxInt allocate a MaxInt-sized deque?
+<a id="q389-will-periodmaxint-allocate-a-maxint-sized-deque"></a>
+
+### Q40.9. Will Period=MaxInt allocate a MaxInt-sized deque?
 
 No. If no output can become ready, no deques are allocated; input validation and
 O(n) owning output allocation still occur. Otherwise each queue has exactly P
@@ -5713,7 +6454,9 @@ integer slots, with P<=n. No P+1 sentinel slot is used. This prevents a giant
 period/small-history allocation explosion, not all runtime OOM for giant actual
 inputs. Byte-size checks neither reserve memory nor recover process exhaustion.
 
-### Q38.10. Does O(n) mean constant worst-case latency per observation?
+<a id="q3810-does-on-mean-constant-worst-case-latency-per-observation"></a>
+
+### Q40.10. Does O(n) mean constant worst-case latency per observation?
 
 No. Each index is inserted once and removed at most once per queue, giving
 amortized O(1) work per bar. A single new extreme can remove O(P) older candidates.
@@ -5723,7 +6466,9 @@ per 1024 aggregate operations or a wall-clock deadline. Allocation is not interr
 through this loop polling. A cancellation after the last successful check cannot
 retroactively revoke a returned artifact.
 
-### Q38.11. Why does retaining Upper keep more memory than expected?
+<a id="q3811-why-does-retaining-upper-keep-more-memory-than-expected"></a>
+
+### Q40.11. Why does retaining Upper keep more memory than expected?
 
 Upper, Middle, and Lower are disjoint regions of one packed array. Each has
 cap==len, so append cannot overwrite a neighboring channel, but any remaining
@@ -5732,7 +6477,9 @@ lifetime. Copying the Result struct copies slice headers only. Inputs are never
 retained; independent calls own separate results. The public slices are mutable,
 so callers must synchronize writes and must not assume edited results remain valid.
 
-### Q38.12. How should I process chunks or corrected history?
+<a id="q3812-how-should-i-process-chunks-or-corrected-history"></a>
+
+### Q40.12. How should I process chunks or corrected history?
 
 There is no Stream or Snapshot. A suffix needs up to P-1 preceding observations
 in include mode, or P in exclude mode; run overlap+suffix and discard the overlap
@@ -5742,7 +6489,9 @@ These mathematical intervals must be bounded before machine-integer addition.
 Store source/revision, units, row mapping, period, and mode outside Result.
 See [batch boundaries](DONCHIAN.md#composition-revision-and-batch-boundaries).
 
-### Q38.13. Can I use current ATR or subtract the two legs' highs?
+<a id="q3813-can-i-use-current-atr-or-subtract-the-two-legs-highs"></a>
+
+### Q40.13. Can I use current ATR or subtract the two legs' highs?
 
 Those are different information-set and aggregation questions. A pre-bar scale
 uses a ready ATR[t-1]; ATR[t] includes the current shock. Neither is automatically
@@ -5750,7 +6499,9 @@ a calibrated risk measure. For paired spreads, aggregate synchronous A-B samples
 independently timed leg extrema do not define observed spread extrema. A ready zero
 scale or overflowing difference needs an explicit consumer policy, not an epsilon fix.
 
-### Q38.14. Where are executable scenarios and independent checks?
+<a id="q3814-where-are-executable-scenarios-and-independent-checks"></a>
+
+### Q40.14. Where are executable scenarios and independent checks?
 
 Run `go test ./donchian -run '^Example' -count=1 -v`. The five programs are in
 [example_test.go](../donchian/example_test.go); shared fixtures and independent
@@ -5765,9 +6516,15 @@ full CI. See [DONCHIAN.md](DONCHIAN.md#testing-and-verification) for commands.
 
 <a id="13k-mfi-faq-volume-weighted-transitions-compensated-windows-and-authenticated-replay"></a>
 
-## 39. MFI FAQ: Volume-weighted transitions, compensated windows and authenticated replay
+<a id="faq-mfi-faq-volume-weighted-transitions-compensated-windows-and-authenticated-replay"></a>
 
-### Q39.1. What problem does MFI solve that RSI and MACD do not?
+<a id="39-mfi-faq-volume-weighted-transitions-compensated-windows-and-authenticated-replay"></a>
+
+## 41. MFI FAQ: Volume-weighted transitions, compensated windows and authenticated replay
+
+<a id="q391-what-problem-does-mfi-solve-that-rsi-and-macd-do-not"></a>
+
+### Q41.1. What problem does MFI solve that RSI and MACD do not?
 
 `mfi` measures the proportion of recent **volume-weighted typical-price flow**
 attached to rising rather than falling typical prices. RSI smooths closing-price
@@ -5782,7 +6539,9 @@ MFI neither classifies buy/sell-initiated orders nor identifies institutional ac
 | MACD | `macd.ComputeDefault`, `macd.Stream.Push(close)` | SMA-seeded fast/slow price EMAs and a separate Signal EMA |
 | ACF | `acf.ComputeDefault` | Noncausal, whole-window lag correlation; not an online momentum oscillator |
 
-### Q39.2. Why does MFI(14) need **15** bars?
+<a id="q392-why-does-mfi14-need-15-bars"></a>
+
+### Q41.2. Why does MFI(14) need **15** bars?
 
 The first valid bar establishes a previous typical price but creates no transition.
 Each subsequent bar contributes exactly one positive, negative or zero pair. The
@@ -5790,7 +6549,9 @@ first valid output occurs at **index `P`**, after `P+1` accepted bars, and not a
 `P-1`. Before that point `Values` are exactly zero and `Valid` is false.
 A batch shorter than the warmup is still successful; it is not `ErrEmptyInput`.
 
-### Q39.3. Are unchanged-price and zero-volume candles dropped from the ring?
+<a id="q393-are-unchanged-price-and-zero-volume-candles-dropped-from-the-ring"></a>
+
+### Q41.3. Are unchanged-price and zero-volume candles dropped from the ring?
 
 **Never.** Both create a `(0,0)` pair, consume one ring slot and expire the correct
 old transition. A zero-volume candle with a changed typical price also updates
@@ -5802,7 +6563,9 @@ at index 2. Appending another price `1` with volume `100` creates an unchanged
 transition, evicts the old positive flow `2` and produces MFI **0**. The reported
 zero is a valid negative-only window, not a warmup placeholder.
 
-### Q39.4. Why can MFI return exactly 50, 0 or 100?
+<a id="q394-why-can-mfi-return-exactly-50-0-or-100"></a>
+
+### Q41.4. Why can MFI return exactly 50, 0 or 100?
 
 - **50:** both effective rolling sums are zero (flat prices, no volume or a mixture of zero contributions).
 - **100:** positive flow is nonzero and negative flow is zero.
@@ -5812,7 +6575,9 @@ A valid 0 must not be confused with a warmup 0. Always check the `Valid` mask or
 the `valid` return from `Push`. The package does not clip an invalid sum into
 `[0,100]`, nor does it add an arbitrary epsilon to force a ratio.
 
-### Q39.5. Why does the package validate `Open` if it is not in Typical Price?
+<a id="q395-why-does-the-package-validate-open-if-it-is-not-in-typical-price"></a>
+
+### Q41.5. Why does the package validate `Open` if it is not in Typical Price?
 
 Because `Bar` is an OHLCV candle, not merely a HLC triple. The contract requires
 finite positive `Open`, `High`, `Low` and `Close`, with
@@ -5820,7 +6585,9 @@ finite positive `Open`, `High`, `Low` and `Close`, with
 Rejecting impossible candle geometry prevents a malformed upstream record from
 silently participating in a mathematically valid-looking feature.
 
-### Q39.6. How do the volume units affect an MFI value?
+<a id="q396-how-do-the-volume-units-affect-an-mfi-value"></a>
+
+### Q41.6. How do the volume units affect an MFI value?
 
 Use the same **base-asset quantity unit** for all bars of one instrument.
 A positive uniform scaling of volume preserves the *real-arithmetic* ratio as
@@ -5829,7 +6596,9 @@ Do not mix base-asset quantity, quote-currency notional or contract counts in on
 window without an explicit caller-side normalization. `mfi` does not perform
 instrument metadata lookup, multi-exchange aggregation or currency conversion.
 
-### Q39.7. Why avoid `(High+Low+Close)/3`?
+<a id="q397-why-avoid-highlowclose3"></a>
+
+### Q41.7. Why avoid `(High+Low+Close)/3`?
 
 The intermediate three-price sum can overflow even when its mean is finite.
 The kernel uses the High-anchored convex expression:
@@ -5840,7 +6609,9 @@ Both offsets are nonpositive for a valid candle, avoiding this avoidable
 positive overflow. It remains binary64 arithmetic, not an exact-rational
 average. If a required output is unrepresentable, `ErrOverflow` is returned.
 
-### Q39.8. Why not calculate `positiveSum/negativeSum` first?
+<a id="q398-why-not-calculate-positivesumnegativesum-first"></a>
+
+### Q41.8. Why not calculate `positiveSum/negativeSum` first?
 
 That money-flow ratio becomes unbounded when the negative sum approaches zero.
 Even `positiveSum + negativeSum` can overflow despite each signed sum being
@@ -5849,7 +6620,9 @@ uses a denominator between 1 and 2; it handles all zero cases explicitly.
 This does not extend the numeric domain to arbitrary-precision money flows:
 every individual flow and both rolling sums must still be representable.
 
-### Q39.9. Why use Neumaier compensation and a full-ring rebase?
+<a id="q399-why-use-neumaier-compensation-and-a-full-ring-rebase"></a>
+
+### Q41.9. Why use Neumaier compensation and a full-ring rebase?
 
 Repeated subtraction of expired contributions can make a naïve floating sum
 drift away from a sum of nonnegative ring entries. Two compensated accumulators
@@ -5863,7 +6636,9 @@ A single `Push` therefore has **worst-case `O(P)` time**, although the bounded
 number of rebase scans makes its amortized time `O(1)`. A zero-allocation hot
 loop is not a worst-case latency guarantee.
 
-### Q39.10. What is the maximum period and memory cost?
+<a id="q3910-what-is-the-maximum-period-and-memory-cost"></a>
+
+### Q41.10. What is the maximum period and memory cost?
 
 `Period=0` selects `DefaultPeriod=14`; explicit periods from 1 through
 `MaxPeriod=1<<20` (1,048,576) are allowed. A larger or negative period
@@ -5871,7 +6646,9 @@ returns `ErrInvalidOption` **before** ring allocation. Two rings at the maximum
 contain 2,097,152 float64 cells, or 16 MiB without structure overhead.
 The limit cannot guarantee that the operating system has memory available.
 
-### Q39.11. In what order are invalid inputs rejected?
+<a id="q3911-in-what-order-are-invalid-inputs-rejected"></a>
+
+### Q41.11. In what order are invalid inputs rejected?
 
 For `Compute`: **period -> nil columns -> empty Open -> mismatched lengths**,
 all before any element read. Then bars are inspected in increasing index order.
@@ -5884,7 +6661,9 @@ bar is validated before count saturation or arithmetic. On failure, `Push`
 returns `(0,false,error)` and leaves all state unchanged. Classify with
 `errors.Is`, never by inspecting error strings.
 
-### Q39.12. Is `Restore` safe against corrupted or forged checkpoints?
+<a id="q3912-is-restore-safe-against-corrupted-or-forged-checkpoints"></a>
+
+### Q41.12. Is `Restore` safe against corrupted or forged checkpoints?
 
 `Restore` checks algorithm/config ID, array shapes, Count-dependent head/used,
 rebase-epoch flag, finite and nonnegative slot pairs, unused zeros and effective
@@ -5898,7 +6677,9 @@ hash `FloatState`, `IntState` or `Count`. Authenticate the **entire** canonical
 serialized checkpoint with a key or signature before `Restore`, and record the
 exchange source offset independently to prevent duplicate-bar replay.
 
-### Q39.13. Will an accepted restored stream produce identical future values?
+<a id="q3913-will-an-accepted-restored-stream-produce-identical-future-values"></a>
+
+### Q41.13. Will an accepted restored stream produce identical future values?
 
 Under the same package build, floating-point environment and future input
 sequence, yes: `Snapshot` retains physical ring order, stored sums,
@@ -5908,7 +6689,9 @@ state rather than replacing it with a newly rounded accumulator.
 Do not round the exported floating fields, reorder arrays or discard the
 compensation terms in checkpoint storage.
 
-### Q39.14. How does a real timestamp gap differ from a zero-volume bar?
+<a id="q3914-how-does-a-real-timestamp-gap-differ-from-a-zero-volume-bar"></a>
+
+### Q41.14. How does a real timestamp gap differ from a zero-volume bar?
 
 A real zero-volume bar is an observed candle with a known time slot; it is a
 valid transition. A missing bar is absent input, and `mfi` cannot detect it
@@ -5917,7 +6700,9 @@ using `series.Validate` on a known time grid). On a genuine discontinuity, call
 `stream.Reset()` and require a new `P+1`-bar warmup. A snapshot does not include
 exchange timestamps or guarantee that the source replay position is correct.
 
-### Q39.15. Which API should a market-data service use?
+<a id="q3915-which-api-should-a-market-data-service-use"></a>
+
+### Q41.15. Which API should a market-data service use?
 
 | Source/request | Prefer | Reason |
 | --- | --- | --- |
@@ -5931,7 +6716,9 @@ Run one independent stream per instrument and coherent volume unit. The mutable
 `Stream` does not support unsynchronized operations from multiple goroutines;
 return slices and detached snapshots are caller-owned.
 
-### Q39.16. What does `IsNil()` mean for `mfi.Result`?
+<a id="q3916-what-does-isnil-mean-for-mfiresult"></a>
+
+### Q41.16. What does `IsNil()` mean for `mfi.Result`?
 
 `var r *mfi.Result` has `r.IsNil()==true`, including when stored as an
 `interface{ IsNil() bool }`. An allocated `&mfi.Result{}` has `IsNil()==false`
@@ -5939,7 +6726,9 @@ even if its slices are nil. A successful short Compute returns a **non-nil**
 Result whose `Valid` entries may all be false. Never infer pointer nilness
 from the length or content of the output arrays.
 
-### Q39.17. Which tests are required before production integration?
+<a id="q3917-which-tests-are-required-before-production-integration"></a>
+
+### Q41.17. Which tests are required before production integration?
 
 Independent analytic fixtures and exact-rational oracles must validate the
 math, not just a batch/stream comparison through one kernel. Verify `P+1`
@@ -5964,9 +6753,15 @@ execution-checked scenarios in [`../mfi/example_test.go`](../mfi/example_test.go
 
 <a id="13l-obv-faq-cumulative-signed-volume-and-replay-safety"></a>
 
-## 40. OBV FAQ: cumulative signed volume and replay safety
+<a id="faq-obv-faq-cumulative-signed-volume-and-replay-safety"></a>
 
-### Q40.1. What does `obv` compute that `mfi`, `rsi` and `macd` do not?
+<a id="40-obv-faq-cumulative-signed-volume-and-replay-safety"></a>
+
+## 42. OBV FAQ: cumulative signed volume and replay safety
+
+<a id="q401-what-does-obv-compute-that-mfi-rsi-and-macd-do-not"></a>
+
+### Q42.1. What does `obv` compute that `mfi`, `rsi` and `macd` do not?
 
 `obv` accumulates **signed current-candle volume** according to successive
 closing-price directions. Its result is an unbounded cumulative feature in
@@ -5975,7 +6770,9 @@ the supplied volume units. `mfi` instead computes a **bounded rolling
 in price strength, and `macd` measures differences between SMA-seeded EMAs.
 These results and their warmup policies are not interchangeable.
 
-### Q40.2. Why is the first `obv.Result.Values[0]` zero and already valid?
+<a id="q402-why-is-the-first-obvresultvalues0-zero-and-already-valid"></a>
+
+### Q42.2. Why is the first `obv.Result.Values[0]` zero and already valid?
 
 There is no earlier close against which to sign the initial candle's volume.
 The first bar **only** seeds `previousClose`, and the first accepted output is
@@ -5983,7 +6780,9 @@ positive `0.0` with `Valid[0]=true`. For a singleton with even
 `Volume=math.MaxFloat64`, `Compute` must return `[0]` without overflow.
 Unlike MFI, there is no period and no unready prefix.
 
-### Q40.3. Can I remove unchanged-price or zero-volume candles?
+<a id="q403-can-i-remove-unchanged-price-or-zero-volume-candles"></a>
+
+### Q42.3. Can I remove unchanged-price or zero-volume candles?
 
 No. Both are accepted observations, update `previousClose`, and increment
 `Count`; their contribution is zero. Dropping an unchanged-close bar can
@@ -5994,14 +6793,18 @@ of a later contribution. A **missing** candle is a different state: the
 upstream feed must detect discontinuity and choose an explicit reset/replay
 policy. OBV itself has no timestamps.
 
-### Q40.4. Does OBV examine Open, High and Low if only Close signs volume?
+<a id="q404-does-obv-examine-open-high-and-low-if-only-close-signs-volume"></a>
+
+### Q42.4. Does OBV examine Open, High and Low if only Close signs volume?
 
 Yes. `Bar` and `Bars` must satisfy complete finite-positive OHLC geometry:
 `Low<=Open,Close<=High`, `High>=Low`, `Volume>=0`. Every input field is
 validated to reject malformed market records. `Open>High` returns
 `ErrDomain` even if Close and Volume are plausible.
 
-### Q40.5. Which API should I use for batch, row-oriented feed and streaming?
+<a id="q405-which-api-should-i-use-for-batch-row-oriented-feed-and-streaming"></a>
+
+### Q42.5. Which API should I use for batch, row-oriented feed and streaming?
 
 | Input/use | Public call | Ownership |
 | --- | --- | --- |
@@ -6014,7 +6817,9 @@ validated to reject malformed market records. `Open>High` returns
 `Stream{}` is as usable as `New()`. There are no `Options`, `Context` or hidden
 period modes in the OBV package.
 
-### Q40.6. What error takes precedence for malformed columns and OHLCV?
+<a id="q406-what-error-takes-precedence-for-malformed-columns-and-ohlcv"></a>
+
+### Q42.6. What error takes precedence for malformed columns and OHLCV?
 
 First: nil any-column → `ErrNilInput`; non-nil empty Open →
 `ErrEmptyInput`; unequal column lengths → `ErrShape`. Only after shape
@@ -6023,7 +6828,9 @@ first failing row wins, with nonfinite input (`ErrNonFinite`) taking priority
 over domain geometry (`ErrDomain`) *within that row*. Numeric Count or
 accumulation failure is `ErrOverflow`. Always use `errors.Is`.
 
-### Q40.7. Why not use `sum += volume` or `sum -= volume` directly?
+<a id="q407-why-not-use-sum--volume-or-sum---volume-directly"></a>
+
+### Q42.7. Why not use `sum += volume` or `sum -= volume` directly?
 
 At `1e16` magnitude, adding an exact `1` can round away the increment.
 When a later opposite-signed `1e16` arrives, ordinary accumulation reports
@@ -6031,7 +6838,9 @@ zero instead of `1`. OBV retains a Neumaier correction; the displayed value
 is the finite `sum+compensation`. Both components are needed for correct
 future cancellation. This improves accuracy, not arbitrary precision.
 
-### Q40.8. Can a valid finite pair of volumes still trigger `ErrOverflow`?
+<a id="q408-can-a-valid-finite-pair-of-volumes-still-trigger-erroverflow"></a>
+
+### Q42.8. Can a valid finite pair of volumes still trigger `ErrOverflow`?
 
 Yes. The cumulative result may exceed the representable binary64 range.
 The kernel attempts cancellation-first rebalance for intermediate overflow
@@ -6040,7 +6849,9 @@ ignores a bar or invents infinity as a normal OBV. If the operation fails,
 `Push` returns no valid observation and leaves **all** stream fields intact.
 A late batch overflow returns `(nil,error)` rather than a usable prefix.
 
-### Q40.9. How do I prove `Push` rejected a candle without partial mutation?
+<a id="q409-how-do-i-prove-push-rejected-a-candle-without-partial-mutation"></a>
+
+### Q42.9. How do I prove `Push` rejected a candle without partial mutation?
 
 Capture `before := stream.Snapshot()` and compare **all** fields with
 `stream.Snapshot()` directly after the failed Push. Compare `FloatState`
@@ -6048,7 +6859,9 @@ using `math.Float64bits` because compensation or even a signed zero may
 change while the displayed total appears identical. Then replay a corrected
 valid bar and check that it compares against the last accepted close.
 
-### Q40.10. What exactly is inside the v1 Snapshot?
+<a id="q4010-what-exactly-is-inside-the-v1-snapshot"></a>
+
+### Q42.10. What exactly is inside the v1 Snapshot?
 
 `Algorithm="obv/neumaier/v1"`, `Config=lowercase
 SHA256(ASCII Algorithm)`, `Count`, `FloatState=[previousClose,sum,compensation]`
@@ -6058,7 +6871,9 @@ and `IntState=[]` of length zero. `Count=0` requires zero coordinates;
 `ErrOverflow`. Nil `Snapshot()` returns `Snapshot{}`; nil `Restore` reports
 `ErrNilInput` and nil `Reset()` is harmless.
 
-### Q40.11. Does Config protect against forged state or replay?
+<a id="q4011-does-config-protect-against-forged-state-or-replay"></a>
+
+### Q42.11. Does Config protect against forged state or replay?
 
 No. It is SHA-256 of a **fixed public algorithm string**, not a hash of
 the mutable fields and not a keyed MAC. `Restore` protects against malformed
@@ -6067,7 +6882,9 @@ MAC the *entire serialized snapshot* together with the instrument, volume
 unit, source feed identity and last committed offset, and enforce replay
 protection outside `obv`.
 
-### Q40.12. Are returned Result slices and checkpoints safe to modify?
+<a id="q4012-are-returned-result-slices-and-checkpoints-safe-to-modify"></a>
+
+### Q42.12. Are returned Result slices and checkpoints safe to modify?
 
 They are detached and caller-owned. `Restore` copies values into scalar
 stream fields and retains no input slice. Concurrent calls mutating one
@@ -6075,7 +6892,9 @@ Stream are **unsupported**; use one owner or external synchronization.
 `Result.IsNil()` checks the result pointer, not whether slices have length
 zero. An allocated empty `Result{}` is not a successful computation.
 
-### Q40.13. Can I sum OBV across different instruments or claim “smart money”?
+<a id="q4013-can-i-sum-obv-across-different-instruments-or-claim-smart-money"></a>
+
+### Q42.13. Can I sum OBV across different instruments or claim “smart money”?
 
 Not without a separately justified unit conversion and aggregation rule.
 Some feeds report base assets, others contracts or quote notional. A growing
@@ -6083,7 +6902,9 @@ OBV records volume attached to upward close transitions; it cannot identify
 buyers, institutions, executed order types, or guarantee a future breakout.
 Any screening threshold or strategy belongs to the caller, not this package.
 
-### Q40.14. How should I verify this package before production?
+<a id="q4014-how-should-i-verify-this-package-before-production"></a>
+
+### Q42.14. How should I verify this package before production?
 
 Start with independent hand or rational oracles, not only batch/stream parity
 through the shared kernel. Cover OBV01–OBV08: first-bar zero, cancellation
@@ -6111,9 +6932,15 @@ For complete mathematics, ABI, code examples and the trust model, see
 
 <a id="13m-ad-faq-close-location-volume-precision-and-checkpoint-safety"></a>
 
-## 41. AD FAQ: Close-Location Volume, Precision and Checkpoint Safety
+<a id="faq-ad-faq-close-location-volume-precision-and-checkpoint-safety"></a>
 
-### Q41.1. Is `ad` Advance/Decline, an OBV synonym, or a trading signal?
+<a id="41-ad-faq-close-location-volume-precision-and-checkpoint-safety"></a>
+
+## 43. AD FAQ: Close-Location Volume, Precision and Checkpoint Safety
+
+<a id="q411-is-ad-advancedecline-an-obv-synonym-or-a-trading-signal"></a>
+
+### Q43.1. Is `ad` Advance/Decline, an OBV synonym, or a trading signal?
 
 No. `ad` is **Chaikin Accumulation/Distribution**, the cumulative sum of
 current-candle *close-location multiplier* times current-candle **base
@@ -6123,7 +6950,9 @@ close with the previous accepted close. `mfi` produces a bounded rolling
 Money Flow Index from typical-price transitions. `ad` neither generates
 thresholds nor identifies traders or future returns.
 
-### Q41.2. Why is the first A/D output nonzero and already valid?
+<a id="q412-why-is-the-first-ad-output-nonzero-and-already-valid"></a>
+
+### Q43.2. Why is the first A/D output nonzero and already valid?
 
 The accumulator starts at zero **before** index zero, but the first candle
 has enough information to compute its own position in its High/Low range.
@@ -6132,7 +6961,9 @@ and `Values[0]=3`, `Valid[0]=true`. `obv` deliberately seeds its first close
 without adding volume; transferring that rule to `ad` would be incorrect.
 There is no period and no warmup for any successful A/D batch.
 
-### Q41.3. Why not compute `(2*Close-High-Low)/(High-Low)`?
+<a id="q413-why-not-compute-2close-high-lowhigh-low"></a>
+
+### Q43.3. Why not compute `(2*Close-High-Low)/(High-Low)`?
 
 It can overflow **before** division if Close approaches
 `math.MaxFloat64`, even for a perfectly valid positive candle with a
@@ -6142,7 +6973,9 @@ multiplier between `-1` and `1`. The implemented calculation forms
 distances and spread are finite. There is no automatic multiplier clamp or
 price-epsilon repair; changing the formula changes numerical behavior.
 
-### Q41.4. What if `High == Low` and Volume is enormous?
+<a id="q414-what-if-high--low-and-volume-is-enormous"></a>
+
+### Q43.4. What if `High == Low` and Volume is enormous?
 
 A valid zero-spread candle must have all four OHLC prices equal. The
 multiplier is explicitly **zero**, so the contribution is **zero** even if
@@ -6150,7 +6983,9 @@ Volume is `math.MaxFloat64`. The bar is still accepted and increments
 `Count`. No division occurs. A nonflat Open or Close outside the equal
 boundaries remains `ErrDomain`; flatness is not an exemption from geometry.
 
-### Q41.5. Why validate Open when the formula only uses High, Low, Close?
+<a id="q415-why-validate-open-when-the-formula-only-uses-high-low-close"></a>
+
+### Q43.5. Why validate Open when the formula only uses High, Low, Close?
 
 Open is part of the candle's public integrity contract. A record with
 `Open<Low` or `Open>High` is malformed and returns `ErrDomain`, even if
@@ -6158,7 +6993,9 @@ its multiplier could be computed. The same rule applies to `obv` and
 `mfi` inputs. Prices must be finite and **strictly positive**; volumes
 must be finite and **nonnegative**. The package never repairs vendor data.
 
-### Q41.6. Which shape and numeric error takes precedence?
+<a id="q416-which-shape-and-numeric-error-takes-precedence"></a>
+
+### Q43.6. Which shape and numeric error takes precedence?
 
 For `Compute(ad.Bars{...})`:
 
@@ -6178,7 +7015,9 @@ index zero. This differs from the per-row precedence documented for `obv`.
 global numeric-category ordering. `Stream.Push` validates just its current
 bar after checking the receiver. Classify errors using `errors.Is`.
 
-### Q41.7. Which public facade fits my data layout?
+<a id="q417-which-public-facade-fits-my-data-layout"></a>
+
+### Q43.7. Which public facade fits my data layout?
 
 | Workload | API | Key cost or guarantee |
 | --- | --- | --- |
@@ -6192,7 +7031,9 @@ bar after checking the receiver. Classify errors using `errors.Is`.
 No `Options`, `NewPeriod`, `context.Context`, epsilon, or hidden fast mode exists.
 A zero-valued `ad.Stream{}` works exactly like `ad.New()`.
 
-### Q41.8. What does `Valid=true` tell me?
+<a id="q418-what-does-validtrue-tell-me"></a>
+
+### Q43.8. What does `Valid=true` tell me?
 
 Only that the A/D observation was successfully computed. A valid A/D of
 zero may be a midpoint, a flat candle, a zero-volume candle, or cancellation
@@ -6201,7 +7042,9 @@ bar zero. It does **not** certify feed authenticity or a statistically
 significant signal. `(*ad.Result).IsNil()` checks **pointer presence** for
 `core.Nilable`; an allocated empty `Result{}` is not a valid Compute result.
 
-### Q41.9. Is the multiplier always in `[-1,1]`? Is A/D bounded too?
+<a id="q419-is-the-multiplier-always-in--11-is-ad-bounded-too"></a>
+
+### Q43.9. Is the multiplier always in `[-1,1]`? Is A/D bounded too?
 
 Validated candle geometry guarantees the multiplier is in `[-1,1]` without
 clipping. Therefore a **single** contribution has magnitude at most the
@@ -6209,7 +7052,9 @@ bar's Volume. The **cumulative** balance is not limited to `[-1,1]`, to
 `[0,100]`, or to any individual bar's Volume. Do not confuse the
 multiplier with the A/D line or the bounded MFI oscillator.
 
-### Q41.10. Does a positive affine change of prices preserve the answer?
+<a id="q4110-does-a-positive-affine-change-of-prices-preserve-the-answer"></a>
+
+### Q43.10. Does a positive affine change of prices preserve the answer?
 
 In ideal arithmetic, any positive scale plus offset that preserves the
 candle's order preserves its relative close location. With binary64 inputs,
@@ -6219,7 +7064,9 @@ flat bar instead. Do not promise exact affine invariance under arbitrary
 huge offsets or tiny spreads; test representable fixtures and rational
 oracles when validating numerical changes.
 
-### Q41.11. Why keep both Neumaier components?
+<a id="q4111-why-keep-both-neumaier-components"></a>
+
+### Q43.11. Why keep both Neumaier components?
 
 Adding `+1e16`, `+1`, `-1e16` with ordinary float64 accumulation can lose
 the middle `1`. Neumaier stores a rounding correction; `sum+compensation`
@@ -6227,7 +7074,9 @@ returns `1` for that fixture. Checkpoints **must not** replace the pair
 with the rounded displayed total, because later cancellation depends on
 both coordinates. The implementation still has finite `float64` limits.
 
-### Q41.12. What does `ErrOverflow` mean, and is `Push` atomic?
+<a id="q4112-what-does-erroverflow-mean-and-is-push-atomic"></a>
+
+### Q43.12. What does `ErrOverflow` mean, and is `Push` atomic?
 
 `ErrOverflow` means the fixed recurrence cannot represent the next
 compensated state as finite, or `Count` is exhausted; batch allocation
@@ -6239,7 +7088,9 @@ sum, correction, and Count are all unchanged. On any batch error, `Result`
 is nil with **no** published prefix. Runtime operating-system OOM is not a
 recoverable ErrOverflow guarantee.
 
-### Q41.13. How can I check rollback without accessing private fields?
+<a id="q4113-how-can-i-check-rollback-without-accessing-private-fields"></a>
+
+### Q43.13. How can I check rollback without accessing private fields?
 
 Capture `before := stream.Snapshot()`, deliberately attempt an invalid
 candle or an unrepresentable contribution, and compare `before` to the
@@ -6248,7 +7099,9 @@ check `Algorithm`, `Config`, `Count`, and both slice lengths. A check of
 only the displayed total can miss corrupted correction state. The tests
 remain in external `package ad_test`; no internal test hooks are required.
 
-### Q41.14. What is the exact v1 checkpoint schema?
+<a id="q4114-what-is-the-exact-v1-checkpoint-schema"></a>
+
+### Q43.14. What is the exact v1 checkpoint schema?
 
 ```text
 Algorithm   "ad/chaikin-neumaier/v1"
@@ -6266,7 +7119,9 @@ Nil `Snapshot` returns `Snapshot{}`; nil `Reset` does nothing; nil `Push`
 and `Restore` report `ErrNilInput`. A bad version/config/layout/numeric
 state returns `ErrStateVersion` **before modifying** the receiver.
 
-### Q41.15. Can Config authenticate a checkpoint or prevent replay?
+<a id="q4115-can-config-authenticate-a-checkpoint-or-prevent-replay"></a>
+
+### Q43.15. Can Config authenticate a checkpoint or prevent replay?
 
 No. `Config` hashes a **public fixed algorithm string**. An attacker can
 compute the same hash for a forged state, so it is only a compatibility
@@ -6276,7 +7131,9 @@ committed source offset. Enforce exactly-once replay externally and resume
 from the next unprocessed candle after Restore. The package does not read
 or validate that offset or use clocks or network I/O.
 
-### Q41.16. What if a candle is missing, duplicated, or zero-volume?
+<a id="q4116-what-if-a-candle-is-missing-duplicated-or-zero-volume"></a>
+
+### Q43.16. What if a candle is missing, duplicated, or zero-volume?
 
 `ad` does not see timestamps. A present zero-volume candle is valid,
 produces zero contribution, and increases Count. A **missing** candle is
@@ -6286,7 +7143,9 @@ establish cadence. On a known gap, choose reject/replay or `Reset` to begin
 an entirely new origin. Comparing raw A/D levels across reset epochs or
 assets with incompatible base-volume units is not meaningful by itself.
 
-### Q41.17. Are batch Results, snapshots and streams safe across goroutines?
+<a id="q4117-are-batch-results-snapshots-and-streams-safe-across-goroutines"></a>
+
+### Q43.17. Are batch Results, snapshots and streams safe across goroutines?
 
 Returned `Values`, `Valid` and snapshot slices are detached, caller-owned
 memory; Restore copies two scalar coordinates and retains no input arrays.
@@ -6295,7 +7154,9 @@ external synchronization for Push, Snapshot, Restore and Reset. Separate
 streams can run simultaneously on stable inputs. Mutating a caller-owned
 batch column or row slice during Compute is unsupported and can race.
 
-### Q41.18. Does price/A/D divergence prove accumulation or a breakout?
+<a id="q4118-does-pricead-divergence-prove-accumulation-or-a-breakout"></a>
+
+### Q43.18. Does price/A/D divergence prove accumulation or a breakout?
 
 No. A/D is a reproducible price-position-weighted **volume feature**, not a
 divergence detector, order-book model, causal attribution, or significance
@@ -6304,7 +7165,9 @@ define comparable windows/origins, volume units, data quality, a historical
 training/holdout split, and an independently validated decision rule. The
 `ad` package intentionally has no threshold or signal API.
 
-### Q41.19. What must tests and benchmarks verify before integration?
+<a id="q4119-what-must-tests-and-benchmarks-verify-before-integration"></a>
+
+### Q43.19. What must tests and benchmarks verify before integration?
 
 Use independent high/low/midpoint/flat-candle oracles, near-MaxFloat64 and
 large-offset cases, accurate cancellation and true overflow, exact global
@@ -6331,9 +7194,15 @@ executable usage cases in [`../ad/example_test.go`](../ad/example_test.go).
 
 <a id="13y-vwap-faq-anchors-exact-means-and-continuation"></a>
 
-## 42. VWAP FAQ: Anchors, Exact Means, and Continuation
+<a id="faq-vwap-faq-anchors-exact-means-and-continuation"></a>
 
-### Q42.1. Which facade should I use, and what do default options select?
+<a id="42-vwap-faq-anchors-exact-means-and-continuation"></a>
+
+## 44. VWAP FAQ: Anchors, Exact Means, and Continuation
+
+<a id="q421-which-facade-should-i-use-and-what-do-default-options-select"></a>
+
+### Q44.1. Which facade should I use, and what do default options select?
 
 Use `Compute(ctx,price,volume,reset,opts)` for a complete history and `New(opts)`
 for a single-owner Stream. `ComputeDefault` and `NewDefault` merely supply
@@ -6342,7 +7211,9 @@ sentinel, implicit anchor, period, calendar, price-proxy mode, or tolerance.
 The default wrappers preserve all output channels, errors, context polls, and
 ownership of their canonical calls.
 
-### Q42.2. Why does the first record fail with ErrAnchor?
+<a id="q422-why-does-the-first-record-fail-with-erranchor"></a>
+
+### Q44.2. Why does the first record fail with ErrAnchor?
 
 Every nonempty batch requires reset[0]=true. After New/NewDefault or Reset, the
 first successful Push also requires reset=true. The package will not infer a
@@ -6350,7 +7221,9 @@ session origin. A failed first call does not start the stream or consume a
 pending application anchor. The shape check precedes batch reset[0] access;
 anchor validation precedes first-row finite/domain checks.
 
-### Q42.3. Why can Count be positive while Valid is false?
+<a id="q423-why-can-count-be-positive-while-valid-is-false"></a>
+
+### Q44.3. Why can Count be positive while Valid is false?
 
 Count includes all accepted records of the current segment, including zero
 volume. Readiness needs **positive cumulative volume**. Until then payload is
@@ -6360,7 +7233,9 @@ reset starts a new masked segment, not a carried ready mean. An exact weighted
 cancellation can instead yield +0/true; numerical zero alone says nothing about
 readiness. `Result.IsNil()` tests only whether its pointer is nil.
 
-### Q42.4. Are empty input, negative prices, and negative zero permitted?
+<a id="q424-are-empty-input-negative-prices-and-negative-zero-permitted"></a>
+
+### Q44.4. Are empty input, negative prices, and negative zero permitted?
 
 Three empty channels, including nil/empty combinations, succeed after context
 checks with a non-nil Result and non-nil empty Values/Valid. A nonempty channel
@@ -6369,7 +7244,9 @@ zero. Volume must be finite and nonnegative; both zero signs are treated as zero
 weight. Exact mathematical zero is canonical +0; a negative nonzero exact mean
 may correctly round to -0, and a later zero-weight row preserves those bits.
 
-### Q42.5. Which error wins, and why can a shape error have two identities?
+<a id="q425-which-error-wins-and-why-can-a-shape-error-have-two-identities"></a>
+
+### Q44.5. Which error wins, and why can a shape error have two identities?
 
 Compute checks context, shape, first anchor, then increasing-index rows; within
 each row it checks finiteness before the volume domain. An earlier finite negative
@@ -6452,7 +7329,9 @@ finiteness, volume, non-reset count exhaustion, and final context before commit.
 Restore has no context parameter. Context cancellation observed after start can
 race input failure; no deterministic ordering of two concurrent events is promised.
 
-### Q42.6. Can I ignore a NaN price when its volume is zero?
+<a id="q426-can-i-ignore-a-nan-price-when-its-volume-is-zero"></a>
+
+### Q44.6. Can I ignore a NaN price when its volume is zero?
 
 No. Every supplied row must be finite, including masked, zero-weight, and later
 reset rows. Invalid observations are not repaired, skipped, or replaced by zero.
@@ -6461,7 +7340,9 @@ even though admitted future records cannot change an earlier numerical prefix.
 There is no partial-prefix result mode. Keep an existing artifact until a full
 replacement has succeeded.
 
-### Q42.7. How can 1e308 times 1e308 remain usable?
+<a id="q427-how-can-1e308-times-1e308-remain-usable"></a>
+
+### Q44.7. How can 1e308 times 1e308 remain usable?
 
 The kernel never forms that product in float64. It accumulates exact represented
 weights in units of 2^-1074 and products in 2^-2148 integer units, then rounds the
@@ -6470,7 +7351,9 @@ finite prices. Huge exact sums do not cause ErrOverflow merely because a float
 sum would fail. `[1e308,1,-1e308]` with unit weights retains the residual and returns
 RN64(1/3), not zero. See [the exact proof](VWAP.md#mathematical-contract).
 
-### Q42.8. Does exact arithmetic recover trade VWAP from HLC3 or bar closes?
+<a id="q428-does-exact-arithmetic-recover-trade-vwap-from-hlc3-or-bar-closes"></a>
+
+### Q44.8. Does exact arithmetic recover trade VWAP from HLC3 or bar closes?
 
 No. The caller chooses the supplied price; there is no OHLC adapter inside VWAP.
 A close-volume or HLC3-volume benchmark is a volume-weighted **bar proxy**. Missing
@@ -6479,7 +7362,9 @@ any upstream HLC3/spread arithmetic have already occurred before this kernel.
 Use actual admitted trade prices/quantities when that is the intended estimand,
 and separately establish feed completeness, revisions, and price/volume units.
 
-### Q42.9. Why is Reset followed by Push not an atomic replacement?
+<a id="q429-why-is-reset-followed-by-push-not-an-atomic-replacement"></a>
+
+### Q44.9. Why is Reset followed by Push not an atomic replacement?
 
 `Reset()` immediately discards the old segment and has no subsequent rollback
 relationship with another call. `Reset(); Push(badRow)` therefore leaves the stream
@@ -6488,7 +7373,9 @@ candidate includes the reset and current row, and only a successful final contex
 check allows commit. Any error returns Value{} and leaves the old state intact.
 Update an application's pending-reset latch only after that success.
 
-### Q42.10. What do nil and zero-value stream methods do?
+<a id="q4210-what-do-nil-and-zero-value-stream-methods-do"></a>
+
+### Q44.10. What do nil and zero-value stream methods do?
 
 Push/Restore on nil return ErrNilInput; on unconstructed Stream{} they return
 ErrStateVersion. For Push, nil/canceled context wins before receiver inspection.
@@ -6497,7 +7384,9 @@ Snapshot{} on either. New/NewDefault instead produces a constructed unstarted
 stream whose snapshot is versioned with Count=0, Started=false and "0" sum strings.
 A valid Restore must target such a constructed stream, not a zero struct.
 
-### Q42.11. What must be persisted, and does Restore authenticate history?
+<a id="q4211-what-must-be-persisted-and-does-restore-authenticate-history"></a>
+
+### Q44.11. What must be persisted, and does Restore authenticate history?
 
 Snapshot v1 (`vwap/exact-weighted/v1`) stores Options, Count, Started, VolumeSum,
 and WeightedSum. Both sum strings are canonical ASCII decimal, at most 1300 bytes;
@@ -6511,7 +7400,9 @@ atomically with state; authenticate the envelope externally. Bound untrusted
 transport size before JSON decoding. Use typed uint64 handling: a float64 JSON
 intermediate can lose Count bits. See [snapshot details](VWAP.md#snapshotrestore-and-trust-boundaries).
 
-### Q42.12. Why is Count not a source sequence number or a restart offset?
+<a id="q4212-why-is-count-not-a-source-sequence-number-or-a-restart-offset"></a>
+
+### Q44.12. Why is Count not a source sequence number or a restart offset?
 
 Count resets per segment, grows on zero-weight rows, and does not identify duplicate
 messages. Store the next source offset or sequence separately. Resume only the unread
@@ -6519,7 +7410,9 @@ suffix; overlapping replay without admission control adds duplicate weights. A s
 Count at MaxUint64 is structurally permitted: a non-reset Push returns ErrOverflow,
 while a valid reset starts Count=1. Invalid input still prevents that reset.
 
-### Q42.13. Does an explicit reset flag prevent look-ahead bias?
+<a id="q4213-does-an-explicit-reset-flag-prevent-look-ahead-bias"></a>
+
+### Q44.13. Does an explicit reset flag prevent look-ahead bias?
 
 It prevents the library from inventing an origin; it cannot prove how the caller
 selected that flag. There are no timestamps or AvailableAt fields in this API.
@@ -6529,7 +7422,9 @@ bar finality, historical revisions, ordering and calendars belong to admission.
 A current-inclusive VWAP is available after its accepted record, not a pre-record
 baseline or permission to execute at that already observed price.
 
-### Q42.14. Can I run independent batch chunks or subtract corrected trades?
+<a id="q4214-can-i-run-independent-batch-chunks-or-subtract-corrected-trades"></a>
+
+### Q44.14. Can I run independent batch chunks or subtract corrected trades?
 
 Independent Compute calls start fresh and require their own first anchors; they
 do not continue an old segment. Retain a Stream or Restore the matching state and
@@ -6540,7 +7435,9 @@ prefixes may change; a later unchanged reset isolates following values. Changes
 to resets, insertion/deletion, or availability require rebuilding segmentation
 and source offsets as well. See [composition and corrections](VWAP.md#composition-corrections-and-application-boundaries).
 
-### Q42.15. Can I divide by VWAP or subtract independent leg benchmarks?
+<a id="q4215-can-i-divide-by-vwap-or-subtract-independent-leg-benchmarks"></a>
+
+### Q44.15. Can I divide by VWAP or subtract independent leg benchmarks?
 
 Those are consumer definitions, not output guarantees. A ready signed/zero mean
 is not a safe positive-price bps divisor; a difference between finite means can
@@ -6550,7 +7447,9 @@ price by its matched quantity. Independent leg VWAPs generally have different
 weights and do not define that paired basis. A market/fill price comparison does
 not estimate fees, market impact attribution, or complete implementation shortfall.
 
-### Q42.16. What are the actual complexity and concurrency limits?
+<a id="q4216-what-are-the-actual-complexity-and-concurrency-limits"></a>
+
+### Q44.16. What are the actual complexity and concurrency limits?
 
 One Stream has one owner, including Snapshot reads. Error atomicity supplies no
 mutex or concurrent snapshot isolation. Independent instances and stable-input
@@ -6562,7 +7461,9 @@ separate costs. Byte checks do not guarantee RAM availability, and periodic cont
 polls are not a hard real-time deadline. Copying Result shares its slice arrays;
 a value copy of the constructed Stream instead has detached fixed state.
 
-### Q42.17. Where are the real scenarios and the pure-Go coverage check?
+<a id="q4217-where-are-the-real-scenarios-and-the-pure-go-coverage-check"></a>
+
+### Q44.17. Where are the real scenarios and the pure-Go coverage check?
 
 Run `go test ./vwap -run '^Example' -count=1 -v`. The five
 [examples](../vwap/example_test.go) use a frozen vendor-demo IBM bar subset and
@@ -6593,9 +7494,15 @@ See [the complete verification commands](VWAP.md#verification-commands-and-integ
 
 <a id="13ah-cvd-faq-anchored-flow-and-provenance"></a>
 
-## 43. CVD FAQ: Anchored Flow and Provenance
+<a id="faq-cvd-faq-anchored-flow-and-provenance"></a>
 
-### Q43.1. Which facade should I choose?
+<a id="43-cvd-faq-anchored-flow-and-provenance"></a>
+
+## 45. CVD FAQ: Anchored Flow and Provenance
+
+<a id="q431-which-facade-should-i-choose"></a>
+
+### Q45.1. Which facade should I choose?
 
 Use `Compute(ctx, trades, reset, Options{Method: ..., UnknownPolicy: ...})`
 when policy is configuration. `ComputeStrict` fixes RejectUnknown; even Unknown(0)
@@ -6603,7 +7510,9 @@ returns ErrSide. `ComputeTracked` fixes TrackUnknown and retains all unknown
 quantity separately. Both still require Method and reset and return all five
 channels; neither infers a classifier, calendar, or continuation state.
 
-### Q43.2. Why can Valid be true while Complete is false?
+<a id="q432-why-can-valid-be-true-while-complete-is-false"></a>
+
+### Q45.2. Why can Valid be true while Complete is false?
 
 Valid means that the classified numerical prefix is representable. On successful
 calls it is true at every index. Complete means zero accumulated unknown quantity
@@ -6612,7 +7521,9 @@ known trades and Unknown(0) do not restore it. Neither flag certifies sequence
 coverage, classifier accuracy or market completeness. Preserve an independent
 ingestion manifest and apply caller-owned release criteria.
 
-### Q43.3. Why does Sell(2^63) work while Buy(2^63) fails?
+<a id="q433-why-does-sell263-work-while-buy263-fails"></a>
+
+### Q45.3. Why does Sell(2^63) work while Buy(2^63) fails?
 
 The int64 domain includes -2^63 but ends at 2^63-1. Sell maps the special
 negative endpoint directly; ordinary admitted magnitudes are reconstructed with
@@ -6622,7 +7533,9 @@ Buy(MaxInt64), Buy(1), Sell(1) fails at index 1; a later compensation or reset
 cannot repair an unrepresentable output. Use errors.Is(err, cvd.ErrOverflow);
 do not truncate, wrap, or switch to float64 to conceal the failure.
 
-### Q43.4. Can I resume from the middle of a segment?
+<a id="q434-can-i-resume-from-the-middle-of-a-segment"></a>
+
+### Q45.4. Can I resume from the middle of a segment?
 
 Not through this batch API. Nonempty equal-length inputs require reset[0]=true,
 and every reset applies before its record. Use a genuine segment start;
@@ -6630,7 +7543,9 @@ recompute from that origin after corrections. Independently replaying disjoint
 actual segments reproduces their channels, but artificial chunk origins alter
 the result. Empty input still requires valid options and a non-nil active context.
 
-### Q43.5. Does a divergent CVD prove absorption or predict returns?
+<a id="q435-does-a-divergent-cvd-prove-absorption-or-predict-returns"></a>
+
+### Q45.5. Does a divergent CVD prove absorption or predict returns?
 
 No. CVD uses already classified observations; TickRule, QuoteClassified and
 IntrabarProxy must not be relabeled ExchangeAggressor. Divergence motivates
@@ -6638,7 +7553,9 @@ causally aligned quote/depth investigation, not a proof of passive replenishment
 or future returns. Compare like units, methods, classifier versions and admitted
 populations; do not treat unknown or missing observations as zero market volume.
 
-### Q43.6. How do I handle failure, memory and concurrent calls?
+<a id="q436-how-do-i-handle-failure-memory-and-concurrent-calls"></a>
+
+### Q45.6. How do I handle failure, memory and concurrent calls?
 
 Validation checks context, Method, UnknownPolicy, shape, first anchor and output
 size, then records left to right. Check errors.Is for ErrNilContext,
@@ -6655,29 +7572,45 @@ overhead; size admission does not guarantee physical RAM. See [guide](CVD.md),
 
 <a id="13ag-volumeprofile-faq-exact-grid-and-value-area"></a>
 
-## 44. VolumeProfile FAQ: Exact Grid and Value Area
+<a id="faq-volumeprofile-faq-exact-grid-and-value-area"></a>
 
-### Q44.1. Which entry point should I choose?
+<a id="44-volumeprofile-faq-exact-grid-and-value-area"></a>
+
+## 46. VolumeProfile FAQ: Exact Grid and Value Area
+
+<a id="q441-which-entry-point-should-i-choose"></a>
+
+### Q46.1. Which entry point should I choose?
 
 `Compute` accepts a complete Options value. `Compute70Percent` and `ComputeFullVolume` select 7000 and 10000 BPS respectively without changing grid validation or arithmetic. No implicit default grid exists. Retain the original options and use `opts.BinBounds(index)` for the exact half-open price interval; VAL and VAH are inclusive bin indices, not price ticks.
 
-### Q44.2. Why can a wide grid succeed?
+<a id="q442-why-can-a-wide-grid-succeed"></a>
+
+### Q46.2. Why can a wide grid succeed?
 
 The mathematical exclusive endpoint must fit int64; its positive span may exceed MaxInt64 when the origin is negative. Unsigned ordered coordinates preserve exact distances. A price equal to the upper endpoint is outside the grid even with zero lots. Invalid options precede endpoint overflow; all prices are admitted before checked volume accumulation, so ErrRange precedes a later arithmetic stage. All failures return nil Result.
 
-### Q44.3. Why did VA choose the empty left bin?
+<a id="q443-why-did-va-choose-the-empty-left-bin"></a>
+
+### Q46.3. Why did VA choose the empty left bin?
 
 POC chooses the lowest index among equal maxima. VA grows contiguously by one available adjacent bin, preferring left on equal lots including zero. The exact target is ceil(total*BPS/10000), calculated without multiplying the full total. At 10000 BPS the process may stop without including empty tails. This is not a quantile, minimal-width optimization or guaranteed platform parity.
 
-### Q44.4. Is no_volume proof of a quiet session?
+<a id="q444-is-no_volume-proof-of-a-quiet-session"></a>
+
+### Q46.4. Is no_volume proof of a quiet session?
 
 No. A nil or empty input, or all zero lots, yields allocated zero bins, Valid=false, ReasonNoVolume and -1 indices. `IsNil` only tests the pointer. Source completeness, execution identity, time cutoff and correction handling are external. Distinguish missing input from certified quiet trading before releasing a report.
 
-### Q44.5. Can I merge sessions or infer support?
+<a id="q445-can-i-merge-sessions-or-infer-support"></a>
+
+### Q46.5. Can I merge sessions or infer support?
 
 Pool disjoint comparable executions (or checked bin sums on exactly compatible grids and units), then recompute POC and VA. Never average indices or mix instruments, tick scales or duplicate records. A profile describes past executions; it does not prove future support, resistance or executable resting depth. Freeze the grid and the admitted data before evaluating subsequent observations.
 
-### Q44.6. What are the resource and cancellation guarantees?
+<a id="q446-what-are-the-resource-and-cancellation-guarantees"></a>
+
+### Q46.6. What are the resource and cancellation guarantees?
 
 O(n+B) time, O(B) output storage with B<=65536 and no input copy. Independent calls can share immutable inputs; results are detached. Cancellation is polled every 1024 iterations and before publication. `BinBounds` is O(1) and rejects invalid options or indices. See [guide](VOLUMEPROFILE.md), [examples](../volumeprofile/example_test.go) and [standalone audit](../examples/volumeprofile/main.go) for reproducible synthetic scenarios and caller-supplied CSV admission.
 
@@ -6685,9 +7618,15 @@ O(n+B) time, O(B) output storage with B<=65536 and no input copy. Independent ca
 
 <a id="13z-sessionlevels-faq-manifests-readiness-and-causality"></a>
 
-## 45. SessionLevels FAQ: Manifests, Readiness, and Causality
+<a id="faq-sessionlevels-faq-manifests-readiness-and-causality"></a>
 
-### Q45.1. Is ComputeDaily a calendar-aware version of Compute?
+<a id="45-sessionlevels-faq-manifests-readiness-and-causality"></a>
+
+## 47. SessionLevels FAQ: Manifests, Readiness, and Causality
+
+<a id="q451-is-computedaily-a-calendar-aware-version-of-compute"></a>
+
+### Q47.1. Is ComputeDaily a calendar-aware version of Compute?
 
 No. `ComputeDaily` and `ComputeWeekly` use caller-supplied day or week manifests;
 `ComputeDefault` accepts any admitted session partition. All three delegate to
@@ -6696,7 +7635,9 @@ identity through every facade. No wrapper chooses UTC midnight, exchange-local
 hours, 390 bars, five trading days, or a holiday schedule. Store the instrument,
 venue, adjustment basis and session policy with the input/result.
 
-### Q45.2. Why does a manifest return ErrSession although my prices are finite?
+<a id="q452-why-does-a-manifest-return-errsession-although-my-prices-are-finite"></a>
+
+### Q47.2. Why does a manifest return ErrSession although my prices are finite?
 
 Structure is admitted before prices. Check the partition in observed-index space:
 
@@ -6714,7 +7655,9 @@ is not proof of feed coverage; the caller must resolve missing expected bars,
 calendar breaks, holidays, half-days and completion evidence. A zero-trade day
 is not a fabricated zero candle or an empty descriptor.
 
-### Q45.3. Why is my result entirely masked even though the day is complete?
+<a id="q453-why-is-my-result-entirely-masked-even-though-the-day-is-complete"></a>
+
+### Q47.3. Why is my result entirely masked even though the day is complete?
 
 The first supplied interval has no preceding completed interval. Its entire
 result is `Valid=false` with three positive-zero payloads, regardless of Complete.
@@ -6723,7 +7666,9 @@ rebase the manifest to the supplied slice. Do not label a truncated leading
 fragment complete or use its developing extrema as the missing predecessor.
 Once a complete predecessor exists, an incomplete final interval is fully ready.
 
-### Q45.4. Are nil, empty, zero and IsNil interchangeable?
+<a id="q454-are-nil-empty-zero-and-isnil-interchangeable"></a>
+
+### Q47.4. Are nil, empty, zero and IsNil interchangeable?
 
 No. An active context and any nil H/L/C slice yield `ErrNilInput`, even all nil.
 Three non-nil empty slices with no sessions return a non-nil Result with four
@@ -6732,7 +7677,9 @@ non-nil empty slices. A nil sessions list is allowed only for empty prices.
 value Result is not the artifact of a successful empty call. A ready +0 or -0
 is a numerical value, not warmup.
 
-### Q45.5. Which error wins when several input problems exist?
+<a id="q455-which-error-wins-when-several-input-problems-exist"></a>
+
+### Q47.5. Which error wins when several input problems exist?
 
 With no racing cancellation, the ordering is nil context, already observed
 context error, nil prices, unequal lengths, session structure, global non-finite
@@ -6744,7 +7691,9 @@ validation after entry has no deterministic priority; context checks occur at
 entry, phase-local 1024-element checkpoints, before allocation and publication.
 See [the validation table](SESSIONLEVELS.md#validation-and-error-precedence).
 
-### Q45.6. Why do I get a negative prior high or a signed zero?
+<a id="q456-why-do-i-get-a-negative-prior-high-or-a-signed-zero"></a>
+
+### Q47.6. Why do I get a negative prior high or a signed zero?
 
 Selection starts from the first observed high and low, never zero. Signed finite
 prices are valid when `low <= close <= high`. Strict comparisons retain the
@@ -6753,7 +7702,9 @@ copied exactly. Donchian's latest-equal tie rule is different. Do not use an
 absolute value, epsilon or zero normalization to repair a signed spread. Build
 spread candles from synchronized spread observations, not independent leg extrema.
 
-### Q45.7. Can I use the full current day's high as an opening threshold?
+<a id="q457-can-i-use-the-full-current-days-high-as-an-opening-threshold"></a>
+
+### Q47.7. Can I use the full current day's high as an opening threshold?
 
 Not for a causal opening reference. The whole previous completed session is
 selected and becomes eligible for the following session. A future price inside
@@ -6763,7 +7714,9 @@ are not. The algorithm cannot authenticate as-of data delivery. Any malformed
 future row rejects the whole batch; this is not a violation of numerical prefix
 invariance on valid histories.
 
-### Q45.8. How should I replay live cuts and corrections?
+<a id="q458-how-should-i-replay-live-cuts-and-corrections"></a>
+
+### Q47.8. How should I replay live cuts and corrections?
 
 Keep stable original observation indices and source revision metadata. For a
 right-truncated last interval, clip End to the available length and mark it
@@ -6775,7 +7728,9 @@ reference is needed. There is no Stream, Snapshot or hidden retained state.
 A failed replacement must not invalidate a previously successful artifact in
 caller storage. Repeated full-prefix calls are not O(1) continuation.
 
-### Q45.9. How do SessionLevels, Donchian, VWAP and ATR compose?
+<a id="q459-how-do-sessionlevels-donchian-vwap-and-atr-compose"></a>
+
+### Q47.9. How do SessionLevels, Donchian, VWAP and ATR compose?
 
 | Need | Correct information set |
 | --- | --- |
@@ -6790,7 +7745,9 @@ overflow or divide by zero even though selection itself cannot. A finalized
 close crossing is a feature, not a guaranteed same-close fill. See
 [composition and correction replay](SESSIONLEVELS.md#composition-and-correction-replay).
 
-### Q45.10. What does the algorithm allocate, and how do I verify it?
+<a id="q4510-what-does-the-algorithm-allocate-and-how-do-i-verify-it"></a>
+
+### Q47.10. What does the algorithm allocate, and how do I verify it?
 
 For n bars and s intervals, total time is O(n+s), including all admission scans
 and zero initialization. It uses O(n) owning output and O(1) scalar workspace,
@@ -6823,9 +7780,15 @@ and [the tutorial's complete example](TUTORIAL.md#11aa-sessionlevels-foundations
 
 <a id="13ai-fvg-faq-confirmation-width-and-replay"></a>
 
-## 46. FVG FAQ: Confirmation, Width and Replay
+<a id="faq-fvg-faq-confirmation-width-and-replay"></a>
 
-### Q46.1. Which facade should I use?
+<a id="46-fvg-faq-confirmation-width-and-replay"></a>
+
+## 48. FVG FAQ: Confirmation, Width and Replay
+
+<a id="q461-which-facade-should-i-use"></a>
+
+### Q48.1. Which facade should I use?
 
 `Detect(ctx, high, low, Options{MinimumWidth: w})` is canonical.
 `DetectDefault` accepts every strict positive-width gap; `DetectWithMinimumWidth`
@@ -6836,7 +7799,9 @@ adds BarCount and Options without copying the event array. `IsNil` is a
 reflect-free pointer check; `Clone` detaches a result for an independent consumer.
 Neither a zero-value caller-built Result nor its BarCount proves source completeness.
 
-### Q46.2. Why is there no event before the third candle closes?
+<a id="q462-why-is-there-no-event-before-the-third-candle-closes"></a>
+
+### Q48.2. Why is there no event before the third candle closes?
 
 First and Middle describe the pattern, not its availability. `ConfirmedAt=i`
 requires closed `high[i]` and `low[i]`; do not substitute a provisional bar.
@@ -6846,7 +7811,9 @@ Bullish uses `[high[i-2],low[i]]` only when `low[i]>high[i-2]`; bearish uses
 per confirmation index. A touch is not a gap. Caller timestamps and actual
 availability still matter; an index does not certify a live feed's finality.
 
-### Q46.3. Why did a width that displays as 1 fail a minimum of 1?
+<a id="q463-why-did-a-width-that-displays-as-1-fail-a-minimum-of-1"></a>
+
+### Q48.3. Why did a width that displays as 1 fail a minimum of 1?
 
 If Lower=2^-54 and Upper=1, the exact represented difference is less than one
 although binary64 subtraction rounds to one. The implementation uses a
@@ -6857,7 +7824,9 @@ finite boundaries are preserved; there is no published Width or width-overflow
 sentinel. Do not use a rounded display value to reverse the detector decision.
 Both signs of zero and finite signed prices are admitted.
 
-### Q46.4. Why do nil and empty histories behave differently?
+<a id="q464-why-do-nil-and-empty-histories-behave-differently"></a>
+
+### Q48.4. Why do nil and empty histories behave differently?
 
 All calls check context/options/shape/nil/global finite/global geometry in
 that order (unless a context error is observed during processing). A nil slice
@@ -6869,7 +7838,9 @@ ErrNilInput, ErrNonFinite or ErrBar, and context cancellation/deadline errors.
 All failures return nil; success without gaps returns a non-nil empty slice or
 non-nil Result with non-nil Gaps. IsNil is not an event-count predicate.
 
-### Q46.5. Can I keep only currently unfilled zones or infer trade execution?
+<a id="q465-can-i-keep-only-currently-unfilled-zones-or-infer-trade-execution"></a>
+
+### Q48.5. Can I keep only currently unfilled zones or infer trade execution?
 
 Not in `Detect`: every appearance event remains under valid unchanged-prefix
 replay with the same options. Maintain a separate application lifecycle and
@@ -6882,7 +7853,9 @@ already observed crossing and censors unresolved events. Retain source coverage
 and versions and test predictive hypotheses chronologically, not by dropping
 filled or noncrossing records.
 
-### Q46.6. How do I process multiple shards without false seams?
+<a id="q466-how-do-i-process-multiple-shards-without-false-seams"></a>
+
+### Q48.6. How do I process multiple shards without false seams?
 
 For core [s,e), scan [max(0,s-2),e), rebase all three indices, keep core-owned
 confirmations and concatenate by core order. Workers must use the same immutable
@@ -6893,7 +7866,9 @@ A valid row correction can change its own confirmation and the one two bars
 later; revalidate and version the affected history instead of claiming unchanged
 prefix parity across revised inputs.
 
-### Q46.7. How do I compare different instruments or use an ATR cutoff?
+<a id="q467-how-do-i-compare-different-instruments-or-use-an-atr-cutoff"></a>
+
+### Q48.7. How do I compare different instruments or use an ATR cutoff?
 
 Convert ticks using the admitted tick size; convert bps using a finite positive
 reference price known before the relevant scan. The exact comparator uses the
@@ -6904,7 +7879,9 @@ reference features externally and use an exact comparison if a separately
 specified event-dependent width rule is required. Do not infer units or an
 impulse, trading or liquidity policy from the package name.
 
-### Q46.8. How much memory is needed, and can I cancel or share results?
+<a id="q468-how-much-memory-is-needed-and-can-i-cancel-or-share-results"></a>
+
+### Q48.8. How much memory is needed, and can I cancel or share results?
 
 Detect validates and scans in O(n) time, O(g+1) owning output and O(1) other
 workspace. Directional projections take O(n+g) time and O(g+1) transient memory
@@ -6924,9 +7901,11 @@ guarantee. See [guide](FVG.md), [tutorial](TUTORIAL.md#11aj-fvg-foundations-caus
 
 <a id="doubleturn-faq"></a>
 
-## 46A. DoubleTurn FAQ: Confirmation, Crossing and Checkpoints
+## 49. DoubleTurn FAQ: Confirmation, Crossing and Checkpoints
 
-### Q46A.1. Why is a visually obvious M/W not in my result?
+<a id="q46a1-why-is-a-visually-obvious-mw-not-in-my-result"></a>
+
+### Q49.1. Why is a visually obvious M/W not in my result?
 
 The detector uses completed **closes**, not candle highs/lows or a fitted
 shape. Each pivot requires a complete strictly valid window and strict
@@ -6940,7 +7919,9 @@ successful ledger. Use [pivots](pivots.md) for extrema alone; use
 [DOUBLETURN.md](DOUBLETURN.md#3-mathematics-and-exact-comparisons) for the exact
 candidate rules.
 
-### Q46A.2. Why is a touch or an earlier crossing not counted?
+<a id="q46a2-why-is-a-touch-or-an-earlier-crossing-not-counted"></a>
+
+### Q49.2. Why is a touch or an earlier crossing not counted?
 
 For Top the prior close must be at or above B.Value and the current close
 strictly below. Bottom reverses the inequalities. A current equality is a
@@ -6952,7 +7933,9 @@ separation 2..8, tolerance .02, depth .1 and wait 2, geometry is known at 4,
 crossing, including on the confirmation bar, is ignored until a new strict
 post-confirmation crossing. Do not re-label a past bar based on later data.
 
-### Q46A.3. Can I skip an inconvenient pivot or choose a Top-only search?
+<a id="q46a3-can-i-skip-an-inconvenient-pivot-or-choose-a-top-only-search"></a>
+
+### Q49.3. Can I skip an inconvenient pivot or choose a Top-only search?
 
 No. Consecutive same-kind emissions remain in the three-slot FIFO. New valid
 geometry replaces the previous candidate only after the old candidate has
@@ -6962,7 +7945,9 @@ coincide. `DetectTops` and `DetectBottoms` filter the full canonical ledger;
 turning the unwanted kind off inside the automaton would change this contract.
 No exhaustive search, pending-candidate list or tie-repair mode exists.
 
-### Q46A.4. Why do seemingly equal percentages disagree at a boundary?
+<a id="q46a4-why-do-seemingly-equal-percentages-disagree-at-a-boundary"></a>
+
+### Q49.4. Why do seemingly equal percentages disagree at a boundary?
 
 Thresholds and prices are exact represented binary64 values. A decimal
 percentage may not be representable exactly; rounded division, rounded
@@ -6974,7 +7959,9 @@ oracle and [numeric proof](DOUBLETURN.md#33-why-the-numeric-implementation-is-ex
 Only exact positive scaling is mathematically guaranteed to preserve decisions;
 lossy rescaling may create ties or move values across thresholds.
 
-### Q46A.5. What happens if my feed is missing one bar?
+<a id="q46a5-what-happens-if-my-feed-is-missing-one-bar"></a>
+
+### Q49.5. What happens if my feed is missing one bar?
 
 Do not drop the bar and shift indices. Use a false mask in batch or
 `Push(ignoredPayload, false)` in stream. This consumes one position and
@@ -6986,7 +7973,9 @@ admission precedes a remembered nonpositive price. Empty success returns a
 non-nil result/ledger; any batch error, including cancellation, returns nil.
 Use `errors.Is`; ErrInput and ErrNilContext are the same sentinel.
 
-### Q46A.6. How do I restore without changing an alert or emitting it twice?
+<a id="q46a6-how-do-i-restore-without-changing-an-alert-or-emitting-it-twice"></a>
+
+### Q49.6. How do I restore without changing an alert or emitting it twice?
 
 Construct `New` with identical options and restore the complete version-1
 State, not only `PivotState.Tail` or the recent three pivots. `PivotState.Next`
@@ -7002,7 +7991,9 @@ state; commit them with publication or use an idempotent event key. Rejected
 Restore leaves the receiver unchanged. Do not edit a checkpoint to correct
 history. Replay from a trusted earlier boundary. See [checkpoint details](DOUBLETURN.md#7-checkpoint-and-replay).
 
-### Q46A.7. Is a detected pattern a trading instruction or execution price?
+<a id="q46a7-is-a-detected-pattern-a-trading-instruction-or-execution-price"></a>
+
+### Q49.7. Is a detected pattern a trading instruction or execution price?
 
 No. `BreakClose` is the observed finalized close; no fill, cost, delay,
 profitability or next-return probability is inferred. Join the sparse event at
@@ -7013,7 +8004,9 @@ eligible rows and events separately, and excludes incomplete target horizons
 under an explicit policy. Realized PnL, marked equity and matched return
 ratios require a separate execution/accounting ledger.
 
-### Q46A.8. What are the performance and validation limits?
+<a id="q46a8-what-are-the-performance-and-validation-limits"></a>
+
+### Q49.8. What are the performance and validation limits?
 
 Batch O(n+e) includes complete validation and e emitted events; workspace is
 O(min(W,n)) with W=Left+Right+1. The outer machine and exact numeric predicate
@@ -7025,18 +8018,20 @@ external oracle, race tests, fresh statement-coverage gate and real benchmark
 workloads on the selected toolchain; do not infer 100% coverage, hard latency
 or zero allocation on every call. For runnable diagnostics use the
 [five package examples](../doubleturn/example_test.go),
-[standalone surveillance](../examples/doubleturn_scenario_surveillance.go),
+[standalone surveillance](../examples/market_structure_surveillance.go),
 [Tutorial](TUTORIAL.md#doubleturn-foundations) and [guide](DOUBLETURN.md).
 
 ---
 
 <a id="candleshape-faq"></a>
 
-## 46B. CandleShape FAQ: Exact Ratios, Masks and Causal Features
+## 50. CandleShape FAQ: Exact Ratios, Masks and Causal Features
 
-### Q46B.1. When should I use CandleShape instead of ATR, Pivots or DoubleTurn?
+<a id="q46b1-when-should-i-use-candleshape-instead-of-atr-pivots-or-doubleturn"></a>
 
-Use [`candleshape`](CANDLESHAPE.md) for the three relative lengths and
+### Q50.1. When should I use CandleShape instead of ATR, Pivots or DoubleTurn?
+
+Use [`candleshape`](candleshape.md) for the three relative lengths and
 Open/Close direction of one completed bar. ATR measures gap-aware range
 using a preceding close; Pivots confirms strict extrema across a window;
 DoubleTurn requires consecutive confirmed pivots and a later strict
@@ -7044,16 +8039,20 @@ neckline crossing. CandleShape does not need a preceding or succeeding
 observation and does not confirm a reversal. OHLC cannot reconstruct
 aggressor side, price-level execution volume or order-book liquidity.
 
-### Q46B.2. Why do my three printed proportions not sum to exactly one?
+<a id="q46b2-why-do-my-three-printed-proportions-not-sum-to-exactly-one"></a>
+
+### Q50.2. Why do my three printed proportions not sum to exactly one?
 
 The exact rational fractions sum to one; each returned field is independently
 rounded to nearest binary64, ties to even. Summing them adds rounding.
 Do not normalize the output or replace Lower with `1-Body-Upper`.
 That can erase a small, representable shadow. The contract is correct rounding
 of each ratio, not a floating-point partition constrained to exact unity.
-See [the proof](CANDLESHAPE.md#31-geometry-and-independent-rounding).
+See [the proof](candleshape.md#31-geometry-and-independent-rounding).
 
-### Q46B.3. Does zero body imply a doji? What about a zero-range candle?
+<a id="q46b3-does-zero-body-imply-a-doji-what-about-a-zero-range-candle"></a>
+
+### Q50.3. Does zero body imply a doji? What about a zero-range candle?
 
 No. For O=0, C=SmallestNonzeroFloat64, H=MaxFloat64, L=-MaxFloat64, Body
 rounds to +0 yet Direction is +1. A positive-range bar with equal Open and
@@ -7062,7 +8061,9 @@ Valid is true and Defined is false. A masked row has both flags false. Use
 both flags when admitting a shape; use Direction when deciding exact price
 equality. Never use `Body==0` as a missing-data or direction test.
 
-### Q46B.4. Why not compute `High-Low` directly, or divide prices by High first?
+<a id="q46b4-why-not-compute-high-low-directly-or-divide-prices-by-high-first"></a>
+
+### Q50.4. Why not compute `High-Low` directly, or divide prices by High first?
 
 The former may overflow even though every final fraction is finite; the
 latter may lose a two-unit body at a price near 10^16. The fast path certifies
@@ -7073,7 +8074,9 @@ finite bar, no epsilon clamp and no rounded-normal-then-subnormal shortcut.
 The guarantee concerns represented inputs: a tick already lost when decoding
 or converting a price cannot be reconstructed by this package.
 
-### Q46B.5. Why does a masked NaN not cause an error, while an empty mask can?
+<a id="q46b5-why-does-a-masked-nan-not-cause-an-error-while-an-empty-mask-can"></a>
+
+### Q50.5. Why does a masked NaN not cause an error, while an empty mask can?
 
 A non-nil mask is a structural contract: its length must equal the original
 number of slots even if all entries are false. A nil mask means all present.
@@ -7087,7 +8090,9 @@ multiples of 256 and before publication, including empty/all-masked calls.
 Use `errors.Is`; a failed batch returns nil, never a partially filled result.
 A correctly admitted empty batch succeeds with a non-nil empty slice.
 
-### Q46B.6. Which facade and result helpers should I use?
+<a id="q46b6-which-facade-and-result-helpers-should-i-use"></a>
+
+### Q50.6. Which facade and result helpers should I use?
 
 Use `Describe` for a `Bar`, `DescribeOHLC` for four scalar values, `Series`
 for row batches, and `SeriesOHLC` for equal-length columns. `Analyze` and
@@ -7101,7 +8106,9 @@ and current bits. Neither helper validates caller edits. A shallow Result
 copy aliases Shapes; use Clone for independent mutation. Do not mutate
 borrowed inputs or a result concurrently with reads/cloning.
 
-### Q46B.7. Can I compare spot, USD-M, inverse quotes and negative spreads?
+<a id="q46b7-can-i-compare-spot-usd-m-inverse-quotes-and-negative-spreads"></a>
+
+### Q50.7. Can I compare spot, USD-M, inverse quotes and negative spreads?
 
 Yes, within the represented geometry: each bar must use one price unit and
 finite ordered endpoints. Positive affine transformations preserve the exact
@@ -7112,7 +8119,9 @@ these ratios are not normalized monetary returns, leverage or PnL. Negative
 prices are allowed here but not in every downstream package: DoubleTurn
 requires positive closes. Check each consumer's admission independently.
 
-### Q46B.8. How do I screen hammers or pin-bars without look-ahead?
+<a id="q46b8-how-do-i-screen-hammers-or-pin-bars-without-look-ahead"></a>
+
+### Q50.8. How do I screen hammers or pin-bars without look-ahead?
 
 After checking the scalar/batch error, test a measured shape with a caller
 policy such as `s.Valid && s.Defined && s.Lower >= .60 && s.Body <= .25`.
@@ -7124,7 +8133,9 @@ Do not backdate the combined decision. Register threshold bits and rule
 version before evaluation; exact-rational threshold decisions are a different
 contract from comparing the published fields.
 
-### Q46B.9. How do I use the result with DTW, and how should I report accuracy?
+<a id="q46b9-how-do-i-use-the-result-with-dtw-and-how-should-i-report-accuracy"></a>
+
+### Q50.9. How do I use the result with DTW, and how should I report accuracy?
 
 Select an explicit feature schema and cost. For `dtw.Align`, prepare a scalar
 channel; for `dtw.AlignMatrix`, pack complete admitted rows in a matrix. The
@@ -7136,9 +8147,11 @@ coverage and matured labels for each arm and compare MAE on identical paired
 outcome IDs. A pure gate cannot change predictions on the intersection.
 A different cohort's average error is not paired improvement; no paired
 cases means NA. See the [Tutorial](TUTORIAL.md#candleshape-foundations) and
-[research protocol](CANDLESHAPE.md#62-preregistered-comparison-dtw-with-and-without-morphology).
+[research protocol](candleshape.md#62-preregistered-comparison-dtw-with-and-without-morphology).
 
-### Q46B.10. Do I need a snapshot, overlap or previous close for replay?
+<a id="q46b10-do-i-need-a-snapshot-overlap-or-previous-close-for-replay"></a>
+
+### Q50.10. Do I need a snapshot, overlap or previous close for replay?
 
 No. Each admitted shape depends only on its own row; concatenation of
 successful chunks matches the full successful batch bit-for-bit. Preserve
@@ -7149,7 +8162,9 @@ Record profile/rule ID, source hash/revision, computation version, grid and
 next index. A hash or numerical prefix invariant does not prove source
 authenticity or historical availability. No Stream or Snapshot API exists.
 
-### Q46B.11. What should I benchmark and test before release?
+<a id="q46b11-what-should-i-benchmark-and-test-before-release"></a>
+
+### Q50.11. What should I benchmark and test before release?
 
 Separate ordinary exact-difference prices, finite inexact differences and
 opposite extrema; include masked and column batches. Successful scalar
@@ -7163,16 +8178,22 @@ midpoints, signed zeros, large nearby prices, extreme ranges, cancellation,
 column parity, nilability and ownership. Measure statement coverage per file
 and total (>=92%; N/A for noninstrumented files), race, vet, lint and allocations
 on the selected toolchain. Run the six [examples](../candleshape/example_test.go)
-and `go run ./examples/verify.go -only candleshape -repeat`; see
-[full verification commands](CANDLESHAPE.md#8-complexity-allocations-and-verification).
+and `go run ./examples/verify.go -only structure -repeat`; see
+[full verification commands](candleshape.md#8-complexity-allocations-and-verification).
 
 ---
 
 <a id="13aa-drawdown-faq-exact-witness-and-nav-boundaries"></a>
 
-## 47. Drawdown FAQ: Exact Witness and NAV Boundaries
+<a id="faq-drawdown-faq-exact-witness-and-nav-boundaries"></a>
 
-### Q47.1. Can I pass account balances or price candles directly?
+<a id="47-drawdown-faq-exact-witness-and-nav-boundaries"></a>
+
+## 51. Drawdown FAQ: Exact Witness and NAV Boundaries
+
+<a id="q471-can-i-pass-account-balances-or-price-candles-directly"></a>
+
+### Q51.1. Can I pass account balances or price candles directly?
 
 Pass a finite nonnegative chronological equity history with a strictly positive
 first mark. Raw balances describe balance drawdown, not necessarily investment
@@ -7181,7 +8202,9 @@ cashflow-adjusted NAV externally. SessionLevels, VWAP, Donchian and ATR measure
 price features; they cannot replace a marked equity ledger. The package neither
 uses OHLC intrabar extrema nor reconstructs returns or positions.
 
-### Q47.2. Why does a displayed tie choose the later trough?
+<a id="q472-why-does-a-displayed-tie-choose-the-later-trough"></a>
+
+### Q51.2. Why does a displayed tie choose the later trough?
 
 The exact ratio determines the witness. For `[1, 0x1p-55, 2, 0x1p-55, 2]`,
 indices 1 and 3 both round to depth 1, but the latter has the smaller exact
@@ -7191,7 +8214,9 @@ running maximum, even across previously recovered losses. Use the witness
 indices, not `argmax(Depth)` or a tolerance. Test true total loss using the
 original admitted equity at TroughIndex, not Maximum==1.
 
-### Q47.3. Is zero valid, and what does -1 recovery mean?
+<a id="q473-is-zero-valid-and-what-does--1-recovery-mean"></a>
+
+### Q51.3. Is zero valid, and what does -1 recovery mean?
 
 | Observed situation | Interpretation |
 | --- | --- |
@@ -7205,7 +8230,9 @@ Subtract recovery and peak indices only after checking that a positive episode
 recovered. Indices count observation intervals, not calendar time. Map them to
 admitted timestamps externally.
 
-### Q47.4. Which facade should a risk dashboard use?
+<a id="q474-which-facade-should-a-risk-dashboard-use"></a>
+
+### Q51.4. Which facade should a risk dashboard use?
 
 `Compute` provides the complete profile and evidence. `ComputeMaximum` projects
 historical MDD; `ComputeCurrentDepth` projects the final sampled loss. Both
@@ -7215,7 +8242,9 @@ return +0 with the original error, not a valid zero observation. A limit applied
 to a rounded depth is a rounded threshold policy, not exact-rational certification.
 No risk thresholds or automatic resets exist in the package.
 
-### Q47.5. Can I compute the final result once for every earlier decision?
+<a id="q475-can-i-compute-the-final-result-once-for-every-earlier-decision"></a>
+
+### Q51.5. Can I compute the final result once for every earlier decision?
 
 No. Earlier `Depth` cells are invariant under history extension, but a final
 maximum witness or its recovery may require later observations. For an as-of
@@ -7224,7 +8253,9 @@ historical peak unless the caller intentionally defines a new history. Repeated
 calls over all increasing prefixes cost O(n^2) total work. No Stream/Snapshot
 or calendar-based rolling mode is supplied.
 
-### Q47.6. Why did Compute fail even after a complete recovery?
+<a id="q476-why-did-compute-fail-even-after-a-complete-recovery"></a>
+
+### Q51.6. Why did Compute fail even after a complete recovery?
 
 Every observation is validated in increasing index order. Context precedes
 empty-history admission; within a row NaN/Inf precedes sign. For example,
@@ -7234,7 +8265,9 @@ rejects the entire batch, including any earlier recovered episode. Check
 publication; errors return nil Result. `IsNil` is a pointer test, not evidence of
 field integrity or successful source admission.
 
-### Q47.7. How do I verify a precision-sensitive change?
+<a id="q477-how-do-i-verify-a-precision-sensitive-change"></a>
+
+### Q51.7. How do I verify a precision-sensitive change?
 
 Run the independent rational oracle and adversarial binary64 fixtures, all five
 examples, external-package tests, race checks, coverage and benchmarks. The
@@ -7247,9 +8280,15 @@ change the witness law to obtain a desired coverage number.
 
 <a id="13ab-sharpe-faq-undefined-scores-and-scaling"></a>
 
-## 48. Sharpe FAQ: Undefined Scores and Scaling
+<a id="faq-sharpe-faq-undefined-scores-and-scaling"></a>
 
-### Q48.1. Why is constant positive excess not an infinite Sharpe?
+<a id="48-sharpe-faq-undefined-scores-and-scaling"></a>
+
+## 52. Sharpe FAQ: Undefined Scores and Scaling
+
+<a id="q481-why-is-constant-positive-excess-not-an-infinite-sharpe"></a>
+
+### Q52.1. Why is constant positive excess not an infinite Sharpe?
 
 Standard deviation is exactly zero, so the ratio is undefined. `Compute` returns
 `Result` with `Valid=false`, `AnnualizedValid=false`, canonical +0 payloads and
@@ -7257,14 +8296,18 @@ Standard deviation is exactly zero, so the ratio is undefined. `Compute` returns
 excess. A constant series may be a cash control or a stale valuation, but this
 status alone does not establish the cause. Exclude the row from numeric ranking.
 
-### Q48.2. Why do fewer than two observations still have validation errors?
+<a id="q482-why-do-fewer-than-two-observations-still-have-validation-errors"></a>
+
+### Q52.2. Why do fewer than two observations still have validation errors?
 
 Context, options and shape are checked first. Every pair is checked for finite
 values even at n=1. Equal-length nil/empty slices are admitted; one nil slice
 with a nonempty counterpart is `ErrShape`, not `ErrNilInput` or implied funding.
 An admitted n<2 returns `ReasonInsufficient` without error. Use `errors.Is`.
 
-### Q48.3. Which estimator and annualization wrapper should I use?
+<a id="q483-which-estimator-and-annualization-wrapper-should-i-use"></a>
+
+### Q52.3. Which estimator and annualization wrapper should I use?
 
 | Call | Policy |
 | --- | --- |
@@ -7279,7 +8322,9 @@ positive fractional values are legal. Zero disables scaling; no default 252,
 metadata when K>0. This is not a correction for autocorrelation or an unbiased
 Sharpe estimator; inspect the observation and model assumptions separately.
 
-### Q48.4. Why not precompute excess and call a generic SD function?
+<a id="q484-why-not-precompute-excess-and-call-a-generic-sd-function"></a>
+
+### Q52.4. Why not precompute excess and call a generic SD function?
 
 An exact excess can exceed MaxFloat64, yet the ratio is finite. A large mean
 can also hide a small spread if excess or moments are rounded before division.
@@ -7287,7 +8332,9 @@ Sharpe preserves exact binary64 operands and centered moments in a bounded
 integer scale. Only required outputs exceeding MaxFloat64 trigger ErrOverflow;
 strict range is checked even if a normal float rounding would yield MaxFloat64.
 
-### Q48.5. Can Value be zero while annualization is nonzero?
+<a id="q485-can-value-be-zero-while-annualization-is-nonzero"></a>
+
+### Q52.5. Can Value be zero while annualization is nonzero?
 
 Yes. `Valid=true` and `Value=0` may mean exact zero mean or a rounded-to-zero
 nonzero ratio. The annualized magnitude is rounded from the unrounded ratio
@@ -7295,7 +8342,9 @@ multiplied by sqrt(K); it can remain representable. Do not recalculate it as
 `Value*math.Sqrt(K)`. With K=0 its field is +0 and flag false. If requested
 annualization overflows, the entire call returns nil and ErrOverflow.
 
-### Q48.6. Does Sharpe accept SOFR/Fed Funds percentage quotes directly?
+<a id="q486-does-sharpe-accept-sofrfed-funds-percentage-quotes-directly"></a>
+
+### Q52.6. Does Sharpe accept SOFR/Fed Funds percentage quotes directly?
 
 No. Convert to matched per-period funding fractions outside the package using
 the actual interval and product convention. A simple ACT/360 proxy is not a
@@ -7303,7 +8352,9 @@ compounded overnight index. Historical monthly averages are retrospective;
 never assume they were known at the beginning of each month. Use consistent
 net/gross return, fee, currency, source and sampling policy across mandates.
 
-### Q48.7. Is Sharpe a substitute for drawdown, Calmar or dependence tests?
+<a id="q487-is-sharpe-a-substitute-for-drawdown-calmar-or-dependence-tests"></a>
+
+### Q52.7. Is Sharpe a substitute for drawdown, Calmar or dependence tests?
 
 No. Drawdown uses admitted NAV and captures path-dependent loss. Calmar uses
 annualized return, not annualized Sharpe, over maximum drawdown. ACF/PACF can
@@ -7311,7 +8362,9 @@ diagnose dependence but do not establish an IID result. A high Sharpe can
 coexist with unacceptable drawdown, tail risk or stale prices. Keep allocation,
 source provenance, thresholds and statistical uncertainty external.
 
-### Q48.8. Can I recover a calculation from a stream or snapshot?
+<a id="q488-can-i-recover-a-calculation-from-a-stream-or-snapshot"></a>
+
+### Q52.8. Can I recover a calculation from a stream or snapshot?
 
 No. Sharpe is batch-only with one paired scan, bounded exact workspace and no
 retained input. Independent calls may run concurrently on stable slices; caller
@@ -7324,9 +8377,15 @@ history. See [SHARPE.md](SHARPE.md) and [the examples](../sharpe/example_test.go
 
 <a id="13ac-sortino-faq-full-count-downside-and-reporting"></a>
 
-## 49. Sortino FAQ: Full-Count Downside and Reporting
+<a id="faq-sortino-faq-full-count-downside-and-reporting"></a>
 
-### Q49.1. Why divide by all periods, not by the number of losses?
+<a id="49-sortino-faq-full-count-downside-and-reporting"></a>
+
+## 53. Sortino FAQ: Full-Count Downside and Reporting
+
+<a id="q491-why-divide-by-all-periods-not-by-the-number-of-losses"></a>
+
+### Q53.1. Why divide by all periods, not by the number of losses?
 
 Both the arithmetic mean and downside RMS estimate moments of the full
 sample. `min(e,0)` is zero for nonnegative excess, but its observation remains
@@ -7335,7 +8394,9 @@ loss-only RMS is 1 and would produce the wrong 0.5. Centering losses or using
 n-1 substitutes a different estimator. A negative-only constant has valid
 Sortino -1, unlike Sharpe with constant excess.
 
-### Q49.2. Why is an all-profitable window not ranked at infinity?
+<a id="q492-why-is-an-all-profitable-window-not-ranked-at-infinity"></a>
+
+### Q53.2. Why is an all-profitable window not ranked at infinity?
 
 Check `err` first, then `Valid`. A nonempty sample with all exact excess >=0
 returns `ReasonZeroDownside` (`zero_downside`), +0 payloads and false flags.
@@ -7344,7 +8405,9 @@ risk-free strategy. Empty history is `ReasonInsufficient` (`insufficient`).
 A valid zero with positive lower moment is different from both statuses.
 Exclude unavailable scores from numeric ranking and preserve the reason.
 
-### Q49.3. Why does a single negative observation have Valid=true?
+<a id="q493-why-does-a-single-negative-observation-have-validtrue"></a>
+
+### Q53.3. Why does a single negative observation have Valid=true?
 
 For `e=-c`, c>0, the numerator is -c and the downside is c, so S=-1.
 Any repeated negative constant has the same exact score. The lower bound of
@@ -7352,7 +8415,9 @@ per-period S is -1 without clipping; there is no universal upper bound.
 A release rule requiring twelve months or another observation count belongs
 in the application. `Count` is the full number of admitted pairs.
 
-### Q49.4. Can I pass a scalar MAR or a missing target slice?
+<a id="q494-can-i-pass-a-scalar-mar-or-a-missing-target-slice"></a>
+
+### Q53.4. Can I pass a scalar MAR or a missing target slice?
 
 Supply an explicit matched vector even when MAR is constant or zero; the
 package does not infer a target. `ComputeDefault` only sets K=0, not the MAR.
@@ -7362,7 +8427,9 @@ with a nonempty counterpart matches both `ErrShape` and `ErrNilInput` through
 `errors.Is`; unequal non-nil lengths match `ErrShape` only. Context and K
 admission precede shape; all finite pairs are checked before analytical status.
 
-### Q49.5. Why not compute excess, mean and downside separately in float64?
+<a id="q495-why-not-compute-excess-mean-and-downside-separately-in-float64"></a>
+
+### Q53.5. Why not compute excess, mean and downside separately in float64?
 
 An exact `return-target` can exceed MaxFloat64 although the final ratio is
 finite. Squaring a tiny shortfall can underflow to zero; large opposing
@@ -7372,7 +8439,9 @@ nearest-even rounding. Supply original operands, not a rounded excess vector.
 Strict output range applies to the exact magnitude, not an intermediate or
 rounded value. Both requested outputs must succeed or the result is nil.
 
-### Q49.6. Why is Annualized nonzero when Value is zero?
+<a id="q496-why-is-annualized-nonzero-when-value-is-zero"></a>
+
+### Q53.6. Why is Annualized nonzero when Value is zero?
 
 If K>0, the annualized output is rounded independently from the unrounded
 ratio. A nonzero exact per-period score may round to +0 while scaling by
@@ -7384,7 +8453,9 @@ convention does not estimate the downside of compounded annual returns or
 correct autocorrelation. If the annualized magnitude overflows, the entire
 call returns nil and `ErrOverflow`.
 
-### Q49.7. How do I use prices, CPI or interest-rate quotes?
+<a id="q497-how-do-i-use-prices-cpi-or-interest-rate-quotes"></a>
+
+### Q53.7. How do I use prices, CPI or interest-rate quotes?
 
 Prepare aligned simple fractions for identical completed intervals. For prices,
 `series.SimpleReturns` returns length-aligned Values and Valid; exclude the
@@ -7394,7 +8465,9 @@ realized CPI targets published later are retrospective, not available at period
 start. Annual funding quotes require an explicit day-count or compounding rule.
 Return minus inflation is arithmetic excess, not exact geometric real return.
 
-### Q49.8. Can I infer a position limit or annual tail probability?
+<a id="q498-can-i-infer-a-position-limit-or-annual-tail-probability"></a>
+
+### Q53.8. Can I infer a position limit or annual tail probability?
 
 No. Sortino is a sample ratio, not VaR, expected shortfall, maximum drawdown,
 liquidity stress, significance or a proof of profitability. Sharpe, drawdown and
@@ -7403,7 +8476,9 @@ may look strong before the next shock. Keep collateral, leverage, tail stress,
 costs and release policy outside the kernel. Compare only matching horizons,
 units and economically comparable MAR policies.
 
-### Q49.9. Can I resume or merge a Result?
+<a id="q499-can-i-resume-or-merge-a-result"></a>
+
+### Q53.9. Can I resume or merge a Result?
 
 No. This is a batch-only summary, not sufficient statistics for continuation.
 There is no Stream, Snapshot, merge or calendar mode. Recompute after source
@@ -7418,50 +8493,68 @@ and [the standalone report](../examples/sortino/main.go).
 
 <a id="13ad-profit-factor-faq-exact-money-and-undefined-states"></a>
 
-## 50. Profit Factor FAQ: Exact Money and Undefined States
+<a id="faq-profit-factor-faq-exact-money-and-undefined-states"></a>
 
-### Q50.1. What does gross mean when inputs are net of fees?
+<a id="50-profit-factor-faq-exact-money-and-undefined-states"></a>
+
+## 54. Profit Factor FAQ: Exact Money and Undefined States
+
+<a id="q501-what-does-gross-mean-when-inputs-are-net-of-fees"></a>
+
+### Q54.1. What does gross mean when inputs are net of fees?
 
 GrossProfitUnits sums strictly positive net closed-cycle outcomes and
 GrossLossUnits sums absolute negative outcomes. They do not exclude fees.
 The caller's ledger groups fills, settles fees/funding, converts to a common
 currency and fixed unit, and excludes open positions before Compute.
 
-### Q50.2. Why not return infinity if no trade lost money?
+<a id="q502-why-not-return-infinity-if-no-trade-lost-money"></a>
+
+### Q54.2. Why not return infinity if no trade lost money?
 
 The denominator is zero, so the ratio is undefined. Empty returns `no_trades`;
 nonempty without losses (including all flat) returns `no_losses`. Both are
 non-nil successful reports with Valid=false and Value=+0. A loss-only report
 has Valid=true and Value=+0. Check errors, then Valid and Reason before ranking.
 
-### Q50.3. Why use long integers and exact rational division?
+<a id="q503-why-use-long-integers-and-exact-rational-division"></a>
+
+### Q54.3. Why use long integers and exact rational division?
 
 MinInt64 cannot be negated in int64; widening before subtraction preserves its
 magnitude. Totals can exceed uint64 even for short journals. Separate floating
 conversion of the totals may cause double rounding. Compute uses exact integers
 and one nearest-even rational conversion; decimal sums preserve the audit evidence.
 
-### Q50.4. Does PF=1 prove a zero net balance?
+<a id="q504-does-pf1-prove-a-zero-net-balance"></a>
+
+### Q54.4. Does PF=1 prove a zero net balance?
 
 No. Three MaxInt64 wins and three MinInt64 losses produce a ratio rounded to
 1 but exact net PnL=-3. Parse the canonical strings and compare P with L, or
 compare exact cross-products for rational policy thresholds. Value is not money.
 
-### Q50.5. Can I average weekly or strategy PFs?
+<a id="q505-can-i-average-weekly-or-strategy-pfs"></a>
+
+### Q54.5. Can I average weekly or strategy PFs?
 
 No. Pool disjoint comparable raw closed cycles, or aggregate exact profit/loss
 integers before dividing. A loss-free cohort still contributes its profit to
 the pooled numerator. Same-sign subdivision preserves sums and ratio but changes
 counts; mixed-sign splitting can change PF. Avoid overlapping or unlike units.
 
-### Q50.6. Is Valid a signal to approve a strategy?
+<a id="q506-is-valid-a-signal-to-approve-a-strategy"></a>
+
+### Q54.6. Is Valid a signal to approve a strategy?
 
 No. Valid means positive gross loss; it makes no sample-size, completeness,
 uncertainty or release claim. Preserve external window/revision metadata and
 minimum-count policy. Use drawdown on NAV and Sharpe/Sortino on matched returns
 for separate risk questions. Profit Factor is retrospective, not a forecast.
 
-### Q50.7. What happens on cancellation or invalid context?
+<a id="q507-what-happens-on-cancellation-or-invalid-context"></a>
+
+### Q54.7. What happens on cancellation or invalid context?
 
 A nil interface returns ErrNilContext. A usable canceled context returns its
 error; polls occur every 1024 observations including index zero and immediately
@@ -7473,12 +8566,80 @@ retention; independent calls on read-only slices may run concurrently.
 See [PROFITFACTOR.md](PROFITFACTOR.md), [five checked examples](../profitfactor/example_test.go)
 and [standalone review](../examples/profitfactor/main.go).
 
+
 ---
+
+<a id="pairedloss-faq"></a>
+
+## 55. PairedLoss FAQ: Matched Cohorts, Exact Gain and Checkpoints
+
+<a id="q19b1-why-do-both-maes-have-to-use-the-intersection"></a>
+
+### Q55.1. Why do both MAEs have to use the intersection?
+
+Separate available subsets can make a worse model appear better merely because it skipped difficult observations. Admit each available component as finite even if another component is missing. Count all scheduled slots and each flag independently, but include a loss only when all three flags are true. A nil mask means all available; a non-nil empty mask is a shape error for nonempty input.
+
+<a id="q19b2-why-does-gain-disagree-with-basemae-minus-modelmae"></a>
+
+### Q55.2. Why does Gain disagree with BaseMAE minus ModelMAE?
+
+For `[0,0]`, candidate `[2^54,1]`, baseline `[2^54,2]`, both rounded MAEs equal 2^53 while Gain is +0.5. The exact sums are subtracted before division and publication. Even mean(RowDelta) may differ because every row delta is already rounded. Do not overwrite Gain with either derived float operation or retroactively change v10 publications.
+
+<a id="q19b3-my-coverage-is-zero-is-the-evaluation-invalid"></a>
+
+### Q55.3. My coverage is zero. Is the evaluation invalid?
+
+If ActualCount is positive but PairedCount is zero, CoverageDefined is true, Coverage is +0, and LossDefined is false. If no actual is available, both definition flags are false. Empty success still has non-nil empty traces. Check error then flags; `Result.IsNil` is pointer presence, not eligibility or integrity. A caller's minimum coverage or sample policy is separate from the package.
+
+<a id="q19b4-why-does-score-fail-while-summarize-succeeds"></a>
+
+### Q55.4. Why does Score fail while Summarize succeeds?
+
+Score publishes each paired delta before final metrics; an individual exact delta may round to infinity even if the mean is finite. Summarize never rounds RowDelta. `Add` and `AddRows` never publish losses at all. An exact 2*MaxFloat64 loss is legal in the state; Summary may fail until additional observations make its mean finite. Choose the required output boundary before scanning rather than silently dropping the trace after an error.
+
+<a id="q19b5-which-api-should-i-use-for-zero-return-baselines-or-huge-datasets"></a>
+
+### Q55.5. Which API should I use for zero-return baselines or huge datasets?
+
+`ScoreZeroBaseline` explicitly supplies +0 and true for every baseline slot without allocating a baseline column. Use Score for a missing or nonzero comparator. For scalar-only reports choose Summarize or SummarizeRows, which have fixed numeric workspace. For continued ingestion use zero-ready Accumulator and `AddRows` with a bounded caller-owned chunk. All use the same exact kernel; no options change the estimator.
+
+<a id="q19b6-can-i-average-fold-reports-or-retry-only-the-suffix-of-a-failed-chunk"></a>
+
+### Q55.6. Can I average fold reports or retry only the suffix of a failed chunk?
+
+No. Merge exact independent states for disjoint comparable folds; this weights losses by paired count without intermediate rounding. Avoid overlapping decision IDs or mixed target units/horizons. AddRows checks context, validates rows in order and commits only after its final poll. After rejection retry the full chunk, with the same committed external cursor. Merge and UnmarshalBinary errors also preserve state. One mutable owner per accumulator; error atomicity is not concurrency safety.
+
+<a id="q19b7-can-a-valid-pll1-checkpoint-still-be-tampered-with"></a>
+
+### Q55.7. Can a valid PLL1 checkpoint still be tampered with?
+
+Yes. PLL1 checks size, magic, counts, padding and exact upper bounds, not authenticity. Store its independent 586-byte frame with authenticated source revision, fold identity, horizon, units and cursor. Never reconstruct sums from published MAE. Replaying corrected history requires the source records, not editing a checkpoint.
+
+<a id="q19b8-how-do-i-combine-paired-losses-with-bootstrap-or-cusum"></a>
+
+### Q55.8. How do I combine paired losses with bootstrap or CUSUM?
+
+Preserve original RowDelta/Paired positions and fold boundaries. Admit blocks only inside contiguous eligible runs; never concatenate across a missing slot. Fix the sampling policy and block length before evaluation. Bootstrap yields indices, not an interval automatically; a mean interval is not confidence in a single prediction. CUSUM uses a separately frozen earlier calibration and a chosen loss or delta grid; an alarm does not prove causation. Forecast accuracy and execution PnL are separate artifacts.
+
+<a id="q19b9-how-do-i-test-the-numerical-contract"></a>
+
+### Q55.9. How do I test the numerical contract?
+
+Classify sentinel errors via `errors.Is`. Compare exact bits and PLL1 bytes with independent rational/integer references; include extreme finite inputs, subnormal ties, all mask combinations, full counters and late rollback. Poll context deterministically, not with flaky timeouts. Verify all instrumented files and run the package examples plus [standalone forecast audit](../examples/forecast_quality_monitor.go). See [the full guide](PAIREDLOSS.md) and [tutorial](TUTORIAL.md#pairedloss-foundations).
+
+---
+
 <a id="15-errors-and-diagnostics"></a>
 
-## 51. Errors and diagnostics
+<a id="faq-errors-and-diagnostics"></a>
 
-### Q51.1. Why are error sentinels so important?
+<a id="51-errors-and-diagnostics"></a>
+
+## 56. Errors and diagnostics
+
+<a id="q511-why-are-error-sentinels-so-important"></a>
+
+### Q56.1. Why are error sentinels so important?
 
 They let callers branch safely while still preserving helpful context.
 
@@ -7490,7 +8651,9 @@ if errors.Is(err, matrix.ErrDimensionMismatch) {
 
 Error strings are for humans. They may change without changing the protocol.
 
-### Q51.2. How should wrapped errors behave?
+<a id="q512-how-should-wrapped-errors-behave"></a>
+
+### Q56.2. How should wrapped errors behave?
 
 Wrapping should preserve sentinel identity.
 
@@ -7502,7 +8665,9 @@ return fmt.Errorf("build adjacency: %w", matrix.ErrUnknownVertex)
 
 If an adapter needs to expose both an algorithm-level error and an underlying root cause, it should preserve both through the package’s chosen wrapping/join strategy.
 
-### Q51.3. How do I debug a failing algorithm call?
+<a id="q513-how-do-i-debug-a-failing-algorithm-call"></a>
+
+### Q56.3. How do I debug a failing algorithm call?
 
 Ask in this order:
 
@@ -7519,9 +8684,15 @@ Ask in this order:
 
 <a id="16-determinism-and-concurrency"></a>
 
-## 52. Determinism and concurrency
+<a id="faq-determinism-and-concurrency"></a>
 
-### Q52.1. What does “deterministic” mean in lvlath?
+<a id="52-determinism-and-concurrency"></a>
+
+## 57. Determinism and concurrency
+
+<a id="q521-what-does-deterministic-mean-in-lvlath"></a>
+
+### Q57.1. What does “deterministic” mean in lvlath?
 
 It means the observable result is stable for the same input state, options, and package version.
 
@@ -7533,29 +8704,41 @@ Examples:
 * Matrix adapters use stable vertex/edge order and fixed loop order.
 * Components are sorted according to their contract.
 
-### Q52.2. Does determinism mean every mathematically valid answer is identical across packages?
+<a id="q522-does-determinism-mean-every-mathematically-valid-answer-is-identical-across-packages"></a>
+
+### Q57.2. Does determinism mean every mathematically valid answer is identical across packages?
 
 No. It means each package publishes its own deterministic choice among valid answers. For example, one shortest path may be selected as a witness, not all possible shortest paths.
 
-### Q52.3. Is `core.Graph` safe for concurrency?
+<a id="q523-is-coregraph-safe-for-concurrency"></a>
+
+### Q57.3. Is `core.Graph` safe for concurrency?
 
 `core` is designed with internal locking for graph storage and controlled mutations. Algorithm reproducibility still requires stable topology while an algorithm runs unless the package explicitly documents snapshot isolation.
 
-### Q52.4. Is `matrix.Dense` safe for concurrency?
+<a id="q524-is-matrixdense-safe-for-concurrency"></a>
+
+### Q57.4. Is `matrix.Dense` safe for concurrency?
 
 Concurrent read-only access is safe when no goroutine mutates the matrix. Concurrent writes or read/write races require external synchronization. Views share storage with their base matrix.
 
-### Q52.5. Is `stats.Standardizer` safe for concurrent inference?
+<a id="q525-is-statsstandardizer-safe-for-concurrent-inference"></a>
+
+### Q57.5. Is `stats.Standardizer` safe for concurrent inference?
 
 Yes, once successfully fitted. Its parameter slices are private and immutable, and each `Transform` or `InverseTransform` allocates a detached output. Input matrices must remain unchanged during the entire call, including both read passes. `stats.Moments` is **not** safe for simultaneous updates/merges without external synchronization.
 
-### Q52.6. Can multiple goroutines share one fitted PCA Model?
+<a id="q526-can-multiple-goroutines-share-one-fitted-pca-model"></a>
+
+### Q57.6. Can multiple goroutines share one fitted PCA Model?
 
 Yes. `pca.Model.Transform`, `InverseTransform`, and `Reconstruct` use immutable private training parameters and per-call output/workspace. Keep every caller-owned input matrix stable for each call, and do not infer that `matrix.Dense` itself permits concurrent mutation. `Components()` returns a detached copy, not writable access to the trained basis. The underlying `matrix.EigenSym` is a fit-time operation and has no mid-rotation cancellation hook.
 
 ---
 
-### Q52.7. Is the `montecarlo` worker pool deterministic and safe with a shared Sampler?
+<a id="q527-is-the-montecarlo-worker-pool-deterministic-and-safe-with-a-shared-sampler"></a>
+
+### Q57.7. Is the `montecarlo` worker pool deterministic and safe with a shared Sampler?
 
 The *mathematical full-run result* is deterministic for a fixed platform/backend **only when the sampler is itself deterministic and concurrency-safe**. Streams are private to logical paths and the coordinator alone updates moments; neither property automatically makes an arbitrary shared model object safe. Do not mutate model parameters during a run or share one mutable RNG across paths. Partial-result length after cancellation is timing-dependent. See [Monte Carlo FAQ](#26-monte-carlo-faq-replay-scheduling-numerics-and-partial-results).
 
@@ -7563,9 +8746,15 @@ The *mathematical full-run result* is deterministic for a fixed platform/backend
 
 <a id="17-testing-tips"></a>
 
-## 53. Testing tips
+<a id="faq-testing-tips"></a>
 
-### Q53.1. What should a good package test suite contain?
+<a id="53-testing-tips"></a>
+
+## 58. Testing tips
+
+<a id="q531-what-should-a-good-package-test-suite-contain"></a>
+
+### Q58.1. What should a good package test suite contain?
 
 At minimum:
 
@@ -7587,17 +8776,23 @@ error tests:
   errors.Is checks for every expected sentinel
 ```
 
-### Q53.2. Should tests use `testify`?
+<a id="q532-should-tests-use-testify"></a>
+
+### Q58.2. Should tests use `testify`?
 
 No. Use the standard library and package-specific helpers. This keeps failure messages precise and avoids dependency weight.
 
-### Q53.3. Should matrix tests use reflection or `reflect.DeepEqual`?
+<a id="q533-should-matrix-tests-use-reflection-or-reflectdeepequal"></a>
+
+### Q58.3. Should matrix tests use reflection or `reflect.DeepEqual`?
 
 No. The `matrix` codebase follows a zero-reflection policy, including external `matrix_test` tests and fixtures. Use explicit shape comparisons, `At`-based element checks, `math.Float64bits` for required bitwise symmetry/determinism, and magnitude-aware numerical oracles. Concrete `*Dense` fast paths use type assertions, not runtime reflection.
 
 Other packages may have their own testing policy, but reflection is never required to prove matrix contracts. Explicit failure messages are more useful than a generic structural-difference dump.
 
-### Q53.4. How should numeric tests compare floats?
+<a id="q534-how-should-numeric-tests-compare-floats"></a>
+
+### Q58.4. How should numeric tests compare floats?
 
 Use tolerances for computations that can accumulate floating-point error.
 
@@ -7620,15 +8815,21 @@ Use an independent rational oracle built from the represented binary64 inputs,
 round after each recurrence step, canonicalize zero, and compare bits and masks.
 Do not use epsilon to conceal a different seed or arithmetic order.
 
-### Q53.5. How should tests handle map output?
+<a id="q535-how-should-tests-handle-map-output"></a>
+
+### Q58.5. How should tests handle map output?
 
 Do not print or compare maps through unstable iteration. Extract keys, sort them, then compare or print stable output.
 
-### Q53.6. How should cancellation be tested?
+<a id="q536-how-should-cancellation-be-tested"></a>
+
+### Q58.6. How should cancellation be tested?
 
 Use deterministic hooks or contexts. Avoid timeouts as the primary mechanism in examples or unit tests.
 
-### Q53.7. What is a regression anchor?
+<a id="q537-what-is-a-regression-anchor"></a>
+
+### Q58.7. What is a regression anchor?
 
 A regression anchor is a test named after the bug or contract it protects.
 
@@ -7646,9 +8847,15 @@ A bug fix without a regression test is incomplete unless there is a clear reason
 
 <a id="18-benchmark-tips"></a>
 
-## 54. Benchmark tips
+<a id="faq-benchmark-tips"></a>
 
-### Q54.1. What should be inside the benchmark loop?
+<a id="54-benchmark-tips"></a>
+
+## 59. Benchmark tips
+
+<a id="q541-what-should-be-inside-the-benchmark-loop"></a>
+
+### Q59.1. What should be inside the benchmark loop?
 
 Only the measured operation.
 
@@ -7675,7 +8882,9 @@ for i := 0; i < b.N; i++ {
 }
 ```
 
-### Q54.2. What is a benchmark regime?
+<a id="q542-what-is-a-benchmark-regime"></a>
+
+### Q59.2. What is a benchmark regime?
 
 A regime is the real shape or pressure you are measuring.
 
@@ -7693,13 +8902,17 @@ Examples:
 
 A benchmark name should reveal the regime.
 
-### Q54.3. Why must setup errors be checked in benchmarks?
+<a id="q543-why-must-setup-errors-be-checked-in-benchmarks"></a>
+
+### Q59.3. Why must setup errors be checked in benchmarks?
 
 Because graph policy can reject edges. If setup silently fails, the benchmark may measure a smaller or different graph than intended.
 
 This is one of the easiest ways to produce meaningless performance numbers.
 
-### Q54.4. Should benchmarks use random data?
+<a id="q544-should-benchmarks-use-random-data"></a>
+
+### Q59.4. Should benchmarks use random data?
 
 Only with fixed seed and documented shape. Randomness without reproducibility is not acceptable for regression-sensitive performance work.
 
@@ -7707,9 +8920,15 @@ Only with fixed seed and documented shape. Randomness without reproducibility is
 
 <a id="19-documentation-tips"></a>
 
-## 55. Documentation tips
+<a id="faq-documentation-tips"></a>
 
-### Q55.1. Which file should explain what?
+<a id="55-documentation-tips"></a>
+
+## 60. Documentation tips
+
+<a id="q551-which-file-should-explain-what"></a>
+
+### Q60.1. Which file should explain what?
 
 | File | Responsibility |
 | :--- | :--- |
@@ -7722,7 +8941,9 @@ Only with fixed seed and documented shape. Randomness without reproducibility is
 | `example_test.go` | Executable package examples with deterministic output. |
 | `CONTRIBUTING.md` | Contribution workflow and quality gates. |
 
-### Q55.2. What is documentation drift?
+<a id="q552-what-is-documentation-drift"></a>
+
+### Q60.2. What is documentation drift?
 
 Documentation drift happens when docs, examples, tests, and code describe different behavior.
 
@@ -7736,7 +8957,9 @@ Common drift patterns:
 
 Fix drift immediately. Do not leave “almost correct” docs in place.
 
-### Q55.3. Should docs include formulas?
+<a id="q553-should-docs-include-formulas"></a>
+
+### Q60.3. Should docs include formulas?
 
 Yes, when the formula explains real implemented semantics.
 
@@ -7752,7 +8975,9 @@ Good formulas:
 
 Bad formulas are decorative and should be removed.
 
-### Q55.4. Should docs include ASCII diagrams?
+<a id="q554-should-docs-include-ascii-diagrams"></a>
+
+### Q60.4. Should docs include ASCII diagrams?
 
 Yes, when they clarify topology, memory layout, residual flow, traversal order, or matrix encoding.
 
@@ -7762,7 +8987,11 @@ A good ASCII diagram should make the next paragraph easier to understand.
 
 <a id="20-quick-recipes"></a>
 
-## 56. Quick recipes
+<a id="faq-quick-recipes"></a>
+
+<a id="56-quick-recipes"></a>
+
+## 61. Quick recipes
 
 ### Recipe A. Hop blast radius
 

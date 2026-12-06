@@ -25,7 +25,7 @@ The catalog contains 55 packages. The nine families are the approved navigation 
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
-### Topology, paths, capacity and discrete optimization (10)
+### Graph: topology, paths, capacity and discrete optimization (10)
 
 - [`core`](core/doc.go): Graph topology, stable IDs, explicit orientation and weight policy.
 - [`builder`](builder/doc.go): Deterministic graph and numeric fixtures.
@@ -52,8 +52,8 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`sax`](sax/doc.go): Immutable symbolic representation and compatible Euclidean MINDIST.
 - [`dtw`](dtw/doc.go): Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-length squared top-K.
 - [`tfsax`](tfsax/doc.go): Research audit of exact absolute-cost DTW versus classical SAX shortlist.
+- [`pivots`](pivots/doc.go): Strict confirmed local extrema; two-index causality and masked continuation.
 - [`cusum`](cusum/doc.go): Correctly rounded two-sided mean-shift detector; absolute sparse events, frozen baseline and transactional scalar/batch/chunk continuation.
-- [`pairedloss`](pairedloss/doc.go): Exact paired absolute forecast errors; independent coverage, detached trace, fixed-state summary/chunk, exact Merge and PLL1.
 
 ### Fitted models and recurrent inference (4)
 
@@ -89,23 +89,23 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`obv`](obv/doc.go): Cumulative signed current-bar base volume.
 - [`ad`](ad/doc.go): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (7)
 
 - [`vwap`](vwap/doc.go): Exact anchored price-volume mean.
 - [`cvd`](cvd/doc.go): Exact signed/unknown volume prefixes of preclassified trades.
 - [`volumeprofile`](volumeprofile/doc.go): Exact execution histogram on signed price ticks and unsigned lots.
 - [`sessionlevels`](sessionlevels/doc.go): Previous completed session High/Low/final Close.
-- [`fvg`](fvg/doc.go): Causal three-bar geometric price gaps.
-- [`pivots`](pivots/doc.go): Strict confirmed local extrema; two-index causality and masked continuation.
-- [`doubleturn`](doubleturn/doc.go): Exact consecutive-pivot geometry, strict post-confirmation neckline events and replayable masked state.
 - [`candleshape`](candleshape/doc.go): Exact-input closed OHLC morphology, separate presence and defined flags, original direction and detached row/column results.
+- [`fvg`](fvg/doc.go): Causal three-bar geometric price gaps.
+- [`doubleturn`](doubleturn/doc.go): Exact consecutive-pivot geometry, strict post-confirmation neckline events and replayable masked state.
 
-### Risk and realized performance (4)
+### Evaluation: risk, realized performance and forecast quality (5)
 
 - [`drawdown`](drawdown/doc.go): Sampled equity depth and one exact maximum episode.
 - [`sharpe`](sharpe/doc.go): Matched-period excess-return mean divided by standard deviation.
 - [`sortino`](sortino/doc.go): Target-relative mean divided by downside deviation.
 - [`profitfactor`](profitfactor/doc.go): Exact gross positive/net-negative trade totals and ratio.
+- [`pairedloss`](pairedloss/doc.go): Exact paired absolute forecast errors; independent coverage, detached trace, fixed-state summary/chunk, exact Merge and PLL1.
 
 ## Repository-wide laws
 
@@ -158,10 +158,12 @@ required toolchain. If a tool or environment is unavailable, report it.
 
 ```bash
 gofmt -w <changed-go-files>
-go test ./...
+go test ./... -count=1 -covermode=set -coverprofile=coverage.out
+go run ./tools/checkcoverage.go -profile coverage.out
 go test -race ./...
 go vet ./...
-go run ./examples/verify.go
+go run ./examples/verify.go -repeat
+go run ./examples/verify.go -race
 golangci-lint run
 govulncheck ./...
 ```
@@ -169,7 +171,7 @@ govulncheck ./...
 For benchmark-sensitive changes use `go test -run '^$' -bench . -benchmem ./path/to/package`.
 For coverage use a fresh instrumented profile and the package's documented gate
 (e.g. VWAP's `LVLATH_VWAP_COVERPROFILE` is an absolute path; do not reuse a stale
-profile). Compile complete documentation examples and compare checked outputs. Standalone scenarios are flat, use explicit file lists, and have a deterministic `// Output:` block at the end of `main`. The runner checks exit status and exact stdout; detailed reports may be opt-in. `go test ./...` does not include `//go:build ignore` programs. No extra scenario `_test.go` is required; package-local tests remain mandatory.
+profile). Compile complete documentation examples and compare checked outputs. Standalone scenarios are flat, use explicit file lists, and have a complete deterministic `// Output:` block for every new program. The runner validates AST inventory, three to seven direct algorithm imports, coverage of the package catalogue, exit status and full stdout. Explicitly grandfathered selected-line contracts remain migration debt. Detailed reports are the default. `go test ./...` does not include `//go:build ignore` programs. No extra scenario `_test.go` is required; package-local tests remain mandatory.
 Do not silently refresh frozen source fixtures or label engineered data as
 exchange-audited. Keep live-network, authentication and execution outside kernels.
 
@@ -179,7 +181,7 @@ Read each owning package for full validation order, numeric bounds, status and
 snapshot grammar. The list below states the highest-risk contract distinctions,
 not every private field or branch. Apply the shared laws to all packages.
 
-### Topology, paths, capacity and discrete optimization (10)
+### Graph: topology, paths, capacity and discrete optimization (10)
 
 - **`core`:** Finite stored weights; directed/undirected/mixed/multi/loops are separate capabilities. Live structural aliases and locks are not whole-run snapshot isolation. Read [core charter](core/doc.go).
 - **`builder`:** Check each constructor and preserve seed/shape; generators are not evidence of algorithm correctness. Read [builder charter](builder/doc.go).
@@ -206,8 +208,8 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`sax`:** Use matching encoder configuration and breakpoint policy; no certified generic DTW lower bound. Read [sax charter](sax/doc.go).
 - **`dtw`:** Cost, penalty, window and storage are explicit; certified exact search is a distinct domain from general DTW. No automatic metric or SAX pruning guarantee. Read [dtw charter](dtw/doc.go).
 - **`tfsax`:** Not a production trend-symbolic encoder; Complete and Exact differ. Retain research provenance and measure recall against full truth. Read [tfsax charter](tfsax/doc.go).
+- **`pivots`:** Gate decisions by KnownAt=Index+Right; strict ties are excluded, gaps retain indices, no Flush. Read [pivots charter](pivots/doc.go).
 - **`cusum`:** Finite fixed Options with Scale/Threshold>0 and Allowance>=0. Analyze/AnalyzeStandardized/PushBatch return Events and Final; Detect projects events. Restore enforces v1, matching canonical options, Next>=0 and both sums in [0,h), zero at Next=0; both positive is legal. NewFromState validates saved options, not independent identity. No implicit baseline updates, early rounding, saturation, one-sided reset, gap compression or event backdating. Next=MaxInt64 rejects any slot; empty chunk can succeed. One Stream owner; Result.IsNil and Clone preserve pointer/ownership semantics. Read [charter](cusum/doc.go) and [guide](docs/CUSUM.md).
-- **`pairedloss`:** Score/ScoreRows/ScoreZeroBaseline publish trace and summary; Summarize/SummarizeRows omit trace. AddRows is atomic, Add and Merge retain exact state even if a row or summary cannot be published. Validate actual/model/baseline in order and count capacity before commit. PLL1 is 586 bytes, big-endian, structurally checked but not authenticated. Use errors.Is, independent rational/integer oracles, original-index masks and disjoint folds. Read [charter](pairedloss/doc.go) and [guide](docs/PAIREDLOSS.md).
 
 ### Fitted models and recurrent inference (4)
 
@@ -243,23 +245,23 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`obv`:** First bar zero, prior-close direction; compensated state. No implicit reset by calendar. Read [obv charter](obv/doc.go).
 - **`ad`:** First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law. Read [ad charter](ad/doc.go).
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (7)
 
 - **`vwap`:** Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands. Read [vwap charter](vwap/doc.go).
 - **`cvd`:** Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot. Read [cvd charter](cvd/doc.go).
 - **`volumeprofile`:** Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills. Read [volumeprofile charter](volumeprofile/doc.go).
 - **`sessionlevels`:** Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready. Read [sessionlevels charter](sessionlevels/doc.go).
+- **`candleshape`:** Finite signed OHLC; nonfinite before geometry per admitted row, false mask skips all payload, flat is Valid=true/Defined=false. Exact independent ratios with canonical +0 and original direction. Non-nil empty successful batch, atomic errors, nilable Result and no stream. Column admission includes math.MaxInt/32 bound; retain masks and source revisions, not fabricated continuity. Read [charter](candleshape/doc.go) and [guide](docs/candleshape.md).
 - **`fvg`:** Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap. Read [fvg charter](fvg/doc.go).
-- **`pivots`:** Gate decisions by KnownAt=Index+Right; strict ties are excluded, gaps retain indices, no Flush. Read [pivots charter](pivots/doc.go).
 - **`doubleturn`:** Positive finite finalized closes; nil mask or exact shape, false resets both layers without shifting indices. Strict consecutive FIFO (including repeated kinds), exact represented-value geometry, inclusive wait from C.KnownAt and strict current-close crossing. Check the old candidate before registering a new one; directional wrappers project the full ledger. Join at BreakAt, restore full v1 state with matching options, authenticate the source/cursor externally. Read [doubleturn charter](doubleturn/doc.go) and [guide](docs/DOUBLETURN.md).
-- **`candleshape`:** Finite signed OHLC; nonfinite before geometry per admitted row, false mask skips all payload, flat is Valid=true/Defined=false. Exact independent ratios with canonical +0 and original direction. Non-nil empty successful batch, atomic errors, nilable Result and no stream. Column admission includes math.MaxInt/32 bound; retain masks and source revisions, not fabricated continuity. Read [charter](candleshape/doc.go) and [guide](docs/CANDLESHAPE.md).
 
-### Risk and realized performance (4)
+### Evaluation: risk, realized performance and forecast quality (5)
 
 - **`drawdown`:** Positive initial equity, nonnegative later; exact ties, first peak/earliest trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only. Read [drawdown charter](drawdown/doc.go).
 - **`sharpe`:** DDOF explicit; fewer than two pairs or zero variance undefined (status, no error). Conditional sqrt(K) annualization assumes IID scaling, no implicit funding or calendars. Read [sharpe charter](sharpe/doc.go).
 - **`sortino`:** Use actual target-relative denominator convention; no-loss/insufficient statuses are not profitable infinite scores. Explicit annualization assumptions. Read [sortino charter](sortino/doc.go).
 - **`profitfactor`:** Integer net P/L units, preserve MinInt64 magnitude. No trades/no losses yield undefined status, not infinity; no hidden fee calculation. Read [profitfactor charter](profitfactor/doc.go).
+- **`pairedloss`:** Score/ScoreRows/ScoreZeroBaseline publish trace and summary; Summarize/SummarizeRows omit trace. AddRows is atomic, Add and Merge retain exact state even if a row or summary cannot be published. Validate actual/model/baseline in order and count capacity before commit. PLL1 is 586 bytes, big-endian, structurally checked but not authenticated. Use errors.Is, independent rational/integer oracles, original-index masks and disjoint folds. Read [charter](pairedloss/doc.go) and [guide](docs/PAIREDLOSS.md).
 
 ## Documentation parity and AI-generated changes
 

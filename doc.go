@@ -64,10 +64,9 @@
 //   - dtw: Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-
 //     length squared top-K.
 //   - tfsax: Research audit of exact absolute-cost DTW versus classical SAX shortlist.
+//   - pivots: Strict local extrema, two-index causality and masked stream replay.
 //   - cusum: Correctly rounded two-sided mean-shift alarms, fixed baseline and
 //     transactional scalar, batch and chunk continuation.
-//   - pairedloss: Exact paired forecast losses and coverage, detached trace or bounded summary,
-//     transactional AddRows, exact Merge and PLL1 continuation.
 //
 // Fitted models and recurrent inference (4 packages)
 //
@@ -104,24 +103,25 @@
 //   - obv: Cumulative signed current-bar base volume.
 //   - ad: Chaikin close-location weighted volume.
 //
-// Market structure and execution evidence (8 packages)
+// Market structure and execution evidence (7 packages)
 //
 //   - vwap: Exact anchored price-volume mean.
 //   - cvd: Exact signed/unknown volume prefixes of preclassified trades.
 //   - volumeprofile: Exact execution histogram on signed price ticks and unsigned lots.
 //   - sessionlevels: Previous completed session High/Low/final Close.
 //   - fvg: Causal three-bar geometric price gaps.
-//   - pivots: Strict local extrema, two-index causality and masked stream replay.
 //   - doubleturn: Exact consecutive-pivot geometry, strictly later neckline crossings and recoverable masked close streams.
 //   - candleshape: Correctly rounded closed OHLC body/shadow proportions, exact direction,
 //     distinct presence/defined flags and row/column batch results.
 //
-// Risk and realized performance (4 packages)
+// Evaluation: risk, realized performance and forecast quality (5 packages)
 //
 //   - drawdown: Sampled equity depth and one exact maximum episode.
 //   - sharpe: Matched-period excess-return mean divided by standard deviation.
 //   - sortino: Target-relative mean divided by downside deviation.
 //   - profitfactor: Exact gross positive/net-negative trade totals and ratio.
+//   - pairedloss: Exact paired forecast losses and coverage, detached trace or bounded summary,
+//     transactional AddRows, exact Merge and PLL1 continuation.
 //
 // # Performance and trade-offs (concise, per area)
 //
@@ -174,8 +174,8 @@
 //     Compare on frozen plans and workloads.
 //   - cusum: O(1) Push time/workspace for binary64; bounded 35-word fallback, no heap
 //     allocation on success. O(n) batch time and O(e+1) event/output space; Clone O(e+1).
-//   - pairedloss: O(n*W) batch time, W=34 fixed limbs; O(n+W) trace space or O(W)
-//     summary/chunk space, fixed exact state and no retained rows.
+//   - pivots: O(n+e) batch, O(min(W,n)) auxiliary and O(e) owning output; amortized
+//     O(1) Push, O(W) worst-case; snapshot and restore O(len(Tail)).
 //
 // Fitted models and recurrent inference
 //
@@ -239,15 +239,13 @@
 //     workspace; four independent output buffers, no per-session allocation.
 //   - fvg: O(n) time, O(g+1) owning event storage and O(1) other workspace; directional
 //     projections retain O(g+1) transient storage, g counts all canonical events. Clone O(g+1).
-//   - pivots: O(n+e) batch, O(min(W,n)) auxiliary and O(e) owning output; amortized
-//     O(1) Push, O(W) worst-case; snapshot and restore O(len(Tail)).
 //   - doubleturn: O(n+e) batch, O(min(W,n)) auxiliary plus O(e+1) output; fixed outer
 //     state, amortized O(1) Push over pivots; Snapshot/Restore O(1+len(Tail)).
 //   - candleshape: O(1) scalar work on binary64 (bounded 33-limb fallback), O(n) batch
 //     including admission and detached output, O(1) auxiliary; no column transposition.
 //     Analyze adds a constant-size header; Clone is O(n).
 //
-// Risk and realized performance
+// Evaluation: risk, realized performance and forecast quality
 //
 //   - drawdown: At most two linear scans, O(n) owning Depth and O(1) auxiliary space;
 //     scalar projections delegate to the full batch and retain its transient output cost.
@@ -257,6 +255,8 @@
 //     moments, shifts and rational-root rounding have bit-dependent costs.
 //   - profitfactor: One O(n) scan and O(1) bounded workspace on fixed Go architectures;
 //     exact integer accumulation, rational rounding and decimal formatting.
+//   - pairedloss: O(n*W) batch time, W=34 fixed limbs; O(n+W) trace space or O(W)
+//     summary/chunk space, fixed exact state and no retained rows.
 //
 // # Scope boundaries and known limitations
 //
@@ -307,12 +307,11 @@
 //     domain from general DTW. No automatic metric or SAX pruning guarantee.
 //   - tfsax: Not a production trend-symbolic encoder; Complete and Exact differ. Retain research
 //     provenance and measure recall against full truth.
+//   - pivots: Full valid window; equal competing extrema suppress events. Decisions
+//     must use KnownAt, not Index; gaps preserve indices, v1 snapshots preserve the suffix.
 //   - cusum: Round the exact normalized quotient, then each complete ternary expression.
 //     Freeze finite Options; reset both sums on event or gap. No onset estimate, posterior,
 //     adaptive baseline or partial batch output; NewFromState validates structure, not history.
-//   - pairedloss: Both losses use the same three-way mask; Gain is not rounded MAE
-//     subtraction. Row range and summary range differ. One owner, disjoint folds,
-//     no automatic join, model training, inference or source authentication.
 //
 // Fitted models and recurrent inference (4 packages)
 //
@@ -370,7 +369,7 @@
 //   - ad: First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions;
 //     not OBV's seed law.
 //
-// Market structure and execution evidence (8 packages)
+// Market structure and execution evidence (7 packages)
 //
 //   - vwap: Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit
 //     session calendar or standard-deviation bands.
@@ -382,8 +381,6 @@
 //     current-session overlay. Earliest equal extrema retain bits; first session unready.
 //   - fvg: Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future
 //     fill probability or trade action; touching is not gap.
-//   - pivots: Full valid window; equal competing extrema suppress events. Decisions
-//     must use KnownAt, not Index; gaps preserve indices, v1 snapshots preserve the suffix.
 //   - doubleturn: Uses consecutive pivot emissions and exact geometry. Only a strict later close
 //     crossing within MaxWait emits; a touch, early crossing or provisional pivot does not.
 //     Older candidate first, new qualifying candidate second; masks clear both layers.
@@ -391,7 +388,7 @@
 //     direction even when Body rounds to zero. Masked payload unread, flat valid but
 //     undefined; no warm-up, partial batch, threshold policy or trend inference.
 //
-// Risk and realized performance (4 packages)
+// Evaluation: risk, realized performance and forecast quality (5 packages)
 //
 //   - drawdown: Positive initial equity, nonnegative later; exact ties, first peak/earliest
 //     trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only.
@@ -401,6 +398,9 @@
 //     are not profitable infinite scores. Explicit annualization assumptions.
 //   - profitfactor: Integer net P/L units, preserve MinInt64 magnitude. No trades/no losses yield
 //     undefined status, not infinity; no hidden fee calculation.
+//   - pairedloss: Both losses use the same three-way mask; Gain is not rounded MAE
+//     subtraction. Row range and summary range differ. One owner, disjoint folds,
+//     no automatic join, model training, inference or source authentication.
 //
 // # Choosing inputs for composition
 //

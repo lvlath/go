@@ -730,7 +730,7 @@ engineered market-scale fixtures with deterministic expected output:
 | `ExampleStream_Restore_energyFeedRecovery` | JSON restart with active candidate, touch then break at 10, masked slot |
 | `ExampleDetectBottoms_directionalResearchLedger` | Stable directional subsequence, original grid with missing slot 11 |
 
-The [standalone surveillance scenario](../examples/doubleturn_scenario_surveillance.go)
+The [standalone surveillance scenario](../examples/market_structure_surveillance.go)
 combines the daily fixture with its engineered mirror, one masked slot at 27,
 and a JSON checkpoint at Next=25. It checks full expected event coordinates,
 strict crossing and batch/restart equality. Its default stdout is:
@@ -749,8 +749,8 @@ go test -run '^Example' -count=1 ./doubleturn
 go test -race -count=1 -covermode=atomic -coverprofile=doubleturn.cover ./doubleturn
 go tool cover -func=doubleturn.cover
 go vet ./doubleturn
-go run ./examples/doubleturn_scenario_surveillance.go
-go run ./examples/verify.go -only doubleturn -repeat
+go run ./examples/market_structure_surveillance.go
+go run ./examples/verify.go -only structure -repeat
 go test -run '^$' -bench . -benchmem ./doubleturn
 golangci-lint run
 ```

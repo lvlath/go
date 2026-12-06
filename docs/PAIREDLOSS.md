@@ -10,7 +10,7 @@ Copyright (C) 2025-2026 katalvlaran
 
 # PairedLoss — exact paired forecast evaluation
 
-[GoDoc](https://pkg.go.dev/github.com/lvlath/go/pairedloss) · [Charter](../pairedloss/doc.go) · [Examples](../pairedloss/example_test.go) · [Executable audit](../examples/pairedloss_forecast_audit.go) · [Tutorial](TUTORIAL.md#pairedloss-foundations) · [FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
+[GoDoc](https://pkg.go.dev/github.com/lvlath/go/pairedloss) · [Charter](../pairedloss/doc.go) · [Examples](../pairedloss/example_test.go) · [Executable audit](../examples/forecast_quality_monitor.go) · [Tutorial](TUTORIAL.md#pairedloss-foundations) · [FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
 
 ## 1. What and why
 
@@ -226,11 +226,11 @@ pairs=2 coverage=0.667 gain=0.5
 | `ExampleAccumulator_UnmarshalBinary` | Cooling telemetry: reject an invalid late chunk, preserve exact bytes, retry and reproduce uninterrupted state |
 | `ExampleScoreRows_maskedBlocks` | Service latency: only complete length-three original-index blocks inside predeclared folds; no CI fabricated |
 
-The [standalone audit](../examples/pairedloss_forecast_audit.go) uses 22 engineered basis-point forecasts across three chronological folds; independent integer/rational checks verify every paired trace and report, restart rollback and exact replay. It produces 18 pairs out of 20 matured targets, gain +7.667 bps, and fails a caller-owned 95% coverage gate. These are illustrative, not actual exchange data. Run from module root:
+The [standalone audit](../examples/forecast_quality_monitor.go) preserves an audit of 22 engineered basis-point forecasts across three chronological folds; independent integer/rational checks verify every paired trace and report, restart rollback and exact replay. It produces 18 pairs out of 20 matured targets, gain +7.667 bps, and fails a caller-owned 95% coverage gate. These are illustrative, not actual exchange data. Run from module root:
 
 ```sh
 go test ./pairedloss -run '^Example' -count=1
-go run ./examples/pairedloss_forecast_audit.go
+go run ./examples/forecast_quality_monitor.go
 ```
 
 ## 8. Integration: v10, bootstrap and monitoring

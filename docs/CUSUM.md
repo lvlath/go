@@ -24,7 +24,7 @@ binary64 laws below define this particular implementation.
 **Navigation:** [package charter](../cusum/doc.go) · [API](../cusum/api.go) ·
 [types](../cusum/types.go) · [checked examples](../cusum/example_test.go) ·
 [Tutorial](TUTORIAL.md#cusum-foundations) · [FAQ](FAQ_%26_TIPS.md#cusum-faq) ·
-[standalone scenario](../examples/cusum_scenario.go) · [UES](lvlath_UES.md).
+[standalone scenario](../examples/forecast_quality_monitor.go) · [UES](lvlath_UES.md).
 
 ## 1. Choose the detector by the mathematical question
 
@@ -584,15 +584,15 @@ fixtures, not exchange-audited historical records or production model claims:
 `ExampleStream_Push_cryptoRegime`, `ExampleAnalyze_forecastDegradation`,
 `ExampleDetect_sessionGap`, `ExampleNewFromState_checkpointReplay`, and
 `ExampleStream_PushBatch_latencyRecovery`. The standalone
-[`cusum_scenario.go`](../examples/cusum_scenario.go) preserves the engineered
+[`forecast_quality_monitor.go`](../examples/forecast_quality_monitor.go) preserves the engineered
 XRP/USDT return fixture, includes a masked NaN and restart, and checks the
 expected two events (including scores), scalar/batch/chunk parity and final
 state. The verifier checks its exact stdout and exit status. Run from the module root:
 
 ```sh
 go test ./cusum -run '^Example' -count=1
-go run ./examples/cusum_scenario.go
-go run ./examples/verify.go -only cusum -repeat
+go run ./examples/forecast_quality_monitor.go
+go run ./examples/verify.go -only quality -repeat
 ```
 
 ## 7. Calibration and interpretation (not automatic defaults)
@@ -683,7 +683,7 @@ go tool cover -func=cusum.cover
 # Separate ordinary, frequent-event and wide-normalization workloads.
 go test ./cusum -run '^$' -bench . -benchmem -count=5
 # Check scenario and full repository admission gates.
-go run ./examples/verify.go -only cusum -repeat
+go run ./examples/verify.go -only quality -repeat
 go test ./...
 go test -race ./...
 go vet ./...

@@ -12,9 +12,13 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -34,10 +38,8 @@ var scenarios = []scenario{
 	{"dispatch", []string{"tsp_medical_dispatch.go"}},
 	{"portfolio", []string{"portfolio_risk_audit.go"}},
 	{"execution", []string{"execution_tape_audit.go"}},
-	{"pivots", []string{"pivots_causal_replay.go"}},
-	{"doubleturn", []string{"doubleturn_scenario_surveillance.go"}},
-	{"candleshape", []string{"candleshape_morphology_audit.go"}},
-	{"cusum", []string{"cusum_scenario.go"}},
+	{"structure", []string{"market_structure_surveillance.go"}},
+	{"quality", []string{"forecast_quality_monitor.go"}},
 	{"channels", []string{"causal_channel_monitor.go"}},
 	{"volume", []string{"volume_feature_replay.go"}},
 	{"patterns", []string{"telemetry_pattern_retrieval.go"}},
@@ -46,6 +48,125 @@ var scenarios = []scenario{
 	{"recurrent", []string{"masked_recurrent_monitor.go"}},
 	{"stress", []string{"stochastic_stress_ensemble.go"}},
 	{"fixtures", []string{"generated_topology_audit.go"}},
+}
+
+// The original selected-line scenarios are an explicit migration exception.
+// Neither of the new scenarios may use this weaker output contract.
+var legacySelected = map[string]bool{
+	"routing": true, "grid": true, "university": true, "steiner": true, "alignment": true,
+	"infrastructure": true, "dispatch": true, "channels": true, "volume": true, "patterns": true,
+	"forecast": true, "calibration": true, "recurrent": true, "stress": true, "fixtures": true,
+}
+
+// checkManifest audits the flat scenario inventory before any selected run.
+// Direct imports count composition; it does not infer transitive use or prove
+// that a scenario actually exercises its imported package's contract.
+func checkManifest() error {
+	const prefix = "github.com/lvlath/go/"
+	root, err := os.ReadDir(".")
+	if err != nil {
+		return err
+	}
+	packages := make(map[string]bool)
+	for _, entry := range root {
+		if !entry.IsDir() {
+			continue
+		}
+		if _, e := os.Stat(filepath.Join(entry.Name(), "doc.go")); e == nil {
+			packages[entry.Name()] = false
+		} else if !os.IsNotExist(e) {
+			return e
+		}
+	}
+	if len(packages) == 0 {
+		return fmt.Errorf("no algorithm package charters at module root")
+	}
+	entries, err := os.ReadDir("examples")
+	if err != nil {
+		return err
+	}
+	files := make(map[string]*ast.File)
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(name, ".go") || name == "verify.go" {
+			continue
+		}
+		f, e := parser.ParseFile(token.NewFileSet(), filepath.Join("examples", name), nil, parser.ParseComments)
+		if e != nil {
+			return e
+		}
+		if f.Name.Name != "main" {
+			return fmt.Errorf("%s: expected package main", name)
+		}
+		files[name] = f
+	}
+	used := make(map[string]bool)
+	names := make(map[string]bool)
+	for _, s := range scenarios {
+		if names[s.name] || len(s.files) < 1 || len(s.files) > 2 {
+			return fmt.Errorf("invalid scenario registration %q", s.name)
+		}
+		names[s.name] = true
+		imports := make(map[string]bool)
+		for i, name := range s.files {
+			f, ok := files[name]
+			if !ok || used[name] {
+				return fmt.Errorf("missing or duplicate scenario file %s", name)
+			}
+			used[name] = true
+			mains := 0
+			for _, decl := range f.Decls {
+				if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil && fn.Name.Name == "main" {
+					mains++
+				}
+			}
+			want := 0
+			if i == 0 {
+				want = 1
+			}
+			if mains != want {
+				return fmt.Errorf("%s: main count %d, want %d", name, mains, want)
+			}
+			for _, spec := range f.Imports {
+				path, e := strconv.Unquote(spec.Path.Value)
+				if e != nil {
+					return e
+				}
+				if strings.HasPrefix(path, prefix) {
+					pkg := strings.TrimPrefix(path, prefix)
+					if _, ok := packages[pkg]; !ok {
+						return fmt.Errorf("%s: unrecognized library package %s", name, pkg)
+					}
+					if spec.Name != nil && (spec.Name.Name == "_" || spec.Name.Name == ".") {
+						return fmt.Errorf("%s: non-explicit algorithm import %s", name, pkg)
+					}
+					imports[pkg], packages[pkg] = true, true
+				}
+			}
+		}
+		if len(imports) < 3 || len(imports) > 7 {
+			return fmt.Errorf("%s: %d distinct algorithm imports, want 3..7", s.name, len(imports))
+		}
+		contract, e := expectedOutput(filepath.Join("examples", s.files[0]))
+		if e != nil {
+			return e
+		}
+		if !contract.exact && !legacySelected[s.name] {
+			return fmt.Errorf("%s: new scenarios require a complete Output block", s.name)
+		}
+	}
+	// Scan in sorted directory order, rather than reporting random map keys.
+	for _, entry := range entries {
+		if _, ok := files[entry.Name()]; ok && !used[entry.Name()] {
+			return fmt.Errorf("unregistered example or dataset: %s", entry.Name())
+		}
+	}
+	for _, entry := range root {
+		if covered, ok := packages[entry.Name()]; ok && !covered {
+			return fmt.Errorf("algorithm package not represented: %s", entry.Name())
+		}
+	}
+	return nil
 }
 
 // outputContract distinguishes a conventional exact Output block from selected
@@ -138,8 +259,11 @@ func run() error {
 		return fmt.Errorf("unexpected argument or nonpositive timeout")
 	}
 	// Module root is explicit; no accidental run in a neighboring project.
-	if _, err := os.Stat("go.mod"); err != nil && !(*list) {
+	if _, err := os.Stat("go.mod"); err != nil {
 		return fmt.Errorf("run from module root: %w", err)
+	}
+	if err := checkManifest(); err != nil {
+		return fmt.Errorf("scenario inventory: %w", err)
 	}
 	count := 0
 	for _, s := range scenarios {

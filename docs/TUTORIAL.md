@@ -31,93 +31,96 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 
 **Getting started**
 
-- [1. Introduction](#1-introduction)
-- [2. Documentation Map](#2-documentation-map)
-- [3. Installation](#3-installation)
-- [4. Mental Model: How lvlath Is Built](#4-mental-model-how-lvlath-is-built)
+- [1. Introduction](#tutorial-introduction)
+- [2. Documentation Map](#tutorial-documentation-map)
+- [3. Installation](#tutorial-installation)
+- [4. Mental Model: How lvlath Is Built](#tutorial-mental-model-how-lvlath-is-built)
 
-**Topology, paths, capacity and discrete optimization**
+**Graph**
 
-- [5. Graph Foundations](#5-graph-foundations)
-- [6. First Rich Graph: Build, Inspect, Traverse](#6-first-rich-graph-build-inspect-traverse)
-- [7. Graph Algorithms on the Same Topology](#7-graph-algorithms-on-the-same-topology)
-- [8. Graph-to-Matrix Example: Incident Routing, Closure, and Spectral-Ready Data](#8-graph-to-matrix-example-incident-routing-closure-and-spectral-ready-data)
+- [5. Graph Foundations](#tutorial-graph-foundations)
+- [6. First Rich Graph: Build, Inspect, Traverse](#tutorial-first-rich-graph-build-inspect-traverse)
+- [7. Graph Algorithms on the Same Topology](#tutorial-graph-algorithms-on-the-same-topology)
+- [8. Graph-to-Matrix Example: Incident Routing, Closure, and Spectral-Ready Data](#tutorial-graph-to-matrix-example-incident-routing-closure-and-spectral-ready-data)
 
-**Dense algebra and numerical statistics**
+**Numeric**
 
-- [9. Matrix Foundations](#9-matrix-foundations)
-- [10. Stats Foundations: Stable Moments and Fitted Scaling](#10-stats-foundations-stable-moments-and-fitted-scaling)
+- [9. Matrix Foundations](#tutorial-matrix-foundations)
+- [10. Stats Foundations: Stable Moments and Fitted Scaling](#tutorial-stats-foundations-stable-moments-and-fitted-scaling)
 
 **Time, features and alignment**
 
-- [11. Series Foundations: Exact Grids and Causal Features](#11-series-foundations-exact-grids-and-causal-features)
-- [12. ACF Foundations: Fixed-Window Serial Dependence and Estimator Conventions](#12-acf-foundations-fixed-window-serial-dependence-and-estimator-conventions)
-- [13. PACF Foundations: Partial Dependence and Prediction Variance](#13-pacf-foundations-partial-dependence-and-prediction-variance)
-- [14. PAA Foundations: Fractional Dimensionality Reduction](#14-paa-foundations-fractional-dimensionality-reduction)
-- [15. SAX Foundations: Symbolic Words and Euclidean Screening](#15-sax-foundations-symbolic-words-and-euclidean-screening)
-- [16. TFSAX Research Gate: Exact DTW Truth, SAX Ranking and Reproducible Evidence](#16-tfsax-research-gate-exact-dtw-truth-sax-ranking-and-reproducible-evidence)
-- [16A. CUSUM Foundations: Frozen Baselines, Matured Losses and Transactional Replay](#cusum-foundations)
-- [16B. PairedLoss Foundations: Matched Targets, Exact Gain and Replay](#pairedloss-foundations)
+- [11. Series Foundations: Exact Grids and Causal Features](#tutorial-series-foundations-exact-grids-and-causal-features)
+- [12. ACF Foundations: Fixed-Window Serial Dependence and Estimator Conventions](#tutorial-acf-foundations-fixed-window-serial-dependence-and-estimator-conventions)
+- [13. PACF Foundations: Partial Dependence and Prediction Variance](#tutorial-pacf-foundations-partial-dependence-and-prediction-variance)
+- [14. PAA Foundations: Fractional Dimensionality Reduction](#tutorial-paa-foundations-fractional-dimensionality-reduction)
+- [15. SAX Foundations: Symbolic Words and Euclidean Screening](#tutorial-sax-foundations-symbolic-words-and-euclidean-screening)
+- [16. DTW Foundations: Alignment, Bounds and Exact Retrieval](#dtw-foundations)
+- [17. TFSAX Research Gate: Exact DTW Truth, SAX Ranking and Reproducible Evidence](#tutorial-tfsax-research-gate-exact-dtw-truth-sax-ranking-and-reproducible-evidence)
+- [18. Pivots Foundations: Strict Extrema and Confirmation Time](#pivots-foundations)
+- [19. CUSUM Foundations: Frozen Baselines, Matured Losses and Transactional Replay](#cusum-foundations)
 
 **Fitted models and recurrent inference**
 
-- [17. OLS Foundations: Stable QR Regression and Frozen Prediction](#17-ols-foundations-stable-qr-regression-and-frozen-prediction)
-- [18. Ridge Foundations: Correlated Factors, Wide Matrices and Numerical Preconditioning](#18-ridge-foundations-correlated-factors-wide-matrices-and-numerical-preconditioning)
-- [19. PCA Foundations: Certified Covariance Factors and Frozen Inference](#19-pca-foundations-certified-covariance-factors-and-frozen-inference)
-- [20. LSTM Foundations: Frozen IFGO Inference and Masked Streaming](#20-lstm-foundations-frozen-ifgo-inference-and-masked-streaming)
+- [20. OLS Foundations: Stable QR Regression and Frozen Prediction](#tutorial-ols-foundations-stable-qr-regression-and-frozen-prediction)
+- [21. Ridge Foundations: Correlated Factors, Wide Matrices and Numerical Preconditioning](#tutorial-ridge-foundations-correlated-factors-wide-matrices-and-numerical-preconditioning)
+- [22. PCA Foundations: Certified Covariance Factors and Frozen Inference](#tutorial-pca-foundations-certified-covariance-factors-and-frozen-inference)
+- [23. LSTM Foundations: Frozen IFGO Inference and Masked Streaming](#tutorial-lstm-foundations-frozen-ifgo-inference-and-masked-streaming)
 
 **Stochastic computation and resampling**
 
-- [21. RNG Foundations: Version-Pinned Stochastic Streams](#21-rng-foundations-version-pinned-stochastic-streams)
-- [22. Bootstrap Foundations: Reproducible Dependent-Data Index Ensembles](#22-bootstrap-foundations-reproducible-dependent-data-index-ensembles)
-- [23. Monte Carlo Foundations: Path-Indexed Simulation, Ordered Reduction and Bounded Parallelism](#23-monte-carlo-foundations-path-indexed-simulation-ordered-reduction-and-bounded-parallelism)
-- [24. GBM Foundations: Exact Lognormal Paths and Explicit Time Units](#24-gbm-foundations-exact-lognormal-paths-and-explicit-time-units)
-- [25. Jump Diffusion Foundations: Discrete Jumps, Compensated Drift and Replay](#25-jump-diffusion-foundations-discrete-jumps-compensated-drift-and-replay)
+- [24. RNG Foundations: Version-Pinned Stochastic Streams](#tutorial-rng-foundations-version-pinned-stochastic-streams)
+- [25. Bootstrap Foundations: Reproducible Dependent-Data Index Ensembles](#tutorial-bootstrap-foundations-reproducible-dependent-data-index-ensembles)
+- [26. Monte Carlo Foundations: Path-Indexed Simulation, Ordered Reduction and Bounded Parallelism](#tutorial-monte-carlo-foundations-path-indexed-simulation-ordered-reduction-and-bounded-parallelism)
+- [27. GBM Foundations: Exact Lognormal Paths and Explicit Time Units](#tutorial-gbm-foundations-exact-lognormal-paths-and-explicit-time-units)
+- [28. Jump Diffusion Foundations: Discrete Jumps, Compensated Drift and Replay](#tutorial-jump-diffusion-foundations-discrete-jumps-compensated-drift-and-replay)
 
 **Hidden regimes and econometrics**
 
-- [26. HMM Foundations: Causal Hidden-State Filtering and Independent-Sequence Learning](#26-hmm-foundations-causal-hidden-state-filtering-and-independent-sequence-learning)
-- [27. ARIMA Foundations: Conditional Likelihood, Differencing and Anchored Forecasts](#27-arima-foundations-conditional-likelihood-differencing-and-anchored-forecasts)
-- [28. GJR-GARCH Foundations: Causal Leverage, Variance Forecasts and Auditable QMLE](#28-gjr-garch-foundations-causal-leverage-variance-forecasts-and-auditable-qmle)
+- [29. HMM Foundations: Causal Hidden-State Filtering and Independent-Sequence Learning](#tutorial-hmm-foundations-causal-hidden-state-filtering-and-independent-sequence-learning)
+- [30. ARIMA Foundations: Conditional Likelihood, Differencing and Anchored Forecasts](#tutorial-arima-foundations-conditional-likelihood-differencing-and-anchored-forecasts)
+- [31. GJR-GARCH Foundations: Causal Leverage, Variance Forecasts and Auditable QMLE](#tutorial-gjr-garch-foundations-causal-leverage-variance-forecasts-and-auditable-qmle)
 
 **Trend, momentum, range and candle volume**
 
-- [29. EMA Foundations: Exact Levels, Readiness, and Replay](#29-ema-foundations-exact-levels-readiness-and-replay)
-- [30. RSI Foundations: Causal Wilder Momentum and Recoverable Streaming](#30-rsi-foundations-causal-wilder-momentum-and-recoverable-streaming)
-- [31. MACD Foundations: SMA-Seeded EMA, Signed Momentum and Checkpoint Replay](#31-macd-foundations-sma-seeded-ema-signed-momentum-and-checkpoint-replay)
-- [32. ATR Foundations: Exact Ranges and Replay](#32-atr-foundations-exact-ranges-and-replay)
-- [33. BBands Foundations: Exact Dispersion and Independent Masks](#33-bbands-foundations-exact-dispersion-and-independent-masks)
-- [34. Keltner Foundations: Composed Volatility and Joint Readiness](#34-keltner-foundations-composed-volatility-and-joint-readiness)
-- [35. Donchian Foundations: Observed Ranges and Information Sets](#35-donchian-foundations-observed-ranges-and-information-sets)
-- [36. MFI Foundations: Volume-Weighted Typical Price, Compensated Windows and Recoverable Streams](#36-mfi-foundations-volume-weighted-typical-price-compensated-windows-and-recoverable-streams)
-- [37. OBV Foundations: Cumulative Signed Volume and Checkpointed Streams](#37-obv-foundations-cumulative-signed-volume-and-checkpointed-streams)
-- [38. AD Foundations: Close-Location Volume and Deterministic Replay](#38-ad-foundations-close-location-volume-and-deterministic-replay)
+- [32. EMA Foundations: Exact Levels, Readiness, and Replay](#tutorial-ema-foundations-exact-levels-readiness-and-replay)
+- [33. RSI Foundations: Causal Wilder Momentum and Recoverable Streaming](#tutorial-rsi-foundations-causal-wilder-momentum-and-recoverable-streaming)
+- [34. MACD Foundations: SMA-Seeded EMA, Signed Momentum and Checkpoint Replay](#tutorial-macd-foundations-sma-seeded-ema-signed-momentum-and-checkpoint-replay)
+- [35. ATR Foundations: Exact Ranges and Replay](#tutorial-atr-foundations-exact-ranges-and-replay)
+- [36. BBands Foundations: Exact Dispersion and Independent Masks](#tutorial-bbands-foundations-exact-dispersion-and-independent-masks)
+- [37. Keltner Foundations: Composed Volatility and Joint Readiness](#tutorial-keltner-foundations-composed-volatility-and-joint-readiness)
+- [38. Donchian Foundations: Observed Ranges and Information Sets](#tutorial-donchian-foundations-observed-ranges-and-information-sets)
+- [39. MFI Foundations: Volume-Weighted Typical Price, Compensated Windows and Recoverable Streams](#tutorial-mfi-foundations-volume-weighted-typical-price-compensated-windows-and-recoverable-streams)
+- [40. OBV Foundations: Cumulative Signed Volume and Checkpointed Streams](#tutorial-obv-foundations-cumulative-signed-volume-and-checkpointed-streams)
+- [41. AD Foundations: Close-Location Volume and Deterministic Replay](#tutorial-ad-foundations-close-location-volume-and-deterministic-replay)
 
 **Market structure and execution evidence**
 
-- [39. VWAP Foundations: Exact Weights, Explicit Anchors, and Replay](#39-vwap-foundations-exact-weights-explicit-anchors-and-replay)
-- [40. CVD Foundations: Classified Flow and Completeness](#40-cvd-foundations-classified-flow-and-completeness)
-- [41. VolumeProfile Foundations: Exact Executed Volume and Value Area](#41-volumeprofile-foundations-exact-executed-volume-and-value-area)
-- [42. SessionLevels Foundations: Previous Completed Session Levels](#42-sessionlevels-foundations-previous-completed-session-levels)
-- [43. FVG Foundations: Causal Events and Exact Width](#43-fvg-foundations-causal-events-and-exact-width)
-- [Pivots: strict extrema, confirmation delay and replay](pivots.md)
-- [43A. DoubleTurn Foundations: Geometry, Crossing and Replay](#doubleturn-foundations)
-- [43B. CandleShape Foundations: Closed OHLC Morphology and Causal Cohorts](#candleshape-foundations)
+- [42. VWAP Foundations: Exact Weights, Explicit Anchors, and Replay](#tutorial-vwap-foundations-exact-weights-explicit-anchors-and-replay)
+- [43. CVD Foundations: Classified Flow and Completeness](#tutorial-cvd-foundations-classified-flow-and-completeness)
+- [44. VolumeProfile Foundations: Exact Executed Volume and Value Area](#tutorial-volumeprofile-foundations-exact-executed-volume-and-value-area)
+- [45. SessionLevels Foundations: Previous Completed Session Levels](#tutorial-sessionlevels-foundations-previous-completed-session-levels)
+- [46. FVG Foundations: Causal Events and Exact Width](#tutorial-fvg-foundations-causal-events-and-exact-width)
+- [47. DoubleTurn Foundations: Geometry, Crossing and Replay](#doubleturn-foundations)
+- [48. CandleShape Foundations: Closed OHLC Morphology and Causal Cohorts](#candleshape-foundations)
 
-**Risk and realized performance**
+**Evaluation: risk, realized performance and forecast quality**
 
-- [44. Drawdown Foundations: Sampled Equity Risk and Recovery](#44-drawdown-foundations-sampled-equity-risk-and-recovery)
-- [45. Sharpe Foundations: Excess Returns and Annualization](#45-sharpe-foundations-excess-returns-and-annualization)
-- [46. Sortino Foundations: Target-Relative Downside Risk](#46-sortino-foundations-target-relative-downside-risk)
-- [47. Profit Factor Foundations: Exact Realized Trade Performance](#47-profit-factor-foundations-exact-realized-trade-performance)
+- [49. Drawdown Foundations: Sampled Equity Risk and Recovery](#tutorial-drawdown-foundations-sampled-equity-risk-and-recovery)
+- [50. Sharpe Foundations: Excess Returns and Annualization](#tutorial-sharpe-foundations-excess-returns-and-annualization)
+- [51. Sortino Foundations: Target-Relative Downside Risk](#tutorial-sortino-foundations-target-relative-downside-risk)
+- [52. Profit Factor Foundations: Exact Realized Trade Performance](#tutorial-profit-factor-foundations-exact-realized-trade-performance)
+- [53. PairedLoss Foundations: Matched Targets, Exact Gain and Replay](#pairedloss-foundations)
 
 **Engineering and recipes**
 
-- [48. Algorithm Selection Guide](#48-algorithm-selection-guide)
-- [49. Professional Best Practices](#49-professional-best-practices)
-- [50. Where To Go Next](#50-where-to-go-next)
+- [54. Algorithm Selection Guide](#tutorial-algorithm-selection-guide)
+- [55. Professional Best Practices](#tutorial-professional-best-practices)
+- [56. Where To Go Next](#tutorial-where-to-go-next)
 
 ---
+
+<a id="tutorial-introduction"></a>
 
 ## 1. Introduction
 
@@ -265,23 +268,27 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 
 ---
 
+<a id="tutorial-documentation-map"></a>
+
 ## 2. Documentation Map
 
 Start with the [complete guide index](README.md), then the owning `doc.go`, per-symbol GoDoc, and [composite examples](../examples/README.md). Each direction has one learning route:
 
 - **Topology, paths, capacity and discrete optimization:** [core](CORE.md), [builder](../builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
 - **Dense algebra and numerical statistics:** [matrix](MATRICES.md), [stats](STATS.md).
-- **Time, features and alignment:** [series](SERIES.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [cusum](CUSUM.md), [pairedloss](PAIREDLOSS.md).
+- **Time, features and alignment:** [series](SERIES.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](pivots.md), [cusum](CUSUM.md).
 - **Fitted models and recurrent inference:** [ols](OLS.md), [ridge](RIDGE.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling:** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics:** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume:** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
-- **Market structure and execution evidence:** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [pivots](pivots.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
-- **Risk and realized performance:** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md).
+- **Market structure and execution evidence:** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](candleshape.md).
+- **Evaluation: risk, realized performance and forecast quality:** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md).
 
 The exact-search guide [DTW_SEARCH.md](DTW_SEARCH.md) extends DTW. The [UES](lvlath_UES.md) specifies engineering discipline; the [FAQ](FAQ_%26_TIPS.md) diagnoses failures.
 
 ---
+
+<a id="tutorial-installation"></a>
 
 ## 3. Installation
 
@@ -293,189 +300,234 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ---
 
+<a id="tutorial-mental-model-how-lvlath-is-built"></a>
+
 ## 4. Mental Model: How lvlath Is Built
 
-The following six views are caller-side composition, not a complete Go import graph. Arrows mean possible use of admitted artifacts; independent branches are alternatives. `core` owns topology and `matrix` owns dense data. Current import paths stay at the module root until an explicit relocation release. Read the [package index](README.md) for all 55 packages in the nine navigation families.
+Seven caller-side composition views cover all 55 packages. Read [Package composition](PACKAGE_COMPOSITION.md) for the legend and [the package index](README.md) for the nine navigation families. Current imports remain at the module root.
 
 ### Graph + Numeric: topology and optimization
 
 ```text
-                    ┌───────────────────────┐
-                    │ builder  │  gridgraph │
-                    └───────────┬───────────┘
-                                ▼
-                       ╔════════════════╗
-                       ║ core.Graph     ║
-                       ╚═══════╤════════╝
-          ┌────────┬───────────┼────────┬──────────┐
-          ▼        ▼           ▼        ▼          ▼
-        bfs       dfs       dijkstra   flow    ╔════════╗
-    hop view   structure       │      capacity ║ matrix ║
-                               ▼               ╚═══╤════╝
-                              mst                  ├─────────┐
-                           (Steiner)               ▼         ▼
-                               │                 match      stats
-                               │                   │         │
-                               └──── metric costs ─┤         │
-                                                   ▼         ▼
-                                                  tsp    features
+                 ┌────────────┐     ┌─────────────┐
+                 │  builder   │     │  gridgraph  │
+                 └──────┬─────┘     └──────┬──────┘
+                        └────────┬─────────┘
+                                 ▼
+                        ╔════════════════╗
+                        ║   core.Graph   ║
+                        ╚════════╤═══════╝
+                                 │
+       ┌────────┬─────────┬──────┴──────┬───────────┬────────┐
+       ▼        ▼         ▼             ▼           ▼        ▼
+    ┌─────┐  ┌─────┐  ┌──────────┐  ┌──────┐   ┌───────┐ ╔════════╗
+    │ bfs │  │ dfs │  │ dijkstra │  │ flow │   │  mst  │ ║ matrix ║
+    └─────┘  └─────┘  └──────────┘  └──────┘   └───────┘ ╚═══╤════╝
+      Hops   Structure    Costs     Capacity    MST/MSF      │
+                                                             │
+    dijkstra paths + core.Graph ──► mst (Steiner)            │
+                                                             │
+    Independent numeric data ──► matrix ─────────────────────┤
+                                  │                          │
+                                  ▼                  ┌───────┴───────┐
+                                stats                ▼               ▼
+                                                 ┌───────┐       ┌───────┐
+                                                 │ match │══════►│  tsp  │
+                                                 └───────┘       └───────┘
+                                                   Pairs        Metric tours
+                                                    (Christofides only)
 ```
 
-Use `core.UnweightedView` for hop-count BFS over weighted topology. Graph weights, capacity, adjacency, incidence and metric closure are distinct representations. `matrix` also accepts independent numeric data. Matching and MST are building blocks of metric TSP; a Steiner covering walk is not a Hamiltonian tour.
+- BFS uses unweighted topology; create `core.UnweightedView` when appropriate. DFS is not downstream of BFS. Dijkstra requires admitted nonnegative costs; flow consumes capacities, not distances.
+- MST/MSF, KMB Steiner networks, covering walks, perfect matching and Hamiltonian tours solve different objectives. Metric closure plus matching may support Christofides; a Steiner walk is not its tour input.
+- `matrix` also accepts independent dense numeric data. Distinguish missing arcs, real zero weights, parallel-edge aggregation, directed incidence loops and closure provenance. `stats` has scalar moments and optional matrix standardization.
 
-### Time series: observations to patterns
+### Time series: observations to representation and retrieval
 
 ```text
-                       Ordered observations
-                                │
-                         ╔══════▼══════╗
-                         ║   series    ║
-                         ╚══════╤══════╝
-                      admitted grids / windows
-           ┌──────────┬─────────┴────────┬──────────┐
-           ▼          ▼                  ▼          ▼
-          acf        pacf                paa        dtw
-           │          │                  ▼          │
-           │          │                 sax         │
-           └────┬─────┘                  └────┬─────┘
-                ▼                             ▼
-              arima                         tfsax
-         caller order choice           research gate
+                         Ordered observations
+                                  │
+                           ╔══════▼══════╗
+                           ║   series    ║
+                           ╚══════╤══════╝
+                       Admitted grids/windows
+                                  │
+             ┌─────────┬──────────┴──────────┬─────────┐
+             ▼         ▼                     ▼         ▼
+          ┌─────┐  ┌──────┐             ┌───────┐  ┌───────┐
+          │ acf │  │ pacf │             │  paa  │  │  dtw  │
+          └──┬──┘  └──┬───┘             └───╤───┘  └───┬───┘
+             │        │                     ║          │
+             │        │                     ▼          │
+             │        │                 ┌───────┐      │
+             │        │                 │  sax  │      │
+             │        │                 └───┬───┘      │
+             └────┬───┘                     └────┬─────┘
+                  ▼                              ▼
+             Caller order                  ┌───────────────┐
+                review                     │     tfsax     │
+                  │                        │ research gate │
+                  ▼                        └───────────────┘
+                arima
 
-   Ordered scalar grid + mask ──────┐
-   Or matched matured loss + mask ──┤
-   Frozen Center/Scale/k/h ─────────┴──► cusum ──► Events / Final
+      Scalar observations + original mask ──► pivots / cusum (map 6)
 ```
 
-ACF and PACF independently consume a window; PACF does not require an ACF result. SAX uses PAA; Euclidean MINDIST is not a certified DTW bound. TFSAX audits exact DTW versus SAX retrieval, not a production trend encoder. CUSUM is an independent causal scalar
-detector on an explicit grid and frozen baseline, not a window-alignment or
-retrospective segmentation algorithm.
+ACF and PACF independently analyze complete fixed windows; neither provides an automatically causal feature stream. ACF/PACF can inform caller-selected ARIMA order. SAX uses fractional PAA. Euclidean MINDIST is not a certified DTW pruning bound. `tfsax` audits exact-DTW truth versus SAX ranking; it is not an admitted new encoder. A heuristic shortlist must not be described as an exact global nearest-neighbor result.
 
 ### Numeric + Machine Learning
 
 ```text
-                         Feature matrix
+                       Admitted feature rows
                                 │
-                         ╔══════▼══════╗
-                         ║   matrix    ║
-                         ╚══════╤══════╝
-                                ▼
-                         ┌─────────────┐
-                         │ stats       │
-                         │ Fit / Scale │
-                         └──────┬──────┘
-                       Frozen coordinates
-           ┌────────────┬───────┴────────┬────────────┐
-           ▼            ▼                ▼            ▼
-          ols          ridge            pca          lstm
-           │            │                │            │
-           ▼            ▼                ▼            ▼
-        Linear      Regularized        Latent      Recurrent
-      predictions   predictions       factors      features
+                       ╔════════▼═══════╗
+                       ║     matrix     ║
+                       ╚════════╤═══════╝
+                                │
+                    ┌───────────┴───────────┐
+                    ▼                       ▼
+             ┌────────────┐        Original coordinates
+             │   stats    │                 │
+             │ Fit/Scale  │                 │
+             └──────┬─────┘                 │
+                    └────────────┬──────────┘
+                                 ▼
+                         Declared coordinates
+            ┌───────────┬────────┴─────────┬───────────┐
+            ▼           ▼                  ▼           ▼
+        ┌───────┐   ┌───────┐          ┌───────┐  Caller tensor packing
+        │  ols  │   │ ridge │          │  pca  │       + frozen weights
+        └───┬───┘   └───┬───┘          └───┬───┘           │
+            │           │                  │               ▼
+            │           │                  │          ┌────────┐
+            ▼           ▼                  ▼          │  lstm  │
+         Linear     Regularized          Latent       └───┬────┘
+        prediction  prediction           factors          ▼
+                                                     Recurrent outputs
 
-   Candidate + baseline + matured matched target + masks
-                              │
-                              ▼
-                          pairedloss
-                        ┌─────┴─────┐
-                        ▼           ▼
-                   Summary/PLL1  RowDelta/Paired
-                                    ├──► bootstrap (eligible blocks)
-                                    └──► cusum (frozen calibration)
+      Explicit prediction head/target adapter ──► pairedloss (map 7)
 ```
 
-Scaling is optional and fitted on training data only. LSTM receives caller-packed batch-first tensors and already trained weights, not an automatic matrix-to-LSTM conversion. PCA is an unsupervised model, not a regression target or automatic SVD fallback.
+Fit optional scaling and PCA on training rows only; freeze coordinates and model identity before holdout. OLS and Ridge are different objectives. Covariance PCA is not an implicit SVD solver. LSTM provides recurrent inference with external weights, not a trained task-specific forecasting head. Preserve original units at the evaluation boundary.
 
 ### Stochastic + Econometrics
 
 ```text
-   Historical observations           Explicit model parameters
-              │                                │
-              ▼                                ▼
-      ┌──────────────┐                    ┌─────────┐
-      │ series/stats │                    │   rng   │
-      └──────┬───────┘                    └────┬────┘
-     ┌───────┼──────────┐              ┌───────┴────────┐
-     ▼       ▼          ▼              ▼                ▼
-    hmm    arima     gjrgarch         gbm         jumpdiffusion
-     │       │          │              │                │
-     │       │          │              └────────┬───────┘
-     ▼       ▼          ▼                       ▼
-  Regimes   Mean     Variance               montecarlo
-                                                │
-                                                ▼
-                                          Scenario moments
+         Historical observations              Seed + logical path ID
+                    │                                │
+             ┌──────▼───────┐                  ┌─────▼─────┐
+             │ series/stats │                  │    rng    │
+             └──────┬───────┘                  └─────┬─────┘
+                    │                                │
+           ┌────────┼─────────┐             ┌────────┴────────┐
+           ▼        ▼         ▼             ▼                 ▼
+        ┌─────┐ ┌───────┐ ┌──────────┐  ┌───────┐     ┌───────────────┐
+        │ hmm │ │ arima │ │ gjrgarch │  │  gbm  │     │ jumpdiffusion │
+        └──┬──┘ └───┬───┘ └────┬─────┘  └───┬───┘     └───────┬───────┘
+           │        │          │            └────────┬────────┘
+           ▼        ▼          ▼                     ▼
+        Regimes  Mean/level  Variance           Caller Sampler
+           │        │          │                     │
+           │        │          │                ┌────▼──────┐
+           │        │          │                │ montecarlo│
+           │        │          │                └────┬──────┘
+           ▼        ▼          ▼                     ▼
+          Separate model evidence            Scenario distribution
 
-   Observations ──► bootstrap (rng) ──► indexed replicates
+    Explicit GBM/Merton parameters + time grid ──► model paths
+    Observations + rng ──► bootstrap ──► source index replicates
 ```
 
-Filtering is causal; HMM smoothing is retrospective. ACF/PACF can guide a caller's ARIMA order. Conditional variance is not a tail quantile. Bootstrap returns indices, while Monte Carlo consumes a sampler and reduces independent logical paths in canonical order; no model calibration is implied.
+HMM filtering is causal; smoothing and Viterbi are retrospective. Conditional GJR-GARCH variance is not a tail quantile. ARIMA's level prediction and innovation variance are distinct. GBM and Merton use explicit units and independently identified random streams; the caller's sampler uses complete paths only. Monte Carlo schedules and reduces, not calibrates models. Bootstrap returns indices; the caller chooses a statistically justified resampling design. Intensity zero in jumpdiffusion delegates to GBM under its existing contract.
 
-### Indicators + Market
+### Indicators + Market: measured levels and execution evidence
 
 ```text
-                      Finalized observations
-                                │
-                        series / validity
-                                │
-          ┌─────────────┬───────┴────────┬─────────────┐
-          ▼             ▼                ▼             ▼
-       Close          H/L/C          OHLCV         Executions
-          │             │                │             │
-   ┌──────┼──────┐      ├─────────┐    ┌─┼───┐     ┌───┴───────┐
-   ▼      ▼      ▼      ▼         ▼    ▼ ▼   ▼     ▼           ▼
-  ema    rsi    macd   atr    donchian mfi obv ad  cvd    volumeprofile
-   │                    │
-   └─────────┬──────────┘
-             ▼
-          keltner
+                       Finalized market observations
+                                     │
+                            series / source policy
+                                     │
+             ┌───────────┬───────────┼───────────────┐
+             ▼           ▼           ▼               ▼
+           Close        H/L/C       OHLCV        Executed trades
+             │           │           │               │
+     ┌───────┼───────┐   ├──────┐    ├─────┬─────┐   ├──────────────┐
+     ▼       ▼       ▼   ▼      ▼    ▼     ▼     ▼   ▼              ▼
+    ema     rsi   macd  atr donchian mfi  obv   ad  cvd      volumeprofile
+     ║                   ║
+     ╚═════════╤═════════╝
+               ▼
+            keltner
 
-   Close windows ──────────────────► bbands
-   Price + weights + reset ─────────► vwap
-   Bars + explicit session partition ► sessionlevels
-   Closed first/third-bar geometry ─► fvg
-   Closed scalar series + mask ────► pivots (KnownAt)
-   Positive closes + mask ─────────► doubleturn (uses pivots; BreakAt)
-   Closed OHLC + mask ─────────────► candleshape (Valid / Defined)
-   Closed returns + mask + baseline ► cusum (Event.Index)
-
-   Available geometry + confirmed events + CUSUM evidence
-                             │
-                             ▼
-                    Caller-side diagnostic join
-   Complete aligned feature windows ──────────► dtw
+    Close windows ─────────────────► bbands
+    Price + quantity + reset ──────► vwap
+    Bars + complete session manifest ► sessionlevels
+    Closed OHLC + mask ────────────► candleshape (map 6)
+    Closed H/L ────────────────────► fvg (map 6)
 ```
 
-Keltner directly composes the public EMA and ATR kernels; doubleturn directly uses the public pivot stream. MFI, OBV and A/D are independent candle features; CVD needs classified quantities, and VolumeProfile needs executed ticks/lots. Intersect readiness masks and retain actual availability times; FVG is sparse confirmed geometry, not a fill or lifecycle state. Doubleturn waits
-for a strict post-geometry close crossing; neither its physical pivot index nor
-its geometry-confirmation index is a breakout decision.
-CandleShape independently measures one finalized OHLC slot. Its proportions
-are available only at final OHLC availability; there is no warm-up, but a
-missing or flat observation has no measurable shape. Join with confirmed
-structural events on the original grid, not by dropping gaps or treating
-Direction as a forecast. DTW takes caller-prepared complete feature windows.
-CUSUM evidence joins at Event.Index mapped to actual availability; it is
-not a pivot, probability or execution action.
+Keltner directly composes EMA(close) and Wilder ATR. MFI, OBV and A/D are independent volume indicators. CVD requires classified records with an explicit unknown policy; VolumeProfile requires ticks/lots, VWAP requires compatible prices/weights and explicit anchors. Keep observed zero-volume rows, missing slots, readiness and session finality separate. No bar proxy becomes actual execution flow just by using an indicator.
 
-### Risk: performance evidence
+### Structural events + sequential change monitoring
 
 ```text
-                       Strategy / portfolio ledger
-                                  │
-                ┌─────────────────┼─────────────────┐
-                ▼                 ▼                 ▼
-           Marked equity     Matched returns    Closed cycles
-                │                 │                 │
-                ▼            ┌────┴────┐            ▼
-             drawdown        ▼         ▼       profitfactor
-                │          sharpe    sortino        │
-                │            │         │            │
-                └────────────┴────┬────┴────────────┘
-                                 ▼
-                       Quantitative risk report
+                                     Original indexed observations
+                                 Caller admission / source availability
+                                                   │
+         ┌────────────────────┬────────────────────┼────────────────────┬────────────────────┐
+         ▼                    ▼                    ▼                    ▼                    ▼
+    Closed OHLC         Scalar + mask       Positive closes         Closed H/L         Scalar + mask
+       + mask           strict window            + mask           complete runs       frozen baseline
+         │                    │                    │                    │                    │
+┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
+│   candleshape   │  │      pivots     │  │    doubleturn   │  │       fvg       │  │      cusum      │
+└─────────────────┘  └─────────────────┘  └─────────────────┘  └─────────────────┘  └─────────────────┘
+         │                    │                    │                    │                    │
+         ▼                    ▼                    ▼                    ▼                    ▼
+  Valid / Defined      Index / KnownAt      GeometryKnownAt        ConfirmedAt         Index / Score
+    Body / Wicks        Peak / Trough           BreakAt              Interval            Up / Down
+         │                    │                    │                    │                    │
+         └────────────────────┴────────────────────┼────────────────────┴────────────────────┘
+                                                   ▼
+                             Availability-aligned feature and event ledger
+
+    Direct composition: pivots.Stream ═════► doubleturn (nested, positive closes)
 ```
 
-Equity must be admitted under a cashflow policy; rates/targets are matched fractions, net realized cycles use one fixed monetary unit. Undefined ratios are not zero or infinity, annualization is explicit and conditional, and final drawdown recovery is retrospective.
+`doubleturn` directly uses `pivots.Stream` on its own admitted close stream; do not pass arbitrary external high/low pivots into it. Keep the independent pivot ledger at `KnownAt`; a doubleturn event is available at `BreakAt`, not its third extremum or `GeometryKnownAt`. CandleShape is a per-bar descriptor, not a detector: missing differs from flat, direction is independent of rounded Body. FVG is confirmed on the third bar, not the first. CUSUM crosses relative to a frozen baseline, resets both sums after an alarm or gap, and does not estimate historical shift onset. No joint detector, automatic signal, probability or fill is implied. Intersect relevant flags and use actual publication times.
+
+### Evaluation: realized outcomes and forecast quality
+
+```text
+    Strategy / portfolio ledger          Versioned forecasts + matured labels
+                 │                                      │
+       ┌─────────┼──────────┐                  Target/horizon/unit join
+       ▼         ▼          ▼                            │
+     Equity    Matched    Closed                   Independent masks
+     marks     returns    cycles                         │
+       │       ┌─┴──┐       │                            ▼
+       ▼       ▼    ▼       ▼                     ╔════════════╗
+   drawdown sharpe sortino profitfactor           ║ pairedloss ║
+       │       │    │       │                     ╚══════╤═════╝
+       └───────┴────┴──┬────┘                            │
+                       ▼                    ┌────────────┼────────────┐
+                 Risk and realized          ▼            ▼            ▼
+                 performance report      Summary      RowDelta      Exact fold
+                                         Coverage      + Paired      accumulator
+                                            │            │            │
+                                            │       ┌────┴─────┐      ▼
+                                            │       ▼          ▼     PLL1
+                                            │     cusum    bootstrap  Merge
+                                            │       │          │      │
+                                            ▼       ▼          ▼      ▼
+                                         Model-quality and monitoring report
+```
+
+The two reports are independent: forecast skill is not realized PnL. Risk measures require a cashflow policy, matched return/target fractions or settled closed cycles in a common monetary unit. `pairedloss` compares candidate and baseline on exactly the same three-way admitted cohort; Coverage has its own denominator and defined flag. Exact Gain is rounded independently of both MAEs and the trace. Summary-only and trace requests have different output-range obligations. Merge requires caller-proven disjoint identities and target revisions. PLL1 is a structural continuation frame, not authentication. Feed a finite requested RowDelta or another explicitly defined loss series to CUSUM only after target maturity and frozen calibration; do not confuse rounded trace resampling with exact Gain. Bootstrap blocks must not cross missing slots or independent fold boundaries unless the separately stated model explicitly permits it.
+
+### Actual implementation versus application composition
+
+The selected direct compositions to highlight are `paa` into `sax`, `ema` and `atr` into `keltner`, `match` into the Christofides branch of `tsp`, and `pivots.Stream` into `doubleturn`. Other arrows describe admitted artifact routes; a full import graph should be generated from source on the target checkout. Keep source time, revision, units, masks, event/target availability, error status and ownership with every boundary. No directory grouping changes a mathematical contract.
 
 <a id="previous-range-example"></a>
 
@@ -535,6 +587,8 @@ Think of `lvlath` as a contract stack.
    `0`, `+Inf`, `NaN`, negative weights, and missing edges are interpreted differently by different packages. In `series`, an invalid warmup is represented by `Values[i] == 0` **and** `Valid[i] == false`, while timestamp gaps are separate records. Correct code respects these different contracts. A statistical result must also distinguish exact binary-input mean accumulation from approximate scaled second moments, and a fitted model must never adapt to heldout values. `acf` uses a whole-window fitted mean (not a causal prefix transform) and must never substitute `LagAdjusted` for `CommonDenominator` in PSD-dependent downstream calculations.
 
 ---
+
+<a id="tutorial-graph-foundations"></a>
 
 ## 5. Graph Foundations
 
@@ -609,6 +663,8 @@ Weighted graph:
 ```
 
 ---
+
+<a id="tutorial-first-rich-graph-build-inspect-traverse"></a>
 
 ## 6. First Rich Graph: Build, Inspect, Traverse
 
@@ -751,6 +807,8 @@ Depth 5: backup  cache  profile(already discovered earlier)
 ```
 
 ---
+
+<a id="tutorial-graph-algorithms-on-the-same-topology"></a>
 
 ## 7. Graph Algorithms on the Same Topology
 
@@ -962,6 +1020,8 @@ For exact timestamps and causal preprocessing **before** alignment, use `series`
 
 <a id="9-graph-to-matrix-example-incident-routing-closure-and-spectral-ready-data"></a>
 
+<a id="tutorial-graph-to-matrix-example-incident-routing-closure-and-spectral-ready-data"></a>
+
 ## 8. Graph-to-Matrix Example: Incident Routing, Closure, and Spectral-Ready Data
 
 This example models a small incident-response service network.
@@ -1170,6 +1230,8 @@ Do not use it as:
 ---
 
 <a id="8-matrix-foundations"></a>
+
+<a id="tutorial-matrix-foundations"></a>
 
 ## 9. Matrix Foundations
 
@@ -1462,6 +1524,8 @@ the three required tall/wide/square SVD benchmarks are in
 
 <a id="11-stats-foundations-stable-moments-and-fitted-scaling"></a>
 
+<a id="tutorial-stats-foundations-stable-moments-and-fitted-scaling"></a>
+
 ## 10. Stats Foundations: Stable Moments and Fitted Scaling
 
 `stats` is the layer for **stable scalar reductions** and **training-only feature calibration**. It complements `matrix` (storage and algebra) and `series` (timestamp validation and causal masks); it does not subsume their responsibilities.
@@ -1638,6 +1702,8 @@ For detailed derivations, ASCII diagrams, independent-oracle tests, and end-to-e
 
 <a id="10-series-foundations-exact-grids-and-causal-features"></a>
 
+<a id="tutorial-series-foundations-exact-grids-and-causal-features"></a>
+
 ## 11. Series Foundations: Exact Grids and Causal Features
 
 `series` is the boundary between **the supplied order of observations** and
@@ -1783,6 +1849,8 @@ error precedence, float64 stability, and ownership rules, continue to
 ---
 
 <a id="11g-acf-foundations-fixed-window-serial-dependence-and-estimator-conventions"></a>
+
+<a id="tutorial-acf-foundations-fixed-window-serial-dependence-and-estimator-conventions"></a>
 
 ## 12. ACF Foundations: Fixed-Window Serial Dependence and Estimator Conventions
 
@@ -1952,6 +2020,8 @@ benchmark guidance, see [`docs/ACF.md`](ACF.md) and [`acf/doc.go`](../acf/doc.go
 ---
 
 <a id="11u-pacf-foundations-partial-dependence-and-prediction-variance"></a>
+
+<a id="tutorial-pacf-foundations-partial-dependence-and-prediction-variance"></a>
 
 ## 13. PACF Foundations: Partial Dependence and Prediction Variance
 
@@ -2135,6 +2205,8 @@ for the full mathematical and operational boundaries.
 
 <a id="11a-paa-foundations-fractional-dimensionality-reduction"></a>
 
+<a id="tutorial-paa-foundations-fractional-dimensionality-reduction"></a>
+
 ## 14. PAA Foundations: Fractional Dimensionality Reduction
 
 `paa` compresses a uniformly sampled scalar sequence to `w` equal-duration cells **without dropping the non-divisible tail**. It is distinct from `series`: the latter validates timestamps and creates masks/ranges; PAA assumes the caller has already chosen a valid, uniformly sampled window. It is also distinct from `stats`: each output value is a spatially localized weighted average, not a single global batch statistic.
@@ -2188,6 +2260,8 @@ func main() {
 ---
 
 <a id="11b-sax-foundations-symbolic-words-and-euclidean-screening"></a>
+
+<a id="tutorial-sax-foundations-symbolic-words-and-euclidean-screening"></a>
 
 ## 15. SAX Foundations: Symbolic Words and Euclidean Screening
 
@@ -2315,13 +2389,35 @@ Read [`SAX.md`](SAX.md) for the formal bin-gap proof, canonical `EncodingID`, co
 
 ---
 
+<a id="dtw-foundations"></a>
+
+## 16. DTW Foundations: Alignment, Bounds and Exact Retrieval
+
+The earlier graph comparison explains why temporal alignment is not graph routing. DTW compares ordered observations with an explicit local cost and a monotone warping path. A generic recurrence uses the minimum of the legal predecessor costs plus the current local cost; any step penalty and boundary convention belong to the selected options, not to a hidden default.
+
+$$
+D_{ij}=c(x_i,y_j)+\min\{D_{i-1,j-1},D_{i-1,j},D_{i,j-1}\}
+$$
+
+This is the unpenalized recurrence, not a replacement for the complete package contract. Choose a path/window, local cost and bounded output surface that agree with the intended query. Never silently map a missing slot into zero or compact a gap into adjacency. `Align` and `AlignMatrix` consume explicit sequences/matrices; preserve coordinate and feature-schema identity. The exact fixed-length squared-scalar top-K search has its own cost, tie, cutoff and witness laws; do not confuse it with arbitrary DTW or SAX's Euclidean MINDIST.
+
+Run [alignment workflows](../examples/dtw_alignment_workflows.go) and [telemetry pattern retrieval](../examples/telemetry_pattern_retrieval.go). Read [DTW](DTW.md) and [DTW_SEARCH](DTW_SEARCH.md) for actual options and classifications. The TFSAX research gate below compares evidence against an exact oracle without claiming a production trend encoder or certified arbitrary-DTW pruning.
+
+---
+
 <a id="11v-tfsax-research-gate-exact-dtw-truth-sax-ranking-and-reproducible-evidence"></a>
 
-## 16. TFSAX Research Gate: Exact DTW Truth, SAX Ranking and Reproducible Evidence
+<a id="tutorial-tfsax-research-gate-exact-dtw-truth-sax-ranking-and-reproducible-evidence"></a>
+
+<a id="16-tfsax-research-gate-exact-dtw-truth-sax-ranking-and-reproducible-evidence"></a>
+
+## 17. TFSAX Research Gate: Exact DTW Truth, SAX Ranking and Reproducible Evidence
 
 The package [`github.com/lvlath/go/tfsax`](../tfsax/doc.go) is an intentionally **restricted research adapter**, not an additional implemented symbolic encoding. The title “TFSAX” is only a research label until a precise source-backed (or clearly original) representation, score, alphabet and independent reference encoder are specified. Neither a passing benchmark nor `Definition.Approved=true` activates missing mathematics.
 
-### 16.1. Three distinct notions of retrieval completeness
+<a id="161-three-distinct-notions-of-retrieval-completeness"></a>
+
+### 17.1. Three distinct notions of retrieval completeness
 
 A scientific search experiment must distinguish **what was executed**, **which candidates were examined**, and **whether the returned TopK is globally exact**. The current package implements:
 
@@ -2346,7 +2442,9 @@ The underlying objective is `dtw.Align` with **absolute** local cost `|a-b|`, fi
 
 `RetrievalResult.Complete` means the requested algorithm has finished; `Diagnostics.Exact` means mathematical completeness relative to the frozen exact target. They are not synonyms. An empty exact TopK makes `RecallAtK(...).Applicable=false` rather than a fabricated 100% success. Equal DTW costs break ties by the smaller numerical `CandidateID`.
 
-### 16.2. Executable research audit: industrial sensor patterns without any JSON input
+<a id="162-executable-research-audit-industrial-sensor-patterns-without-any-json-input"></a>
+
+### 17.2. Executable research audit: industrial sensor patterns without any JSON input
 
 A rotating-equipment quality team may compare a library of 20 fixed-length vibration signatures against a new independent measurement. The fixed synthetic generator stands in for *authorized, timestamp-validated physical data*; it does not assert any real diagnostic threshold, defective-bearing identification or live predictive accuracy. We test the research API and the mathematics of result flags, rather than inventing a business decision.
 
@@ -2383,7 +2481,9 @@ func main() {
 
 No external JSON plan is loaded. `DefaultProtocol`, `UnresolvedDefinition` and typed `Experiment` provide the equivalent **in-memory** run configuration when benchmarking multiple queries using `RunAvailableComparison`. `tfsax/protocol.json` and `tfsax/definition.json` are optional versioned audit records, not runtime dependencies. Their tags simply pin `encoding/json` field names and introduce no additional language, service, or third-party library.
 
-### 16.3. Train-only statistics require raw-time provenance
+<a id="163-train-only-statistics-require-raw-time-provenance"></a>
+
+### 17.3. Train-only statistics require raw-time provenance
 
 ```text
 Raw chronological data
@@ -2404,7 +2504,9 @@ Raw chronological data
 
 `ValidateSplit` only proves declared separation and disjoint IDs. `ValidateWindowRecords` also checks that each ID has one witness with its entire support and prediction-label endpoint within its raw partition. Neither routine can independently authenticate a dishonest importer or discover a global normalization model fitted earlier on Test; source timestamps and fit history must be retained by the application. Window-local SAX population Z normalization is explicitly part of SAX's encoding policy, not a fitted global train/test standardizer.
 
-### 16.4. Freeze evidence before benchmarking, and refuse incomplete claims
+<a id="164-freeze-evidence-before-benchmarking-and-refuse-incomplete-claims"></a>
+
+### 17.4. Freeze evidence before benchmarking, and refuse incomplete claims
 
 Record `GeneratorVersion`, `rng.Factory.Version()`, original corpus/query hashes, query seed(s), immutable protocol thresholds, DTW band, SAX dimensions, benchmark environment, raw timing observations and memory measurements. Do **not** include volatile `DurationNS` in deterministic semantic hashes. `SAXIndex.IndexBytes()` measures only the ID+symbol payload; it excludes retained raw corpus, allocator overhead and resident memory and cannot justify a memory-benefit claim.
 
@@ -2414,9 +2516,27 @@ The engineering research gates are **zero certified false exclusions**, strict R
 
 ---
 
+<a id="pivots-foundations"></a>
+
+## 18. Pivots Foundations: Strict Extrema and Confirmation Time
+
+For shoulders $L,R$, a strict high at $i$ is confirmed only at $j=i+R$ after the complete valid window has arrived:
+
+$$
+W=L+R+1,\qquad x_i>x_k\quad\text{for all }k\in[i-L,i+R],\ k\ne i.
+$$
+
+A trough reverses the inequality. Equal competitors suppress the event; no implicit tie winner or future padding exists. For the observed closes `[100,101,104,103,102]` with shoulders 2/2, the peak is at Index=2 and KnownAt=4, not 2. A mask of false at any point in that complete window precludes its confirmation. A gap consumes an original slot and resets the suffix.
+
+`DetectResult` publishes sparse original-index events. A single-owner stream uses the same causal law; v1 state includes the required valid suffix and cursor. After a failure, continue only from the last committed state. A versioned snapshot is not source authentication. There is no flush that fabricates a right shoulder. Batch time is O(n+e), auxiliary space O(min(W,n)); streaming Push is amortized O(1), O(W) worst case.
+
+Use [the package guide](pivots.md) and [structure surveillance](../examples/market_structure_surveillance.go) for the preserved 24-slot replay with checkpoint, an independent strict-window oracle, and the joint causal event ledger. DoubleTurn directly consumes the same pivot stream but adds consecutive geometry and a separate later crossing. CandleShape is an independent finalized-bar measurement. Join every result at actual availability, not at a retrospective extremum index.
+
+---
+
 <a id="cusum-foundations"></a>
 
-## 16A. CUSUM Foundations: Frozen Baselines, Matured Losses and Transactional Replay
+## 19. CUSUM Foundations: Frozen Baselines, Matured Losses and Transactional Replay
 
 A pointwise limit on an error does not distinguish an isolated spike from a
 persistent smaller bias. A two-sided CUSUM deducts an explicit allowance each
@@ -2437,7 +2557,9 @@ and `Score` is the pre-reset rounded sum in normalized units. A false mask
 occupies its original slot and resets both sums without inspecting its value.
 There is no warm-up or hidden calibration. See [the numerical proof](CUSUM.md#3-mathematics-and-numerical-proof).
 
-### 16A.1. From forecast issue to an admitted loss
+<a id="16a1-from-forecast-issue-to-an-admitted-loss"></a>
+
+### 19.1. From forecast issue to an admitted loss
 
 Suppose a load forecast is issued for a target two 15-minute slots later. We
 monitor absolute error in MW, not the forecast itself or raw load level. Use a
@@ -2561,7 +2683,9 @@ the grid. The two later elevated errors do not bridge the gap. Down on an
 absolute error stream can indicate improvement relative to the fixed baseline;
 it does not prove that a retrained model would perform better.
 
-### 16A.2. Choose the public surface and continuation boundary
+<a id="16a2-choose-the-public-surface-and-continuation-boundary"></a>
+
+### 19.2. Choose the public surface and continuation boundary
 
 | Need | API |
 | --- | --- |
@@ -2585,7 +2709,9 @@ baseline options start a new stream; for corrected history replay from a
 verified earlier checkpoint. Neither rollback nor state validation provides
 exactly-once external delivery.
 
-### 16A.3. Connect evidence, not incompatible indices
+<a id="16a3-connect-evidence-not-incompatible-indices"></a>
+
+### 19.3. Connect evidence, not incompatible indices
 
 For a market pipeline, run `series.LogReturns` on contiguous positive finite
 closes, retain its `Values` and `Valid`, and explicitly map each contiguous
@@ -2610,79 +2736,18 @@ failure/ownership law read [CUSUM.md](CUSUM.md); for diagnosis use
 
 ```sh
 go test ./cusum -run '^Example' -count=1
-go run ./examples/verify.go -only cusum -repeat
+go run ./examples/verify.go -only quality -repeat
 ```
 
 ---
 
 <a id="11c-ols-foundations-stable-qr-regression-and-frozen-prediction"></a>
 
-<a id="pairedloss-foundations"></a>
+<a id="tutorial-ols-foundations-stable-qr-regression-and-frozen-prediction"></a>
 
-## 16B. PairedLoss Foundations: Matched Targets, Exact Gain and Replay
+<a id="17-ols-foundations-stable-qr-regression-and-frozen-prediction"></a>
 
-Forecast validation is not a join by array length alone. Freeze model and baseline predictions at the same decision cutoff, join on profile, decision ID, horizon and target version, and expose an actual only once its label matures. Record all scheduled slots, including outages. A valid zero baseline is an explicit comparator, not an imputed missing prediction.
-
-On each pair the exact signed difference is `abs(baseline-actual)-abs(model-actual)`. Mean it only after exact accumulation; both MAEs use the very same pairs. `Coverage=PairedCount/ActualCount`, not divided by Scheduled. Coverage and loss definition are independent. A positive Gain with low coverage can still fail a separately specified evaluation gate.
-
-The following complete program compares a candidate against zero, preserves unavailable model output and restores a transactional chunk. Input returns are illustrative scalar values, not historical exchange data.
-
-<!-- executable: tutorial-pairedloss-replay -->
-
-```go
-package main
-
-import (
-    "bytes"
-    "context"
-    "fmt"
-
-    "github.com/lvlath/go/pairedloss"
-)
-
-func main() {
-    ctx := context.Background()
-    rows := []pairedloss.Row{
-        {Actual: 1, Model: 0.5, ActualValid: true, ModelValid: true, BaselineValid: true},
-        {Actual: -1, Model: -0.5, ActualValid: true, ModelValid: true, BaselineValid: true},
-        {Actual: 2, Model: 9, ActualValid: true, BaselineValid: true},
-    }
-    report, err := pairedloss.ScoreRows(ctx, rows)
-    if err != nil { fmt.Println(err); return }
-    var first, resumed, serial pairedloss.Accumulator
-    if err = first.AddRows(ctx, rows[:1]); err != nil { fmt.Println(err); return }
-    checkpoint, err := first.MarshalBinary()
-    if err != nil { fmt.Println(err); return }
-    if err = resumed.UnmarshalBinary(checkpoint); err != nil { fmt.Println(err); return }
-    if err = resumed.AddRows(ctx, rows[1:]); err != nil { fmt.Println(err); return }
-    if err = serial.AddRows(ctx, rows); err != nil { fmt.Println(err); return }
-    a, err := resumed.MarshalBinary()
-    if err != nil { fmt.Println(err); return }
-    b, err := serial.MarshalBinary()
-    if err != nil { fmt.Println(err); return }
-    summary, err := resumed.Summary()
-    if err != nil { fmt.Println(err); return }
-    fmt.Printf("pairs=%d/%d coverage=%.3f gain=%.1f\n", report.PairedCount, report.ActualCount, report.Coverage, report.Gain)
-    fmt.Printf("trace=%v mask=%v\n", report.RowDelta, report.Paired)
-    fmt.Printf("checkpoint=%d bytes summary=%t replay=%t\n", len(a), summary == report.Summary, bytes.Equal(a,b))
-}
-```
-
-Expected:
-
-```text
-pairs=2/3 coverage=0.667 gain=0.5
-trace=[0.5 0.5 0] mask=[true true false]
-checkpoint=586 bytes summary=true replay=true
-```
-
-When the caller needs only scalar metrics use `Summarize`/`SummarizeRows` (no trace). They can succeed even when a particular RowDelta would round infinite. Use `AddRows` for resumable chunks; it changes no committed state on an error. Merge only disjoint folds with matching target identity, horizon and units. A durable external envelope must bind the PLL1 frame to source revision and cursor; restore alone does not authenticate the source. Keep old v10 publications immutable and explicitly record the new exact rounding convention.
-
-For uncertainty retain `RowDelta` and `Paired` by fold, choose only full contiguous eligible blocks, and fix the block policy before evaluation. Bootstrap generates indices, not a confidence claim; average rounded row deltas need not equal exact Gain. For mean-shift monitoring a separately calibrated CUSUM can consume a caller-selected loss grid; keep its missing slots and earlier baseline. Neither procedure turns forecast skill into PnL or individual forecast confidence.
-
-Read [PAIREDLOSS.md](PAIREDLOSS.md), [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss-faq) and the [five examples](../pairedloss/example_test.go). Run the self-checking [forecast audit](../examples/pairedloss_forecast_audit.go) via `go run ./examples/pairedloss_forecast_audit.go`.
-
-## 17. OLS Foundations: Stable QR Regression and Frozen Prediction
+## 20. OLS Foundations: Stable QR Regression and Frozen Prediction
 
 `ols` is the next layer after `matrix` and `stats` when the question is no longer
 "what is the variance?" or "how do I solve a linear system?" but **"which
@@ -2692,7 +2757,9 @@ an independently owned, original-unit `Model` and a `FitResult` containing
 rank, SSE, and a QR condition diagnostic. It does **not** promise causal
 identification or automatic significance tests.
 
-### 17.1. From training rows to a fitted physical model
+<a id="171-from-training-rows-to-a-fitted-physical-model"></a>
+
+### 20.1. From training rows to a fitted physical model
 
 ```text
   timestamped telemetry / financial factor observations
@@ -2742,7 +2809,9 @@ than silently dropping them. QR still rejects a constant predictor alongside
 an intercept when it makes the design rank-deficient. A nonzero constant
 predictor without an intercept may form a legitimate rank-one design.
 
-### 17.2. A small executable calibration pipeline
+<a id="172-a-small-executable-calibration-pipeline"></a>
+
+### 20.2. A small executable calibration pipeline
 
 The six measurements below contain pressure in bar, temperature in Celsius,
 and the voltage measured from a compensated transducer. Scaling is learned
@@ -2811,7 +2880,9 @@ per bar and volts per degree Celsius. The returned intercept is volts.
 Repeated inference reads the frozen model and allocates a new output slice;
 mutating `beta` after the call cannot change later predictions.
 
-### 17.3. Choosing a regression entry point
+<a id="173-choosing-a-regression-entry-point"></a>
+
+### 20.3. Choosing a regression entry point
 
 | Need | Public API | Important limitation |
 | --- | --- | --- |
@@ -2837,11 +2908,17 @@ limits, and five operational `// Output:` examples, continue to
 
 <a id="11d-ridge-foundations-correlated-factors-wide-matrices-and-numerical-preconditioning"></a>
 
-## 18. Ridge Foundations: Correlated Factors, Wide Matrices and Numerical Preconditioning
+<a id="tutorial-ridge-foundations-correlated-factors-wide-matrices-and-numerical-preconditioning"></a>
+
+<a id="18-ridge-foundations-correlated-factors-wide-matrices-and-numerical-preconditioning"></a>
+
+## 21. Ridge Foundations: Correlated Factors, Wide Matrices and Numerical Preconditioning
 
 `ridge` is appropriate when a linear response depends on **related or redundant predictors** and the application explicitly accepts the bias introduced by L2 shrinkage to reduce coefficient instability. It does not make time-series observations independent, remove leakage, or select a regularization strength automatically. Unlike `ols`, it admits a wide `n × p` feature matrix with `p>n`, provided the *augmented* QR problem is numerically accepted.
 
-### 18.1. What is being minimized?
+<a id="181-what-is-being-minimized"></a>
+
+### 21.1. What is being minimized?
 
 ![Normalized ridge objective](https://latex.codecogs.com/svg.image?%5Cfrac%7B%5Cmathrm%7BSSE%7D%7D%7B2n%7D%2B%5Cfrac%7B%5Clambda%7D%7B2%7D%5C%7C%5Ctheta%5C%7C_2%5E2)
 
@@ -2862,7 +2939,9 @@ Here `n` is the number of training observations, `theta` is the **optimization-c
 
 If `NoIntercept=true`, there is **no column of ones**, the physical intercept is exactly zero and the preprocessing is **scale-only** (`x/scale`, never `(x-mean)/scale`). The population standard deviation uses `DDOF=0`; constant training columns are retained with scale one. Calling `ridge.Fit` with `Lambda=0` is always `ErrInvalidOption`, not a request to route into the OLS package.
 
-### 18.2. Why is a safe penalty weight not enough?
+<a id="182-why-is-a-safe-penalty-weight-not-enough"></a>
+
+### 21.2. Why is a safe penalty weight not enough?
 
 With two observations `X=[1,2]`, `y=[1,2]`, `NoIntercept=true`, and `Lambda=1e100`, the **correct** coefficient is `5/(5+2*Lambda)≈2.5e-100` - exceptionally small but nonzero. Forming `sqrt(n*Lambda)` through the naive floating multiplication can overflow at high Lambda, but even `sqrt(n)*sqrt(Lambda)` alone does not eliminate Householder cancellation: original observation rows placed before a much larger penalty row can lose the tiny `Qᵀ*y` projection and produce `-0`.
 
@@ -2895,7 +2974,9 @@ Canonical A_aug, y_aug                 Stable QR representation
 
 Very small Lambda can still fail the **numerical** rank cutoff, and extremely disparate features can lose representability even under preconditioning. That must return the appropriate sentinel; the package does not invent a stronger numerical guarantee than the QR backend supports. See [`RIDGE.md`](RIDGE.md#2-proving-the-augmented-least-squares-equivalence) for the proof.
 
-### 18.3. A runnable correlated-factor stress scenario
+<a id="183-a-runnable-correlated-factor-stress-scenario"></a>
+
+### 21.3. A runnable correlated-factor stress scenario
 
 The following synthetic data contain two perfectly duplicated factor columns. Plain OLS would not identify separate slopes, whereas positive-Lambda Ridge has a unique accepted regularized solution. The heldout observation is not used when fitting feature scales.
 
@@ -2945,7 +3026,9 @@ func main() {
 
 This intentionally prints its diagnostics rather than treating them as calibrated confidence intervals. In an actual deployment, a separate chronological holdout or a live sensor validation program is required; the six training samples alone cannot support an accuracy claim.
 
-### 18.4. OLS, Ridge and numerical matrix QR are not interchangeable
+<a id="184-ols-ridge-and-numerical-matrix-qr-are-not-interchangeable"></a>
+
+### 21.4. OLS, Ridge and numerical matrix QR are not interchangeable
 
 | Question | `ols` | `ridge` | `matrix.SolveLeastSquares` |
 | --- | --- | --- | --- |
@@ -2965,11 +3048,17 @@ For six executable examples with real decision workflows (chronological macro ho
 
 <a id="11e-pca-foundations-certified-covariance-factors-and-frozen-inference"></a>
 
-## 19. PCA Foundations: Certified Covariance Factors and Frozen Inference
+<a id="tutorial-pca-foundations-certified-covariance-factors-and-frozen-inference"></a>
+
+<a id="19-pca-foundations-certified-covariance-factors-and-frozen-inference"></a>
+
+## 22. PCA Foundations: Certified Covariance Factors and Frozen Inference
 
 `stats` tells us what each feature's population spread is; `matrix` forms the covariance and supplies a symmetric eigensolver; `pca` turns those primitives into an **immutable fitted orthogonal transform**, freezes a two-part covariance center, and checks whether its scaled eigenspectrum can be trusted.
 
-### 19.1. Two frozen origins, not one rounded mean
+<a id="191-two-frozen-origins-not-one-rounded-mean"></a>
+
+### 22.1. Two frozen origins, not one rounded mean
 
 Training observations form `X` with `n>=2` rows and `d>=1` features. With
 `Standardize=true`, `stats.FitStandardizer` fits population deviations
@@ -2994,13 +3083,17 @@ New observations always use `Z=(Anew-c)*Vk`. Reconstruction first adds `c`
 and only then reverses population scaling. The covariance denominator remains
 `n-1` regardless of the fitted scale's `DDOF=0` convention.
 
-### 19.2. Rank, verification, and two different failure causes
+<a id="192-rank-verification-and-two-different-failure-causes"></a>
+
+### 22.2. Rank, verification, and two different failure causes
 
 `CovarianceEigen` uses `matrix.Covariance` and `matrix.EigenSym`. Before computing a row-sum infinity norm or invoking Jacobi, it scales the covariance by an exact binary exponent `E` so that `Cs=Ldexp(C,-E)` has bounded entries. Jacobi receives a checked `50*d*d` default rotation budget and a norm-scaled absolute pivot threshold in the scaled coordinates. The adapter then independently verifies orthonormality and `Cs*v=lambdaScaled*v` against the **original scaled snapshot**, restores eigenvalues with `Ldexp(lambdaScaled,E)`, and never forms the potentially overflowing scale `2^E` as a float. When the solver exhausts rotations, `ErrNotConverged` retains `matrix.ErrMatrixEigenFailed`; when it returns an inaccurate eigenbasis, `ErrNumerical` refuses publication. Materially negative eigenvalues are never blindly clipped, and `ThinSVD` immediately returns `ErrUnsupportedSolver`.
 
 Numerical rank counts `lambda > tau*lambdaMax`, where `tau=epsilon*max(n,d)` by default. `Components=0` selects that rank; a positive request exceeding rank fails. PCA covariance conditioning can be substantially worse than a direct SVD: never loosen tolerances to force high-condition data into an apparently full-rank result.
 
-### 19.3. What the result means
+<a id="193-what-the-result-means"></a>
+
+### 22.3. What the result means
 
 `FitResult.Model` privately owns population means/scales, composite covariance centers and the `d×k` loading matrix; its public diagnostic slices are detached. `Model.Components()` returns a **copy**, not a writable model view. `Model.Transform(ctx,holdout)` gives `holdoutRows×k` scores; `InverseTransform` and `Reconstruct` return original-unit approximations.
 
@@ -3012,7 +3105,9 @@ $$
 
 Repeated-eigenvalue eigenspaces have nonunique bases. Compare `Vk*Vk^T` across implementations if `k` retains the **whole** repeated subspace; comparing individual loading signs is not a valid cross-solver oracle.
 
-### 19.4. A complete frozen-inference example
+<a id="194-a-complete-frozen-inference-example"></a>
+
+### 22.4. A complete frozen-inference example
 
 The deliberately rank-one training rows below represent three temperature-related sensor channels whose calibrated signals move together. This is a **small ownership-law example**, not a substitute for the full industrial and financial scenarios linked below.
 
@@ -3094,7 +3189,9 @@ func main() {
 
 A one-row holdout batch does not have its own learned center: the nonzero score retains the displacement from the **training** mean. Output values are tested through stable invariants rather than fragile signs or exact floating-point digits.
 
-### 19.5. An operational pipeline: fault review without leakage
+<a id="195-an-operational-pipeline-fault-review-without-leakage"></a>
+
+### 22.5. An operational pipeline: fault review without leakage
 
 ```text
 healthy train  -> pca.FitWithComponents(k=2) -> frozen Model
@@ -3111,7 +3208,11 @@ The complete executable stories in [`pca/example_test.go`](../pca/example_test.g
 
 <a id="11t-lstm-foundations-frozen-ifgo-inference-and-masked-streaming"></a>
 
-## 20. LSTM Foundations: Frozen IFGO Inference and Masked Streaming
+<a id="tutorial-lstm-foundations-frozen-ifgo-inference-and-masked-streaming"></a>
+
+<a id="20-lstm-foundations-frozen-ifgo-inference-and-masked-streaming"></a>
+
+## 23. LSTM Foundations: Frozen IFGO Inference and Masked Streaming
 
 `github.com/lvlath/go/lstm` runs **one frozen, single-layer, forward LSTM**
 on previously imported `float64` weights. It is the low-level inference
@@ -3121,7 +3222,9 @@ or producing a calibrated classification or forecast. Model selection belongs
 to the caller; a simple ARIMA, HMM or static regression baseline may be more
 appropriate for many workloads.
 
-### 20.1. The contract starts with the weight layout
+<a id="201-the-contract-starts-with-the-weight-layout"></a>
+
+### 23.1. The contract starts with the weight layout
 
 A `Weights` value contains `Input[4H,D]`, `Recurrent[4H,H]`, a single
 already-combined `Bias[4H]` and `Hidden=H>=1`. Four contiguous H-row blocks
@@ -3150,7 +3253,9 @@ saturated gate. Normal arithmetic uses fixed-order compensated reductions;
 extreme finite products and near-`MaxFloat64` boundaries use exact-rational
 classification to avoid hiding mathematically unrepresentable values.
 
-### 20.2. Rectangular batches do not imply equal-length sessions
+<a id="202-rectangular-batches-do-not-imply-equal-length-sessions"></a>
+
+### 23.2. Rectangular batches do not imply equal-length sessions
 
 The input is a flat batch-first `Tensor3` with `[B,T,D]` geometry and offset
 `(b*T+t)*D+d`. `lengths=nil` activates every timestep. Otherwise a B-element
@@ -3173,7 +3278,9 @@ of the Go kernel's hidden and cell states for identical backend/inputs.
 A PyTorch CPU reference is instead tested at an explicit numeric tolerance:
 there is **no** universal bitwise guarantee across backend implementations.
 
-### 20.3. Runnable two-pump sensor-packet replay
+<a id="203-runnable-two-pump-sensor-packet-replay"></a>
+
+### 23.3. Runnable two-pump sensor-packet replay
 
 Two independent pumps upload four normalized vibration samples each, but
 only three readings from pump A and one from pump B have passed the external
@@ -3282,7 +3389,9 @@ scenario-driven executable examples, including a four-device masked
 telemetry batch. Run them with `go test ./lstm -run Example -v` from the
 module root.
 
-### 20.4. Inference failure and ownership are part of the result law
+<a id="204-inference-failure-and-ownership-are-part-of-the-result-law"></a>
+
+### 23.4. Inference failure and ownership are part of the result law
 
 The validation order is context, model, tensor dimensions, checked Data
 length, local mask, initial state ID/shape/finite values, full input
@@ -3310,7 +3419,11 @@ performance/benchmark bounds, continue to [`LSTM.md`](LSTM.md),
 
 <a id="11i-rng-foundations-version-pinned-stochastic-streams"></a>
 
-## 21. RNG Foundations: Version-Pinned Stochastic Streams
+<a id="tutorial-rng-foundations-version-pinned-stochastic-streams"></a>
+
+<a id="21-rng-foundations-version-pinned-stochastic-streams"></a>
+
+## 24. RNG Foundations: Version-Pinned Stochastic Streams
 
 `rng` is the small, deterministic **source of numerical draws**, not a simulator
 or cryptographic key generator. It replaces ad hoc local PRNGs when an
@@ -3318,7 +3431,9 @@ application needs repeatable paths under a stable algorithm revision. The
 public `RNG` interface intentionally has only `Uint64`, `UniformOpen` and
 `Normal`; a `Factory` creates distinct mutable streams for logical trials.
 
-### 21.1. The identity of a random experiment
+<a id="211-the-identity-of-a-random-experiment"></a>
+
+### 24.1. The identity of a random experiment
 
 The exact replay identity is more than a single seed:
 
@@ -3338,7 +3453,9 @@ its nil receiver, and safe for concurrent use. A returned stream is **mutable
 and single-owner**. Using worker indexes as `pathID` would bind random samples
 to a scheduling decision instead of a logical trial and is therefore wrong.
 
-### 21.2. What happens to each draw?
+<a id="212-what-happens-to-each-draw"></a>
+
+### 24.2. What happens to each draw?
 
 ```text
 (seed, logical pathID)
@@ -3370,7 +3487,9 @@ A 53-bit midpoint conversion is unsafe: the largest code can round to `1.0`.
 The specified 52-bit conversion exactly excludes both endpoints. `Normal`
 retains its spare even if `Uint64()` or `UniformOpen()` runs in between.
 
-### 21.3. A complete replayable multi-sensor example
+<a id="213-a-complete-replayable-multi-sensor-example"></a>
+
+### 24.3. A complete replayable multi-sensor example
 
 A predictive-maintenance service precomputes 256 synthetic measurement errors
 for each of six sensor channels. The output is owned by the caller and can be
@@ -3417,7 +3536,9 @@ The batch wrapper starts a **fresh stream per call**. For continuing a long
 path across chunks, retain a single `RNG` and call `Normal()` directly; an
 odd-sized `FillNormal` would otherwise discard the pending spare at its end.
 
-### 21.4. Parallel Monte Carlo without accidental nondeterminism
+<a id="214-parallel-monte-carlo-without-accidental-nondeterminism"></a>
+
+### 24.4. Parallel Monte Carlo without accidental nondeterminism
 
 The `rng` package supplies streams but does **not** schedule paths or reduce
 simulation payoffs. A manually orchestrated GBM experiment must assign stable
@@ -3434,7 +3555,9 @@ valuation; `rng` owns only draw generation. The executable
 fulfillment demand stress, latency-block resampling, industrial sensor
 faults, Gaussian spare interleaving, and caller-owned vector fills.
 
-### 21.5. What `rng` intentionally does not claim
+<a id="215-what-rng-intentionally-does-not-claim"></a>
+
+### 24.5. What `rng` intentionally does not claim
 
 * No **cryptographic security**: SHA-256 initializes PCG but does not secure its output.
 * No proof that SHA-derived streams are mathematically independent or non-overlapping.
@@ -3450,7 +3573,11 @@ and [`rng/doc.go`](../rng/doc.go).
 
 <a id="11h-bootstrap-foundations-reproducible-dependent-data-index-ensembles"></a>
 
-## 22. Bootstrap Foundations: Reproducible Dependent-Data Index Ensembles
+<a id="tutorial-bootstrap-foundations-reproducible-dependent-data-index-ensembles"></a>
+
+<a id="22-bootstrap-foundations-reproducible-dependent-data-index-ensembles"></a>
+
+## 25. Bootstrap Foundations: Reproducible Dependent-Data Index Ensembles
 
 `bootstrap` helps estimate how a **downstream statistic** might vary when
 observations are resampled under an explicitly chosen dependence-preserving
@@ -3458,7 +3585,9 @@ block law. Its own result is strictly an index matrix: it neither gathers
 source values nor performs statistical inference. This distinction is vital in
 risk management, serially dependent regression and industrial telemetry.
 
-### 22.1. Why IID shuffling is often inappropriate
+<a id="221-why-iid-shuffling-is-often-inappropriate"></a>
+
+### 25.1. Why IID shuffling is often inappropriate
 
 Suppose a service's latency is high for several adjacent minutes during an
 incident. Independently resampling individual readings discards that temporal
@@ -3492,7 +3621,9 @@ Stationary restarts occur with exact probability `1/B` using
 all three modes are the same IID-index mechanism and consume the same
 replicate-local random words. There is no implicit IID shuffle for `B>1`.
 
-### 22.2. A complete public API example
+<a id="222-a-complete-public-api-example"></a>
+
+### 25.2. A complete public API example
 
 This example models an hourly anomaly-screening workflow over already validated
 continuous readings. It gathers candidate traces outside `bootstrap` and
@@ -3550,7 +3681,9 @@ rows, or a return-plus-hedge vector **without misaligning observations**.
 The application must decide whether those measurements can legitimately
 be interpreted as equally spaced and jointly sampled.
 
-### 22.3. Reproducibility and bounded memory
+<a id="223-reproducibility-and-bounded-memory"></a>
+
+### 25.3. Reproducibility and bounded memory
 
 The output row at replicate `r` is generated by the bootstrap package's
 versioned replicate-local RNG using `Seed` and the **logical** replicate index.
@@ -3572,7 +3705,9 @@ for overflow **before** checking this budget. An overflow returns
 `bootstrap.ErrOverflow`; a representable excessive request returns
 `bootstrap.ErrBudget`. Neither branch allocates the requested matrix.
 
-### 22.4. Interrupted execution is not a smaller successful ensemble
+<a id="224-interrupted-execution-is-not-a-smaller-successful-ensemble"></a>
+
+### 25.4. Interrupted execution is not a smaller successful ensemble
 
 ```text
 Requested:  R=4, L=1000
@@ -3593,7 +3728,9 @@ or a pre-canceled context return a nil result. `Result.IsNil()` is a
 reflect-free pointer-presence check through `core.Nilable`, **not** a
 substitute for `err == nil`.
 
-### 22.5. Choosing the right downstream analysis
+<a id="225-choosing-the-right-downstream-analysis"></a>
+
+### 25.5. Choosing the right downstream analysis
 
 ```text
 series.Validate (exact sample cadence / no future data)
@@ -3626,11 +3763,17 @@ and the five executable examples in [`../bootstrap/example_test.go`](../bootstra
 
 <a id="11o-monte-carlo-foundations-path-indexed-simulation-ordered-reduction-and-bounded-parallelism"></a>
 
-## 23. Monte Carlo Foundations: Path-Indexed Simulation, Ordered Reduction and Bounded Parallelism
+<a id="tutorial-monte-carlo-foundations-path-indexed-simulation-ordered-reduction-and-bounded-parallelism"></a>
+
+<a id="23-monte-carlo-foundations-path-indexed-simulation-ordered-reduction-and-bounded-parallelism"></a>
+
+## 26. Monte Carlo Foundations: Path-Indexed Simulation, Ordered Reduction and Bounded Parallelism
 
 `montecarlo` is the bridge from one version-pinned `rng` stream to a **reproducible ensemble of independent model outcomes**. Its job is to execute the caller's fixed-dimensional `Sampler`, not to invent an asset model, a random physical process, or a risk threshold. Every returned feature is an application-defined numeric quantity: a payoff in USD, an outage count, a crack length in millimetres, or a fault indicator.
 
-### 23.1. Model, stream, execution, and statistics are separate responsibilities
+<a id="231-model-stream-execution-and-statistics-are-separate-responsibilities"></a>
+
+### 26.1. Model, stream, execution, and statistics are separate responsibilities
 
 ```text
 application calibration / fixed model parameters
@@ -3656,7 +3799,9 @@ The sampler must be deterministic for a given `(pathID, RNG draw sequence)` and 
 
 The same full successful run is bitwise reproducible on a single platform/backend for `Workers=1,2,4,8` when the sampler satisfies that contract. A change in the *number of completed paths before cancellation* is allowed: it depends on execution timing, not the mathematical full-run sequence.
 
-### 23.2. The bounded window prevents a slow first path from exhausting memory
+<a id="232-the-bounded-window-prevents-a-slow-first-path-from-exhausting-memory"></a>
+
+### 26.2. The bounded window prevents a slow first path from exhausting memory
 
 The worker pool accepts only logical IDs in a window tied to the first not-yet-reduced ID:
 
@@ -3666,7 +3811,9 @@ The worker pool accepts only logical IDs in a window tied to the first not-yet-r
 
 This is different from creating one goroutine or one queued work item for every path. It also explains why the coordinator, not workers, owns all mutable `stats.Moments` states. Parallel partial sums would change floating-point grouping and undermine worker-count parity.
 
-### 23.3. Know which uncertainty and which memory policy you asked for
+<a id="233-know-which-uncertainty-and-which-memory-policy-you-asked-for"></a>
+
+### 26.3. Know which uncertainty and which memory policy you asked for
 
 For `n=Completed>=2`, a feature's returned statistics are:
 
@@ -3684,7 +3831,9 @@ Exact empirical quantiles use the sorted observations of **every path**: `h=(n-1
 
 `MaxSamplesBytes=0` selects a **64 MiB optional-buffer budget**, not an RSS limit. Budget rejection and size overflow happen before `Sample` and return nil results. The limit excludes sampler allocations, worker stacks and moment state. See [`MONTECARLO.md`](MONTECARLO.md#7-memory-budget-and-honest-complexity) for the exact byte formula.
 
-### 23.4. A five-asset basket option: real modeling responsibilities stay in the Sampler
+<a id="234-a-five-asset-basket-option-real-modeling-responsibilities-stay-in-the-sampler"></a>
+
+### 26.4. A five-asset basket option: real modeling responsibilities stay in the Sampler
 
 The following complete program evaluates a **one-year European call on a weighted basket of five uncorrelated assets** under a deliberately specified risk-neutral geometric Brownian model. Spots, weights, volatilities, strike and interest rate are illustrative, not live quotes or validated market calibration. The driver knows none of those assumptions; it sees only `[discountedPayoff,exerciseIndicator]`.
 
@@ -3763,7 +3912,9 @@ func main() {
 
 This example returns two different observables in one path, thus keeping payoff and exercise-frequency estimators on the **same underlying scenarios**. The model must supply correct correlations if assets are not independent: the driver does not invent them. For an output-checked, version-anchored option fixture, see [`../montecarlo/example_test.go`](../montecarlo/example_test.go).
 
-### 23.5. Partial prefixes are auditable but are not completed experiments
+<a id="235-partial-prefixes-are-auditable-but-are-not-completed-experiments"></a>
+
+### 26.5. Partial prefixes are auditable but are not completed experiments
 
 When a context is canceled or any `Sample` returns an error, the driver stops issuing new paths, cancels its child context, drains accepted work and returns a **contiguous committed prefix** `[0,Completed)`. Results for higher IDs beyond the first missing path are never merged. `Quantiles` is nil on every failed run, even when the prefix contains enough observations to compute an empirical statistic separately. For fewer than two committed paths the three moment vectors are nil.
 
@@ -3791,11 +3942,17 @@ For full invariants, per-file GoDoc, precise error precedence, numeric sign-safe
 
 <a id="11p-gbm-foundations-exact-lognormal-paths-and-explicit-time-units"></a>
 
-## 24. GBM Foundations: Exact Lognormal Paths and Explicit Time Units
+<a id="tutorial-gbm-foundations-exact-lognormal-paths-and-explicit-time-units"></a>
+
+<a id="24-gbm-foundations-exact-lognormal-paths-and-explicit-time-units"></a>
+
+## 27. GBM Foundations: Exact Lognormal Paths and Explicit Time Units
 
 `github.com/lvlath/go/gbm` solves a focused stochastic-modeling problem: given a **positive initial value**, fixed proportional drift and volatility, an explicit elapsed-time grid and a path-owned Gaussian stream, produce one **complete positive-price trajectory** or a rigorously delimited prefix plus an error. It is a model sampler rather than a market-price estimator or a Monte Carlo driver.
 
-### 24.1. What “exact-in-distribution” means
+<a id="241-what-exact-in-distribution-means"></a>
+
+### 27.1. What “exact-in-distribution” means
 
 A geometric Brownian motion follows `dS = mu*S*dt + sigma*S*dW`. Its log-price has the exact conditional transition
 
@@ -3811,13 +3968,17 @@ This uses the exact law at specified endpoints; **unlike Euler–Maruyama**, it 
 
 **Why the logarithmic state matters:** a naive `S * math.Exp(increment)` can overflow at the exponential while the final product is representable. Likewise, forming `sigma*sigma` before multiplying by a tiny interval can overflow even though `sigma*sqrt(dt)` is finite. The canonical kernel accumulates log growth relative to the unchanged initial price and forms its drift, diffusion scale and Itô correction in fixed-precision wide arithmetic. Only a positive finite final `float64` price may be published; positive subnormals remain valid, while a rounded zero or infinity is `ErrOverflow`.
 
-### 24.2. Physical units are part of the data contract
+<a id="242-physical-units-are-part-of-the-data-contract"></a>
+
+### 27.2. Physical units are part of the data contract
 
 Use exactly one of `TimeYears`, `TimeDays` or `TimeSeconds` **in both** `gbm.Parameters` and `gbm.TimeGrid`. `Drift` is per unit, `Volatility` per square root of that unit, and the grid must begin at zero and increase strictly. A single `[0]` is valid. No implicit year-to-second, 252-session, weekend or exchange-calendar conversion occurs.
 
 If a caller changes annual coefficients to seconds with a chosen `secondsPerYear=C`, it must set `muSeconds=muYears/C` and `sigmaSeconds=sigmaYears/sqrt(C)` and convert all elapsed timestamps to seconds. The package never selects `C`. Unlike `series`, GBM receives **floating elapsed time** rather than `int64` nanosecond timestamps and has no cadence/gap detector. Establish data integrity before conversion when it matters.
 
-### 24.3. Choose a facade deliberately
+<a id="243-choose-a-facade-deliberately"></a>
+
+### 27.3. Choose a facade deliberately
 
 | Need | API | Distinct contract |
 | :--- | :--- | :--- |
@@ -3828,7 +3989,9 @@ If a caller changes annual coefficients to seconds with a chosen `secondsPerYear
 
 No wrapper adds a second numerical algorithm or silently reinterprets `mu`, `sigma`, time units or errors. For Monte Carlo, **use the stream the driver passes into `Sampler.Sample`**; do not create a new stream inside the sampler through `SimulateSeeded`.
 
-### 24.4. Runnable example: nonuniform scenario checkpoints
+<a id="244-runnable-example-nonuniform-scenario-checkpoints"></a>
+
+### 27.4. Runnable example: nonuniform scenario checkpoints
 
 This synthetic five-checkpoint price model uses a **year-based** irregular grid for a quarterly-style risk report with an event-specific intermediate observation. It illustrates replay and successful result interpretation, not a fitted forecast.
 
@@ -3871,7 +4034,9 @@ func main() {
 
 The two result slices are **detached from the grid and from each other**. The underlying time-step scan order and Gaussian draw order are the ascending input indices. Each positive-volatility step consumes **exactly one** `RNG.Normal()` call; with zero volatility the same path becomes deterministic and consumes **zero**, even though a non-nil RNG remains mandatory.
 
-### 24.5. Partial results, errors and Monte Carlo integration
+<a id="245-partial-results-errors-and-monte-carlo-integration"></a>
+
+### 27.5. Partial results, errors and Monte Carlo integration
 
 An input error returns `nil, error`; a pre-canceled context also returns nil. After valid preflight, the simulator commits time zero. A cancellation observed before a later step, a nonfinite normal draw or an unrepresentable next price returns a **non-nil completed prefix**, `Complete=false`, and the corresponding context or sentinel error. Failed steps do not appear in either slice; lengths remain equal. Cancellation is checked at step boundaries, not forcibly inside `Normal`.
 
@@ -3896,7 +4061,11 @@ For the implementation derivation, complete validation precedence, overflow/subn
 
 <a id="11q-jump-diffusion-foundations-discrete-jumps-compensated-drift-and-replay"></a>
 
-## 25. Jump Diffusion Foundations: Discrete Jumps, Compensated Drift and Replay
+<a id="tutorial-jump-diffusion-foundations-discrete-jumps-compensated-drift-and-replay"></a>
+
+<a id="25-jump-diffusion-foundations-discrete-jumps-compensated-drift-and-replay"></a>
+
+## 28. Jump Diffusion Foundations: Discrete Jumps, Compensated Drift and Replay
 
 `github.com/lvlath/go/jumpdiffusion` extends the **fixed-grid GBM scenario
 model** with an independent compound Poisson process: each elapsed interval
@@ -3906,7 +4075,9 @@ not a replacement for `rng` or `montecarlo`, and it does not infer parameters
 from observed data. The package is explicitly **experimental** until a
 validated scenario need and calibration policy justify its use.
 
-### 25.1. Model a discontinuity without inventing event timestamps
+<a id="251-model-a-discontinuity-without-inventing-event-timestamps"></a>
+
+### 28.1. Model a discontinuity without inventing event timestamps
 
 For elapsed interval `dt`, let `N~Poisson(lambda*dt)` be the jump count and
 `Y_j~Normal(m,s^2)` the log-multiplier marks. The aggregate is sampled as
@@ -3944,7 +4115,9 @@ whose resolution suits the actual question.
                    detached completed prefix
 ```
 
-### 25.2. Why the drift compensator matters
+<a id="252-why-the-drift-compensator-matters"></a>
+
+### 28.2. Why the drift compensator matters
 
 A log-jump mean is not a price-jump expectation:
 
@@ -3969,7 +4142,9 @@ identity **`E[S(t)]=S0*exp(mu*t)`**. In the explicitly selected
 `S0*exp((mu+lambda*k)*t)`. Neither convention chooses a risk-neutral
 pricing measure or guarantees empirical calibration.
 
-### 25.3. Choose an honest Poisson regime and time unit
+<a id="253-choose-an-honest-poisson-regime-and-time-unit"></a>
+
+### 28.3. Choose an honest Poisson regime and time unit
 
 For `a=lambda*dt`:
 
@@ -3992,7 +4167,9 @@ means 50 per second. If you convert years to days or seconds, transform
 **drift**, **volatility**, **intensity** and **grid timestamps** together.
 The library never assumes a trading calendar.
 
-### 25.4. Runnable scenario: replay a jump-aware collateral checkpoint
+<a id="254-runnable-scenario-replay-a-jump-aware-collateral-checkpoint"></a>
+
+### 28.4. Runnable scenario: replay a jump-aware collateral checkpoint
 
 A risk team wants to replay a synthetic mark under a rare-gap model,
 inspect a quarter-end price and retain the exact input times for audit.
@@ -4049,7 +4226,9 @@ path-ID audit replay and a credit-event reserve. A deterministic scripted
 crash fixture is useful for **stress attribution**, not for estimating crash
 frequency.
 
-### 25.5. Treat failures and ownership as part of the stochastic model
+<a id="255-treat-failures-and-ownership-as-part-of-the-stochastic-model"></a>
+
+### 28.5. Treat failures and ownership as part of the stochastic model
 
 `Simulate` and its wrappers `SimulatePath`, `SimulateTerminal`,
 `SimulateSeeded` and `SimulateTerminalSeeded` return detached
@@ -4078,11 +4257,17 @@ for operational troubleshooting. The original GBM laws remain in
 
 <a id="11f-hmm-foundations-causal-hidden-state-filtering-and-independent-sequence-learning"></a>
 
-## 26. HMM Foundations: Causal Hidden-State Filtering and Independent-Sequence Learning
+<a id="tutorial-hmm-foundations-causal-hidden-state-filtering-and-independent-sequence-learning"></a>
+
+<a id="26-hmm-foundations-causal-hidden-state-filtering-and-independent-sequence-learning"></a>
+
+## 29. HMM Foundations: Causal Hidden-State Filtering and Independent-Sequence Learning
 
 A Hidden Markov Model models an unobservable regime (`state`) through observable, time-ordered signals. It does **not** infer the state label from a single classification threshold: the posterior combines a **prior**, a **transition law**, and the likelihood or density of what was actually observed.
 
-### 26.1. Hidden state vs observed data
+<a id="261-hidden-state-vs-observed-data"></a>
+
+### 29.1. Hidden state vs observed data
 
 ```text
 Hidden regime:    idle ----warmup----active----active----active
@@ -4103,7 +4288,9 @@ The typed HMM package offers two distinct emission families:
 
 Both share `Common{Prior:[]float64, Transition:matrix.Matrix}`, where `Transition[i,j]` means **current state `i` → next state `j`**, not the reverse. `NewCategorical`/`NewGaussian` copy parameters and freeze their `ModelID`. No HMM constructor randomly initializes probabilities.
 
-### 26.2. Four different questions, not four names for the same output
+<a id="262-four-different-questions-not-four-names-for-the-same-output"></a>
+
+### 29.2. Four different questions, not four names for the same output
 
 ```mermaid
 flowchart LR
@@ -4121,7 +4308,9 @@ flowchart LR
 
 The kernels use `LogSumExp`, rather than multiplying thousands of small probabilities. A zero emission/transition has internal log mass `-Inf`; if *all* current categorical paths are impossible, `ErrImpossibleSequence` is returned. A diagonal-Gaussian emission is a **density**, so its log score can be positive; variance is in feature², and arithmetic range failures are `ErrOverflow`.
 
-### 26.3. Causality example: the incident is understood differently after more evidence
+<a id="263-causality-example-the-incident-is-understood-differently-after-more-evidence"></a>
+
+### 29.3. Causality example: the incident is understood differently after more evidence
 
 The following deterministic synthetic two-regime equipment model has **absorbing states**. Symbol `0` indicates a normal measurement and symbol `1` an alarm. After the first normal measurement, the causal probability of a normal regime is 0.9. Three later alarms make the **retrospective** first-step probability of normal operation much lower; the historical live decision is unchanged.
 
@@ -4200,7 +4389,9 @@ func main() {
 
 This example demonstrates **why a smoother must not be backfilled into a real-time risk dashboard as if it were available at the old timestamp**. The retrospective result is useful for incident reconstruction, not for proving what an operator knew at the time.
 
-### 26.4. Training separate machines or user sessions
+<a id="264-training-separate-machines-or-user-sessions"></a>
+
+### 29.4. Training separate machines or user sessions
 
 For an application training on independent runs, use `hmm.FitCategorical(ctx, sessions, initial, opts)` or `hmm.FitGaussian(ctx, batches, initial, opts)`. Every inner sequence draws its first state from `Prior`; there is **no** transition from the end of one record into the next. The E-step accumulates `gamma` at the first observation of each record, and `xi` only inside that record. The regularization parameter `Pseudocount=lambda` means symmetric Dirichlet `alpha=1+lambda`; convergence is measured by **penalized** log likelihood, not raw likelihood.
 
@@ -4215,7 +4406,9 @@ Forbidden fabricated transition: checkout(A) → view(B)
 
 `FitOptions{}` uses 100 EM steps, relative objective tolerance `1e-6`, no Dirichlet pseudocount and Gaussian `VarianceFloor=1e-8` feature². `FitGaussian` requires the supplied *initial* variance to be at least the floor. Failure due to iteration exhaustion (`ErrNotConverged`) or an objective decrease (`ErrNumerical`) can include the **last accepted model** for diagnostics; neither is convergence. Other invalid-input/cancellation failures return nil results.
 
-### 26.5. A safe operational pipeline
+<a id="265-a-safe-operational-pipeline"></a>
+
+### 29.5. A safe operational pipeline
 
 ```text
     series.Validate timestamps ----> gap policy, no invented observations
@@ -4253,14 +4446,20 @@ For the complete log-domain derivation, memory and error tables, MAP-EM objectiv
 
 <a id="11s-arima-foundations-conditional-likelihood-differencing-and-anchored-forecasts"></a>
 
-## 27. ARIMA Foundations: Conditional Likelihood, Differencing and Anchored Forecasts
+<a id="tutorial-arima-foundations-conditional-likelihood-differencing-and-anchored-forecasts"></a>
+
+<a id="27-arima-foundations-conditional-likelihood-differencing-and-anchored-forecasts"></a>
+
+## 30. ARIMA Foundations: Conditional Likelihood, Differencing and Anchored Forecasts
 
 `github.com/lvlath/go/arima` provides an auditable **conditional mean**
 forecasting baseline for one scalar series with a fixed nonseasonal order.
 It is an estimation-and-forecasting tool, not a simulator, volatility
 filter, seasonality detector or missing-timestamp repair system.
 
-### 27.1. Fix the data origin and the statistical estimand
+<a id="271-fix-the-data-origin-and-the-statistical-estimand"></a>
+
+### 30.1. Fix the data origin and the statistical estimand
 
 ARIMA takes differences before applying the ARMA recurrence:
 
@@ -4278,7 +4477,9 @@ zero, excludes these from SSE and uses `EffectiveN=(n-d)-b`. It requires
 Unlike exact diffuse Kalman fitting, this estimand assumes the specified
 conditioning history and a profiled innovation variance `SSE/EffectiveN`.
 
-### 27.2. Two historic coordinates are needed after second differencing
+<a id="272-two-historic-coordinates-are-needed-after-second-differencing"></a>
+
+### 30.2. Two historic coordinates are needed after second differencing
 
 ```text
 last known level x[n-1]
@@ -4301,7 +4502,9 @@ may contribute to short horizons; future expected innovations are zero.
 Never integrate from zero or append previous forecasts as if they were
 *observed* innovations.
 
-### 27.3. Predict a level and its marginal innovation uncertainty
+<a id="273-predict-a-level-and-its-marginal-innovation-uncertainty"></a>
+
+### 30.3. Predict a level and its marginal innovation uncertainty
 
 The stationary ARMA impulse response has `psi[0]=1` and
 `psi[j]=theta[j]+sum(phi_i*psi[j-i])`. After `d` cumulative integrations,
@@ -4314,7 +4517,9 @@ This variance does **not** incorporate uncertainty about estimated
 coefficients, shocks from omitted covariates or operational tail calibration.
 The kernel uses `O(H)` horizon memory, not a dense `H x H` covariance.
 
-### 27.4. Runnable service-queue forecast: drift is measured in tickets/day
+<a id="274-runnable-service-queue-forecast-drift-is-measured-in-ticketsday"></a>
+
+### 30.4. Runnable service-queue forecast: drift is measured in tickets/day
 
 The fixture is a regularly sampled, illustrative daily backlog. Its model
 is an explicitly drift-enabled integrated white noise, so fitting is
@@ -4356,7 +4561,9 @@ needs. A production service must validate daily cadence (no silent weekend
 slots), reserve future decisions for a chronological holdout, and decide
 externally how to act on forecast uncertainty.
 
-### 27.5. Validation, identity and release discipline
+<a id="275-validation-identity-and-release-discipline"></a>
+
+### 30.5. Validation, identity and release discipline
 
 `FitWithDrift`, `FitWithoutDrift`, `FitARMA` and `FitIntegrated` only
 select policies over `Fit`; `ForecastNext` delegates to `Forecast(H=1)`.
@@ -4381,7 +4588,11 @@ continue to [`ARIMA.md`](ARIMA.md), [`arima/doc.go`](../arima/doc.go),
 
 <a id="11r-gjr-garch-foundations-causal-leverage-variance-forecasts-and-auditable-qmle"></a>
 
-## 28. GJR-GARCH Foundations: Causal Leverage, Variance Forecasts and Auditable QMLE
+<a id="tutorial-gjr-garch-foundations-causal-leverage-variance-forecasts-and-auditable-qmle"></a>
+
+<a id="28-gjr-garch-foundations-causal-leverage-variance-forecasts-and-auditable-qmle"></a>
+
+## 31. GJR-GARCH Foundations: Causal Leverage, Variance Forecasts and Auditable QMLE
 
 `github.com/lvlath/go/gjrgarch` answers a different question from the price-path
 simulators: **given returns observed so far, what variance should be assigned
@@ -4390,7 +4601,9 @@ The immutable model is a stationary GJR-GARCH(1,1) conditional-variance model.
 It does not generate price paths, select a trading position, or establish a tail
 probability from a Gaussian QMLE fit.
 
-### 28.1. The information boundary is the algorithm
+<a id="281-the-information-boundary-is-the-algorithm"></a>
+
+### 31.1. The information boundary is the algorithm
 
 Let `r[t]` be the return observed at index `t`, `epsilon[t]=r[t]-Mean`, and
 `h[t]` the variance assigned **before** observing `r[t]`. Then
@@ -4424,7 +4637,9 @@ stored state under different parameter bits or a different model policy.
 `InitialState` is the explicit, valid first-observation constructor: the zero
 `State` is not a valid starting point.
 
-### 28.2. Three forecasting quantities that must not be confused
+<a id="282-three-forecasting-quantities-that-must-not-be-confused"></a>
+
+### 31.2. Three forecasting quantities that must not be confused
 
 | Quantity | Public API | Interpretation |
 | --- | --- | --- |
@@ -4437,7 +4652,9 @@ when persistence approaches one. Forecasting is **not** future conditioning:
 horizons two and later integrate over future symmetric innovations instead of
 inventing their signs. `H >= 1` and a valid model-bound posterior are required.
 
-### 28.3. Runnable equity-risk workflow: prices, causal state, asymmetric stress
+<a id="283-runnable-equity-risk-workflow-prices-causal-state-asymmetric-stress"></a>
+
+### 31.3. Runnable equity-risk workflow: prices, causal state, asymmetric stress
 
 A risk service first converts positive, ordered closing prices into valid log
 returns, rejecting the invalid warmup mask entry. It then maintains the same
@@ -4528,7 +4745,9 @@ trading-calendar continuity, units, timestamp order, and missing-bar policy
 *before* passing returns. A half-hour gap represented as one adjacent return
 must not silently masquerade as a five-minute observation.
 
-### 28.4. Training is a separate, explicitly constrained operation
+<a id="284-training-is-a-separate-explicitly-constrained-operation"></a>
+
+### 31.4. Training is a separate, explicitly constrained operation
 
 `Fit(ctx, returns, Options{Initial:...})` deterministically optimizes the
 **negative average** Gaussian quasi-log-likelihood. `Initial` has **no**
@@ -4563,7 +4782,11 @@ and [`examples/gjrgarch/main.go`](../examples/gjrgarch/main.go).
 
 <a id="11w-ema-foundations-exact-levels-readiness-and-replay"></a>
 
-## 29. EMA Foundations: Exact Levels, Readiness, and Replay
+<a id="tutorial-ema-foundations-exact-levels-readiness-and-replay"></a>
+
+<a id="29-ema-foundations-exact-levels-readiness-and-replay"></a>
+
+## 32. EMA Foundations: Exact Levels, Readiness, and Replay
 
 An exponential moving average is a stateful level estimate. It answers
 "what is the smoothed level of the observations accepted so far?" It does not
@@ -4572,7 +4795,9 @@ significant?", or "should an action be taken?" Those questions require separate
 models or policies. A signed sensor residual is as valid an EMA input as a
 positive quote; both must be finite.
 
-### 29.1. Choose the seed before consuming readiness
+<a id="291-choose-the-seed-before-consuming-readiness"></a>
+
+### 32.1. Choose the seed before consuming readiness
 
 | Choice | Batch | Stream | First valid output |
 | :--- | :--- | :--- | :--- |
@@ -4590,7 +4815,9 @@ invalid. P is an observation count, not a duration. A gap in a one-second feed
 requires an explicit upstream decision: silently dropping a missing interval
 changes the recurrence's meaning in physical time.
 
-### 29.2. One numerical law, not three almost-equal formulas
+<a id="292-one-numerical-law-not-three-almost-equal-formulas"></a>
+
+### 32.2. One numerical law, not three almost-equal formulas
 
 The first SMA output is the exact sum of the represented first P values divided
 by P and rounded once. Later outputs in both modes use:
@@ -4608,7 +4835,9 @@ With P3 and `[1,2,3,4]`, SMA yields `[0,0,2,3]` and `[F,F,T,T]`; First yields
 `[1,1.5,2.25,3.125]` with all positions valid. These seed modes represent different
 histories, not different correctness levels. Keep one policy across comparisons.
 
-### 29.3. Build, smooth, and consume a previous-baseline diagnostic
+<a id="293-build-smooth-and-consume-a-previous-baseline-diagnostic"></a>
+
+### 32.3. Build, smooth, and consume a previous-baseline diagnostic
 
 This complete program uses twenty synthetic completed-interval latency readings.
 It marks a sustained change relative to the preceding baseline, while checking
@@ -4710,7 +4939,9 @@ without adding Snapshot or serialization to every iteration. The subtraction is
 safe for this bounded fixture; a general adapter accepting arbitrary opposite
 extremes must validate its own derived arithmetic independently of EMA.
 
-### 29.4. A checkpoint is more than the visible level
+<a id="294-a-checkpoint-is-more-than-the-visible-level"></a>
+
+### 32.4. A checkpoint is more than the visible level
 
 ```text
 Caller: validate identity, cadence, availability, ordering, and event uniqueness
@@ -4740,7 +4971,9 @@ monotonic source offsets or authenticate history. Typed lossless serialization,
 external authentication, and atomic source-offset persistence remain essential.
 See the [complete failover program](EMA.md#7-complete-checkpoint-and-replay-program).
 
-### 29.5. Error and ownership boundaries are part of the pipeline
+<a id="295-error-and-ownership-boundaries-are-part-of-the-pipeline"></a>
+
+### 32.5. Error and ownership boundaries are part of the pipeline
 
 Compute validates context, options, output capacity, then all finite inputs
 before the calculation pass. Any error returns a nil result. Push validates
@@ -4759,7 +4992,9 @@ storage. A stream has one owner; concurrent mutation or Snapshot during mutation
 needs external synchronization. Independent streams and batches may run in
 parallel with stable caller inputs.
 
-### 29.6. Place EMA correctly in the ecosystem
+<a id="296-place-ema-correctly-in-the-ecosystem"></a>
+
+### 32.6. Place EMA correctly in the ecosystem
 
 `series` can validate timestamps before EMA; EMA has no series import and does
 not fill gaps. `stats` normalization is optional caller preprocessing, not a
@@ -4780,7 +5015,11 @@ in [EMA.md](EMA.md); operational failure modes are in the
 
 <a id="11j-rsi-foundations-causal-wilder-momentum-and-recoverable-streaming"></a>
 
-## 30. RSI Foundations: Causal Wilder Momentum and Recoverable Streaming
+<a id="tutorial-rsi-foundations-causal-wilder-momentum-and-recoverable-streaming"></a>
+
+<a id="30-rsi-foundations-causal-wilder-momentum-and-recoverable-streaming"></a>
+
+## 33. RSI Foundations: Causal Wilder Momentum and Recoverable Streaming
 
 `rsi` is a **causal scalar oscillator** over an already selected, chronologically
 ordered, finite-positive price series. It retains two smoothed price-change
@@ -4789,7 +5028,9 @@ means (daily settlement, minute-bar mark, or explicitly sampled quote midpoint),
 validates source continuity, and selects a separate stream for each instrument
 and period.
 
-### 30.1. RSI is not a return, correlation or trading signal
+<a id="301-rsi-is-not-a-return-correlation-or-trading-signal"></a>
+
+### 33.1. RSI is not a return, correlation or trading signal
 
 | Question | Use | Key difference |
 | --- | --- | --- |
@@ -4802,7 +5043,9 @@ There are no RSI trading levels or automatic decisions in `rsi`. A downstream
 risk or factor model can consume its numbers, but the model must separately
 establish validation, calibration, holdout and decision policy.
 
-### 30.2. From a price to a fully seeded feature
+<a id="302-from-a-price-to-a-fully-seeded-feature"></a>
+
+### 33.2. From a price to a fully seeded feature
 
 The first close is the **baseline**. For each later close, calculate one signed
 difference, split it into a nonnegative gain and a nonnegative loss, and update
@@ -4829,7 +5072,9 @@ so it never needs a possibly overflowing sum or the unbounded `gain/loss`
 quotient. A nonfinite arithmetic result is an `ErrOverflow`, never an
 artificially clamped 0 or 100. See the [mathematical derivation](RSI.md#2-mathematics-price-changes-seed-and-wilder-smoothing).
 
-### 30.3. One process: batch factor preparation and the live recurrence
+<a id="303-one-process-batch-factor-preparation-and-the-live-recurrence"></a>
+
+### 33.3. One process: batch factor preparation and the live recurrence
 
 The following executable example uses **synthetic, deterministic** US-dollar
 price marks for a monitoring pipeline. It checks the readiness count, then
@@ -4898,7 +5143,9 @@ particular, `Latest` is **O(n) time and O(n) temporary memory**, not a
 constant-space historical streaming shortcut. A long-running feed should
 initialize a `Stream` once and call `Push` in its one owner goroutine.
 
-### 30.4. Distinguish an invalid quote from an unseen quote
+<a id="304-distinguish-an-invalid-quote-from-an-unseen-quote"></a>
+
+### 33.4. Distinguish an invalid quote from an unseen quote
 
 ```text
 accepted close A ──> accepted close B ──> invalid close (0 / NaN)
@@ -4922,7 +5169,9 @@ interpolate or guess. `series.Validate` can check a known timestamp cadence;
 the caller decides whether to reject the window, segment it, or reset the
 stream. A valid stream has no internal clock or source-sequence counter.
 
-### 30.5. Checkpoint the numeric state, not the exchange position
+<a id="305-checkpoint-the-numeric-state-not-the-exchange-position"></a>
+
+### 33.5. Checkpoint the numeric state, not the exchange position
 
 ```text
 primary:  NewPeriod(P) -> Push ... -> Snapshot()
@@ -4949,7 +5198,9 @@ mutating the destination; the schema cannot prove the historical origin of a
 well-formed checkpoint. Reset preserves the configured period but starts
 warmup anew.
 
-### 30.6. Complexity, ownership and test criteria
+<a id="306-complexity-ownership-and-test-criteria"></a>
+
+### 33.6. Complexity, ownership and test criteria
 
 - `Compute` is O(n) time and O(n) detached output; `Latest` has the same
   transient complexity through delegation. No batch error publishes a partial
@@ -4977,7 +5228,11 @@ order-book gaps and instrument warmup.
 
 <a id="11k-macd-foundations-sma-seeded-ema-signed-momentum-and-checkpoint-replay"></a>
 
-## 31. MACD Foundations: SMA-Seeded EMA, Signed Momentum and Checkpoint Replay
+<a id="tutorial-macd-foundations-sma-seeded-ema-signed-momentum-and-checkpoint-replay"></a>
+
+<a id="31-macd-foundations-sma-seeded-ema-signed-momentum-and-checkpoint-replay"></a>
+
+## 34. MACD Foundations: SMA-Seeded EMA, Signed Momentum and Checkpoint Replay
 
 `macd` turns one **ordered series of finite positive closes** into three causal,
 index-aligned features: the difference of fast and slow price EMAs (`Line`),
@@ -4986,7 +5241,9 @@ an EMA of that signed difference (`Signal`), and their signed separation
 calibrate crossover thresholds or place orders. It stores no price history in
 its streaming recurrence.
 
-### 31.1. Choose the mathematical question before the indicator
+<a id="311-choose-the-mathematical-question-before-the-indicator"></a>
+
+### 34.1. Choose the mathematical question before the indicator
 
 | Question | Appropriate package | Distinguishing law |
 | --- | --- | --- |
@@ -5002,7 +5259,9 @@ selects its default; after normalization require `1<=Fast<Slow` and
 seconds. One-minute and daily bars must never share a live Stream, even when
 the periods match. MACD does not use RSI's Wilder coefficient.
 
-### 31.2. Derive the three readiness boundaries, do not guess them
+<a id="312-derive-the-three-readiness-boundaries-do-not-guess-them"></a>
+
+### 34.2. Derive the three readiness boundaries, do not guess them
 
 For every EMA period `P`, collect the **first P observations of that EMA's
 own input sequence**, and use their arithmetic mean as its initial seed.
@@ -5037,7 +5296,9 @@ the Line becomes ready. Never drop or blindly treat the warmup zeros as
 real feature rows. The same rule applies to `Point.SignalValid`; a separate
 `HistogramValid` field does not exist.
 
-### 31.3. Numeric safety is distinct from indicator sign
+<a id="313-numeric-safety-is-distinct-from-indicator-sign"></a>
+
+### 34.3. Numeric safety is distinct from indicator sign
 
 Input closes must be **finite and strictly positive**. However, Line,
 Signal and Histogram are **signed**; rejecting a negative Signal would
@@ -5056,7 +5317,9 @@ matches bitwise. This does not establish cross-toolchain last-bit portability
 or the correctness of the recurrence by itself; the independent rational
 fixtures in [`MACD.md`](MACD.md) establish the latter.
 
-### 31.4. Executable batch/stream parity and warmup failover
+<a id="314-executable-batchstream-parity-and-warmup-failover"></a>
+
+### 34.4. Executable batch/stream parity and warmup failover
 
 This fixed **synthetic** 48-bar scenario includes a rising price trend,
 a drawdown and a recovery. The batch is computed once. A primary stream
@@ -5175,7 +5438,9 @@ zero-line crossover. A newly valid signal is not itself a crossover. The
 choice of strict signs, hysteresis, noise threshold or execution policy
 belongs to the caller, **not** `macd`.
 
-### 31.5. Transactional failures, offsets and checkpoint trust
+<a id="315-transactional-failures-offsets-and-checkpoint-trust"></a>
+
+### 34.5. Transactional failures, offsets and checkpoint trust
 
 ```text
 Validated ordered feed, with external instrument/cadence/offset
@@ -5219,7 +5484,9 @@ through `ErrStateVersion`. Rebuild the original accepted prefix using the
 same normalized options; see [MACD migration](MACD.md#migration-from-v1-to-v2)
 before switching persisted artifacts or standby workers.
 
-### 31.6. Error, ownership and performance boundaries
+<a id="316-error-ownership-and-performance-boundaries"></a>
+
+### 34.6. Error, ownership and performance boundaries
 
 | Situation | Public contract |
 | --- | --- |
@@ -5250,7 +5517,11 @@ are in [`macd/example_test.go`](../macd/example_test.go).
 
 <a id="11x-atr-foundations-exact-ranges-and-replay"></a>
 
-## 32. ATR Foundations: Exact Ranges and Replay
+<a id="tutorial-atr-foundations-exact-ranges-and-replay"></a>
+
+<a id="32-atr-foundations-exact-ranges-and-replay"></a>
+
+## 35. ATR Foundations: Exact Ranges and Replay
 
 ### Start with the measured quantity
 
@@ -5340,7 +5611,11 @@ for nil inputs, wrong candles, range overflow, checkpoint bounds, and zero range
 
 <a id="11af-bbands-foundations-exact-dispersion-and-independent-masks"></a>
 
-## 33. BBands Foundations: Exact Dispersion and Independent Masks
+<a id="tutorial-bbands-foundations-exact-dispersion-and-independent-masks"></a>
+
+<a id="33-bbands-foundations-exact-dispersion-and-independent-masks"></a>
+
+## 36. BBands Foundations: Exact Dispersion and Independent Masks
 
 Bollinger Bands describe the dispersion of an already admitted scalar history
 around its current-inclusive arithmetic mean. They are not an EMA, a Wilder
@@ -5475,9 +5750,15 @@ Run `go test ./bbands -run '^Example' -count=1 -v` for the checked outputs.
 
 <a id="11ag-keltner-foundations-composed-volatility-and-joint-readiness"></a>
 
-## 34. Keltner Foundations: Composed Volatility and Joint Readiness
+<a id="tutorial-keltner-foundations-composed-volatility-and-joint-readiness"></a>
 
-### 34.1. Choose the mathematical object
+<a id="34-keltner-foundations-composed-volatility-and-joint-readiness"></a>
+
+## 37. Keltner Foundations: Composed Volatility and Joint Readiness
+
+<a id="341-choose-the-mathematical-object"></a>
+
+### 37.1. Choose the mathematical object
 
 `keltner` measures the envelope of a causal EMA(close) baseline plus/minus
 k times Wilder ATR. It is not arithmetic rolling dispersion (`bbands`), a
@@ -5499,7 +5780,9 @@ The first two arrows represent actual composition inside Keltner; the BBands
 join is caller-side only, not a production import. `series` can validate the
 clock grid before these operations but no indicator repairs a missing bar.
 
-### 34.2. Warmup is a law, not a plotting choice
+<a id="342-warmup-is-a-law-not-a-plotting-choice"></a>
+
+### 37.2. Warmup is a law, not a plotting choice
 
 With `SeedFirst`, EMA is ready at 0; with `SeedSMA`, it is ready at P-1.
 ATR is ready at Q-1. Joint readiness starts at their maximum, if that index
@@ -5551,7 +5834,9 @@ width; the SMA-seeded channel remains unknown. At index 2 a flat intrabar
 range still has nonzero TR because the preceding close differs. Do not drop
 the unknown row or infer a missing value from numeric zero.
 
-### 34.3. Arithmetic and failure boundaries
+<a id="343-arithmetic-and-failure-boundaries"></a>
+
+### 37.3. Arithmetic and failure boundaries
 
 The dependencies publish their correctly rounded sequential values E and A.
 Keltner copies E and computes `math.FMA(k,A,E)` and `math.FMA(-k,A,E)` once per
@@ -5567,7 +5852,9 @@ pass, then geometry; even masked bars are validated. Four detached slices
 preserve indices. Time O(n), output O(n), intermediate workspace O(n);
 25*n output bytes plus 26*n dependency slice bytes before overhead.
 
-### 34.4. Three applications, three distinct information sets
+<a id="344-three-applications-three-distinct-information-sets"></a>
+
+### 37.4. Three applications, three distinct information sets
 
 - **Price-risk review:** compare today's closed observation to yesterday's ready
   upper band. Require three adjacent ready rows for a new crossing with a rising
@@ -5580,7 +5867,9 @@ preserve indices. Time O(n), output O(n), intermediate workspace O(n);
   masks, strictly inside displayed Keltner bands, and adjacent known true-to-false
   states for release. Unknown is not false; equality is not strict containment.
 
-### 34.5. Reproducible replay and next steps
+<a id="345-reproducible-replay-and-next-steps"></a>
+
+### 37.5. Reproducible replay and next steps
 
 Persist policy, original history origin and source revision with any exported
 features. A historical correction can change every later recursive level or
@@ -5603,7 +5892,11 @@ go run ./examples/keltner
 
 <a id="11y-donchian-foundations-observed-ranges-and-information-sets"></a>
 
-## 35. Donchian Foundations: Observed Ranges and Information Sets
+<a id="tutorial-donchian-foundations-observed-ranges-and-information-sets"></a>
+
+<a id="35-donchian-foundations-observed-ranges-and-information-sets"></a>
+
+## 38. Donchian Foundations: Observed Ranges and Information Sets
 
 ### Start with the boundary, not a trading rule
 
@@ -5746,7 +6039,11 @@ table, memory bounds, correction horizon, and complete verification commands, or
 
 <a id="11l-mfi-foundations-volume-weighted-typical-price-compensated-windows-and-recoverable-streams"></a>
 
-## 36. MFI Foundations: Volume-Weighted Typical Price, Compensated Windows and Recoverable Streams
+<a id="tutorial-mfi-foundations-volume-weighted-typical-price-compensated-windows-and-recoverable-streams"></a>
+
+<a id="36-mfi-foundations-volume-weighted-typical-price-compensated-windows-and-recoverable-streams"></a>
+
+## 39. MFI Foundations: Volume-Weighted Typical Price, Compensated Windows and Recoverable Streams
 
 `mfi` converts one instrument's aligned OHLCV candles into a **causal,
 volume-weighted directional money-flow feature**. Its mathematical purpose is
@@ -5754,7 +6051,9 @@ narrow: measure the recent share of money flow assigned to rising versus falling
 **typical prices**. It does not estimate aggressive orders, identify investors,
 model market impact or issue trading recommendations.
 
-### 36.1. MFI, RSI and MACD answer different questions
+<a id="361-mfi-rsi-and-macd-answer-different-questions"></a>
+
+### 39.1. MFI, RSI and MACD answer different questions
 
 | Question | Indicator and input | Numerical output |
 | --- | --- | --- |
@@ -5766,7 +6065,9 @@ Different inputs imply different meaning. The volume unit must stay coherent
 inside one instrument's MFI history. The library never infers whether a trade
 was buyer- or seller-initiated from an OHLCV candle.
 
-### 36.2. A candle is not a transition
+<a id="362-a-candle-is-not-a-transition"></a>
+
+### 39.2. A candle is not a transition
 
 For `t >= 1`, define the typical price and two directional contributions:
 
@@ -5800,7 +6101,9 @@ When both rolling sums are zero, MFI is exactly 50; positive-only is 100,
 negative-only is 0. Validity and the numeric value are separate axes. A genuine
 zero MFI is possible; a zero during warmup is a placeholder, not a signal.
 
-### 36.3. One computation for batch and stream
+<a id="363-one-computation-for-batch-and-stream"></a>
+
+### 39.3. One computation for batch and stream
 
 `Compute(Bars,Options)` validates the five-column shape before any element read,
 creates one `Stream` and calls `Push` in ascending bar order. `ComputeCandles`
@@ -5868,7 +6171,9 @@ This data has two **observed** zero-volume candles. They are not missing
 records. The complete pipeline and fixed `// Output:` expected text are
 maintained by the package examples in [`../mfi/example_test.go`](../mfi/example_test.go).
 
-### 36.4. How numerical stability affects operational behavior
+<a id="364-how-numerical-stability-affects-operational-behavior"></a>
+
+### 39.4. How numerical stability affects operational behavior
 
 Avoid calculating `(High+Low+Close)/3` by first adding three near-maximum
 float64 prices: their total can overflow even though their average is finite.
@@ -5888,7 +6193,9 @@ has amortized `O(1)` time and no successful hot-path allocation, but a
 consume 16 MiB at the maximum period, excluding metadata. Values outside the
 limit return `ErrInvalidOption` before allocating the rings.
 
-### 36.5. Separate feed integrity, numeric state and checkpoint trust
+<a id="365-separate-feed-integrity-numeric-state-and-checkpoint-trust"></a>
+
+### 39.5. Separate feed integrity, numeric state and checkpoint trust
 
 ```text
 Exchange candle + source offset + timestamp
@@ -5923,7 +6230,9 @@ returns `(0,false,error)` and leaves state unchanged; on batch failure,
 `Compute` returns a nil `*Result`. `Result.IsNil()` checks pointer presence,
 not whether all warmup flags are false.
 
-### 36.6. Choosing features without leakage
+<a id="366-choosing-features-without-leakage"></a>
+
+### 39.6. Choosing features without leakage
 
 A safe MFI research pipeline preserves index alignment and source provenance:
 
@@ -5958,7 +6267,11 @@ and `go run ./examples/mfi`.
 
 <a id="11m-obv-foundations-cumulative-signed-volume-and-checkpointed-streams"></a>
 
-## 37. OBV Foundations: Cumulative Signed Volume and Checkpointed Streams
+<a id="tutorial-obv-foundations-cumulative-signed-volume-and-checkpointed-streams"></a>
+
+<a id="37-obv-foundations-cumulative-signed-volume-and-checkpointed-streams"></a>
+
+## 40. OBV Foundations: Cumulative Signed Volume and Checkpointed Streams
 
 **On-Balance Volume (OBV)** answers a narrower question than the neighboring
 price/volume indicators: *what is the cumulative amount of volume attached
@@ -5966,7 +6279,9 @@ to upward closing-price transitions, minus the volume attached to downward
 transitions, since the selected series origin?* It does not use an EMA, moving
 window, typical-price average, or a buyer/seller identity model.
 
-### 37.1. An observation is not an automatically signed trade
+<a id="371-an-observation-is-not-an-automatically-signed-trade"></a>
+
+### 40.1. An observation is not an automatically signed trade
 
 Given accepted closes `C[i]` and contemporaneous base volumes `V[i]`, the
 first output is always positive zero. Only later bars are classified:
@@ -5992,7 +6307,9 @@ change future signs. The package compares closes as `float64` with **no
 price epsilon**; upstream exchange metadata must determine whether a tick
 really occurred or a data feed contains a gap.
 
-### 37.2. The strict OHLCV boundary still matters
+<a id="372-the-strict-ohlcv-boundary-still-matters"></a>
+
+### 40.2. The strict OHLCV boundary still matters
 
 `obv.Compute(obv.Bars)` consumes five non-nil, positive-length, equal-length
 columns and validates every Open/High/Low/Close/Volume field before calculating.
@@ -6008,7 +6325,9 @@ returns a **nil** result with a sentinel that callers classify using
 into input columns. Do not mutate input buffers concurrently with either
 batch facade.
 
-### 37.3. Why an ordinary running float64 sum loses information
+<a id="373-why-an-ordinary-running-float64-sum-loses-information"></a>
+
+### 40.3. Why an ordinary running float64 sum loses information
 
 Suppose the accepted signed contributions are `+1e16`, `+1`, `-1e16`.
 Ordinary `float64` accumulation loses the `+1` when the high component is
@@ -6025,7 +6344,9 @@ OHLCV validation failure. The exceptional cancellation-first rebase attempts
 to avoid declaring overflow solely because an intermediate addition was too
 large; it does not make the total unbounded.
 
-### 37.4. A feed-monitoring pipeline with explicit consumers
+<a id="374-a-feed-monitoring-pipeline-with-explicit-consumers"></a>
+
+### 40.4. A feed-monitoring pipeline with explicit consumers
 
 The sample below calculates a fixed four-bar market record and validates the
 same observation order through streaming. The consumer can use a positive OBV
@@ -6075,7 +6396,9 @@ must establish contiguous source offsets, trustworthy OHLC geometry and a
 stable volume unit. Positive affine transforms of prices preserve OBV only
 when float64 rounding preserves all close comparisons.
 
-### 37.5. Handoff without inventing checkpoint authentication
+<a id="375-handoff-without-inventing-checkpoint-authentication"></a>
+
+### 40.5. Handoff without inventing checkpoint authentication
 
 `Stream` contains last accepted close, sum, compensation and accepted Count.
 `Snapshot` exposes `FloatState=[previousClose,sum,compensation]`, an empty
@@ -6102,7 +6425,9 @@ upstream OHLCV feed --validate timestamps and units--> OBV Stream.Push
                                                                --> standby Restore
 ```
 
-### 37.6. Combine factors without leaking future observations
+<a id="376-combine-factors-without-leaking-future-observations"></a>
+
+### 40.6. Combine factors without leaking future observations
 
 Use the same **explicitly aligned chronological index** if pairing OBV with
 `rsi`, `macd`, `mfi`, `series` or fitted models. Do not treat an invalid
@@ -6122,7 +6447,11 @@ feed-offset illustration using `go run ./examples/obv`.
 
 <a id="11n-ad-foundations-close-location-volume-and-deterministic-replay"></a>
 
-## 38. AD Foundations: Close-Location Volume and Deterministic Replay
+<a id="tutorial-ad-foundations-close-location-volume-and-deterministic-replay"></a>
+
+<a id="38-ad-foundations-close-location-volume-and-deterministic-replay"></a>
+
+## 41. AD Foundations: Close-Location Volume and Deterministic Replay
 
 **Chaikin Accumulation/Distribution (A/D)** converts one accepted OHLCV candle
 into a signed fraction of its own volume. It addresses a different question
@@ -6131,7 +6460,9 @@ from `obv`: *where did this candle close relative to its own high/low range?*
 `mfi` compares typical prices over a fixed number of transitions and publishes
 a bounded ratio with a warmup period.
 
-### 38.1. Why the first candle matters
+<a id="381-why-the-first-candle-matters"></a>
+
+### 41.1. Why the first candle matters
 
 For `Low <= Close <= High`, define `left=Close-Low`, `right=High-Close`
 and `spread=High-Low`. The close-location multiplier is `(left-right)/spread`
@@ -6153,7 +6484,9 @@ candles. There is no period, artificial zero seed, or invalid warmup prefix.
 The cumulative balance is measured in **base-volume units**, and its sign
 or level is not a direct count of active buying participants.
 
-### 38.2. A stable multiplier, not a safe-looking algebraic shortcut
+<a id="382-a-stable-multiplier-not-a-safe-looking-algebraic-shortcut"></a>
+
+### 41.2. A stable multiplier, not a safe-looking algebraic shortcut
 
 Never evaluate `2*Close-High-Low` at large price offsets: doubling a finite
 price near `math.MaxFloat64` can overflow when the true multiplier is
@@ -6170,7 +6503,9 @@ state that cannot be represented by the fixed recurrence returns
 `ad.ErrOverflow`, not `+Inf` or a usable partial result. This is improved
 floating-point arithmetic, not an unlimited-precision sum.
 
-### 38.3. Batch and streaming on a realistic-shaped feed
+<a id="383-batch-and-streaming-on-a-realistic-shaped-feed"></a>
+
+### 41.3. Batch and streaming on a realistic-shaped feed
 
 The following eight **illustrative**, fixed intraday OHLCV records use one
 share-volume unit and deliberately include upper closes, lower closes, a
@@ -6234,7 +6569,9 @@ for an allocation-free latest value, retain the last `Stream.Push` return.
 `Result.IsNil()` reports whether the result **pointer** is nil, not whether
 a balance is zero.
 
-### 38.4. Strict rejection, stream ownership and failover
+<a id="384-strict-rejection-stream-ownership-and-failover"></a>
+
+### 41.4. Strict rejection, stream ownership and failover
 
 The batch error order is **Nil -> Empty -> Shape -> any NonFinite -> any
 Domain -> arithmetic**. The finiteness and geometry passes each cover the
@@ -6287,7 +6624,11 @@ see [`OBV.md`](OBV.md) and [`MFI.md`](MFI.md).
 
 <a id="11z-vwap-foundations-exact-weights-explicit-anchors-and-replay"></a>
 
-## 39. VWAP Foundations: Exact Weights, Explicit Anchors, and Replay
+<a id="tutorial-vwap-foundations-exact-weights-explicit-anchors-and-replay"></a>
+
+<a id="39-vwap-foundations-exact-weights-explicit-anchors-and-replay"></a>
+
+## 42. VWAP Foundations: Exact Weights, Explicit Anchors, and Replay
 
 ### Choose the observation universe before calculating a mean
 
@@ -6551,9 +6892,15 @@ addresses first anchors, zero weights, rollback and checkpoint trust.
 
 <a id="11ai-cvd-foundations-classified-flow-and-completeness"></a>
 
-## 40. CVD Foundations: Classified Flow and Completeness
+<a id="tutorial-cvd-foundations-classified-flow-and-completeness"></a>
 
-### 40.1. Admit a causal execution tape
+<a id="40-cvd-foundations-classified-flow-and-completeness"></a>
+
+## 43. CVD Foundations: Classified Flow and Completeness
+
+<a id="401-admit-a-causal-execution-tape"></a>
+
+### 43.1. Admit a causal execution tape
 
 Retain venue, instrument, integer quantity unit, classifier version, sequence IDs,
 availability cutoff and the calendar-defined segment origins. Normalize sides
@@ -6562,7 +6909,9 @@ signed interval proxies are distinct sources, not interchangeable observations.
 A missing execution is not an Unknown(0) record. Preserve missing-sequence
 evidence outside CVD.
 
-### 40.2. Compute and inspect the aligned channels
+<a id="402-compute-and-inspect-the-aligned-channels"></a>
+
+### 43.2. Compute and inspect the aligned channels
 
 For an admitted segment, Buy contributes +V, Sell contributes -V, and tracked
 Unknown contributes zero to the signed prefix and V to a separate unsigned
@@ -6593,7 +6942,9 @@ This fragment assumes an active context, an error-returning caller and imports
 records (including zero quantity), or `Compute` for explicit Options. All three
 require Method and actual reset flags.
 
-### 40.3. Compose without changing the measurement
+<a id="403-compose-without-changing-the-measurement"></a>
+
+### 43.3. Compose without changing the measurement
 
 - Combine a common admitted execution population with VolumeProfile (where volume
   traded) and VWAP (volume-weighted price), not by equating their quantities.
@@ -6605,7 +6956,9 @@ require Method and actual reset flags.
 - Gate downstream release using Valid, Complete, provenance and an external
   ingestion manifest. Complete cannot detect absent trades or wrong labels.
 
-### 40.4. Respect exact domains and recovery boundaries
+<a id="404-respect-exact-domains-and-recovery-boundaries"></a>
+
+### 43.4. Respect exact domains and recovery boundaries
 
 Sell(2^63) maps to MinInt64; Buy(2^63) is rejected. Every mandatory signed delta,
 signed prefix and unsigned unknown prefix must fit. A later compensating trade
@@ -6623,13 +6976,21 @@ See [CVD guide](CVD.md), [five checked scenarios](../cvd/example_test.go),
 
 <a id="11ah-volumeprofile-foundations-exact-executed-volume-and-value-area"></a>
 
-## 41. VolumeProfile Foundations: Exact Executed Volume and Value Area
+<a id="tutorial-volumeprofile-foundations-exact-executed-volume-and-value-area"></a>
 
-### 41.1. Admit the execution population
+<a id="41-volumeprofile-foundations-exact-executed-volume-and-value-area"></a>
+
+## 44. VolumeProfile Foundations: Exact Executed Volume and Value Area
+
+<a id="411-admit-the-execution-population"></a>
+
+### 44.1. Admit the execution population
 
 Fix venue, instrument, tick and lot units, half-open observation interval, source coverage and availability cutoff. Choose a grid without later information. A missing feed interval is not proof of zero executions. VolumeProfile is horizontal executed volume, not VWAP, order-book liquidity, a candle proxy or a return metric.
 
-### 41.2. Interpret exact bins
+<a id="412-interpret-exact-bins"></a>
+
+### 44.2. Interpret exact bins
 
 For origin a, width w and B bins, a trade belongs to bin k exactly when a+k*w <= price < a+(k+1)*w. The exclusive upper endpoint must fit int64, but the signed span need not. All prices are checked before any volume arithmetic, including zero-lot trades. Checked uint64 sums preserve exact totals.
 
@@ -6652,7 +7013,9 @@ if r.Valid {
 
 In an error-returning function with context and fmt available, this prints `POC=1 VA=[1,3) lots=10`. Coverage is seven lots. POC ties prefer the lowest index; the VA includes one adjacent bin per step, left on equal volume even when both are empty. At 10000 BPS, the process can stop before empty tails.
 
-### 41.3. Compare and compose reports
+<a id="413-compare-and-compose-reports"></a>
+
+### 44.3. Compare and compose reports
 
 Use `Compute70Percent` or `ComputeFullVolume` for named policies and `Compute` for arbitrary BPS. Check `Valid` before decoding: zero total has `ReasonNoVolume`, allocated zero bins and -1 indices. Do not average POC or VA indices across sessions. Pool disjoint compatible executions or checked bin volumes, then compute the composite with the same grid. Retain original source identity and cutoff; the result alone cannot establish data completeness or forecast price movements.
 
@@ -6662,7 +7025,11 @@ The batch kernel is O(n+B) time and O(B) memory (B<=65536); cancellation and err
 
 <a id="11aa-sessionlevels-foundations-previous-completed-session-levels"></a>
 
-## 42. SessionLevels Foundations: Previous Completed Session Levels
+<a id="tutorial-sessionlevels-foundations-previous-completed-session-levels"></a>
+
+<a id="42-sessionlevels-foundations-previous-completed-session-levels"></a>
+
+## 45. SessionLevels Foundations: Previous Completed Session Levels
 
 A prior-day high is the maximum of the *previous completed trading day*, not
 the maximum of the previous P minutes. A prior-week close is the last observed
@@ -6810,14 +7177,20 @@ For the proof, exact error precedence and resource accounting, see
 
 <a id="11aj-fvg-foundations-causal-events-and-exact-width"></a>
 
-## 43. FVG Foundations: Causal Events and Exact Width
+<a id="tutorial-fvg-foundations-causal-events-and-exact-width"></a>
+
+<a id="43-fvg-foundations-causal-events-and-exact-width"></a>
+
+## 46. FVG Foundations: Causal Events and Exact Width
 
 Use [`fvg`](../fvg/doc.go) when the question is whether the first and third
 closed-bar ranges of a three-bar window are strictly disjoint by a specified
 absolute amount. Unlike an aligned indicator channel, FVG returns a sparse
 appearance-event ledger. It does not track open zones, orders or subsequent fills.
 
-### 43.1. Establish the observed information set
+<a id="431-establish-the-observed-information-set"></a>
+
+### 46.1. Establish the observed information set
 
 Use one instrument, one unit system and one versioned continuous sequence of
 finalized high/low bars. Caller-owned timestamps, source coverage and actual
@@ -6827,7 +7200,9 @@ Choose a fixed finite nonnegative `MinimumWidth` in native price units before
 scanning. A tick or bps policy needs an external conversion and a preknown
 reference. Negative prices and signed zero are allowed; nil slices are not.
 
-### 43.2. Separate strict geometry from the exact threshold
+<a id="432-separate-strict-geometry-from-the-exact-threshold"></a>
+
+### 46.2. Separate strict geometry from the exact threshold
 
 ```text
 first i-2                middle i-1                third i
@@ -6845,7 +7220,9 @@ rounded subtraction gives one, and accepts finite extreme endpoints when their
 mathematical difference exceeds MaxFloat64. Do not reconstruct an acceptance
 rule from a displayed width. See [FVG mathematics](FVG.md#3-mathematics-and-exact-width-decisions).
 
-### 43.3. Build a versioned event archive, not a dense readiness channel
+<a id="433-build-a-versioned-event-archive-not-a-dense-readiness-channel"></a>
+
+### 46.3. Build a versioned event archive, not a dense readiness channel
 
 <!-- executable: tutorial-fvg -->
 ```go
@@ -6908,7 +7285,9 @@ performance. `Detect` is canonical; `DetectDefault` uses zero minimum;
 pointer absence; `Clone` separates event storage. A successful empty slice is
 non-nil; every error returns nil. Even short histories validate all bars.
 
-### 43.4. Partition safely and join independent features
+<a id="434-partition-safely-and-join-independent-features"></a>
+
+### 46.4. Partition safely and join independent features
 
 ```text
 admitted continuous closed H/L, one policy and data version
@@ -6935,7 +7314,9 @@ actual availability. A current-bar ATR cannot be a pre-bar threshold. CVD and
 VolumeProfile require their own coverage and units; geometry does not certify
 liquidity. FVG has no production imports of these packages.
 
-### 43.5. Keep outcomes, errors and resources explicit
+<a id="435-keep-outcomes-errors-and-resources-explicit"></a>
+
+### 46.5. Keep outcomes, errors and resources explicit
 
 On future bars strictly after confirmation, a bullish touch can be `low<=Upper`
 and full crossing `low<=Lower`; for bearish use `high>=Lower` and `high>=Upper`.
@@ -6960,7 +7341,7 @@ events. Input mutation during calls is unsupported. Read
 
 <a id="doubleturn-foundations"></a>
 
-## 43A. DoubleTurn Foundations: Geometry, Crossing and Replay
+## 47. DoubleTurn Foundations: Geometry, Crossing and Replay
 
 Begin with [pivots](pivots.md): a local extremum at i becomes available only
 when its full strict window ends at i+Right. Its Index is a location, not a
@@ -7081,17 +7462,17 @@ rather than treating event counts as realized trades. For complete exact
 inequalities, error precedence, replay example and resource bounds, see
 [DOUBLETURN.md](DOUBLETURN.md). Run
 `go test ./doubleturn -run '^Example' -count=1` and
-`go run ./examples/verify.go -only doubleturn -repeat`.
+`go run ./examples/verify.go -only structure -repeat`.
 
 ---
 
 <a id="candleshape-foundations"></a>
 
-## 43B. CandleShape Foundations: Closed OHLC Morphology and Causal Cohorts
+## 48. CandleShape Foundations: Closed OHLC Morphology and Causal Cohorts
 
 A candle has four observed prices, not a probability distribution. The body
 measures the Open-to-Close movement relative to the candle's own range; shadows
-measure excursions outside the body. Use [CandleShape](CANDLESHAPE.md) for this
+measure excursions outside the body. Use [CandleShape](candleshape.md) for this
 one-bar geometry, ATR for a preceding-close-aware range, Pivots for confirmed
 extrema, and DoubleTurn for later strict neckline events. None infers a trade.
 
@@ -7270,7 +7651,7 @@ metric weighting choice rather than three independent features. Missing or
 flat slots cannot be silently compressed into adjacent samples. DTW returns
 an alignment, not a forecast; a separate predictor must use eligible
 reference outcomes. Compare matched matured cases and report each arm's
-coverage. See the [research protocol](CANDLESHAPE.md#62-preregistered-comparison-dtw-with-and-without-morphology)
+coverage. See the [research protocol](candleshape.md#62-preregistered-comparison-dtw-with-and-without-morphology)
 and [DTW guide](DTW.md). The runnable replay above uses two fixed forecasts,
 not a fitted DTW predictor or a claimed cross-package backtest.
 
@@ -7289,16 +7670,20 @@ space are O(1) for binary64. Batch time/output are O(n), auxiliary O(1);
 columns avoid transposition and exact fallback has a larger fixed cost.
 
 See the six [package examples](../candleshape/example_test.go),
-[standalone audit](../examples/candleshape_morphology_audit.go),
-[FAQ](FAQ_%26_TIPS.md#candleshape-faq) and [full guide](CANDLESHAPE.md).
+[standalone audit](../examples/market_structure_surveillance.go),
+[FAQ](FAQ_%26_TIPS.md#candleshape-faq) and [full guide](candleshape.md).
 Run `go test ./candleshape -run '^Example' -count=1` and
-`go run ./examples/verify.go -only candleshape -repeat` from the module root.
+`go run ./examples/verify.go -only structure -repeat` from the module root.
 
 ---
 
 <a id="11ab-drawdown-foundations-sampled-equity-risk-and-recovery"></a>
 
-## 44. Drawdown Foundations: Sampled Equity Risk and Recovery
+<a id="tutorial-drawdown-foundations-sampled-equity-risk-and-recovery"></a>
+
+<a id="44-drawdown-foundations-sampled-equity-risk-and-recovery"></a>
+
+## 49. Drawdown Foundations: Sampled Equity Risk and Recovery
 
 A gain from the initial mark does not prove small risk along the path. At each
 observation the reference is the maximum of the supplied equity prefix, not the
@@ -7372,7 +7757,11 @@ backtest reporting, trailing review, stress recovery and precision certification
 
 <a id="11ac-sharpe-foundations-excess-returns-and-annualization"></a>
 
-## 45. Sharpe Foundations: Excess Returns and Annualization
+<a id="tutorial-sharpe-foundations-excess-returns-and-annualization"></a>
+
+<a id="45-sharpe-foundations-excess-returns-and-annualization"></a>
+
+## 50. Sharpe Foundations: Excess Returns and Annualization
 
 An investment committee comparing two completed return histories needs matched
 funding returns, identical interval conventions, and the same DDOF policy.
@@ -7448,7 +7837,11 @@ proxy; investment returns and daily SOFR-like funding are illustrative.
 
 <a id="11ad-sortino-foundations-target-relative-downside-risk"></a>
 
-## 46. Sortino Foundations: Target-Relative Downside Risk
+<a id="tutorial-sortino-foundations-target-relative-downside-risk"></a>
+
+<a id="46-sortino-foundations-target-relative-downside-risk"></a>
+
+## 51. Sortino Foundations: Target-Relative Downside Risk
 
 Sortino asks a different question from Sharpe: how much mean excess return did
 we obtain per unit of observed shortfall below a minimum acceptable return
@@ -7557,7 +7950,11 @@ and run `go run ./examples/sortino` for the offline review workflow.
 
 <a id="11ae-profit-factor-foundations-exact-realized-trade-performance"></a>
 
-## 47. Profit Factor Foundations: Exact Realized Trade Performance
+<a id="tutorial-profit-factor-foundations-exact-realized-trade-performance"></a>
+
+<a id="47-profit-factor-foundations-exact-realized-trade-performance"></a>
+
+## 52. Profit Factor Foundations: Exact Realized Trade Performance
 
 Profit Factor compares the sum of winning closed-cycle net PnL with the
 absolute sum of losing closed-cycle net PnL. It is not a price indicator,
@@ -7606,10 +8003,83 @@ Read [PROFITFACTOR.md](PROFITFACTOR.md), [five checked examples](../profitfactor
 and [Profit Factor FAQ](FAQ_%26_TIPS.md#13ad-profit-factor-faq-exact-money-and-undefined-states).
 Use chronological admitted NAV for drawdown and matched period returns for Sharpe/Sortino.
 
+
 ---
+
+<a id="pairedloss-foundations"></a>
+
+## 53. PairedLoss Foundations: Matched Targets, Exact Gain and Replay
+
+Forecast validation is not a join by array length alone. Freeze model and baseline predictions at the same decision cutoff, join on profile, decision ID, horizon and target version, and expose an actual only once its label matures. Record all scheduled slots, including outages. A valid zero baseline is an explicit comparator, not an imputed missing prediction.
+
+On each pair the exact signed difference is `abs(baseline-actual)-abs(model-actual)`. Mean it only after exact accumulation; both MAEs use the very same pairs. `Coverage=PairedCount/ActualCount`, not divided by Scheduled. Coverage and loss definition are independent. A positive Gain with low coverage can still fail a separately specified evaluation gate.
+
+The following complete program compares a candidate against zero, preserves unavailable model output and restores a transactional chunk. Input returns are illustrative scalar values, not historical exchange data.
+
+<!-- executable: tutorial-pairedloss-replay -->
+
+```go
+package main
+
+import (
+    "bytes"
+    "context"
+    "fmt"
+
+    "github.com/lvlath/go/pairedloss"
+)
+
+func main() {
+    ctx := context.Background()
+    rows := []pairedloss.Row{
+        {Actual: 1, Model: 0.5, ActualValid: true, ModelValid: true, BaselineValid: true},
+        {Actual: -1, Model: -0.5, ActualValid: true, ModelValid: true, BaselineValid: true},
+        {Actual: 2, Model: 9, ActualValid: true, BaselineValid: true},
+    }
+    report, err := pairedloss.ScoreRows(ctx, rows)
+    if err != nil { fmt.Println(err); return }
+    var first, resumed, serial pairedloss.Accumulator
+    if err = first.AddRows(ctx, rows[:1]); err != nil { fmt.Println(err); return }
+    checkpoint, err := first.MarshalBinary()
+    if err != nil { fmt.Println(err); return }
+    if err = resumed.UnmarshalBinary(checkpoint); err != nil { fmt.Println(err); return }
+    if err = resumed.AddRows(ctx, rows[1:]); err != nil { fmt.Println(err); return }
+    if err = serial.AddRows(ctx, rows); err != nil { fmt.Println(err); return }
+    a, err := resumed.MarshalBinary()
+    if err != nil { fmt.Println(err); return }
+    b, err := serial.MarshalBinary()
+    if err != nil { fmt.Println(err); return }
+    summary, err := resumed.Summary()
+    if err != nil { fmt.Println(err); return }
+    fmt.Printf("pairs=%d/%d coverage=%.3f gain=%.1f\n", report.PairedCount, report.ActualCount, report.Coverage, report.Gain)
+    fmt.Printf("trace=%v mask=%v\n", report.RowDelta, report.Paired)
+    fmt.Printf("checkpoint=%d bytes summary=%t replay=%t\n", len(a), summary == report.Summary, bytes.Equal(a,b))
+}
+```
+
+Expected:
+
+```text
+pairs=2/3 coverage=0.667 gain=0.5
+trace=[0.5 0.5 0] mask=[true true false]
+checkpoint=586 bytes summary=true replay=true
+```
+
+When the caller needs only scalar metrics use `Summarize`/`SummarizeRows` (no trace). They can succeed even when a particular RowDelta would round infinite. Use `AddRows` for resumable chunks; it changes no committed state on an error. Merge only disjoint folds with matching target identity, horizon and units. A durable external envelope must bind the PLL1 frame to source revision and cursor; restore alone does not authenticate the source. Keep old v10 publications immutable and explicitly record the new exact rounding convention.
+
+For uncertainty retain `RowDelta` and `Paired` by fold, choose only full contiguous eligible blocks, and fix the block policy before evaluation. Bootstrap generates indices, not a confidence claim; average rounded row deltas need not equal exact Gain. For mean-shift monitoring a separately calibrated CUSUM can consume a caller-selected loss grid; keep its missing slots and earlier baseline. Neither procedure turns forecast skill into PnL or individual forecast confidence.
+
+Read [PAIREDLOSS.md](PAIREDLOSS.md), [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss-faq) and the [five examples](../pairedloss/example_test.go). Run the self-checking [forecast audit](../examples/forecast_quality_monitor.go) via `go run ./examples/forecast_quality_monitor.go`.
+
+---
+
 <a id="12-algorithm-selection-guide"></a>
 
-## 48. Algorithm Selection Guide
+<a id="tutorial-algorithm-selection-guide"></a>
+
+<a id="48-algorithm-selection-guide"></a>
+
+## 54. Algorithm Selection Guide
 
 ### If the input is a graph
 
@@ -7716,9 +8186,15 @@ Use chronological admitted NAV for drawdown and matched period returns for Sharp
 
 <a id="13-professional-best-practices"></a>
 
-## 49. Professional Best Practices
+<a id="tutorial-professional-best-practices"></a>
 
-### 49.1. Start from the objective, not the function name
+<a id="49-professional-best-practices"></a>
+
+## 55. Professional Best Practices
+
+<a id="491-start-from-the-objective-not-the-function-name"></a>
+
+### 55.1. Start from the objective, not the function name
 
 ```text
 min hops                                  -> bfs
@@ -7762,20 +8238,28 @@ constrained Gaussian QMLE                 -> gjrgarch.Fit (explicit Initial, rel
 closed tour cost                          -> tsp
 ```
 
-### 49.2. Model graph capabilities honestly
+<a id="492-model-graph-capabilities-honestly"></a>
+
+### 55.2. Model graph capabilities honestly
 
 Do not enable options “just in case.” A directed weighted multi-edge graph is not more correct than a simple graph; it is a different domain model.
 
-### 49.3. Keep topology stable while algorithms run
+<a id="493-keep-topology-stable-while-algorithms-run"></a>
+
+### 55.3. Keep topology stable while algorithms run
 
 `core` protects storage. Algorithm meaning still assumes the topology is not being changed underneath the run. Clone, freeze, or synchronize if reproducibility matters.
 
-### 49.4. Prefer policy over destructive graph edits
+<a id="494-prefer-policy-over-destructive-graph-edits"></a>
+
+### 55.4. Prefer policy over destructive graph edits
 
 * Use filters, wall thresholds, max-distance cutoffs, forest mode, metric closure, matrix options, DTW windows, and TSP time limits instead of rewriting input data to simulate one run.
 * Use Dijkstra finite wall thresholds for degraded links; do not encode a failed link as a `+Inf` graph-edge weight.
 
-### 49.5. Preserve result meaning
+<a id="495-preserve-result-meaning"></a>
+
+### 55.5. Preserve result meaning
 
 Do not collapse rich result artifacts into anonymous tuples. Inspect the fields that matter:
 
@@ -7791,7 +8275,9 @@ Do not collapse rich result artifacts into anonymous tuples. Inspect the fields 
 * PCA: `FitResult.Model`, sorted retained eigenvalues and full-trace variance ratios, numerical `Rank`, prepared-space `ReconstructionResidual`;
 * TSP: `Exact`, `Optimal`, `TimedOut`, `ApproximationRatio`.
 
-### 49.6. Separate numeric domains explicitly
+<a id="496-separate-numeric-domains-explicitly"></a>
+
+### 55.6. Separate numeric domains explicitly
 
 The same `float64` value can have different meanings in different package domains.
 
@@ -7805,15 +8291,21 @@ The same `float64` value can have different meanings in different package domain
 
 Never transfer a sentinel from one domain into another implicitly.
 
-### 49.7. Sanitize before statistics and spectral workflows
+<a id="497-sanitize-before-statistics-and-spectral-workflows"></a>
+
+### 55.7. Sanitize before statistics and spectral workflows
 
 Raw telemetry can contain `NaN`, `Inf`, spikes, and unit-scale drift. Clean or reject them at a deliberate input-policy boundary. Use `stats.FitStandardizer` **only on training data** when fitted feature coordinates must be reused for heldout analysis or multivariate DTW; distinguish this from matrix-specific one-batch normalization and covariance/correlation.
 
-### 49.8. Preserve zero-weight edges deliberately
+<a id="498-preserve-zero-weight-edges-deliberately"></a>
+
+### 55.8. Preserve zero-weight edges deliberately
 
 A zero-cost replication or transfer edge is real topology. Use zero-preserving matrix policy when absence must be distinguishable from finite zero.
 
-### 49.9. Be honest about exactness and guarantees
+<a id="499-be-honest-about-exactness-and-guarantees"></a>
+
+### 55.9. Be honest about exactness and guarantees
 
 * Prim/Kruskal MST is exact for its full-vertex finite-weight domain.
 * KMB graph Steiner is a polynomial-time approximation for finite nonnegative edges, not an exact optimality certificate.
@@ -7828,7 +8320,9 @@ A zero-cost replication or transfer edge is real topology. Use zero-preserving m
 * Stats mean is correctly rounded from the exact binary-input sum, but its compensated Welford/Chan variance is approximate; no universal `M2` error certificate is implied.
 * PCA cannot certify a direct-SVD numerical rank or holdout predictive accuracy from a covariance eigenspectrum alone.
 
-### 49.10. Make examples deterministic and inspectable
+<a id="4910-make-examples-deterministic-and-inspectable"></a>
+
+### 55.10. Make examples deterministic and inspectable
 
 Avoid unstable map printing, time-flaky cancellation, hidden random seeds, and helper-heavy examples that obscure public calls. A good example shows:
 
@@ -7836,20 +8330,28 @@ Avoid unstable map printing, time-flaky cancellation, hidden random seeds, and h
 build input -> choose policy -> run algorithm -> inspect result fields
 ```
 
-### 49.11. Benchmark the shape you claim
+<a id="4911-benchmark-the-shape-you-claim"></a>
+
+### 55.11. Benchmark the shape you claim
 
 Sparse graph traversal, dense matrix kernels, flow residual pressure, DTW full-matrix mode, TSP exact search, and local search are different regimes. Benchmark them separately and name the regime clearly.
 
 
-### 49.12. Reproduce a full stochastic experiment, not merely its seed
+<a id="4912-reproduce-a-full-stochastic-experiment-not-merely-its-seed"></a>
+
+### 55.12. Reproduce a full stochastic experiment, not merely its seed
 
 For Monte Carlo, pin the model revision, model parameter values and units, base seed, and the returned RNG revision. Keep path IDs independent of worker IDs and require complete success before treating quantiles as an ensemble summary. Remember that sampling standard error is **not** model uncertainty and that a quantiles-only run still materializes raw observations internally. See [`MONTECARLO.md`](MONTECARLO.md).
 
-### 49.13. Preserve GBM physical dimensions and completion semantics
+<a id="4913-preserve-gbm-physical-dimensions-and-completion-semantics"></a>
+
+### 55.13. Preserve GBM physical dimensions and completion semantics
 
 Use an explicit identical `TimeUnit` in `gbm.Parameters` and `gbm.TimeGrid`, rebasing timestamps to elapsed time starting at zero. On any time-unit conversion, change both `mu` (in inverse time) and `sigma` (in inverse square-root time) in caller code. Keep one `rng.RNG` per logical scenario; never treat a non-nil incomplete `*gbm.Result` as a valid maturity payoff. The exact-distribution endpoint law is not a guarantee of market-model accuracy or continuous-barrier monitoring. See [`GBM.md`](GBM.md) and [GBM FAQ](FAQ_%26_TIPS.md#13o-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-paths).
 
-### 49.14. Separate jump-model assumptions, Poisson entropy, and calibration
+<a id="4914-separate-jump-model-assumptions-poisson-entropy-and-calibration"></a>
+
+### 55.14. Separate jump-model assumptions, Poisson entropy, and calibration
 
 A Merton jump-diffusion step preserves its *mathematical* mean through the
 explicit `lambda*expm1(m+s^2/2)` drift compensator, not by adjusting
@@ -7863,7 +8365,9 @@ modeling process** before using any result for business decisions.
 See [`JUMPDIFFUSION.md`](JUMPDIFFUSION.md) and its
 [FAQ](FAQ_%26_TIPS.md#13p-jump-diffusion-faq-merton-compensation-poisson-counts-and-replay).
 
-### 49.15. Never confuse causal return variance with a validated risk quantile
+<a id="4915-never-confuse-causal-return-variance-with-a-validated-risk-quantile"></a>
+
+### 55.15. Never confuse causal return variance with a validated risk quantile
 
 A GJR model assigns each conditional variance using only an earlier innovation.
 For a first held-out observation, continue from the **last training** `State`,
@@ -7874,7 +8378,9 @@ error and the convergence flag, then independent predictive/residual validation.
 An expected-variance curve and Gaussian quasi-likelihood are **not** approved
 VaR/ES or margin requirements. See [`GJRGARCH.md`](GJRGARCH.md).
 
-### 49.16. Keep conditional ARIMA fitting, integration and evaluation separate
+<a id="4916-keep-conditional-arima-fitting-integration-and-evaluation-separate"></a>
+
+### 55.16. Keep conditional ARIMA fitting, integration and evaluation separate
 
 Choose `(p,d,q)` and the drift interpretation explicitly. Check the
 conditional burn-in and strict Schur stability in the fitted model, preserve
@@ -7884,7 +8390,9 @@ failed deployment gate even when a candidate model exists. A marginal
 innovation variance cannot replace heldout error calibration or data-lineage
 controls. See [`ARIMA.md`](ARIMA.md) and the [ARIMA FAQ](FAQ_%26_TIPS.md#13r-arima-faq-conditional-gaussian-fit-schur-constraints-and-anchored-forecasts).
 
-### 49.17. Preserve LSTM weight ABI, masks, and model provenance
+<a id="4917-preserve-lstm-weight-abi-masks-and-model-provenance"></a>
+
+### 55.17. Preserve LSTM weight ABI, masks, and model provenance
 
 For a live LSTM feature pipeline, record the trained architecture and IFGO
 weight mapping, feature order and training-only scaling, explicit input
@@ -7898,7 +8406,9 @@ parameter equality, not checkpoint authenticity or model approval.
 For examples and the exact error law, read [`LSTM.md`](LSTM.md) and the
 [LSTM FAQ](FAQ_%26_TIPS.md#13s-lstm-faq-ifgo-inference-masking-and-streaming-replay).
 
-### 49.18. Keep weighted-price origin and checkpoint provenance separate
+<a id="4918-keep-weighted-price-origin-and-checkpoint-provenance-separate"></a>
+
+### 55.18. Keep weighted-price origin and checkpoint provenance separate
 
 For VWAP, the first reset is part of the input law; positive cumulative volume
 controls readiness, not the observation count. Publish a reset only after its row
@@ -7907,7 +8417,9 @@ atomically with state. Explicit flags do not prove historical availability and
 a structurally valid snapshot does not authenticate trades. See
 [VWAP foundations](#39-vwap-foundations-exact-weights-explicit-anchors-and-replay).
 
-### 49.19. Keep previous-session finality and availability separate
+<a id="4919-keep-previous-session-finality-and-availability-separate"></a>
+
+### 55.19. Keep previous-session finality and availability separate
 
 Do not infer completeness from array length or mark a left-truncated predecessor
 complete. Admit calendar coverage and as-of data before computing, use each
@@ -7973,7 +8485,11 @@ or publish a rejected chunk. See [CUSUM foundations](#cusum-foundations).
 
 <a id="14-where-to-go-next"></a>
 
-## 50. Where To Go Next
+<a id="tutorial-where-to-go-next"></a>
+
+<a id="50-where-to-go-next"></a>
+
+## 56. Where To Go Next
 
 Use this tutorial as the entry point, then move into package-specific material:
 
@@ -8010,7 +8526,7 @@ Use this tutorial as the entry point, then move into package-specific material:
 
 > For closed OHLC shape, exact direction and causal feature cohorts:
 >
->   [`CANDLESHAPE.md`](CANDLESHAPE.md) → [`candleshape/example_test.go`](../candleshape/example_test.go) → [CandleShape FAQ](FAQ_%26_TIPS.md#candleshape-faq)
+>   [`candleshape.md`](candleshape.md) → [`candleshape/example_test.go`](../candleshape/example_test.go) → [CandleShape FAQ](FAQ_%26_TIPS.md#candleshape-faq)
 
 > For previous completed trading-day/week references:
 >

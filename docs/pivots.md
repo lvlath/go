@@ -10,7 +10,7 @@
 
 # pivots — confirmed local extrema
 
-[Go reference](https://pkg.go.dev/github.com/lvlath/go/pivots) · [Package charter](../pivots/doc.go) · [Executable examples](../pivots/example_test.go) · [Replay scenario](../examples/pivots_causal_replay.go)
+[Go reference](https://pkg.go.dev/github.com/lvlath/go/pivots) · [Package charter](../pivots/doc.go) · [Executable examples](../pivots/example_test.go) · [Replay scenario](../examples/market_structure_surveillance.go)
 
 ## 1. What and why
 
@@ -253,7 +253,7 @@ checks every step against an independent window witness, batch ledger, JSON
 checkpoint and UTC timestamp mapping:
 
 ```sh
-go run ./examples/pivots_causal_replay.go
+go run ./examples/market_structure_surveillance.go
 ```
 
 ## 8. Verification and pitfalls

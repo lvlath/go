@@ -1206,6 +1206,17 @@ After any contract or implementation change, an audit is mandatory:
   real-time claim; cancellation after final successful admission/publication cannot
   retroactively invalidate an already committed result.
 
+25.3 Numeric publication surfaces
+- Distinguish valid exact internal state from the representability of each requested
+  published field. A requested trace can fail even if a summary of the same exact
+  state is representable; a checkpoint may be representable before a summary is.
+- State which fields round independently and at which operation boundary. Do not
+  derive an independently rounded value from other rounded outputs, or reconstruct
+  an exact accumulator from public summaries. Choose trace/summary mode before
+  computation; no silent fallback after a publication error.
+- Test exact state, public fields, and range errors with independent rational or
+  integer oracles, including finite extremes, subnormal ties and signed zeros.
+
 ===============================================================================
 26. Temporal causality, model identity and state continuation
 ===============================================================================
@@ -1247,6 +1258,41 @@ After any contract or implementation change, an audit is mandatory:
   not authenticity or source history. Persist source/revision/offset/units/reset
   policy with numeric state in a caller-owned authenticated durable envelope. Correct
   history by replay from a verified earlier point, not by editing hidden state.
+
+- For nested detectors preserve all pending candidates, dependencies and committed
+  numeric state, not just a convenient leaf buffer. Atomic chunks must publish no
+  provisional events after rejection; retry the entire rejected chunk and retain
+  its previous committed output cursor. Exact fold accumulators merge only when
+  their documented algebra and disjoint source identity permit it.
+
+26.4 Original indices and causal event law
+- A sparse event contract distinguishes origin, mathematical confirmation, later
+  trigger/crossing and actual source availability whenever applicable. Publish a
+  decision only after all required observations have arrived. Do not backdate
+  decisions to a retrospective extremum or the estimated start of a change.
+- Declare candidate competition, expiration, equality/strictness, reset, gap and
+  replay behavior when the algorithm has them. A false mask retains its original
+  coordinate, cannot be replaced by zero and must not fabricate adjacency. When
+  adapting a batch API without masks, process explicitly admitted contiguous runs
+  and map every artifact back to original coordinates. Prefix-invariant event
+  ledgers must remain equal on unchanged admitted prefixes.
+- Independent finalized-bar geometry, confirmed structural events and sequential
+  alarms are separate evidence. Neither confirmation nor observed close implies
+  executable price, causation, predictive skill or a trading instruction.
+
+26.5 Evaluation cohorts and aggregation
+- Record issue identity, matured target identity, horizon, units, source version,
+  model/baseline identity and independent availability masks. Forecasts must be
+  frozen before their labels mature. Both comparative losses use exactly the same
+  admitted cohort; retain independent counts and explicit definition flags.
+- Report the coverage denominator and policy separately from numerical loss.
+  Positive gain with inadequate coverage is not an accepted application result.
+- Pool disjoint folds through the owning exact state when supported; do not average
+  rounded fold metrics or mix different horizons/units. Preserve original masks
+  and fold boundaries for block resampling. Select admissible contiguous blocks
+  with an explicit short-run policy. Resampling rounded traces is not necessarily
+  the same experiment as resampling original exact loss inputs. A sampling
+  distribution or a sequential alarm is not individual forecast confidence.
 
 ===============================================================================
 27. Stochastic reproducibility
@@ -1301,6 +1347,17 @@ After any contract or implementation change, an audit is mandatory:
 - Maintain a deterministic scenario manifest/runner in examples/verify.go. Run
   it explicitly in CI, since go test ./... does not select ignored standalone
   files. The watchdog is an operational limit, not an algorithmic cancellation test.
+- Each new composite scenario uses 3–7 distinct public algorithm packages with
+  substantive data flow and independently checked artifacts. Discover all mains
+  and companion Go files via Go AST and compare to the runner manifest. Across
+  the suite, every algorithm package must be represented; counting imports alone
+  is not proof of meaningful exercise.
+- New scenarios require one complete deterministic // Output: block. The default
+  run prints measured values, source coordinates, readiness and diagnostics, not
+  solely PASS. Existing selected-line contracts are an explicit migration debt,
+  not a template for new work. Repeat complete stdout and run scenarios with race
+  instrumentation. Do not remove a superseded scenario until its substantive data
+  and independent witnesses survive the replacement and integration checks pass.
 - Keep datasets and substantive scenario variants intact when consolidating
   examples. Record stable source IDs, reviewed aliases and original records;
   never conflate distinct people, vertices, price records or graph edges.
@@ -1341,6 +1398,13 @@ After any contract or implementation change, an audit is mandatory:
 - Reduce redundancy, not mathematical content. Preserve useful examples, their
   original data and significant diagnostic cases. A change to a public contract
   requires synchronized source, tests, guides and compatibility notes.
+- Number visible chapters in one continuous sequence within thematic families.
+  Use stable descriptive anchors independent of numbering, and retain existing
+  link targets as compatibility aliases. Check the TOC against real headings and
+  actual source paths, including case. Reuse the canonical composition maps and
+  inventory; do not let independent package additions change family counts in
+  only one document. Preserve source/data-bearing blocks and record any substantive
+  prose consolidation. The 30% maximum section reduction is a limit, not a goal.
 
 ===============================================================================
 Appendix A - Quality Passport

@@ -10,7 +10,7 @@
 -->
 # CandleShape — correctly rounded closed OHLC morphology
 
-[Package charter](../candleshape/doc.go) · [API](../candleshape/api.go) · [Go reference](https://pkg.go.dev/github.com/lvlath/go/candleshape) · [Tutorial](TUTORIAL.md#candleshape-foundations) · [FAQ](FAQ_%26_TIPS.md#candleshape-faq) · [Executable examples](../candleshape/example_test.go) · [Standalone audit](../examples/candleshape_morphology_audit.go)
+[Package charter](../candleshape/doc.go) · [API](../candleshape/api.go) · [Go reference](https://pkg.go.dev/github.com/lvlath/go/candleshape) · [Tutorial](TUTORIAL.md#candleshape-foundations) · [FAQ](FAQ_%26_TIPS.md#candleshape-faq) · [Executable examples](../candleshape/example_test.go) · [Standalone audit](../examples/market_structure_surveillance.go)
 
 ## Table of contents
 
@@ -493,7 +493,7 @@ reproducible rather than exchange-audited historical records.
 | `ExampleAnalyzeOHLC_featureStoreRevision` | Signed energy quotes, revision of four-row suffix | Row 8 body .533 -> .133; original unchanged and full replay match |
 
 Run `go test ./candleshape -run '^Example' -count=1 -v` or open an example's
-source. The [standalone audit](../examples/candleshape_morphology_audit.go)
+source. The [standalone audit](../examples/market_structure_surveillance.go)
 checks original-slot accounting, independent fixture candidate indices,
 scalar/batch parity, proportions and every split boundary. Its exact output:
 
@@ -512,8 +512,8 @@ four admitted labels, not a forecast MAE or a profit metric. Run the flat
 program or the selected verifier route from the repository root:
 
 ```sh
-go run ./examples/candleshape_morphology_audit.go
-go run ./examples/verify.go -only candleshape -repeat
+go run ./examples/market_structure_surveillance.go
+go run ./examples/verify.go -only structure -repeat
 ```
 
 A Playground share URL is not asserted: the public module proxy and Playground
@@ -649,7 +649,7 @@ selected toolchain. Exact fallback can be much more expensive than direct
 arithmetic; benchmark it separately. Error diagnostics may allocate.
 
 ```sh
-gofmt -l candleshape examples/candleshape_morphology_audit.go examples/verify.go
+gofmt -l candleshape examples/market_structure_surveillance.go examples/verify.go
 go test -count=1 ./candleshape
 go test -race ./candleshape
 go vet ./candleshape
@@ -658,7 +658,7 @@ go test ./candleshape -coverprofile=coverage.out
 go tool cover -func=coverage.out
 go test ./candleshape -run '^$' -fuzz '^FuzzDescribe_BigRat$' -fuzztime=30s
 go test ./candleshape -run '^$' -bench . -benchmem
-go run ./examples/verify.go -only candleshape -repeat
+go run ./examples/verify.go -only structure -repeat
 go test ./...
 go test -race ./...
 go vet ./...

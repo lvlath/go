@@ -19,6 +19,7 @@ import (
 	"github.com/lvlath/go/arima"
 	"github.com/lvlath/go/gjrgarch"
 	"github.com/lvlath/go/pacf"
+	"github.com/lvlath/go/pairedloss"
 	"github.com/lvlath/go/series"
 	"github.com/lvlath/go/stats"
 )
@@ -71,6 +72,18 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	// The baseline repeats the last observation at the same frozen origin and
+	// horizons as the three candidate forecasts. No holdout value enters either.
+	baseline := []float64{train[len(train)-1], train[len(train)-1], train[len(train)-1]}
+	matched, err := pairedloss.Score(ctx, levels[len(train):], fc.Mean, baseline, nil, nil, nil)
+	if err != nil {
+		return err
+	}
+	if !matched.LossDefined || !matched.CoverageDefined || matched.Coverage != 1 ||
+		matched.PairedCount != 3 || math.Abs(matched.ModelMAE-report.Mean) > 1e-8 ||
+		math.Abs(matched.BaseMAE-20.0/3) > 1e-8 || math.Abs(matched.Gain-6) > 1e-8 {
+		return fmt.Errorf("matched holdout evidence: %+v", matched.Summary)
+	}
 	r, err := series.LogReturns(train)
 	if err != nil {
 		return err
@@ -119,6 +132,7 @@ func run() error {
 	for i, y := range fc.Mean {
 		fmt.Printf("day+%d forecast=%.3f actual=%.3f abs error=%.3f variance=%.6f\n", i+1, y, levels[len(train)+i], losses[i], fc.Variance[i])
 	}
+	fmt.Printf("matched=%d model MAE=%.3f baseline MAE=%.3f gain=%+.3f coverage=%.2f%%\n", matched.PairedCount, matched.ModelMAE, matched.BaseMAE, matched.Gain, 100*matched.Coverage)
 	fmt.Printf("GJR next variance: negative shock=%.8f positive shock=%.8f ratio=%.4f\n", down, up, down/up)
 	return nil
 }
@@ -130,4 +144,5 @@ func main() {
 	}
 	// Expected output lines:
 	// training=13 heldout=3 ARIMA day+3=255.0 mean absolute error=0.667
+	// matched=3 model MAE=0.667 baseline MAE=6.667 gain=+6.000 coverage=100.00%
 }

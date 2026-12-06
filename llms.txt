@@ -31,7 +31,7 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 The 55 packages in this map are grouped by objective. A family is not an import hierarchy.
 
-### Topology, paths, capacity and discrete optimization (10)
+### Graph: topology, paths, capacity and discrete optimization (10)
 
 - [core](https://pkg.go.dev/github.com/lvlath/go/core): Graph topology, stable IDs, explicit orientation and weight policy.
 - [builder](https://pkg.go.dev/github.com/lvlath/go/builder): Deterministic graph and numeric fixtures.
@@ -58,8 +58,8 @@ The 55 packages in this map are grouped by objective. A family is not an import 
 - [sax](https://pkg.go.dev/github.com/lvlath/go/sax): Immutable symbolic representation and compatible Euclidean MINDIST.
 - [dtw](https://pkg.go.dev/github.com/lvlath/go/dtw): Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-length squared top-K.
 - [tfsax](https://pkg.go.dev/github.com/lvlath/go/tfsax): Research audit of exact absolute-cost DTW versus classical SAX shortlist.
+- [pivots](https://pkg.go.dev/github.com/lvlath/go/pivots): Strict local extrema with separate Index/KnownAt and restartable masked stream.
 - [cusum](https://pkg.go.dev/github.com/lvlath/go/cusum): Correctly rounded two-sided scalar mean-shift alarms, frozen baseline, gap reset and transactional scalar/batch/chunk continuation.
-- [pairedloss](https://pkg.go.dev/github.com/lvlath/go/pairedloss): Exact matched forecast MAEs/Gain, independent coverage, detached trace, bounded summary and PLL1 replay.
 
 ### Fitted models and recurrent inference (4)
 
@@ -95,23 +95,23 @@ The 55 packages in this map are grouped by objective. A family is not an import 
 - [obv](https://pkg.go.dev/github.com/lvlath/go/obv): Cumulative signed current-bar base volume.
 - [ad](https://pkg.go.dev/github.com/lvlath/go/ad): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (7)
 
 - [vwap](https://pkg.go.dev/github.com/lvlath/go/vwap): Exact anchored price-volume mean.
 - [cvd](https://pkg.go.dev/github.com/lvlath/go/cvd): Exact signed/unknown volume prefixes of preclassified trades.
 - [volumeprofile](https://pkg.go.dev/github.com/lvlath/go/volumeprofile): Exact execution histogram on signed price ticks and unsigned lots.
 - [sessionlevels](https://pkg.go.dev/github.com/lvlath/go/sessionlevels): Previous completed session High/Low/final Close.
-- [fvg](https://pkg.go.dev/github.com/lvlath/go/fvg): Causal three-bar geometric price gaps.
-- [pivots](https://pkg.go.dev/github.com/lvlath/go/pivots): Strict local extrema with separate Index/KnownAt and restartable masked stream.
-- [doubleturn](https://pkg.go.dev/github.com/lvlath/go/doubleturn): Exact consecutive-pivot geometry and strict later neckline crossing; sparse BreakAt events and restartable masked stream.
 - [candleshape](https://pkg.go.dev/github.com/lvlath/go/candleshape): Closed OHLC body/shadow fractions rounded independently; exact direction, distinct Valid/Defined, row/column batches and detached Result.
+- [fvg](https://pkg.go.dev/github.com/lvlath/go/fvg): Causal three-bar geometric price gaps.
+- [doubleturn](https://pkg.go.dev/github.com/lvlath/go/doubleturn): Exact consecutive-pivot geometry and strict later neckline crossing; sparse BreakAt events and restartable masked stream.
 
-### Risk and realized performance (4)
+### Evaluation: risk, realized performance and forecast quality (5)
 
 - [drawdown](https://pkg.go.dev/github.com/lvlath/go/drawdown): Sampled equity depth and one exact maximum episode.
 - [sharpe](https://pkg.go.dev/github.com/lvlath/go/sharpe): Matched-period excess-return mean divided by standard deviation.
 - [sortino](https://pkg.go.dev/github.com/lvlath/go/sortino): Target-relative mean divided by downside deviation.
 - [profitfactor](https://pkg.go.dev/github.com/lvlath/go/profitfactor): Exact gross positive/net-negative trade totals and ratio.
+- [pairedloss](https://pkg.go.dev/github.com/lvlath/go/pairedloss): Exact matched forecast MAEs/Gain, independent coverage, detached trace, bounded summary and PLL1 replay.
 
 ## Critical semantic boundaries
 
@@ -123,7 +123,7 @@ The 55 packages in this map are grouped by objective. A family is not an import 
 
 ## Package-specific cautions
 
-### Topology, paths, capacity and discrete optimization (10)
+### Graph: topology, paths, capacity and discrete optimization (10)
 
 - [core contract](https://raw.githubusercontent.com/lvlath/go/main/core/doc.go): Finite stored weights; directed/undirected/mixed/multi/loops are separate capabilities. Live structural aliases and locks are not whole-run snapshot isolation.
 - [builder contract](https://raw.githubusercontent.com/lvlath/go/main/builder/doc.go): Check each constructor and preserve seed/shape; generators are not evidence of algorithm correctness.
@@ -150,8 +150,8 @@ The 55 packages in this map are grouped by objective. A family is not an import 
 - [sax contract](https://raw.githubusercontent.com/lvlath/go/main/sax/doc.go): Use matching encoder configuration and breakpoint policy; no certified generic DTW lower bound.
 - [dtw contract](https://raw.githubusercontent.com/lvlath/go/main/dtw/doc.go): Cost, penalty, window and storage are explicit; certified exact search is a distinct domain from general DTW. No automatic metric or SAX pruning guarantee.
 - [tfsax contract](https://raw.githubusercontent.com/lvlath/go/main/tfsax/doc.go): Not a production trend-symbolic encoder; Complete and Exact differ. Retain research provenance and measure recall against full truth.
+- [pivots contract](https://raw.githubusercontent.com/lvlath/go/main/pivots/doc.go): Full valid window, strict inequality, KnownAt=Index+Right; no flush or backdating. State v1 stores the detached valid suffix.
 - [cusum contract](https://raw.githubusercontent.com/lvlath/go/main/cusum/doc.go): Round the exact quotient once, then each full ternary accumulator independently from rounded z; reject infinite rounded z or nonnegative candidate before crossing. Up-first >=h; reset both on event or false mask. Preserve absolute Index/Next and v1 state; no partial batch, one stream owner, NewFromState does not verify independent baseline identity. No onset estimate, posterior or execution.
-- [pairedloss contract](https://raw.githubusercontent.com/lvlath/go/main/pairedloss/doc.go): Common three-way mask, validate each available component; exact Gain never derived from rounded outputs. Score may fail on a row delta while Summarize succeeds; AddRows rolls back entire chunk; exact disjoint Merge, PLL1 586 bytes, source/cursor authentication external.
 
 ### Fitted models and recurrent inference (4)
 
@@ -187,23 +187,23 @@ The 55 packages in this map are grouped by objective. A family is not an import 
 - [obv contract](https://raw.githubusercontent.com/lvlath/go/main/obv/doc.go): First bar zero, prior-close direction; compensated state. No implicit reset by calendar.
 - [ad contract](https://raw.githubusercontent.com/lvlath/go/main/ad/doc.go): First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law.
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (7)
 
 - [vwap contract](https://raw.githubusercontent.com/lvlath/go/main/vwap/doc.go): Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands.
 - [cvd contract](https://raw.githubusercontent.com/lvlath/go/main/cvd/doc.go): Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot.
 - [volumeprofile contract](https://raw.githubusercontent.com/lvlath/go/main/volumeprofile/doc.go): Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills.
 - [sessionlevels contract](https://raw.githubusercontent.com/lvlath/go/main/sessionlevels/doc.go): Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready.
-- [fvg contract](https://raw.githubusercontent.com/lvlath/go/main/fvg/doc.go): Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap.
-- [pivots contract](https://raw.githubusercontent.com/lvlath/go/main/pivots/doc.go): Full valid window, strict inequality, KnownAt=Index+Right; no flush or backdating. State v1 stores the detached valid suffix.
-- [doubleturn contract](https://raw.githubusercontent.com/lvlath/go/main/doubleturn/doc.go): Positive finite closes, exact symmetry/depth, consecutive FIFO, old candidate first; 1<=BreakAt-C.KnownAt<=MaxWait and strict crossing. A touch or same-bar confirmation is not a break. Project directions only after full detection; v1 state includes nested tail, previous close, Recent and Active.
 - [candleshape contract](https://raw.githubusercontent.com/lvlath/go/main/candleshape/doc.go): Finite signed OHLC; strict geometry; masked payload unread; flat valid but undefined. Certified direct differences or exact fixed-width ratios; +0 ratios do not erase Direction. Context/mask/column admission, 256-slot polls and atomic batch failure. No warm-up, Stream, snapshot, options or pattern prediction.
+- [fvg contract](https://raw.githubusercontent.com/lvlath/go/main/fvg/doc.go): Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap.
+- [doubleturn contract](https://raw.githubusercontent.com/lvlath/go/main/doubleturn/doc.go): Positive finite closes, exact symmetry/depth, consecutive FIFO, old candidate first; 1<=BreakAt-C.KnownAt<=MaxWait and strict crossing. A touch or same-bar confirmation is not a break. Project directions only after full detection; v1 state includes nested tail, previous close, Recent and Active.
 
-### Risk and realized performance (4)
+### Evaluation: risk, realized performance and forecast quality (5)
 
 - [drawdown contract](https://raw.githubusercontent.com/lvlath/go/main/drawdown/doc.go): Positive initial equity, nonnegative later; exact ties, first peak/earliest trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only.
 - [sharpe contract](https://raw.githubusercontent.com/lvlath/go/main/sharpe/doc.go): DDOF explicit; fewer than two pairs or zero variance undefined (status, no error). Conditional sqrt(K) annualization assumes IID scaling, no implicit funding or calendars.
 - [sortino contract](https://raw.githubusercontent.com/lvlath/go/main/sortino/doc.go): Use actual target-relative denominator convention; no-loss/insufficient statuses are not profitable infinite scores. Explicit annualization assumptions.
 - [profitfactor contract](https://raw.githubusercontent.com/lvlath/go/main/profitfactor/doc.go): Integer net P/L units, preserve MinInt64 magnitude. No trades/no losses yield undefined status, not infinity; no hidden fee calculation.
+- [pairedloss contract](https://raw.githubusercontent.com/lvlath/go/main/pairedloss/doc.go): Common three-way mask, validate each available component; exact Gain never derived from rounded outputs. Score may fail on a row delta while Summarize succeeds; AddRows rolls back entire chunk; exact disjoint Merge, PLL1 586 bytes, source/cursor authentication external.
 
 ## Canonical project resources
 
@@ -218,7 +218,7 @@ Use these source charters to check actual behavior on main; select a matching
 commit/tag for versioned use. For per-symbol signatures read that package's
 source and published GoDoc. Do not treat root doc.go as a facade.
 
-### Topology, paths, capacity and discrete optimization (10)
+### Graph: topology, paths, capacity and discrete optimization (10)
 
 - [core](https://raw.githubusercontent.com/lvlath/go/main/core/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CORE.md).
 - [builder](https://raw.githubusercontent.com/lvlath/go/main/builder/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/builder/doc.go).
@@ -245,8 +245,8 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [sax](https://raw.githubusercontent.com/lvlath/go/main/sax/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SAX.md).
 - [dtw](https://raw.githubusercontent.com/lvlath/go/main/dtw/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/DTW.md).
 - [tfsax](https://raw.githubusercontent.com/lvlath/go/main/tfsax/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/TFSAX.md).
+- [pivots](https://raw.githubusercontent.com/lvlath/go/main/pivots/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/pivots.md).
 - [cusum](https://raw.githubusercontent.com/lvlath/go/main/cusum/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CUSUM.md); [API](https://github.com/lvlath/go/blob/main/cusum/api.go); [types](https://github.com/lvlath/go/blob/main/cusum/types.go).
-- [pairedloss](https://raw.githubusercontent.com/lvlath/go/main/pairedloss/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PAIREDLOSS.md); [API](https://github.com/lvlath/go/blob/main/pairedloss/api.go); [types](https://github.com/lvlath/go/blob/main/pairedloss/types.go).
 
 ### Fitted models and recurrent inference (4)
 
@@ -282,27 +282,27 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [obv](https://raw.githubusercontent.com/lvlath/go/main/obv/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/OBV.md).
 - [ad](https://raw.githubusercontent.com/lvlath/go/main/ad/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/AD.md).
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (7)
 
 - [vwap](https://raw.githubusercontent.com/lvlath/go/main/vwap/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/VWAP.md).
 - [cvd](https://raw.githubusercontent.com/lvlath/go/main/cvd/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CVD.md).
 - [volumeprofile](https://raw.githubusercontent.com/lvlath/go/main/volumeprofile/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/VOLUMEPROFILE.md).
 - [sessionlevels](https://raw.githubusercontent.com/lvlath/go/main/sessionlevels/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SESSIONLEVELS.md).
+- [candleshape](https://raw.githubusercontent.com/lvlath/go/main/candleshape/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/candleshape.md); [API](https://github.com/lvlath/go/blob/main/candleshape/api.go); [result types](https://github.com/lvlath/go/blob/main/candleshape/types.go).
 - [fvg](https://raw.githubusercontent.com/lvlath/go/main/fvg/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/FVG.md).
-- [pivots](https://raw.githubusercontent.com/lvlath/go/main/pivots/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/pivots.md).
 - [doubleturn](https://raw.githubusercontent.com/lvlath/go/main/doubleturn/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/DOUBLETURN.md); [API](https://github.com/lvlath/go/blob/main/doubleturn/api.go).
-- [candleshape](https://raw.githubusercontent.com/lvlath/go/main/candleshape/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CANDLESHAPE.md); [API](https://github.com/lvlath/go/blob/main/candleshape/api.go); [result types](https://github.com/lvlath/go/blob/main/candleshape/types.go).
 
-### Risk and realized performance (4)
+### Evaluation: risk, realized performance and forecast quality (5)
 
 - [drawdown](https://raw.githubusercontent.com/lvlath/go/main/drawdown/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/DRAWDOWN.md).
 - [sharpe](https://raw.githubusercontent.com/lvlath/go/main/sharpe/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SHARPE.md).
 - [sortino](https://raw.githubusercontent.com/lvlath/go/main/sortino/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SORTINO.md).
 - [profitfactor](https://raw.githubusercontent.com/lvlath/go/main/profitfactor/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PROFITFACTOR.md).
+- [pairedloss](https://raw.githubusercontent.com/lvlath/go/main/pairedloss/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PAIREDLOSS.md); [API](https://github.com/lvlath/go/blob/main/pairedloss/api.go); [types](https://github.com/lvlath/go/blob/main/pairedloss/types.go).
 
 ## Detailed guides
 
-### Topology, paths, capacity and discrete optimization (10)
+### Graph: topology, paths, capacity and discrete optimization (10)
 
 - [core guide](https://github.com/lvlath/go/blob/main/docs/CORE.md): Graph topology, stable IDs, explicit orientation and weight policy.
 - [builder guide](https://github.com/lvlath/go/blob/main/builder/doc.go): Deterministic graph and numeric fixtures.
@@ -329,8 +329,8 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [sax guide](https://github.com/lvlath/go/blob/main/docs/SAX.md): Immutable symbolic representation and compatible Euclidean MINDIST.
 - [dtw guide](https://github.com/lvlath/go/blob/main/docs/DTW.md): Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-length squared top-K.
 - [tfsax guide](https://github.com/lvlath/go/blob/main/docs/TFSAX.md): Research audit of exact absolute-cost DTW versus classical SAX shortlist.
+- [pivots guide](https://github.com/lvlath/go/blob/main/docs/pivots.md): Confirmation indices, strict ties, masked gaps and continuation.
 - [cusum guide](https://github.com/lvlath/go/blob/main/docs/CUSUM.md): exact binary64 proof, frozen calibration, event/structured/chunk API, v1 checkpoint and atomic retry; matured-loss example, gap isolation and validation metrics.
-- [pairedloss guide](https://github.com/lvlath/go/blob/main/docs/PAIREDLOSS.md): exact width and rounding proof, mask intersections, trace/summary range, zero-baseline facade, transactional AddRows, fold Merge, PLL1 and v10 migration.
 
 ### Fitted models and recurrent inference (4)
 
@@ -366,25 +366,23 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [obv guide](https://github.com/lvlath/go/blob/main/docs/OBV.md): Cumulative signed current-bar base volume.
 - [ad guide](https://github.com/lvlath/go/blob/main/docs/AD.md): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (7)
 
 - [vwap guide](https://github.com/lvlath/go/blob/main/docs/VWAP.md): Exact anchored price-volume mean.
 - [cvd guide](https://github.com/lvlath/go/blob/main/docs/CVD.md): Exact signed/unknown volume prefixes of preclassified trades.
 - [volumeprofile guide](https://github.com/lvlath/go/blob/main/docs/VOLUMEPROFILE.md): Exact execution histogram on signed price ticks and unsigned lots.
 - [sessionlevels guide](https://github.com/lvlath/go/blob/main/docs/SESSIONLEVELS.md): Previous completed session High/Low/final Close.
+- [candleshape guide](https://github.com/lvlath/go/blob/main/docs/candleshape.md): API selection, independent nearest-even ratios and capacity proof, masks, Result nilability, admission, no-overlap replay, causal joins and matched-cohort evaluation.
 - [fvg guide](https://github.com/lvlath/go/blob/main/docs/FVG.md): Causal three-bar geometric price gaps.
-- [pivots guide](https://github.com/lvlath/go/blob/main/docs/pivots.md): Confirmation indices, strict ties, masked gaps and continuation.
 - [doubleturn guide](https://github.com/lvlath/go/blob/main/docs/DOUBLETURN.md): Exact thresholds, strict crossing priority, admission, snapshots, runnable examples and evidence alignment.
-- [candleshape guide](https://github.com/lvlath/go/blob/main/docs/CANDLESHAPE.md): API selection, independent nearest-even ratios and capacity proof, masks, Result nilability, admission, no-overlap replay, causal joins and matched-cohort evaluation.
 
-### Risk and realized performance (4)
+### Evaluation: risk, realized performance and forecast quality (5)
 
 - [drawdown guide](https://github.com/lvlath/go/blob/main/docs/DRAWDOWN.md): Sampled equity depth and one exact maximum episode.
 - [sharpe guide](https://github.com/lvlath/go/blob/main/docs/SHARPE.md): Matched-period excess-return mean divided by standard deviation.
 - [sortino guide](https://github.com/lvlath/go/blob/main/docs/SORTINO.md): Target-relative mean divided by downside deviation.
 - [profitfactor guide](https://github.com/lvlath/go/blob/main/docs/PROFITFACTOR.md): Exact gross positive/net-negative trade totals and ratio.
-
-- [DTW exact search](https://github.com/lvlath/go/blob/main/docs/DTW_SEARCH.md): certified fixed-length squared top-K search.
+- [pairedloss guide](https://github.com/lvlath/go/blob/main/docs/PAIREDLOSS.md): exact width and rounding proof, mask intersections, trace/summary range, zero-baseline facade, transactional AddRows, fold Merge, PLL1 and v10 migration.
 
 ## Numerical representations and alignment
 
@@ -413,6 +411,9 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Cashflow-adjusted equity → drawdown; matched simple returns and funding/MAR → Sharpe/Sortino; settled fixed-unit closed cycles → Profit Factor. Keep exact witnesses, validity reasons and external annualization policy. Do not average cohort ratios or use open marks as settled outcomes.
 
 ## Examples and verification
+
+- [Market structure surveillance](https://github.com/lvlath/go/blob/main/examples/market_structure_surveillance.go): finalized OHLC and masked scalar events, independent oracles and replay.
+- [Forecast quality monitor](https://github.com/lvlath/go/blob/main/examples/forecast_quality_monitor.go): frozen fit, matured matched targets, disjoint folds, exact checkpoints, gap-safe block draws and fixed-baseline alarms.
 
 - [Runnable examples](https://github.com/lvlath/go/tree/main/examples): cross-package programs.
 - [CI](https://github.com/lvlath/go/actions) and [coverage](https://codecov.io/github/lvlath/go): actual verification status; not a claim that a local change passed.
