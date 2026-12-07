@@ -104,14 +104,14 @@ Define RN64 as rounding the exact expression on the supplied binary64 operands
 to the nearest binary64, with ties to even. At slot i:
 
 $$
-z_i=\operatorname{RN}_{64}\left(\frac{x_i-\mu_0}{\sigma_0}\right).
+z_i=\mathrm{RN}_{64}\left(\frac{x_i-\mu_0}{\sigma_0}\right).
 $$
 
 ![Normalization](https://latex.codecogs.com/svg.image?z_i=%5Coperatorname%7BRN%7D_%7B64%7D%5Cleft(%5Cfrac%7Bx_i-%5Cmu_0%7D%7B%5Csigma_0%7D%5Cright))
 
 $$
-p_i=\max(0,\operatorname{RN}_{64}(P_{i-1}+z_i-k)),\qquad
-n_i=\max(0,\operatorname{RN}_{64}(N_{i-1}-z_i-k)).
+p_i=\max(0,\mathrm{RN}_{64}(P_{i-1}+z_i-k)),\qquad
+n_i=\max(0,\mathrm{RN}_{64}(N_{i-1}-z_i-k)).
 $$
 
 ![Two-sided recurrence](https://latex.codecogs.com/svg.image?p_i=%5Cmax%280%2C%5Coperatorname%7BRN%7D_%7B64%7D%28P_%7Bi-1%7D%2Bz_i-k%29%29%2C%5Cquad%20n_i=%5Cmax%280%2C%5Coperatorname%7BRN%7D_%7B64%7D%28N_%7Bi-1%7D-z_i-k%29%29)
@@ -213,7 +213,7 @@ a two-operand magnitude extended by 106 needs at most 2205 bits. With D>=1 and
 Let base=-q-106. Choose the integer shift:
 
 $$
-s=\max\{0,\operatorname{bitLength}(Q)-53,-1074-\mathrm{base}\}.
+s=\max\{0,\mathrm{bitLength}(Q)-53,-1074-\mathrm{base}\}.
 $$
 
 Retain Q shifted right by s; the guard bit is bit s-1, and sticky records any

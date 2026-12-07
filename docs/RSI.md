@@ -86,7 +86,7 @@ The same two private mean-update operations run in the batch and stream paths. `
 The classical identity `100*g/(g+loss)` can overflow when the sum does not fit `float64`, and the familiar `RS=g/loss` can overflow when loss is very small. Neither intermediate is needed:
 
 $$
-\operatorname{RSI}(g,\ell)=
+\mathrm{RSI}(g,\ell)=
 \begin{cases}
 50,& g=\ell=0,\\
 100,& \ell=0,\ g>0,\\

@@ -101,8 +101,8 @@ $$
 The real-arithmetic marginal moments, which provide useful **independent test oracles**, are
 
 $$
-\mathbb E[S_t]=S_0e^{\mu t},\qquad
-\operatorname{Var}(S_t)=S_0^2e^{2\mu t}\bigl(e^{\sigma^2 t}-1\bigr).
+\mathbb{E}[S_t]=S_0e^{\mu t},\qquad
+\mathrm{Var}(S_t)=S_0^2e^{2\mu t}\bigl(e^{\sigma^2 t}-1\bigr).
 $$
 
 These formulas may individually overflow ordinary floating arithmetic even if other desired statistics remain representable. Statistical Monte Carlo assertions should use prespecified tolerances, enough paths, and reproducible seeds; they do not replace deterministic zero-shock or analytic oracles.

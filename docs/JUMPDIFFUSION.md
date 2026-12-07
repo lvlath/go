@@ -70,9 +70,9 @@ change**; the price multiplier is `exp(Y)`.
 The *arithmetic mean relative price jump* is **not** `m`:
 
 $$
-  k=\mathbb E[\exp(Y)-1]
-    =\exp\left(m+\tfrac12s^2\right)-1
-    =\operatorname{expm1}\left(m+\tfrac12s^2\right).
+k=\mathbb{E}[\exp(Y)-1]
+=\exp\left(m+\tfrac12s^2\right)-1
+=\mathrm{expm1}\left(m+\tfrac12s^2\right).
 $$
 
 ![Merton jump compensator](https://latex.codecogs.com/svg.image?%5Cdisplaystyle%20k%3D%5Cmathbb%7BE%7D%5Be%5EY-1%5D%3D%5Coperatorname%7Bexpm1%7D%5Cleft%28m%2B%5Cfrac%7Bs%5E2%7D%7B2%7D%5Cright%29)
@@ -273,7 +273,7 @@ $$
 \log\Pr\{N=K\}=
 \begin{cases}
 -a,&K=0,\\
--D(K,a)-\frac12\log(2\pi K)-\operatorname{StirlErr}(K),&K>0,
+-D(K,a)-\frac12\log(2\pi K)-\mathrm{StirlErr}(K),&K>0,
 \end{cases}
 $$
 

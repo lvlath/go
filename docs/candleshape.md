@@ -175,9 +175,9 @@ N_B=B-A,\qquad N_U=H-B,\qquad N_L=A-L.
 $$
 
 $$
-\mathrm{Body}=\operatorname{RN}_{64}\left(\frac{N_B}{R}\right),\qquad
-\mathrm{Upper}=\operatorname{RN}_{64}\left(\frac{N_U}{R}\right),\qquad
-\mathrm{Lower}=\operatorname{RN}_{64}\left(\frac{N_L}{R}\right).
+\mathrm{Body}=\mathrm{RN}_{64}\left(\frac{N_B}{R}\right),\qquad
+\mathrm{Upper}=\mathrm{RN}_{64}\left(\frac{N_U}{R}\right),\qquad
+\mathrm{Lower}=\mathrm{RN}_{64}\left(\frac{N_L}{R}\right).
 $$
 
 ![Body](https://latex.codecogs.com/svg.image?%5Cmathrm%7BBody%7D%3D%5Coperatorname%7BRN%7D_%7B64%7D%5Cleft%28%5Cfrac%7BB-A%7D%7BH-L%7D%5Cright%29)
@@ -585,7 +585,7 @@ number of matured labels, exclusions by reason, each arm's coverage and their
 intersection P. On identical paired decisions use
 
 $$
-\operatorname{MAE}_j=\frac{1}{|P|}\sum_{t\in P}|y_t-\hat y_{j,t}|,
+\mathrm{MAE}_j=\frac{1}{|P|}\sum_{t\in P}|y_t-\hat y_{j,t}|,
 \qquad
 \Delta_{\mathrm{MAE}}=\frac{1}{|P|}\sum_{t\in P}(|y_t-\hat y_{1,t}|-|y_t-\hat y_{0,t}|).
 $$

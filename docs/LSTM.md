@@ -274,7 +274,9 @@ Go architectures, alternative CPU math libraries, or PyTorch CPU backends.
 
 `Tensor3.Data` represents `[B,T,D]` in row-major order:
 
-$$ \operatorname{offset}(b,t,d)=(bT+t)D+d. $$
+$$
+\mathrm{offset}(b,t,d)=(bT+t)D+d.
+$$
 
 ```text
 Batch=2, Time=3, Features=2

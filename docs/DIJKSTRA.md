@@ -107,37 +107,65 @@ admissible representable path was published.
 
 ### 5.3.1. Classical Shortest-Path Objective
 For a source $s$ and target $v$, the weighted shortest-path objective is the infimum of the sum of edge weights over all possible paths $\mathcal{P}(s,v)$:
-$$ dist(s,v) = \inf_{P \in \mathcal{P}(s,v)} \sum_{e \in P} w(e) $$
+
+$$
+dist(s,v) = \inf_{P \in \mathcal{P}(s,v)} \sum_{e \in P} w(e)
+$$
+
 If no admissible path exists, $dist(s,v) = +\infty$.
 
 ### 5.3.2. Legacy full-SSSP implementation (strict improvement)
 For the known result domain, initialization dictates $dist(s,s) = 0$ and $dist(s,v) = +\infty$ for all $v \neq s$.
 During relaxation of a relation from $u$ to $v$ via edge $e$:
-$$ candidate = dist(s,u) + w(e) $$
+
+$$
+ candidate = dist(s,u) + w(e) 
+$$
+
 The package updates state **only** on strict improvement:
-$$ \text{If } candidate < dist(s,v) \implies dist(s,v) \leftarrow candidate, \quad \pi(v) \leftarrow u $$
+
+$$
+ \text{If } candidate < dist(s,v) \implies dist(s,v) \leftarrow candidate, \quad \pi(v) \leftarrow u 
+$$
+
 If $candidate == dist(s,v)$, predecessor state is intentionally **not** overwritten.
 
 ### 5.3.3. Traversal-Policy Impact (Cutoff Publication Law)
 Options geometrically restrict the admissible graph and the publication domain at runtime.
 
 *   **Wall-Threshold Admissibility (`WithInfEdgeThreshold` $\tau$):**
-    $$ E_{\text{admissible}} = \{ e \in E \mid w(e) < \tau \} $$
+
+$$
+E_{\text{admissible}} = \{ e \in E \mid w(e) < \tau \} 
+$$
+
     Edges where $w(e) \ge \tau$ are skipped.
 *   **Cutoff Publication Law (`WithMaxDistance` $M$):**
     Candidate paths $> M$ are not explored. The publication domain enforces:
-    $$ dist_{\text{pub}}(s,v) = \begin{cases} dist(s,v), & \text{if } v \text{ is finalized under effective policy within } M \\ +\infty, & \text{otherwise} \end{cases} $$
+
+$$ 
+dist_{\text{pub}}(s,v) = \begin{cases} dist(s,v), & \text{if } v \text{ is finalized under effective policy within } M \\ +\infty, & \text{otherwise} \end{cases} 
+$$
 
 ### 5.3.4. Legacy full-SSSP deterministic tie-break
 The legacy frontier priority uses the following tuple:
-$$ Priority(v) = \langle candidateDistance(v), \text{VertexID}(v) \rangle $$
+
+$$
+Priority(v) = \langle candidateDistance(v), \text{VertexID}(v) \rangle 
+$$
 
 ### 5.3.5. Legacy representability law
 Two valid finite operands can still exceed the representable `float64` range:
-$$ finite(a) \land finite(b) \not\Rightarrow finite(a+b) $$
+
+$$
+finite(a) \land finite(b) \not\Rightarrow finite(a+b) 
+$$
 
 When:
-$$ dist(s,u) + w(u,v) = +\infty $$
+
+$$ 
+dist(s,u) + w(u,v) = +\infty 
+$$
 
 for an otherwise admissible candidate, the run fails with `ErrDistanceOverflow`.
 
@@ -869,13 +897,17 @@ Prepared vertex and edge IDs are lexically sorted. One original undirected edge 
 
 Let `hT(v)` be a target estimate on the exact effective graph after wall admission. `hT(t)=0` and consistency is checked over **every** oriented admitted arc:
 
-$$ h_T(u) \le w(u,v)+h_T(v). $$
+$$ 
+h_T(u) \le w(u,v)+h_T(v). 
+$$
 
 With non-negative weights and the terminal anchor, consistency implies admissibility: follow any valid path to the target and telescope the inequalities. This justifies target settlement without reopening; **merely admissible but inconsistent** heuristics are rejected.
 
 The queue receives a normalized key:
 
-$$ K(v)=d_F(v)+h_T(v)-h_T(s). $$
+$$ 
+K(v)=d_F(v)+h_T(v)-h_T(s). 
+$$
 
 In the implementation the offset `hT(v)-hT(s)` is materialized once after exact consistency checking. `runTarget` continues to store and relax **original** `dF(v)` values. Neither cutoff nor result publication compares against `K(v)`.
 
@@ -910,7 +942,9 @@ At the first cost-101 meeting:
 
 With clean heap minima `mF`, `mB`, the classic stopping rule is:
 
-$$ m_F+m_B \ge \mu. $$
+$$ 
+m_F+m_B \ge \mu. 
+$$
 
 Every stale item is discarded before reading the bound. With one exhausted frontier the already explored side has certified that no undiscovered admissible path can improve the incumbent. The same engine is reused by balanced A*; only the queue-key domain and threshold translation differ.
 
@@ -922,9 +956,13 @@ The strict-improvement rule protects zero-weight cycles and freezes parent chain
 
 The balanced kernel requires two **separately consistent** directional heuristics. For every admitted original arc `u → v`:
 
-$$ h_T(t)=0,\qquad h_S(s)=0, $$
+$$ 
+h_T(t)=0,\qquad h_S(s)=0, 
+$$
 
-$$ h_T(u)\le w(u,v)+h_T(v),\qquad h_S(v)\le w(u,v)+h_S(u). $$
+$$ 
+h_T(u)\le w(u,v)+h_T(v),\qquad h_S(v)\le w(u,v)+h_S(u). 
+$$
 
 ![Two directional consistency inequalities](https://latex.codecogs.com/svg.image?%5Cdpi%7B120%7D%20h_T%28u%29%5Cle%20w%28u%2Cv%29%2Bh_T%28v%29%5C%3B%5Cwedge%5C%3Bh_S%28v%29%5Cle%20w%28u%2Cv%29%2Bh_S%28u%29)
 
@@ -932,27 +970,39 @@ The source-oriented inequality is reversed relative to the target-oriented one b
 
 Define the balanced potential:
 
-$$ p(v)=\frac{h_T(v)-h_S(v)}{2}. $$
+$$ 
+p(v)=\frac{h_T(v)-h_S(v)}{2}. 
+$$
 
 ![Balanced potential](https://latex.codecogs.com/svg.image?%5Cdpi%7B120%7D%20p%28v%29%3D%5Cfrac%7Bh_T%28v%29-h_S%28v%29%7D%7B2%7D)
 
 Both consistency inequalities together give a nonnegative reduced cost, which is the necessary label-setting invariant:
 
-$$ w(u,v)-p(u)+p(v)\ge 0. $$
+$$
+w(u,v)-p(u)+p(v)\ge 0. 
+$$
 
 The implementation **does not mutate or store reduced edge weights**. It stores exact original-cost `dF`, `dB` and precomputes normalized per-vertex offsets:
 
-$$ K_F(v)=d_F(v)+p(v)-p(s) $$
+$$
+K_F(v)=d_F(v)+p(v)-p(s) 
+$$
 
-$$ K_B(v)=d_B(v)+p(t)-p(v). $$
+$$
+K_B(v)=d_B(v)+p(t)-p(v). 
+$$
 
 Both root keys are zero, and the incumbent remains original `μ`. The sum of normalized frontier keys is translated by the constant endpoint shift:
 
-$$ K_F(v)+K_B(v)=d_F(v)+d_B(v)+p(t)-p(s). $$
+$$
+K_F(v)+K_B(v)=d_F(v)+d_B(v)+p(t)-p(s). 
+$$
 
 Consequently, the **correct** stopping bound is:
 
-$$ \min K_F+\min K_B\ge\mu+p(t)-p(s). $$
+$$
+\min K_F+\min K_B\ge\mu+p(t)-p(s). 
+$$
 
 ![Balanced termination certificate](https://latex.codecogs.com/svg.image?%5Cdpi%7B120%7D%20%5Cmin%20K_F%2B%5Cmin%20K_B%5Cge%20%5Cmu%2Bp%28t%29-p%28s%29)
 

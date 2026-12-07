@@ -121,7 +121,7 @@ The package intentionally does not provide:
 
 Let `V = {0, ..., n-1}` and let `π` be a permutation of `V` with `π_0 = s`. A closed tour appends `π_n = π_0`.
 
-$$ \operatorname{cost}(\pi)=\sum_{i=0}^{n-1} c(\pi_i,\pi_{i+1}), \qquad \pi_n=\pi_0 $$
+$$ \mathrm{cost}(\pi)=\sum_{i=0}^{n-1} c(\pi_i,\pi_{i+1}), \qquad \pi_n=\pi_0 $$
 
 The public tour surface must satisfy:
 $$ Tour[0]=StartVertex,\quad Tour[n]=StartVertex,\quad Tour[0:n]\text{ is a permutation of }V $$

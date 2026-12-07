@@ -142,7 +142,7 @@ byte index     00.....................21 22........29 30........37
 Formally,
 
 $$
-D=\operatorname{SHA256}(\mathrm{ASCII}(\texttt{lvlath/rng/pcg-dxsm-v1})\;\|\;\mathrm{LE64}(seed)\;\|\;\mathrm{LE64}(pathID)).
+D=\mathrm{SHA256}(\mathrm{ASCII}(\texttt{lvlath/rng/pcg-dxsm-v1})\;\|\;\mathrm{LE64}(seed)\;\|\;\mathrm{LE64}(pathID)).
 $$
 
 `hi = LE64(D[0:8])` and `lo = LE64(D[8:16])`. There is no NUL separator and no extra length prefix. The following literal known-answer vectors are pinned as external tests; hexadecimal values must never be regenerated from the implementation under test:
@@ -204,7 +204,7 @@ The local implementation is adapted from the PCG source of **Go 1.23.4 `math/ran
 For a raw word `x`, write `k = x >> 12`, thus `0 ≤ k ≤ 2^52−1`. The mandated conversion is:
 
 $$
-U=(\operatorname{float64}(k)+\tfrac12)2^{-52}.
+U=(\mathrm{float64}(k)+\tfrac12)2^{-52}.
 $$
 
 **Proof of strict openness.** Every integer `k` in that range converts exactly to binary64. Every midpoint `k+0.5`, including `2^52−0.5`, is also exactly representable. Multiplication by the binary power `2^-52` is exact. Consequently,

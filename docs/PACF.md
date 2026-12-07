@@ -221,7 +221,7 @@ For positive `gamma[0]`, the order-one recursion has an empty intermediate
 sum, so
 
 $$
-\operatorname{PACF}(1)=\kappa_1=\frac{\gamma_1}{\gamma_0}.
+\mathrm{PACF}(1)=\kappa_1=\frac{\gamma_1}{\gamma_0}.
 $$
 
 This agrees with the mathematical lag-one `acf.CommonDenominator` ratio if
@@ -247,8 +247,8 @@ generic dense matrix factorization.
 **Base step:**
 
 $$
-V_0=\gamma_0,\qquad \operatorname{Values}[0]=1,
-\qquad\operatorname{PredictionVariance}[0]=\gamma_0.
+V_0=\gamma_0,\qquad \mathrm{Values}[0]=1,
+\qquad\mathrm{PredictionVariance}[0]=\gamma_0.
 $$
 
 **For each order `m=1..L`:**
@@ -398,7 +398,7 @@ For a nonzero scalar `a`, whenever inputs **and all required results** are
 representable, the exact mathematical estimator obeys
 
 $$
-\operatorname{PACF}(a x)=\operatorname{PACF}(x),
+\mathrm{PACF}(a x)=\mathrm{PACF}(x),
 \qquad V_m(a x)=a^2 V_m(x).
 $$
 

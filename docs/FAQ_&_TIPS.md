@@ -1225,7 +1225,9 @@ Do not discard the result automatically, and do not mark it optimal.
 
 In ATSP, direction matters:
 
-$$ c(u,v) \ne c(v,u) $$
+$$ 
+c(u,v) \ne c(v,u) 
+$$
 
 That changes the legal move cost. Symmetric 2-opt reverses a segment and only its two boundary connections contribute to the delta. **Directed 2-opt also reverses the segment**, but explicitly charges every internal reversed arc. This preserves one Hamiltonian cycle. The former two-arc directed tail swap would split one cycle into two subtours and is not the implemented method. Directed 3-opt is separately restricted and does not implement full arbitrary ATSP 3-opt.
 
@@ -2318,7 +2320,9 @@ Use the facade that matches the shape of your domain data.
 
 `AlignMatrix` uses squared L2 row distance:
 
-$$ c(i,j)=|X_i-Y_j|_2^2 $$
+$$ 
+c(i,j)=|X_i-Y_j|_2^2 
+$$
 
 That is powerful but also dangerous if feature scales are not comparable. Normalize or standardize outside DTW when one feature would otherwise dominate the local-cost surface.
 

@@ -83,15 +83,15 @@ $$
 With P paired rows and exact sums Lm, Lb, publish each expression rounded independently to nearest binary64, ties-to-even:
 
 $$
-\operatorname{ModelMAE}=\operatorname{RN}_{64}(L_m/P),\quad
-\operatorname{BaseMAE}=\operatorname{RN}_{64}(L_b/P),\quad
-\operatorname{Gain}=\operatorname{RN}_{64}((L_b-L_m)/P)
+\mathrm{ModelMAE}=\mathrm{RN}_{64}(L_m/P),\quad
+\mathrm{BaseMAE}=\mathrm{RN}_{64}(L_b/P),\quad
+\mathrm{Gain}=\mathrm{RN}_{64}((L_b-L_m)/P)
 $$
 
 ![Exact gain](https://latex.codecogs.com/svg.image?%5Coperatorname%7BGain%7D%3D%5Coperatorname%7BRN%7D_%7B64%7D%28%28L_b-L_m%29%2FP%29)
 
 $$
-\operatorname{Coverage}=\operatorname{RN}_{64}(P/\operatorname{ActualCount})
+\mathrm{Coverage}=\mathrm{RN}_{64}(P/\mathrm{ActualCount})
 $$
 
 CoverageDefined iff ActualCount>0; LossDefined iff P>0. All undefined numeric values and every rounded zero are +0. RowDelta is RN64(d_i) on a pair, otherwise +0. Positive Gain favors the candidate, negative favors the baseline. A defined zero is not a statistical equivalence decision.

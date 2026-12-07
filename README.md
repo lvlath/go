@@ -726,9 +726,9 @@ sensor residuals or service latency; it is not a probability model, a
 retrospective change-point locator or a trading rule.
 
 $$
-z_i=\operatorname{RN}_{64}((x_i-\mu_0)/\sigma_0),\qquad
-p_i=\max(0,\operatorname{RN}_{64}(P+z_i-k)),\qquad
-n_i=\max(0,\operatorname{RN}_{64}(N-z_i-k)).
+z_i=\mathrm{RN}_{64}((x_i-\mu_0)/\sigma_0),\qquad
+p_i=\max(0,\mathrm{RN}_{64}(P+z_i-k)),\qquad
+n_i=\max(0,\mathrm{RN}_{64}(N-z_i-k)).
 $$
 
 ![CUSUM normalization](https://latex.codecogs.com/svg.image?z_i=%5Coperatorname%7BRN%7D_%7B64%7D%5Cleft%28%5Cfrac%7Bx_i-%5Cmu_0%7D%7B%5Csigma_0%7D%5Cright%29)
@@ -824,8 +824,9 @@ See [`docs/PAA.md`](docs/PAA.md), [`paa/doc.go`](paa/doc.go), and the runnable `
 
 For equal-length, equally segmented, compatibly transformed windows, the mathematical invariant in **exact arithmetic** is:
 
-$$ \operatorname{MINDIST}(\hat Q,\hat C)\le D_{\mathrm{PAA}}(\bar Q,\bar C)\le D_{\mathrm{Euclidean}}(Q^*,C^*). $$
-
+$$
+\mathrm{MINDIST}(\hat Q,\hat C)\le D_{\mathrm{PAA}}(\bar Q,\bar C)\le D_{\mathrm{Euclidean}}(Q^*,C^*).
+$$
 ![SAX Euclidean lower-bound inequality](https://latex.codecogs.com/svg.image?%5Cmathrm%7BMINDIST%7D%5Cle%20D_%7B%5Cmathrm%7BPAA%7D%7D%5Cle%20D_%7B%5Cmathrm%7BEuclidean%7D%7D%28Q%5E%2A%2CC%5E%2A%29)
 
 
@@ -2089,7 +2090,7 @@ policy external. See [PROFITFACTOR.md](docs/PROFITFACTOR.md),
 
 $$
 E_m=\sum_{i\in P}|a_i-m_i|,\quad E_b=\sum_{i\in P}|a_i-b_i|,
-\qquad \mathrm{Gain}=\operatorname{RN}_{64}((E_b-E_m)/n).
+\qquad \mathrm{Gain}=\mathrm{RN}_{64}((E_b-E_m)/n).
 $$
 
 Both MAEs are rounded independently from their exact sums divided by $n$. Coverage is $n/\mathrm{ActualCount}$, defined only when ActualCount is nonzero; losses are defined only when $n>0$. Never derive Gain from rounded MAEs or RowDelta. `Score` publishes a trace; `Summarize` requests summary only. A row delta may be unrepresentable even when a summary is finite. A failed trace must not silently become a summary.
@@ -2210,7 +2211,7 @@ For A=min(Open,Close), B=max(Open,Close) and exact R=High-Low>0:
 
 $$
 (\mathrm{Body},\mathrm{Upper},\mathrm{Lower})=
-\left(\operatorname{RN}_{64}((B-A)/R),\operatorname{RN}_{64}((H-B)/R),\operatorname{RN}_{64}((A-L)/R)\right).
+\left(\mathrm{RN}_{64}((B-A)/R),\mathrm{RN}_{64}((H-B)/R),\mathrm{RN}_{64}((A-L)/R)\right).
 $$
 
 ![Body ratio](https://latex.codecogs.com/svg.image?%5Cmathrm%7BBody%7D%3D%5Cfrac%7B%7CC-O%7C%7D%7BH-L%7D)
@@ -3008,7 +3009,7 @@ aggregate log jump is `N*m+sqrt(N)*s*Z`. In `Compensated` mode (the default),
 the deterministic proportional drift subtracts
 
 $$
-  \lambda k,\qquad k=\operatorname{expm1}(m+s^2/2),
+\lambda k,\qquad k=\mathrm{expm1}(m+s^2/2),
 $$
 
 ![Merton compensator](https://latex.codecogs.com/svg.image?%5Cdisplaystyle%20%5Clambda%5Coperatorname%7Bexpm1%7D%28m%2Bs%5E2%2F2%29)

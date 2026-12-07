@@ -47,12 +47,12 @@ At arrival j, the candidate exists only if j >= W-1 and every observation in
 A_i is valid. With mask m, omitted mask means m[k]=true everywhere.
 
 $$
-\operatorname{Peak}(i)\iff\left(\bigwedge_{k\in A_i}m_k\right)\land
+\mathrm{Peak}(i)\iff\left(\bigwedge_{k\in A_i}m_k\right)\land
 \left(\forall k\in A_i\setminus\{i\}:x_i>x_k\right).
 $$
 
 $$
-\operatorname{Trough}(i)\iff\left(\bigwedge_{k\in A_i}m_k\right)\land
+\mathrm{Trough}(i)\iff\left(\bigwedge_{k\in A_i}m_k\right)\land
 \left(\forall k\in A_i\setminus\{i\}:x_i<x_k\right).
 $$
 
@@ -63,7 +63,7 @@ anywhere in the window invalidates its strict-extremum classification. Equal
 values among non-candidate neighbors do not by themselves invalidate it.
 
 $$
-\operatorname{Index}=i,\qquad \operatorname{KnownAt}=i+R=j.
+\mathrm{Index}=i,\qquad \mathrm{KnownAt}=i+R=j.
 $$
 
 ```text

@@ -87,7 +87,7 @@ The initial state is `A/D before bar 0 = 0` and the first **published** value
 includes the first candle's contribution:
 
 $$
-A_t = \operatorname{CompensatedSum}(d_0,\ldots,d_t),\qquad
+A_t = \mathrm{CompensatedSum}(d_0,\ldots,d_t),\qquad
 A_0=d_0,\quad Valid_t=\mathrm{true}.
 $$
 

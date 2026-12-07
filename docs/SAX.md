@@ -308,7 +308,7 @@ $$
 For equal original lengths `n` and segmentation `w`, the implemented symbolic distance is
 
 $$
-\operatorname{MINDIST}(\hat Q,\hat C)
+\mathrm{MINDIST}(\hat Q,\hat C)
 =\sqrt{\frac{n}{w}\sum_{j=0}^{w-1}\delta(\hat q_j,\hat c_j)^2}.
 $$
 ![Euclidean SAX MINDIST equation](https://latex.codecogs.com/svg.image?%5Cmathrm%7BMINDIST%7D%3D%5Csqrt%7B%5Cfrac%7Bn%7D%7Bw%7D%5Csum_%7Bj%3D0%7D%5E%7Bw-1%7D%5Cdelta%28%5Chat%20q_j%2C%5Chat%20c_j%29%5E2%7D)
@@ -318,7 +318,7 @@ Combining interval separation with the per-segment Jensen inequality from sectio
 
 $$
 \boxed{
-\operatorname{MINDIST}(\hat Q,\hat C)
+\mathrm{MINDIST}(\hat Q,\hat C)
 \le D_{\mathrm{PAA}}(\bar Q,\bar C)
 \le D_2(Q^*,C^*)
 }

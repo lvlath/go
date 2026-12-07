@@ -72,7 +72,9 @@ A statistical primitive may appear correct on a small dataset while returning ze
 
 The variance calculation accumulates centered second moments. It does **not** use the difference between two large, nearly equal raw terms:
 
-$$\operatorname{Var}(X)=\mathbb E[X^2]-\bigl(\mathbb E[X]\bigr)^2\quad\text{(an unsafe floating-point evaluation).}$$
+$$
+\mathrm{Var}(X)=\mathbb E[X^2]-\bigl(\mathbb E[X]\bigr)^2\quad\text{(an unsafe floating-point evaluation).}
+$$
 
 The mathematical identity is correct in real arithmetic; the naive evaluation is unsafe in finite precision. `Moments.Update` uses Welford's recurrence and `Moments.Merge` uses Chan's parallel formula.
 
@@ -265,7 +267,7 @@ $$\mu_n=\frac1n\sum_{i=1}^n x_i,\qquad M_{2,n}=\sum_{i=1}^n(x_i-\mu_n)^2.$$
 
 The materialized variance uses an explicit denominator:
 
-$$\operatorname{Var}_{d}(x)=\frac{M_{2,n}}{n-d},\qquad d\in\{0,1\},\;n>d.$$
+$$\mathrm{Var}_{d}(x)=\frac{M_{2,n}}{n-d},\qquad d\in\{0,1\},\;n>d.$$
 
 ![Variance denominator](https://latex.codecogs.com/svg.image?%5Cmathrm%7BVar%7D_%7Bd%7D%28X%29%3D%5Cfrac%7BM_%7B2%2Cn%7D%7D%7Bn-d%7D%2C%5Cquad%20d%5Cin%5C%7B0%2C1%5C%7D)
 
@@ -419,7 +421,7 @@ The first two rows are exactly checkable in binary64 for the stated observations
 
 For the symmetric three-point dataset \((-a,0,a)\), the mathematical mean is zero and
 
-$$M_2=2a^2,\qquad\operatorname{Var}_{\text{sample}}=\frac{2a^2}{3-1}=a^2.$$
+$$M_2=2a^2,\qquad\mathrm{Var}_{\text{sample}}=\frac{2a^2}{3-1}=a^2.$$
 
 Set \(a\approx10^{154}\). The *unnormalized* \(M_2\approx2\times10^{308}\) is beyond the largest finite binary64 value; the *sample variance* \(\approx10^{308}\) is representable. The implementation deliberately preserves the scaled sum through the division.
 

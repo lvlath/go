@@ -154,7 +154,7 @@ Write the close at original coordinate $i$ as $x_i$. Let L and R be the left and
 right shoulders and W the full window length.
 
 $$
-W=L+R+1,\qquad \operatorname{KnownAt}(i)=i+R.
+W=L+R+1,\qquad \mathrm{KnownAt}(i)=i+R.
 $$
 
 At bar j, the only possible pivot has index i=j-R. Its entire closed window
@@ -217,7 +217,7 @@ unit conversion may change ties and threshold decisions.
 The common predicate compares the real difference and product:
 
 $$
-\operatorname{sgn}(u-v-tu),\qquad 0<v\le u,\quad 0\le t<1.
+\mathrm{sgn}(u-v-tu),\qquad 0<v\le u,\quad 0\le t<1.
 $$
 
 The symmetry check uses a nonpositive sign; depth uses a nonnegative sign.

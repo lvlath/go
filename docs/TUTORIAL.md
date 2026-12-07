@@ -2300,7 +2300,7 @@ With `a=3`, breakpoints `[0,1]`, and `w=n=5`, the Raw vector `[-1,0,0.5,1,2]` yi
 For compatible words from equally long input windows, let `gap_j` be the minimum separation of the two bins in segment `j`. Equal or adjacent bins have `gap_j=0`; separated bins use their nearest breakpoint endpoints. The reported distance is
 
 $$
-\operatorname{MINDIST}=\sqrt{\frac{n}{w}\sum_{j=0}^{w-1}gap_j^2}.
+\mathrm{MINDIST}=\sqrt{\frac{n}{w}\sum_{j=0}^{w-1}gap_j^2}.
 $$
 ![Symbolic Euclidean MINDIST formula](https://latex.codecogs.com/svg.image?%5Cmathrm%7BMINDIST%7D%3D%5Csqrt%7B%5Cfrac%7Bn%7D%7Bw%7D%5Csum_%7Bj%3D0%7D%5E%7Bw-1%7D%5Cmathrm%7Bgap%7D_j%5E2%7D)
 
@@ -2308,7 +2308,7 @@ $$
 In **exact arithmetic**, interval separation and Jensen's inequality establish
 
 $$
-\operatorname{MINDIST}\le D_{\mathrm{PAA}}\le D_{\mathrm{Euclidean}}(Q^*,C^*).
+\mathrm{MINDIST}\le D_{\mathrm{PAA}}\le D_{\mathrm{Euclidean}}(Q^*,C^*).
 $$
 
 `Q*` and `C*` are the source windows *after* their selected transformations; with `ZPopulation`, they are independently normalized, not the original Raw observations. Binary64 rounding is not by itself a directed-rounding certificate for certified Euclidean pruning. MINDIST is also **not a metric on symbolic words**: adjacent but different symbols can have zero separation.
@@ -2545,9 +2545,9 @@ For a fixed baseline (Center, Scale), define the normalized observation and
 rounded candidates:
 
 $$
-z_i=\operatorname{RN}_{64}((x_i-\mu_0)/\sigma_0),\qquad
-p_i=\max(0,\operatorname{RN}_{64}(P+z_i-k)),\qquad
-n_i=\max(0,\operatorname{RN}_{64}(N-z_i-k)).
+z_i=\mathrm{RN}_{64}((x_i-\mu_0)/\sigma_0),\qquad
+p_i=\max(0,\mathrm{RN}_{64}(P+z_i-k)),\qquad
+n_i=\max(0,\mathrm{RN}_{64}(N-z_i-k)).
 $$
 
 Each complete expression is rounded to nearest-even binary64. Compare both
@@ -3068,7 +3068,7 @@ binary64 observations**, not the unrounded hypothetical real-number values:
 
 $$
 A=(X-\mu_{\mathrm{stats}})\oslash s,\quad
-c=\operatorname{mean}_{train}(A),\quad
+c=\mathrm{mean}_{train}(A),\quad
 U=A-c,\quad C=\frac{1}{n-1}U^\mathsf{T}U.
 $$
 
@@ -4122,7 +4122,7 @@ whose resolution suits the actual question.
 A log-jump mean is not a price-jump expectation:
 
 $$
-  k=\mathbb E[e^Y-1]=\operatorname{expm1}(m+s^2/2).
+  k=\mathbb E[e^Y-1]=\mathrm{expm1}(m+s^2/2).
 $$
 
 ![Jump-drift compensation](https://latex.codecogs.com/svg.image?%5Cdisplaystyle%20k%3D%5Coperatorname%7Bexpm1%7D%28m%2Bs%5E2%2F2%29)
@@ -7481,9 +7481,9 @@ extrema, and DoubleTurn for later strict neckline events. None infers a trade.
 For A=min(Open,Close), B=max(Open,Close), exact R=High-Low>0:
 
 $$
-\mathrm{Body}=\operatorname{RN}_{64}((B-A)/R),\quad
-\mathrm{Upper}=\operatorname{RN}_{64}((H-B)/R),\quad
-\mathrm{Lower}=\operatorname{RN}_{64}((A-L)/R).
+\mathrm{Body}=\mathrm{RN}_{64}((B-A)/R),\quad
+\mathrm{Upper}=\mathrm{RN}_{64}((H-B)/R),\quad
+\mathrm{Lower}=\mathrm{RN}_{64}((A-L)/R).
 $$
 
 ![Lower-shadow fraction](https://latex.codecogs.com/svg.image?%5Cmathrm%7BLower%7D%3D%5Cfrac%7B%5Cmin%28O%2CC%29-L%7D%7BH-L%7D)

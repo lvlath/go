@@ -209,33 +209,61 @@ Concurrent mutation during snapshot construction is unsupported and voids correc
 ### 6.3.1. Graph and weight model
 
 Let:
-$$ G = (V, E, w) $$
+$$
+G = (V, E, w) 
+$$
+
 where:
-$$ V = \text{finite vertex set} $$
-$$ E \subseteq \{\{u,v\} \mid u,v \in V, u \ne v\} $$
-$$ w : E \to \mathbb{R} $$
+$$
+V = \text{finite vertex set} 
+$$
+
+$$
+E \subseteq \{\{u,v\} \mid u,v \in V, u \ne v\} 
+$$
+
+$$
+w : E \to \mathbb{R}
+$$
 
 The runtime requires every `w(e)` to be finite:
-$$ \forall e \in E: w(e) \in \mathbb{R},\quad w(e) \ne \mathrm{NaN},\quad w(e) \ne +\infty,\quad w(e) \ne -\infty $$
+$$
+\forall e \in E: w(e) \in \mathbb{R},\quad w(e) \ne \mathrm{NaN},\quad w(e) \ne +\infty,\quad w(e) \ne -\infty 
+$$
 
 Negative finite weights are valid. MST optimality does not require non-negative weights; it requires a finite total ordering over candidate edges.
 
 ### 6.3.2. Strict MST objective
 
 A strict spanning tree `T` must satisfy:
-$$ T \subseteq E $$
-$$ (V,T) \text{ is connected} $$
-$$ (V,T) \text{ is acyclic} $$
-$$ |T| = |V| - 1 $$
+$$
+T \subseteq E 
+$$
+
+$$
+(V,T) \text{ is connected} 
+$$
+
+$$
+(V,T) \text{ is acyclic} 
+$$
+
+$$
+|T| = |V| - 1 
+$$
 
 The objective is:
-$$ \operatorname{MST}(G) = \arg\min_{T \subseteq E}\;\sum_{e \in T} w(e) $$
+$$
+\mathrm{MST}(G) = \arg\min_{T \subseteq E}\;\sum_{e \in T} w(e)
+$$
 
 subject to:
 $$ T \text{ spans } V \quad \land \quad T \text{ is acyclic} \quad \land \quad |T| = |V| - 1 $$
 
 CodeCogs view:
-$$ \operatorname{MST}(G)=\arg\min_{T\subseteq E}\sum_{e\in T}w(e),\quad |T|=|V|-1 $$
+$$
+\mathrm{MST}(G)=\arg\min_{T\subseteq E}\sum_{e\in T}w(e),\quad |T|=|V|-1
+$$
 
 ### 6.3.3. Minimum spanning forest objective
 
@@ -243,7 +271,9 @@ For a disconnected graph with connected components:
 $$ \mathcal{C}(G)=\{C_1,C_2,\ldots,C_k\} $$
 
 explicit forest mode publishes:
-$$ \operatorname{MSF}(G)=\bigcup_{i=1}^{k}\operatorname{MST}(C_i) $$
+$$
+\mathrm{MSF}(G)=\bigcup_{i=1}^{k}\mathrm{MST}(C_i)
+$$
 
 The result cardinality law is:
 $$ |E_{result}| = |V| - k $$
@@ -263,7 +293,9 @@ $$ e \in \arg\min_{x\in\delta(S)}w(x) \Rightarrow e \text{ is safe for some MST}
 
 **Cycle property:** for any cycle, a strictly heaviest edge on that cycle cannot belong to any MST.
 
-$$ e \in C \land w(e) > w(x)\;\forall x\in C\setminus\{e\}\Rightarrow e \notin \operatorname{MST}(G) $$
+$$
+e \in C \land w(e) > w(x)\;\forall x\in C\setminus\{e\}\Rightarrow e \notin \mathrm{MST}(G) 
+$$
 
 When equal weights exist, multiple MST representatives may be valid. Determinism chooses a stable representative; it does not change the optimality proof.
 
@@ -272,10 +304,10 @@ When equal weights exist, multiple MST representatives may be valid. Determinism
 Kruskal maintains a DSU partition `P` of vertices.
 
 For a candidate edge `e=(u,v)` in sorted finite-weight order:
-$$ \operatorname{Accept}(e) \iff \operatorname{Find}(u) \ne \operatorname{Find}(v) $$
+$$ \mathrm{Accept}(e) \iff \mathrm{Find}(u) \ne \mathrm{Find}(v) $$
 
 If accepted:
-$$ P \leftarrow \operatorname{Union}(P,u,v) $$
+$$ P \leftarrow \mathrm{Union}(P,u,v) $$
 and:
 $$ T \leftarrow T \cup \{e\} $$
 
@@ -1672,11 +1704,15 @@ if errors.Is(err, mst.ErrDirectedEdge) {
 
 A strict MST spans **every vertex**, even an operationally irrelevant relay. In the graph Steiner problem, the input is a finite weighted undirected graph `G=(V,E,w)` with `w(e) >= 0` and an explicit nonempty set of required vertices `T ⊆ V` (terminals). An admissible result is a connected, acyclic subgraph of **original edges** that includes all terminals. Nonterminal original vertices may be used as junctions; no new geometric point is inserted.
 
-$$ \operatorname{OPT}_{ST}(G,T)=\min_{H\subseteq G,\ H\text{ connected},\ T\subseteq V(H)}\ \sum_{e\in E(H)}w(e). $$
+$$
+\mathrm{OPT}_{ST}(G,T)=\min_{H\subseteq G,\ H\text{ connected},\ T\subseteq V(H)}\ \sum_{e\in E(H)}w(e). 
+$$
 
 The general graph Steiner problem is NP-hard. `SteinerTree` implements the Kou–Markowsky–Berman (**KMB**) polynomial-time approximation, not Dreyfus–Wagner exact dynamic programming. In exact arithmetic, for `k=|T|>1`, the result satisfies the conservative bound:
 
-$$ \operatorname{cost}(T_{KMB})\le 2\left(1-\frac{1}{k}\right)\operatorname{OPT}_{ST}. $$
+$$
+\mathrm{cost}(T_{KMB})\le 2\left(1-\frac{1}{k}\right)\mathrm{OPT}_{ST}.
+$$
 
 ![KMB approximation bound](https://latex.codecogs.com/svg.image?%5Coperatorname%7Bcost%7D%28T_%7BKMB%7D%29%5Cleq2%5Cleft%281-%5Cfrac1k%5Cright%29%5Coperatorname%7BOPT%7D)
 
