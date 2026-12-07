@@ -265,7 +265,10 @@ If the truncated scaled quotient is q and the exact remainder is r, with
 0<=r<D, the rounding decision is
 
 $$
-q_{\mathrm{RN}}=q+\begin{cases}1 & 2r>D\ \text{or }(2r=D\ \text{and }q\text{ odd})\\0 & \text{otherwise}.\end{cases}
+q_{\mathrm{RN}}=q+\begin{cases}
+1 & 2r>D\ \text{or }(2r=D\ \text{and }q\text{ odd})\\
+0 & \text{otherwise}.
+\end{cases}
 $$
 
 The rounded integer is at most 2^53 and converts exactly to binary64.
