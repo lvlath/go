@@ -612,8 +612,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/dtw"
-	"github.com/lvlath/go/matrix"
+	"github.com/lvlath/go/timeseries/dtw"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 func main() {
@@ -715,8 +715,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/dtw"
-	"github.com/lvlath/go/matrix"
+	"github.com/lvlath/go/timeseries/dtw"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 func main() {
@@ -789,8 +789,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/dtw"
-	"github.com/lvlath/go/matrix"
+	"github.com/lvlath/go/timeseries/dtw"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 func main() {

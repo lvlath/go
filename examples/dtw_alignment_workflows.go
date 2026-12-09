@@ -14,9 +14,9 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/dtw"
-	"github.com/lvlath/go/matrix"
-	"github.com/lvlath/go/series"
+	"github.com/lvlath/go/numeric/matrix"
+	"github.com/lvlath/go/timeseries/dtw"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func verifyAlignment(a, b []float64, p dtw.Path, window int, penalty, want float64) error {

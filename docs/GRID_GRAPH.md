@@ -109,7 +109,7 @@ import (
 	"log"
 	"sort"
 
-	"github.com/lvlath/go/gridgraph"
+	"github.com/lvlath/go/graph/gridgraph"
 )
 
 func main() {

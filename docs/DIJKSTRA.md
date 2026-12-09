@@ -32,7 +32,7 @@
 
 # 5. Weighted Shortest Paths: Dijkstra & Consistent A*
 
-> **Package:** `github.com/lvlath/go/dijkstra` | **Focus:** Full SSSP, target-directed search, consistent potentials, original EdgeIDs, exact target arithmetic, deterministic witnesses
+> **Package:** `github.com/lvlath/go/graph/dijkstra` | **Focus:** Full SSSP, target-directed search, consistent potentials, original EdgeIDs, exact target arithmetic, deterministic witnesses
 
 The `dijkstra` package provides a deterministic, contract-driven implementation of **full single-source Dijkstra** and **four target-directed shortest-path methods** over `core.Graph`. It is designed not as a throwaway priority-queue snippet, but as a reusable weighted shortest-path kernel for downstream packages and applications that require reproducible costs, stable witnesses, explicit unreachable semantics, strict numeric governance, and detached caller-owned result artifacts.
 
@@ -1057,7 +1057,7 @@ Benchmarks are not correctness proofs, and a single graph shape cannot establish
 
 ## 5.18. Package naming and source-file boundaries
 
-The public import path remains `github.com/lvlath/go/dijkstra`. This is intentional backward compatibility: Dijkstra, bidirectional Dijkstra and consistent A* all implement the same nonnegative weighted label-setting shortest-path family; changing the import path for a documentation release would break consumers without improving the mathematics.
+The public import path remains `github.com/lvlath/go/graph/dijkstra`. This is intentional backward compatibility: Dijkstra, bidirectional Dijkstra and consistent A* all implement the same nonnegative weighted label-setting shortest-path family; changing the import path for a documentation release would break consumers without improving the mathematics.
 
 If a future major version introduces a broader routing domain, `shortestpath` is a precise prospective umbrella name. Generic alternatives such as `search` or `pathfinding` lose the mathematical cost criterion; `routing` also risks confusion with traffic policy, tours and optimization.
 

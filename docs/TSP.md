@@ -905,8 +905,8 @@ package tsp_test
 import (
 	"fmt"
 
-	"github.com/lvlath/go/matrix"
-	"github.com/lvlath/go/tsp"
+	"github.com/lvlath/go/numeric/matrix"
+	"github.com/lvlath/go/graph/tsp"
 )
 
 const (

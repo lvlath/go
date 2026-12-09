@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/MATRICES.md
-  Package reference: github.com/lvlath/go/matrix
+  Package reference: github.com/lvlath/go/numeric/matrix
   lvlath - Repository Documentation
 
   Purpose:
@@ -636,8 +636,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/matrix"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 func main() {
@@ -773,7 +773,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/lvlath/go/matrix"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 func main() {
@@ -1427,7 +1427,7 @@ import (
     "context"
     "fmt"
 
-    "github.com/lvlath/go/matrix"
+    "github.com/lvlath/go/numeric/matrix"
 )
 
 func main() {
@@ -1517,7 +1517,7 @@ For package-level law consult [`../matrix/doc.go`](../../../../Downloads/matrix_
 cross-package choices consult [`TUTORIAL.md`](TUTORIAL.md#8-matrix-foundations)
 and [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md#6-matrix-faq).
 
-**Next reading:** [`TUTORIAL.md`](TUTORIAL.md) for the learning path, [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md) for failure handling, and [`../matrix/doc.go`](../matrix/doc.go) for the package charter and public law.
+**Next reading:** [`TUTORIAL.md`](TUTORIAL.md) for the learning path, [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md) for failure handling, and [`../matrix/doc.go`](../numeric/matrix/doc.go) for the package charter and public law.
 
 ---
 

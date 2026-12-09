@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/GBM.md
-  Package reference: github.com/lvlath/go/gbm
+  Package reference: github.com/lvlath/go/stochastic/gbm
   Purpose: operational reference for exact-in-distribution GBM paths, numerical
     boundaries, error/prefix governance, deterministic RNG and Monte Carlo composition.
   Contract status: documents the implemented public gbm API; gbm/doc.go and source
@@ -17,7 +17,7 @@
 
 > Generate auditable, positive-price stochastic trajectories on nonuniform time grids, with explicit physical units and error-safe partial publication.
 
-**Package:** `github.com/lvlath/go/gbm` · **Canonical facade:** `gbm.Simulate` · **Companions:** [`rng`](RNG.md) supplies draws; [`montecarlo`](MONTECARLO.md) schedules and reduces independent paths.
+**Package:** `github.com/lvlath/go/stochastic/gbm` · **Canonical facade:** `gbm.Simulate` · **Companions:** [`rng`](RNG.md) supplies draws; [`montecarlo`](MONTECARLO.md) schedules and reduces independent paths.
 
 ## Contents
 
@@ -208,7 +208,7 @@ Validation runs before trajectory allocation and before any `Normal()` call. Whe
 | 8     | A later `Normal()` returns nonfinite                                          | `ErrNonFinite` + incomplete prefix        |
 | 8     | A computed price becomes zero or nonfinite                                    | `ErrOverflow` + incomplete prefix         |
 
-This is the **actual validation order** implemented in [`gbm/validators.go`](../gbm/validators.go). A finite negative drift is valid. A NaN timestamp is not an order violation merely because IEEE comparisons behave unusually. A custom typed-nil RNG without an optional `IsNil() bool` method cannot be reliably discovered without reflection: custom RNG providers should follow that optional nilability convention.
+This is the **actual validation order** implemented in [`gbm/validators.go`](../stochastic/gbm/validators.go). A finite negative drift is valid. A NaN timestamp is not an order violation merely because IEEE comparisons behave unusually. A custom typed-nil RNG without an optional `IsNil() bool` method cannot be reliably discovered without reflection: custom RNG providers should follow that optional nilability convention.
 
 Classify with `errors.Is`:
 
@@ -325,7 +325,7 @@ import (
     "fmt"
     "math"
 
-    "github.com/lvlath/go/gbm"
+    "github.com/lvlath/go/stochastic/gbm"
 )
 
 func main() {
@@ -380,9 +380,9 @@ import (
     "fmt"
     "math"
 
-    "github.com/lvlath/go/gbm"
-    "github.com/lvlath/go/montecarlo"
-    "github.com/lvlath/go/rng"
+    "github.com/lvlath/go/stochastic/gbm"
+    "github.com/lvlath/go/stochastic/montecarlo"
+    "github.com/lvlath/go/stochastic/rng"
 )
 
 // callSampler is immutable while the Monte Carlo driver invokes it concurrently.
@@ -441,7 +441,7 @@ For exact quantiles or retained path vectors, use the explicit [`montecarlo.RunW
 
 ## 11. Other operational scenarios
 
-The five checked examples in [`gbm/example_test.go`](../gbm/example_test.go) represent distinct workflows and are independently executable with `go test ./gbm -run Example -count=1`:
+The five checked examples in [`gbm/example_test.go`](../stochastic/gbm/example_test.go) represent distinct workflows and are independently executable with `go test ./gbm -run Example -count=1`:
 
 | Example                                           | Operational decision aid                                                                          | Critical boundary                                                   |
 |:--------------------------------------------------|:--------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------|
@@ -487,8 +487,8 @@ The shape-aware benchmark distinguishes **`n=100` versus `n=10,000`** and **`sig
 ## 13. References and next steps
 
 - [`gbm/doc.go`](../../../../Downloads/lvlath_gbm_phase22_docs/gbm/doc.go): authoritative package charter, error/ownership/complexity laws.
-- [`gbm/api.go`](../gbm/api.go) and [`gbm/types.go`](../gbm/types.go): exact exported signatures and result interpretation.
-- [`gbm/example_test.go`](../gbm/example_test.go): five deterministic operational examples with checked `Output` blocks.
+- [`gbm/api.go`](../stochastic/gbm/api.go) and [`gbm/types.go`](../stochastic/gbm/types.go): exact exported signatures and result interpretation.
+- [`gbm/example_test.go`](../stochastic/gbm/example_test.go): five deterministic operational examples with checked `Output` blocks.
 - [`examples/gbm/main.go`](../examples/gbm/main.go): standalone complete scenario runner.
 - [`RNG.md`](RNG.md): stream identity, Gaussian draw consumption and versioned replay.
 - [`MONTECARLO.md`](MONTECARLO.md): per-path scheduling, ordered moments, exact quantiles, resource limits and partial experiments.

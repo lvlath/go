@@ -2,7 +2,7 @@
   SPDX-License-Identifier: AGPL-3.0-only
   Copyright (C) 2025-2026 katalvlaran
   File: docs/VOLUMEPROFILE.md
-  Package reference: github.com/lvlath/go/volumeprofile
+  Package reference: github.com/lvlath/go/market/volumeprofile
   Purpose: teach exact fixed-range execution-volume profiles and audit rules.
   Contract status: trade-bins-v1; package GoDoc and exported source define the API.
   Scope: integer grid, volume conservation, POC, contiguous VA, ingestion and composition.
@@ -43,7 +43,7 @@ streaming profile.
 ## 2. Public API and units
 
 ```go
-import "github.com/lvlath/go/volumeprofile"
+import "github.com/lvlath/go/market/volumeprofile"
 ```
 
 | Symbol                                                       | Contract                                                                                                       |
@@ -329,7 +329,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/lvlath/go/volumeprofile"
+    "github.com/lvlath/go/market/volumeprofile"
 )
 
 func main() {

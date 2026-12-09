@@ -16,13 +16,13 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/atr"
-	"github.com/lvlath/go/bbands"
-	"github.com/lvlath/go/donchian"
-	"github.com/lvlath/go/ema"
-	"github.com/lvlath/go/keltner"
-	"github.com/lvlath/go/macd"
-	"github.com/lvlath/go/rsi"
+	"github.com/lvlath/go/indicators/atr"
+	"github.com/lvlath/go/indicators/bbands"
+	"github.com/lvlath/go/indicators/donchian"
+	"github.com/lvlath/go/indicators/ema"
+	"github.com/lvlath/go/indicators/keltner"
+	"github.com/lvlath/go/indicators/macd"
+	"github.com/lvlath/go/indicators/rsi"
 )
 
 func run() error {

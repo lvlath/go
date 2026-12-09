@@ -13,9 +13,9 @@ import (
 	"os"
 	"slices"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dijkstra"
-	"github.com/lvlath/go/mst"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dijkstra"
+	"github.com/lvlath/go/graph/mst"
 )
 
 // main builds a finite undirected chiplet candidate graph and demonstrates terminal-only design.

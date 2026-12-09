@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/RSI.md
-  Package reference: github.com/lvlath/go/rsi
+  Package reference: github.com/lvlath/go/indicators/rsi
   Purpose: Wilder RSI mathematics, batch/stream contracts, checkpoint ABI,
            numerical safeguards, executable usage and integration boundaries.
   Contract status: implemented public API; rsi/doc.go and source are authoritative.
@@ -260,7 +260,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/lvlath/go/rsi"
+	"github.com/lvlath/go/indicators/rsi"
 )
 
 func main() {
@@ -292,7 +292,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/lvlath/go/rsi"
+	"github.com/lvlath/go/indicators/rsi"
 )
 
 func main() {

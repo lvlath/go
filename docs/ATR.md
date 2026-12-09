@@ -2,7 +2,7 @@
 SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 File: docs/ATR.md
-Package: github.com/lvlath/go/atr
+Package: github.com/lvlath/go/indicators/atr
 Purpose: operational and mathematical guide for exact True Range and Wilder ATR.
 Contract status: operational reference for the public atr API and atr/wilder-rn/v1 continuation.
 Scope: finite signed candle prices, aligned batch results, transactional streams.
@@ -362,7 +362,7 @@ import (
     "context"
     "fmt"
 
-    "github.com/lvlath/go/atr"
+    "github.com/lvlath/go/indicators/atr"
 )
 
 func main() {

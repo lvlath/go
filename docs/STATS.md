@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/STATS.md
-  Package: github.com/lvlath/go/stats
+  Package: github.com/lvlath/go/numeric/stats
 
   Purpose:
     Mathematical, architectural, and operational guide to stable streaming
@@ -32,7 +32,7 @@
 
 # Statistical Moments and Fitted Standardization
 
-> **Package:** `github.com/lvlath/go/stats` · **Core:** Welford / Chan–Golub–LeVeque · **Numerics:** extended-range compensated central moments + exact binary mean sum · **Inference:** immutable, detached, train-only fitted scaling
+> **Package:** `github.com/lvlath/go/numeric/stats` · **Core:** Welford / Chan–Golub–LeVeque · **Numerics:** extended-range compensated central moments + exact binary mean sum · **Inference:** immutable, detached, train-only fitted scaling
 
 `stats` is the numerical calibration boundary between **observations**, **partitioned reductions**, and **inference-time feature transformations**. It solves three related - but deliberately separate - problems: calculating stable moments from finite scalar values, merging independently accumulated partitions without replaying their data, and fitting per-column standardization parameters **only on training data**.
 
@@ -543,7 +543,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/numeric/stats"
 )
 
 func main() {
@@ -843,7 +843,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/numeric/stats"
 )
 
 func main() {
@@ -881,7 +881,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/numeric/stats"
 )
 
 func main() {
@@ -927,8 +927,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/matrix"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/numeric/matrix"
+	"github.com/lvlath/go/numeric/stats"
 )
 
 func main() {
@@ -1006,8 +1006,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/series"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/timeseries/series"
+	"github.com/lvlath/go/numeric/stats"
 )
 
 func main() {
@@ -1204,24 +1204,24 @@ Before production use, ensure the input domain is finite; the variance denominat
 
 | File | Canonical responsibility |
 |:--|:--|
-| [`stats/doc.go`](../stats/doc.go) | Package charter, limits, and public contract laws |
-| [`stats/api.go`](../stats/api.go) | `Summarize`, `FitStandardizer`, and explicit convenience wrappers |
-| [`stats/types.go`](../stats/types.go) | Moments state, public result structures, constant policy, nilability |
-| [`stats/errors.go`](../stats/errors.go) | Stable `ErrXxx` sentinel identities |
-| [`stats/validators.go`](../stats/validators.go) | Finite, options, nil, shape, and matrix-cell validation |
-| [`stats/numeric.go`](../stats/numeric.go) | Compensated extended-exponent arithmetic and scale materialization |
-| [`stats/exactsum.go`](../stats/exactsum.go) | Fixed-width exact binary sum and correctly rounded mean |
-| [`stats/moments.go`](../stats/moments.go) | Error-atomic Welford `Update` and Chan `Merge` |
-| [`stats/summary.go`](../stats/summary.go) | Public `Summary` materialization and scalar batch kernel |
-| [`stats/standardizer.go`](../stats/standardizer.go) | Column-wise fitting and immutable parameter publication |
-| [`stats/transform.go`](../stats/transform.go) | Forward/inverse affine inference and `FMA` path |
-| [`stats/example_test.go`](../stats/example_test.go) | Five deterministic executable usage examples |
-| [`stats/moments_test.go`](../stats/moments_test.go) | Core scalar validations and numeric regression anchors |
-| [`stats/precision_oracle_test.go`](../stats/precision_oracle_test.go) | Independent rational Welford/Chan adversarial oracles |
-| [`stats/standardizer_precision_test.go`](../stats/standardizer_precision_test.go) | Fitted-scale and affine numeric reference comparisons |
-| [`stats/transform_errors_test.go`](../stats/transform_errors_test.go) | Matrix-origin failure propagation and no partial inference |
-| [`stats/test_helper_test.go`](../stats/test_helper_test.go) | Explicit external package helpers, no reflection-heavy comparison |
-| [`stats/bench_test.go`](../stats/bench_test.go) | Structured stream/merge/fit/transform benchmark regimes |
+| [`stats/doc.go`](../numeric/stats/doc.go) | Package charter, limits, and public contract laws |
+| [`stats/api.go`](../numeric/stats/api.go) | `Summarize`, `FitStandardizer`, and explicit convenience wrappers |
+| [`stats/types.go`](../numeric/stats/types.go) | Moments state, public result structures, constant policy, nilability |
+| [`stats/errors.go`](../numeric/stats/errors.go) | Stable `ErrXxx` sentinel identities |
+| [`stats/validators.go`](../numeric/stats/validators.go) | Finite, options, nil, shape, and matrix-cell validation |
+| [`stats/numeric.go`](../numeric/stats/numeric.go) | Compensated extended-exponent arithmetic and scale materialization |
+| [`stats/exactsum.go`](../numeric/stats/exactsum.go) | Fixed-width exact binary sum and correctly rounded mean |
+| [`stats/moments.go`](../numeric/stats/moments.go) | Error-atomic Welford `Update` and Chan `Merge` |
+| [`stats/summary.go`](../numeric/stats/summary.go) | Public `Summary` materialization and scalar batch kernel |
+| [`stats/standardizer.go`](../numeric/stats/standardizer.go) | Column-wise fitting and immutable parameter publication |
+| [`stats/transform.go`](../numeric/stats/transform.go) | Forward/inverse affine inference and `FMA` path |
+| [`stats/example_test.go`](../numeric/stats/example_test.go) | Five deterministic executable usage examples |
+| [`stats/moments_test.go`](../numeric/stats/moments_test.go) | Core scalar validations and numeric regression anchors |
+| [`stats/precision_oracle_test.go`](../numeric/stats/precision_oracle_test.go) | Independent rational Welford/Chan adversarial oracles |
+| [`stats/standardizer_precision_test.go`](../numeric/stats/standardizer_precision_test.go) | Fitted-scale and affine numeric reference comparisons |
+| [`stats/transform_errors_test.go`](../numeric/stats/transform_errors_test.go) | Matrix-origin failure propagation and no partial inference |
+| [`stats/test_helper_test.go`](../numeric/stats/test_helper_test.go) | Explicit external package helpers, no reflection-heavy comparison |
+| [`stats/bench_test.go`](../numeric/stats/bench_test.go) | Structured stream/merge/fit/transform benchmark regimes |
 
 No `series`- or `dtw`-level adapter is implemented inside the `stats` package. The end-to-end composition decisions above belong to callers and their domain policy.
 
@@ -1229,8 +1229,8 @@ No `series`- or `dtw`-level adapter is implemented inside the `stats` package. T
 
 ## 17. Further reading
 
-- [`stats/doc.go`](../stats/doc.go): authoritative package charter and numeric-error laws.
-- [`stats/example_test.go`](../stats/example_test.go): five public-API examples executed by `go test`.
+- [`stats/doc.go`](../numeric/stats/doc.go): authoritative package charter and numeric-error laws.
+- [`stats/example_test.go`](../numeric/stats/example_test.go): five public-API examples executed by `go test`.
 - [`MATRICES.md`](MATRICES.md): matrix ownership, zero-shape and representation semantics.
 - [`SERIES.md`](SERIES.md): validity masks, exact timestamp grids, and causal preprocessing.
 - [`DTW.md`](DTW.md): scalar/multivariate alignment and feature-scale considerations.

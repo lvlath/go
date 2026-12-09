@@ -16,12 +16,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/lvlath/go/bfs"
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
-	"github.com/lvlath/go/dijkstra"
-	"github.com/lvlath/go/matrix"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/graph/bfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
+	"github.com/lvlath/go/graph/dijkstra"
+	"github.com/lvlath/go/numeric/matrix"
+	"github.com/lvlath/go/numeric/stats"
 )
 
 // identity retains all source metadata records for a canonical node. A reference-only

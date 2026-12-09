@@ -3,11 +3,11 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/BOOTSTRAP.md
-  Package reference: github.com/lvlath/go/bootstrap
+  Package reference: github.com/lvlath/go/stochastic/bootstrap
   Purpose: Exact block-index mathematics, replay protocol, ownership, resource
     admission, interruption semantics, package integration, and operational recipes.
   Contract status: Describes the public API in bootstrap/api.go; reproducibility
-    also requires the versioned github.com/lvlath/go/rng dependency.
+    also requires the versioned github.com/lvlath/go/stochastic/rng dependency.
   Scope: Moving, Circular, and Stationary block-index bootstrap; no estimators.
 -->
 
@@ -354,7 +354,7 @@ import (
     "fmt"
     "sort"
 
-    "github.com/lvlath/go/bootstrap"
+    "github.com/lvlath/go/stochastic/bootstrap"
 )
 
 func main() {

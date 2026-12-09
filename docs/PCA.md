@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/PCA.md
-  Package: github.com/lvlath/go/pca
+  Package: github.com/lvlath/go/ml/pca
   Purpose: Fitted covariance PCA mathematics, public API, numerical acceptance,
            leakage prevention, diagnostics, and engineering usage.
   Contract status: Implemented CovarianceEigen reference solver; ThinSVD unavailable.
@@ -270,8 +270,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/lvlath/go/matrix"
-	"github.com/lvlath/go/pca"
+	"github.com/lvlath/go/numeric/matrix"
+	"github.com/lvlath/go/ml/pca"
 )
 
 func main() {

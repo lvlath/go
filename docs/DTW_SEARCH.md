@@ -1,6 +1,6 @@
 <!--
   File: docs/DTW_SEARCH.md
-  Package: github.com/lvlath/go/dtw
+  Package: github.com/lvlath/go/timeseries/dtw
   Purpose: Exact fixed-length subsequence search and bounded-alignment contract.
   Contract: lvlath-spec-02-v1, implementation version exact-search-v0.1.
   Scope: new additive APIs; legacy DTW and matrix adapters retain their contracts.

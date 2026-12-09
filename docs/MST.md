@@ -1244,8 +1244,8 @@ package main
 import (
     "fmt"
 
-    "github.com/lvlath/go/core"
-    "github.com/lvlath/go/mst"
+    "github.com/lvlath/go/graph/core"
+    "github.com/lvlath/go/graph/mst"
 )
 
 func main() {
@@ -1302,8 +1302,8 @@ package main
 import (
     "fmt"
 
-    "github.com/lvlath/go/core"
-    "github.com/lvlath/go/mst"
+    "github.com/lvlath/go/graph/core"
+    "github.com/lvlath/go/graph/mst"
 )
 
 func main() {
@@ -1364,8 +1364,8 @@ import (
     "fmt"
     "sort"
 
-    "github.com/lvlath/go/core"
-    "github.com/lvlath/go/mst"
+    "github.com/lvlath/go/graph/core"
+    "github.com/lvlath/go/graph/mst"
 )
 
 func main() {
@@ -1435,8 +1435,8 @@ import (
     "errors"
     "fmt"
 
-    "github.com/lvlath/go/core"
-    "github.com/lvlath/go/mst"
+    "github.com/lvlath/go/graph/core"
+    "github.com/lvlath/go/graph/mst"
 )
 
 func main() {
@@ -2016,8 +2016,8 @@ package main
 
 import (
     "fmt"
-    "github.com/lvlath/go/core"
-    "github.com/lvlath/go/mst"
+    "github.com/lvlath/go/graph/core"
+    "github.com/lvlath/go/graph/mst"
 )
 
 func main() {
@@ -2051,7 +2051,7 @@ func main() {
 }
 ```
 
-The runnable package examples [`mst/example_test.go`](../mst/example_test.go) additionally demonstrate original parallel identities, memory strategy parity, a caller-provided tree with nonterminal leaves, and fixed-end passage reproduction. The three standalone programs include explicit construction/error checks and provide audit-ready output. Run them **separately**, since each is an independent `package main`:
+The runnable package examples [`mst/example_test.go`](../graph/mst/example_test.go) additionally demonstrate original parallel identities, memory strategy parity, a caller-provided tree with nonterminal leaves, and fixed-end passage reproduction. The three standalone programs include explicit construction/error checks and provide audit-ready output. Run them **separately**, since each is an independent `package main`:
 
 ```bash
 go run ./examples/mst_steiner_chiplet_routing.go

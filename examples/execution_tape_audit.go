@@ -16,12 +16,12 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/cvd"
-	"github.com/lvlath/go/fvg"
-	"github.com/lvlath/go/series"
-	"github.com/lvlath/go/sessionlevels"
-	"github.com/lvlath/go/volumeprofile"
-	"github.com/lvlath/go/vwap"
+	"github.com/lvlath/go/market/cvd"
+	"github.com/lvlath/go/market/fvg"
+	"github.com/lvlath/go/market/sessionlevels"
+	"github.com/lvlath/go/market/volumeprofile"
+	"github.com/lvlath/go/market/vwap"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func run() error {

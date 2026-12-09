@@ -20,12 +20,12 @@ import (
 	"slices"
 	"time"
 
-	"github.com/lvlath/go/arima"
-	"github.com/lvlath/go/bootstrap"
-	"github.com/lvlath/go/cusum"
-	"github.com/lvlath/go/pairedloss"
-	"github.com/lvlath/go/series"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/econometrics/arima"
+	"github.com/lvlath/go/evaluation/pairedloss"
+	"github.com/lvlath/go/numeric/stats"
+	"github.com/lvlath/go/stochastic/bootstrap"
+	"github.com/lvlath/go/timeseries/cusum"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 // exactRows is a deliberately slow independent rational oracle, only for this
