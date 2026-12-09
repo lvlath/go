@@ -1,6 +1,6 @@
 <!--
 File: docs/PROFITFACTOR.md
-Package: github.com/lvlath/go/profitfactor
+Package: github.com/lvlath/go/evaluation/profitfactor
 Purpose: technical reference and integration guide for realized profit factor.
 Contract status: public batch API; package doc.go and source define the contract.
 Scope: exact closed-cycle net PnL aggregation; no strategy or execution policy.
@@ -10,7 +10,7 @@ Copyright (C) 2025-2026 katalvlaran
 
 # Profit Factor - exact realized trade performance
 
-[Package GoDoc](https://pkg.go.dev/github.com/lvlath/go/profitfactor) · [Source](../profitfactor/) · [Executable scenario](../examples/profitfactor/main.go)
+[Package GoDoc](https://pkg.go.dev/github.com/lvlath/go/evaluation/profitfactor) · [Source](../profitfactor/) · [Executable scenario](../examples/profitfactor/main.go)
 
 ## 1. What and why
 
@@ -21,7 +21,7 @@ Use PF to reconcile realized outcomes in a backtest or a settled journal. Drawdo
 ## 2. Public API
 
 ```go
-import "github.com/lvlath/go/profitfactor"
+import "github.com/lvlath/go/evaluation/profitfactor"
 ```
 
 ```go
@@ -172,7 +172,7 @@ import (
     "context"
     "fmt"
 
-    "github.com/lvlath/go/profitfactor"
+    "github.com/lvlath/go/evaluation/profitfactor"
 )
 
 func main() {
@@ -200,7 +200,7 @@ PF=2.00, wins=1 losses=1 flat=1
 
 ### 7.1 Executable engineering scenarios
 
-All input journals in [example_test.go](../profitfactor/example_test.go) are engineered offline fixtures, not actual market or exchange records. Their purpose is to demonstrate complete admission, calculation and consumption pipelines.
+All input journals in [example_test.go](../evaluation/profitfactor/example_test.go) are engineered offline fixtures, not actual market or exchange records. Their purpose is to demonstrate complete admission, calculation and consumption pipelines.
 
 | Scenario                      | Report evidence                                                                                                                | Decision boundary                                                                                                      |
 |-------------------------------|--------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|

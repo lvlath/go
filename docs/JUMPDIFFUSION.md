@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/JUMPDIFFUSION.md
-  Package reference: github.com/lvlath/go/jumpdiffusion
+  Package reference: github.com/lvlath/go/stochastic/jumpdiffusion
   Purpose: Merton jump-diffusion mathematics, API selection, numerical law,
            reproducibility, partial-result policy, and practical integration.
   Contract status: implemented experimental model; lvlath-spec-23-v1.
@@ -429,8 +429,8 @@ import (
     "errors"
     "fmt"
 
-    "github.com/lvlath/go/gbm"
-    "github.com/lvlath/go/jumpdiffusion"
+    "github.com/lvlath/go/stochastic/gbm"
+    "github.com/lvlath/go/stochastic/jumpdiffusion"
 )
 
 func main() {
@@ -471,7 +471,7 @@ func main() {
 ```
 
 Five executable, distinct package examples are in
-[`jumpdiffusion/example_test.go`](../jumpdiffusion/example_test.go):
+[`jumpdiffusion/example_test.go`](../stochastic/jumpdiffusion/example_test.go):
 
 | Executable example                       | Practical model boundary                                                                  |
 |:-----------------------------------------|:------------------------------------------------------------------------------------------|
@@ -632,7 +632,7 @@ method for generating Poisson random variables* (1993), *Insurance:
 Mathematics and Economics*, 12, pp. 39–45. The proposal and squeeze
 parameterization in this Go package were cross-checked against NumPy 2.2.0's
 `random_poisson_ptrs` implementation; see
-[`jumpdiffusion/THIRD_PARTY_NOTICES.txt`](../jumpdiffusion/THIRD_PARTY_NOTICES.txt).
+[`jumpdiffusion/THIRD_PARTY_NOTICES.txt`](../stochastic/jumpdiffusion/THIRD_PARTY_NOTICES.txt).
 NumPy's code is published under **BSD-3-Clause** and the attribution/license
 notice is retained for source-provenance compliance. **NumPy is not an import,
 Go module dependency, runtime library, or sampler backend**: the Go
@@ -640,8 +640,8 @@ implementation uses `rng.RNG` and standard-library math. Removing an attribution
 file without reviewing whether copied/adapted protected source is present
 would be a licensing decision, not a performance optimization.
 
-For companion contracts: [`gbm/doc.go`](../gbm/doc.go),
-[`rng/doc.go`](../rng/doc.go), [`montecarlo/doc.go`](../montecarlo/doc.go),
+For companion contracts: [`gbm/doc.go`](../stochastic/gbm/doc.go),
+[`rng/doc.go`](../stochastic/rng/doc.go), [`montecarlo/doc.go`](../stochastic/montecarlo/doc.go),
 [`docs/GBM.md`](GBM.md), [`docs/RNG.md`](RNG.md),
 [`docs/MONTECARLO.md`](MONTECARLO.md),
 [`docs/TUTORIAL.md`](TUTORIAL.md) and

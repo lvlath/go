@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/RNG.md
-  Package reference: github.com/lvlath/go/rng
+  Package reference: github.com/lvlath/go/stochastic/rng
   Purpose: reproducible pseudo-random stream contracts, numerical proofs,
     ownership, exact draw consumption, integration and operational examples.
   Contract status: implemented package reference for lvlath-spec-20-v1.
@@ -17,7 +17,7 @@
 
 > One logical simulation, one stream. The random path belongs to the **experiment**, never to the worker that happens to execute it.
 
-`github.com/lvlath/go/rng` supplies deterministic pseudo-random streams for risk simulations, sensor fault injection, stochastic optimizers, and dependent-data resampling. It pins its own 128-bit PCG-DXSM kernel rather than delegating sequence generation to a possibly changing Go standard-library revision. It is **not cryptographic randomness**.
+`github.com/lvlath/go/stochastic/rng` supplies deterministic pseudo-random streams for risk simulations, sensor fault injection, stochastic optimizers, and dependent-data resampling. It pins its own 128-bit PCG-DXSM kernel rather than delegating sequence generation to a possibly changing Go standard-library revision. It is **not cryptographic randomness**.
 
 The `rng` package has no business-domain strategy: it does not price an option, sample a block index, select a volatility model, implement Kalman filtering, or estimate confidence intervals. Consumers own those choices. This separation lets different applications share the *same exact stream protocol*.
 
@@ -226,7 +226,7 @@ fmt.Println(rng.UniformOpenFromUint64(^uint64(0)) == math.Nextafter(1, 0))
 // true
 ```
 
-Here `fmt`, `math` and `rng` refer to the standard library and `github.com/lvlath/go/rng` imports in a complete Go program. See `rng/uniform_test.go` for a fully executable black-box regression.
+Here `fmt`, `math` and `rng` refer to the standard library and `github.com/lvlath/go/stochastic/rng` imports in a complete Go program. See `rng/uniform_test.go` for a fully executable black-box regression.
 
 ## 6. Box-Muller cache and exact consumption
 

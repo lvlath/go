@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/MFI.md
-  Package reference: github.com/lvlath/go/mfi
+  Package reference: github.com/lvlath/go/indicators/mfi
   Purpose: mathematical, numerical, operational and API reference for Money Flow Index.
   Contract status: implemented mfi/rolling-neumaier/v2; aligned with the package's public Go API.
   Scope: fixed-transition OHLCV windows, batch/stream equivalence, state persistence,
@@ -388,7 +388,7 @@ package main
 import (
     "fmt"
 
-    "github.com/lvlath/go/mfi"
+    "github.com/lvlath/go/indicators/mfi"
 )
 
 func main() {
@@ -603,12 +603,12 @@ A: It cannot identify trade participants. An application may combine the numeric
 
 ## 16. Further reading
 
-- [`../mfi/doc.go`](../mfi/doc.go): package charter, real error precedence, ownership and non-goals.
-- [`../mfi/api.go`](../mfi/api.go): canonical public operations and additive facades.
-- [`../mfi/impl_flow.go`](../mfi/impl_flow.go), [`../mfi/impl_ring.go`](../mfi/impl_ring.go): one price/flow kernel and compensated rolling state.
-- [`../mfi/snapshot.go`](../mfi/snapshot.go): exact Snapshot ABI and validation stages.
-- [`../mfi/example_test.go`](../mfi/example_test.go): five runnable domain scenarios.
-- [`../mfi/bench_test.go`](../mfi/bench_test.go): shape-aware workload definitions.
+- [`../mfi/doc.go`](../indicators/mfi/doc.go): package charter, real error precedence, ownership and non-goals.
+- [`../mfi/api.go`](../indicators/mfi/api.go): canonical public operations and additive facades.
+- [`../mfi/impl_flow.go`](../indicators/mfi/impl_flow.go), [`../mfi/impl_ring.go`](../indicators/mfi/impl_ring.go): one price/flow kernel and compensated rolling state.
+- [`../mfi/snapshot.go`](../indicators/mfi/snapshot.go): exact Snapshot ABI and validation stages.
+- [`../mfi/example_test.go`](../indicators/mfi/example_test.go): five runnable domain scenarios.
+- [`../mfi/bench_test.go`](../indicators/mfi/bench_test.go): shape-aware workload definitions.
 - [`TUTORIAL.md`](TUTORIAL.md): introduction and cross-package MFI integration.
 - [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md): operational questions, errors, warmup and failover.
 - [`lvlath_UES.md`](lvlath_UES.md): repository engineering standard.

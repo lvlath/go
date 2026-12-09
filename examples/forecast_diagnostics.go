@@ -15,13 +15,13 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/acf"
-	"github.com/lvlath/go/arima"
-	"github.com/lvlath/go/gjrgarch"
-	"github.com/lvlath/go/pacf"
-	"github.com/lvlath/go/pairedloss"
-	"github.com/lvlath/go/series"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/econometrics/arima"
+	"github.com/lvlath/go/econometrics/gjrgarch"
+	"github.com/lvlath/go/evaluation/pairedloss"
+	"github.com/lvlath/go/numeric/stats"
+	"github.com/lvlath/go/timeseries/acf"
+	"github.com/lvlath/go/timeseries/pacf"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func run() error {

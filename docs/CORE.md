@@ -383,7 +383,7 @@ package main
 
 import (
     "fmt"
-    "github.com/lvlath/go/core"
+    "github.com/lvlath/go/graph/core"
 )
 
 func main() {

@@ -2,15 +2,15 @@
   SPDX-License-Identifier: AGPL-3.0-only
   Copyright (C) 2025-2026 katalvlaran
   File: docs/pivots.md
-  Package reference: github.com/lvlath/go/pivots
+  Package reference: github.com/lvlath/go/timeseries/pivots
   Purpose: mathematical contract, implementation and causal integration guide.
   Contract status: v1; exported Go API and package charter define behavior.
   Scope: scalar closed observations, strict extrema, validity, replay, resource admission.
 -->
 
-# pivots — confirmed local extrema
+# pivots - confirmed local extrema
 
-[Go reference](https://pkg.go.dev/github.com/lvlath/go/pivots) · [Package charter](../pivots/doc.go) · [Executable examples](../pivots/example_test.go) · [Replay scenario](../examples/market_structure_surveillance.go)
+[Go reference](https://pkg.go.dev/github.com/lvlath/go/timeseries/pivots) · [Package charter](../pivots/doc.go) · [Executable examples](../pivots/example_test.go) · [Replay scenario](../examples/market_structure_surveillance.go)
 
 ## 1. What and why
 
@@ -217,7 +217,7 @@ package main
 import (
     "context"
     "fmt"
-    "github.com/lvlath/go/pivots"
+    "github.com/lvlath/go/timeseries/pivots"
 )
 
 func main() {

@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/OBV.md
-  Package reference: github.com/lvlath/go/obv
+  Package reference: github.com/lvlath/go/indicators/obv
   Purpose: Mathematical, API, numerical and operational reference for On-Balance Volume.
   Contract status: obv/neumaier/v1; published semantics of the current package.
   Scope: chronological OHLCV, cumulative signed base volume, deterministic replay,
@@ -13,7 +13,7 @@
 
 # OBV - compensated cumulative On-Balance Volume
 
-`github.com/lvlath/go/obv` computes a **causal cumulative signed-volume series**.
+`github.com/lvlath/go/indicators/obv` computes a **causal cumulative signed-volume series**.
 The direction is determined by whether the *current closing price* is higher,
 lower or equal to the previous accepted closing price. The quantity added or
 subtracted is the *current candle's volume*; no price times volume multiplication
@@ -247,7 +247,7 @@ import (
     "fmt"
     "math"
 
-    "github.com/lvlath/go/obv"
+    "github.com/lvlath/go/indicators/obv"
 )
 
 func main() {

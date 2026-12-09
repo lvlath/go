@@ -2,15 +2,15 @@
   SPDX-License-Identifier: AGPL-3.0-only
   Copyright (C) 2025-2026 katalvlaran
   File: docs/CANDLESHAPE.md
-  Package reference: github.com/lvlath/go/candleshape
+  Package reference: github.com/lvlath/go/market/candleshape
   Purpose: closed-bar morphology, correct rounding, integration and verification.
   Contract status: numerical version 1; source and public GoDoc define the API.
   Scope: scalar and masked row/column batches, detached results and causal use.
   License: lvlath is licensed under AGPL-3.0-only. See ../LICENSE.
 -->
-# CandleShape — correctly rounded closed OHLC morphology
+# CandleShape - correctly rounded closed OHLC morphology
 
-[Package charter](../candleshape/doc.go) · [API](../candleshape/api.go) · [Go reference](https://pkg.go.dev/github.com/lvlath/go/candleshape) · [Tutorial](TUTORIAL.md#candleshape-foundations) · [FAQ](FAQ_%26_TIPS.md#candleshape-faq) · [Executable examples](../candleshape/example_test.go) · [Standalone audit](../examples/market_structure_surveillance.go)
+[Package charter](../candleshape/doc.go) · [API](../candleshape/api.go) · [Go reference](https://pkg.go.dev/github.com/lvlath/go/market/candleshape) · [Tutorial](TUTORIAL.md#candleshape-foundations) · [FAQ](FAQ_%26_TIPS.md#candleshape-faq) · [Executable examples](../candleshape/example_test.go) · [Standalone audit](../examples/market_structure_surveillance.go)
 
 ## Table of contents
 
@@ -375,7 +375,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/lvlath/go/candleshape"
+	"github.com/lvlath/go/market/candleshape"
 )
 
 func main() {
@@ -420,7 +420,7 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/candleshape"
+	"github.com/lvlath/go/market/candleshape"
 )
 
 func run() error {

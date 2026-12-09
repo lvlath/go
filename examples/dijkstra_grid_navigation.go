@@ -12,10 +12,10 @@ import (
 	"os"
 	"slices"
 
-	"github.com/lvlath/go/bfs"
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dijkstra"
-	"github.com/lvlath/go/gridgraph"
+	"github.com/lvlath/go/graph/bfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dijkstra"
+	"github.com/lvlath/go/graph/gridgraph"
 )
 
 const (

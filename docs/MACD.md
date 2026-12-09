@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/MACD.md
-  Package: github.com/lvlath/go/macd
+  Package: github.com/lvlath/go/indicators/macd
   Purpose: rigorous mathematical and operational reference for the SMA-seeded MACD engine.
   Contract status: implemented batch/stream API; same canonical recurrence and versioned state.
   Scope: positive scalar closes; signed Line/Signal/Histogram; exact period-one identity; v2 replay.
@@ -423,7 +423,7 @@ package main
 import (
     "fmt"
 
-    "github.com/lvlath/go/macd"
+    "github.com/lvlath/go/indicators/macd"
 )
 
 func main() {
@@ -599,4 +599,4 @@ The package targets at least 92% statement coverage overall and per file/functio
 9. Validate with independent math oracles plus bitwise batch/stream comparisons, and run race/fuzz/benchmark/CI gates on the exact release toolchain.
 10. Treat MACD as a descriptive lagging feature. Any production decision requires independent domain policy, execution/risk admission and proper holdout/backtest governance.
 
-Related references: [`macd/doc.go`](../macd/doc.go), [`macd/example_test.go`](../macd/example_test.go), [`examples/macd/main.go`](../examples/macd/main.go), [`TUTORIAL.md`](TUTORIAL.md), [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md), and the package-level [`README.md`](../README.md).
+Related references: [`macd/doc.go`](../indicators/macd/doc.go), [`macd/example_test.go`](../indicators/macd/example_test.go), [`examples/macd/main.go`](../examples/macd/main.go), [`TUTORIAL.md`](TUTORIAL.md), [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md), and the package-level [`README.md`](../README.md).

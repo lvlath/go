@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TFSAX.md
-  Package reference: github.com/lvlath/go/tfsax
+  Package reference: github.com/lvlath/go/timeseries/tfsax
   Purpose: Mathematical and operational reference for the reproducible symbolic-retrieval research gate.
   Contract status: Executable exact/SAX research adapters only; TFSAX definition and certified DTW pruning unavailable.
   Scope: Frozen experiments, exact DTW truth, heuristic SAX ranking, temporal audits, acceptance criteria, negative reporting and optional serialization.
@@ -127,7 +127,7 @@ import (
     "context"
     "fmt"
 
-    "github.com/lvlath/go/tfsax"
+    "github.com/lvlath/go/timeseries/tfsax"
 )
 
 func main() {
@@ -170,7 +170,7 @@ func main() {
 }
 ```
 
-All the logic above uses Go values, exported APIs and the existing `dtw`, `sax`, `paa`, `rng` **internal-module** packages; it neither reads nor writes `definition.json` or `protocol.json`. Run a complete file-free, Go-only multi-family comparison with `go run ./examples/tfsax_go_only`. The additional executable contract scenarios live in [`../tfsax/example_test.go`](../tfsax/example_test.go). The separate research exporter, when present, may optionally write protocol and measurement artifacts.
+All the logic above uses Go values, exported APIs and the existing `dtw`, `sax`, `paa`, `rng` **internal-module** packages; it neither reads nor writes `definition.json` or `protocol.json`. Run a complete file-free, Go-only multi-family comparison with `go run ./examples/tfsax_go_only`. The additional executable contract scenarios live in [`../tfsax/example_test.go`](../timeseries/tfsax/example_test.go). The separate research exporter, when present, may optionally write protocol and measurement artifacts.
 
 ## 5. Temporal evidence: split first, window afterward
 
@@ -279,7 +279,7 @@ Use `errors.Is`, not error-string matching. In all normal public-invalid-input c
 
 ## 9. Practical research scenarios
 
-The executable suite [`tfsax/example_test.go`](../tfsax/example_test.go) and the standalone [`examples/tfsax_go_only/main.go`](../examples/tfsax_go_only/main.go) demonstrate several distinct research regimes with **fixed deterministic synthetic fixtures**, not live data or proven deployed alert logic:
+The executable suite [`tfsax/example_test.go`](../timeseries/tfsax/example_test.go) and the standalone [`examples/tfsax_go_only/main.go`](../examples/tfsax_go_only/main.go) demonstrate several distinct research regimes with **fixed deterministic synthetic fixtures**, not live data or proven deployed alert logic:
 
 1. **Minute-pattern retrieval audit:** independent motif query seed against a frozen corpus; compare exact and SAX branch diagnostics, not alleged market performance.
 2. **Rotating machinery vibration:** multiple 96-sample gear-cycle signatures and an intentionally implanted known match; exact TopK verifies deterministic identity as a functional integrity check.
@@ -298,4 +298,4 @@ For application-facing systems, replace synthetic input with authorized and time
 
 Before a production package is even proposed, the research must supply: (1) a source-backed or clearly original full mathematical definition and independent reference encoder; (2) fixed numeric, domain, time grid, symbol boundary and ownership policy; (3) real/machine-safe DTW pruning proof when exact exclusion is claimed, with retained finite counterexamples; (4) frozen source provenance, train-only fitted parameters and independent queries; (5) a genuine four-arm comparison, all families/worst cases, resident-memory and latency evidence on declared hardware; and (6) a separate stable typed production API specification. Otherwise record the negative findings and leave the encoder **unpublished**.
 
-**Related references:** [`../tfsax/doc.go`](../tfsax/doc.go), [`SAX.md`](SAX.md), [`PAA.md`](PAA.md), [`DTW.md`](DTW.md), [`DTW_SEARCH.md`](DTW_SEARCH.md), [`TUTORIAL.md`](TUTORIAL.md), [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md), [`lvlath_UES.md`](lvlath_UES.md).
+**Related references:** [`../tfsax/doc.go`](../timeseries/tfsax/doc.go), [`SAX.md`](SAX.md), [`PAA.md`](PAA.md), [`DTW.md`](DTW.md), [`DTW_SEARCH.md`](DTW_SEARCH.md), [`TUTORIAL.md`](TUTORIAL.md), [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md), [`lvlath_UES.md`](lvlath_UES.md).

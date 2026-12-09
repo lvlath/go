@@ -1,6 +1,6 @@
 <!--
 File: docs/PAIREDLOSS.md
-Package: github.com/lvlath/go/pairedloss
+Package: github.com/lvlath/go/evaluation/pairedloss
 Purpose: mathematical reference, API selection, evaluation and checkpoint replay.
 Contract status: v1; PLL1 binary grammar; public source and GoDoc are authoritative.
 Scope: exact paired absolute forecast losses, detached traces and transactional summaries.
@@ -8,9 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 -->
 
-# PairedLoss — exact paired forecast evaluation
+# PairedLoss - exact paired forecast evaluation
 
-[GoDoc](https://pkg.go.dev/github.com/lvlath/go/pairedloss) · [Charter](../pairedloss/doc.go) · [Examples](../pairedloss/example_test.go) · [Executable audit](../examples/forecast_quality_monitor.go) · [Tutorial](TUTORIAL.md#pairedloss-foundations) · [FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
+[GoDoc](https://pkg.go.dev/github.com/lvlath/go/evaluation/pairedloss) · [Charter](../pairedloss/doc.go) · [Examples](../pairedloss/example_test.go) · [Executable audit](../examples/forecast_quality_monitor.go) · [Tutorial](TUTORIAL.md#pairedloss-foundations) · [FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
 
 ## 1. What and why
 
@@ -195,7 +195,7 @@ package main
 import (
     "context"
     "fmt"
-    "github.com/lvlath/go/pairedloss"
+    "github.com/lvlath/go/evaluation/pairedloss"
 )
 
 func main() {

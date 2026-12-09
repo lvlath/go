@@ -16,10 +16,10 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/lstm"
-	"github.com/lvlath/go/matrix"
-	"github.com/lvlath/go/series"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/ml/lstm"
+	"github.com/lvlath/go/numeric/matrix"
+	"github.com/lvlath/go/numeric/stats"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func run() error {

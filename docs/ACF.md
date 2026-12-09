@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/ACF.md
-  Package: github.com/lvlath/go/acf
+  Package: github.com/lvlath/go/timeseries/acf
   Purpose: Sample autocorrelation, direct numeric kernel, estimator selection,
            public result law, independent verification, and operational usage.
   Contract status: implemented public API; synchronized with acf source and GoDoc.
@@ -410,7 +410,7 @@ package main
 import (
     "fmt"
 
-    "github.com/lvlath/go/acf"
+    "github.com/lvlath/go/timeseries/acf"
 )
 
 func main() {
@@ -458,7 +458,7 @@ import (
     "fmt"
     "math"
 
-    "github.com/lvlath/go/acf"
+    "github.com/lvlath/go/timeseries/acf"
 )
 
 func main() {
@@ -517,8 +517,8 @@ package main
 import (
     "fmt"
 
-    "github.com/lvlath/go/acf"
-    "github.com/lvlath/go/series"
+    "github.com/lvlath/go/timeseries/acf"
+    "github.com/lvlath/go/timeseries/series"
 )
 
 func main() {
@@ -561,7 +561,7 @@ establish a separate sampling policy before ACF.
 
 ### 8.4. Six executable package examples
 
-The suite [`acf/example_test.go`](../acf/example_test.go) includes independent,
+The suite [`acf/example_test.go`](../timeseries/acf/example_test.go) includes independent,
 reproducible, scenario-driven demonstrations:
 
 | Executable example                                   | Domain interpretation                                     |
@@ -687,14 +687,14 @@ application decisions.
 ## 12. Source and further reading
 
 - [`acf/doc.go`](../../../../Downloads/acf_docs_phase13_synchronized/acf/doc.go) - canonical package charter and API laws.
-- [`acf/api.go`](../acf/api.go), [`acf/types.go`](../acf/types.go),
-  [`acf/errors.go`](../acf/errors.go) - public interfaces, metadata and sentinels.
-- [`acf/impl_direct.go`](../acf/impl_direct.go),
-  [`acf/numeric.go`](../acf/numeric.go) - direct kernel and stable reductions.
-- [`acf/oracle_test.go`](../acf/oracle_test.go),
-  [`acf/numeric_precision_test.go`](../acf/numeric_precision_test.go) - exact
+- [`acf/api.go`](../timeseries/acf/api.go), [`acf/types.go`](../timeseries/acf/types.go),
+  [`acf/errors.go`](../timeseries/acf/errors.go) - public interfaces, metadata and sentinels.
+- [`acf/impl_direct.go`](../timeseries/acf/impl_direct.go),
+  [`acf/numeric.go`](../timeseries/acf/numeric.go) - direct kernel and stable reductions.
+- [`acf/oracle_test.go`](../timeseries/acf/oracle_test.go),
+  [`acf/numeric_precision_test.go`](../timeseries/acf/numeric_precision_test.go) - exact
   independent oracle and numerical regression anchors.
-- [`acf/example_test.go`](../acf/example_test.go) - six executable use cases.
+- [`acf/example_test.go`](../timeseries/acf/example_test.go) - six executable use cases.
 - [`examples/acf/main.go`](../examples/acf/main.go) - complete incident
   monitoring scenario (`go run ./examples/acf`).
 - [`TUTORIAL.md`](TUTORIAL.md) - how ACF fits into the time-series stack.

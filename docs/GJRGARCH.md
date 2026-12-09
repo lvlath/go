@@ -1,6 +1,6 @@
 <!--
 File: docs/GJRGARCH.md
-Package: github.com/lvlath/go/gjrgarch
+Package: github.com/lvlath/go/econometrics/gjrgarch
 Purpose: Conditional volatility filtering, forecasting, and constrained Gaussian QMLE.
 Contract status: Implemented GJR-GARCH(1,1) symmetric-innovation numeric policy.
 Scope: One stationary GJR-GARCH(1,1) regime; no option pricing or trading strategy.
@@ -188,7 +188,7 @@ misrepresent the first held-out day's risk after a selloff.
 
 For a strictly chronological out-of-sample predictive log-score, continue the
 posterior from the last training observation. The complete, compiled example
-is [`ExampleFit_modelValidationGate`](../gjrgarch/example_test.go):
+is [`ExampleFit_modelValidationGate`](../econometrics/gjrgarch/example_test.go):
 
 ```go
 // Evaluate the frozen model on training returns without refitting it.
@@ -363,7 +363,7 @@ _ = variances
 
 See [the complete standalone equity-risk scenario](../examples/gjrgarch/main.go)
 and the five executable public-API cases in
-[`gjrgarch/example_test.go`](../gjrgarch/example_test.go).
+[`gjrgarch/example_test.go`](../econometrics/gjrgarch/example_test.go).
 
 ## 10. Operational index and information-set ledger
 

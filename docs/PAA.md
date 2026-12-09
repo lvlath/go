@@ -2,7 +2,7 @@
 SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 File: docs/PAA.md
-Package: github.com/lvlath/go/paa
+Package: github.com/lvlath/go/timeseries/paa
 Purpose: Exact fractional geometry, numeric policy, integration and verification.
 Contract status: implemented Transform, TransformRange, and Means; no proposed API described as shipped.
 Scope: scalar uniformly spaced time series, not irregular timestamps.
@@ -124,7 +124,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/paa"
+	"github.com/lvlath/go/timeseries/paa"
 )
 
 func main() {
@@ -150,7 +150,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/paa"
+	"github.com/lvlath/go/timeseries/paa"
 )
 
 func main() {

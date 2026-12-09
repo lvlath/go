@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/KELTNER.md
-  Package: github.com/lvlath/go/keltner
+  Package: github.com/lvlath/go/indicators/keltner
   Purpose: mathematical contract, usage, composition and verification of Keltner channels.
   Contract status: guide to the public batch API; package charter and source are authoritative.
   Scope: finite ordered H/L/C observations, exact affine EMA(close), Wilder ATR, joint readiness.
@@ -52,7 +52,7 @@ extrema and offers a prior-only mode that Keltner does not implement.
 
 ## 2. Public API and result contract
 
-Import `github.com/lvlath/go/keltner`; import `github.com/lvlath/go/ema` when
+Import `github.com/lvlath/go/indicators/keltner`; import `github.com/lvlath/go/indicators/ema` when
 selecting a seed explicitly in `Options`. All facades return `(*Result, error)`.
 
 ```go
@@ -341,7 +341,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/lvlath/go/keltner"
+    "github.com/lvlath/go/indicators/keltner"
 )
 
 func main() {

@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/EMA.md
-  Package reference: github.com/lvlath/go/ema
+  Package reference: github.com/lvlath/go/indicators/ema
   Purpose: Explain exact affine EMA, seed readiness, error-atomic streaming,
     bounded checkpoint state, and safe application composition.
   Contract status: Operational guide to the implemented public API.
@@ -15,7 +15,7 @@
 
 # EMA: exact affine smoothing and recoverable streams
 
-`github.com/lvlath/go/ema` measures the exponentially smoothed level of an
+`github.com/lvlath/go/indicators/ema` measures the exponentially smoothed level of an
 already ordered finite scalar series. It accepts negative values, zero, and
 subnormals as well as positive prices. It returns a level in the input's units,
 not a normalized oscillator, a confidence interval, or a decision.
@@ -100,7 +100,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/lvlath/go/ema"
+	"github.com/lvlath/go/indicators/ema"
 )
 
 // main compares two explicitly selected initialization policies.
@@ -440,7 +440,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/lvlath/go/ema"
+	"github.com/lvlath/go/indicators/ema"
 )
 
 // main resumes an incomplete SMA seed with an explicit source cursor.

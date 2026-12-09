@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FVG.md
-  Package reference: github.com/lvlath/go/fvg
+  Package reference: github.com/lvlath/go/market/fvg
   Purpose: exact causal event detection, deterministic archival replay and research integration.
   Contract status: implemented batch API; fvg/doc.go and exported GoDoc define the contract.
   Scope: closed high/low bars, exact threshold decisions, detached events and caller-side outcomes.
@@ -253,7 +253,7 @@ import (
     "fmt"
     "slices"
 
-    "github.com/lvlath/go/fvg"
+    "github.com/lvlath/go/market/fvg"
 )
 
 func main() {

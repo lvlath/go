@@ -22,7 +22,17 @@
 | Matured forecast targets | [pairedloss](../pairedloss/doc.go), [cusum](../cusum/doc.go) and [bootstrap](../bootstrap/doc.go) | Common target identity, frozen baseline, masks, gap-safe blocks and disjoint folds. |
 | Marked equity, returns or closed trades | [drawdown](../drawdown/doc.go), [sharpe](../sharpe/doc.go), [sortino](../sortino/doc.go), [profitfactor](../profitfactor/doc.go)           | Match the measure to its input and accounting rule.                                    |
 
-Rows give example routes. See [the seven composition maps](PACKAGE_COMPOSITION.md). The nine family tables below list every component once.
+Rows give example routes, not import chains. See [the seven composition maps](PACKAGE_COMPOSITION.md) and [the proposed physical layout](PACKAGE_LAYOUT.md). The nine family tables below list each package once; the names in parentheses are **target directories**, not current import paths.
+
+| Composition view | When to use it |
+| --- | --- |
+| [1. Graph + Numeric](PACKAGE_COMPOSITION.md#1-graph--numeric-topology-and-optimization) | Topology, hop/cost/capacity objectives, graph-to-matrix adapters, matching and tours. |
+| [2. Time series](PACKAGE_COMPOSITION.md#2-time-series-observations-to-representation-and-retrieval) | Ordered grids, dependence, fractional PAA/SAX, alignment and research retrieval. |
+| [3. Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) | Frozen coordinates, fitted regression, PCA or recurrent inference. |
+| [4. Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Regimes, conditional forecasts, model paths, RNG and scenario reduction. |
+| [5. Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finalized bar features, quantities, anchor/session policy and execution data. |
+| [6. Structural events + change monitoring](PACKAGE_COMPOSITION.md#6-structural-events--sequential-change-monitoring) | Geometry, confirmed extrema, crossings, gap evidence and calibrated alarms. |
+| [7. Evaluation](PACKAGE_COMPOSITION.md#7-evaluation-realized-outcomes-and-forecast-quality) | Realized outcome accounting, matched forecasts and disjoint evaluation state. |
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
@@ -40,6 +50,8 @@ For combined programs see [examples](../examples/README.md).
 
 ## Graph: topology, paths, capacity and discrete optimization (10)
 
+Target directory: `graph/` (proposed).
+
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
 | `core`      | [CORE.md](CORE.md)                 | [doc.go](../core/doc.go)      | Deterministic capability-driven graph topology, stable IDs and traversal surfaces.                                  |
@@ -55,12 +67,16 @@ For combined programs see [examples](../examples/README.md).
 
 ## Dense algebra and numerical statistics (2)
 
+Target directory: `numeric/` (proposed).
+
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
 | `matrix`    | [MATRICES.md](MATRICES.md)         | [doc.go](../matrix/doc.go)    | Row-major dense algebra, graph adapters, APSP, stable statistics, pivoted solves and direct economy SVD.            |
 | `stats` | [STATS.md](STATS.md) | [doc.go](../stats/doc.go) | Stable scalar moments, Chan merges, immutable fitted column standardization.                                     |
 
 ## Time, features and alignment (9)
+
+Target directory: `timeseries/` (proposed).
 
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
@@ -71,10 +87,12 @@ For combined programs see [examples](../examples/README.md).
 | `sax`    | [SAX.md](SAX.md)       | [doc.go](../sax/doc.go)    | Immutable symbolic encoders over fractional PAA, explicit normalization and compatible Euclidean MINDIST.                   |
 | `dtw`    | [DTW.md](DTW.md)       | [doc.go](../dtw/doc.go)    | Scalar, cost-matrix and multivariate alignment; bounded classifications and exact fixed-length squared-scalar top-K search. |
 | `tfsax`  | [TFSAX.md](TFSAX.md)   | [doc.go](../tfsax/doc.go)  | Research-only exact absolute-cost DTW oracle versus classical SAX TopM retrieval.                                           |
-| `pivots` | [pivots.md](pivots.md) | [doc.go](../pivots/doc.go) | Confirmed strict local extrema; distinct Index/KnownAt, mask, batch and replayable stream. |
+| `pivots` | [PIVOTS.md](PIVOTS.md) | [doc.go](../pivots/doc.go) | Confirmed strict local extrema; distinct Index/KnownAt, mask, batch and replayable stream. |
 | `cusum` | [CUSUM.md](CUSUM.md) | [doc.go](../cusum/doc.go) | Correctly rounded two-sided mean-shift detection with frozen baseline, dual reset, gap isolation, sparse Events and v1 Final; transactional scalar/chunk continuation. |
 
 ## Fitted models and recurrent inference (4)
+
+Target directory: `ml/` (proposed).
 
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
@@ -85,23 +103,29 @@ For combined programs see [examples](../examples/README.md).
 
 ## Stochastic computation and resampling (5)
 
+Target directory: `stochastic/` (proposed).
+
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
-| `rng`           | [RNG.md](RNG.md)                     | [doc.go](../rng/doc.go)           | Version-pinned SHA-256/PCG-DXSM logical-path streams, open uniforms and cached normals.                      |
-| `bootstrap`     | [BOOTSTRAP.md](BOOTSTRAP.md)         | [doc.go](../bootstrap/doc.go)     | Moving, Circular and Stationary dependent-data block-index ensembles.                                        |
-| `montecarlo`    | [MONTECARLO.md](MONTECARLO.md)       | [doc.go](../montecarlo/doc.go)    | Bounded-parallel independent vector sampling with ordered moments and optional exact empirical quantiles.    |
-| `gbm`           | [GBM.md](GBM.md)                     | [doc.go](../gbm/doc.go)           | Exact-in-distribution lognormal endpoint paths on explicit elapsed-time grids.                               |
-| `jumpdiffusion` | [JUMPDIFFUSION.md](JUMPDIFFUSION.md) | [doc.go](../jumpdiffusion/doc.go) | Experimental Merton compound-Poisson lognormal jumps on GBM grids.                                           |
+| `rng`           | [RNG.md](RNG.md)                     | [doc.go](../stochastic/rng/doc.go)           | Version-pinned SHA-256/PCG-DXSM logical-path streams, open uniforms and cached normals.                      |
+| `bootstrap`     | [BOOTSTRAP.md](BOOTSTRAP.md)         | [doc.go](../stochastic/bootstrap/doc.go)     | Moving, Circular and Stationary dependent-data block-index ensembles.                                        |
+| `montecarlo`    | [MONTECARLO.md](MONTECARLO.md)       | [doc.go](../stochastic/montecarlo/doc.go)    | Bounded-parallel independent vector sampling with ordered moments and optional exact empirical quantiles.    |
+| `gbm`           | [GBM.md](GBM.md)                     | [doc.go](../stochastic/gbm/doc.go)           | Exact-in-distribution lognormal endpoint paths on explicit elapsed-time grids.                               |
+| `jumpdiffusion` | [JUMPDIFFUSION.md](JUMPDIFFUSION.md) | [doc.go](../stochastic/jumpdiffusion/doc.go) | Experimental Merton compound-Poisson lognormal jumps on GBM grids.                                           |
 
 ## Hidden regimes and econometrics (3)
 
+Target directory: `econometrics/` (proposed).
+
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
-| `hmm`   | [HMM.md](HMM.md)     | [doc.go](../hmm/doc.go)   | Categorical and diagonal-Gaussian hidden Markov models, filtering, smoothing, Viterbi and multi-sequence MAP-EM. |
-| `arima`         | [ARIMA.md](ARIMA.md)                 | [doc.go](../arima/doc.go)         | Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal innovation variance. |
-| `gjrgarch`      | [GJRGARCH.md](GJRGARCH.md)           | [doc.go](../gjrgarch/doc.go)      | Stationary asymmetric GJR-GARCH(1,1), causal variance, expected-variance forecasts and Gaussian QMLE.        |
+| `hmm`   | [HMM.md](HMM.md)     | [doc.go](../econometrics/hmm/doc.go)   | Categorical and diagonal-Gaussian hidden Markov models, filtering, smoothing, Viterbi and multi-sequence MAP-EM. |
+| `arima`         | [ARIMA.md](ARIMA.md)                 | [doc.go](../econometrics/arima/doc.go)         | Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal innovation variance. |
+| `gjrgarch`      | [GJRGARCH.md](GJRGARCH.md)           | [doc.go](../econometrics/gjrgarch/doc.go)      | Stationary asymmetric GJR-GARCH(1,1), causal variance, expected-variance forecasts and Gaussian QMLE.        |
 
 ## Trend, momentum, range and candle volume (10)
+
+Target directory: `indicators/` (proposed).
 
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
@@ -118,23 +142,27 @@ For combined programs see [examples](../examples/README.md).
 
 ## Market structure and execution evidence (7)
 
+Target directory: `market/` (proposed).
+
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
 | `vwap`          | [VWAP.md](VWAP.md)                   | [doc.go](../vwap/doc.go)          | Exact anchored price-volume means with positive-weight readiness and transactional reset.                                                   |
 | `cvd`           | [CVD.md](CVD.md)                     | [doc.go](../cvd/doc.go)           | Exact preclassified signed deltas and reset prefixes, independent unknown volume and completeness, four explicit method labels; batch-only. |
 | `volumeprofile` | [VOLUMEPROFILE.md](VOLUMEPROFILE.md) | [doc.go](../volumeprofile/doc.go) | Exact fixed-grid executed-volume histogram, lowest-index POC and contiguous left-tie value area; batch-only.                                |
 | `sessionlevels` | [SESSIONLEVELS.md](SESSIONLEVELS.md) | [doc.go](../sessionlevels/doc.go) | Exact previous completed session high, low and final close over explicit partitions, with shared readiness.                                 |
-| `candleshape` | [candleshape.md](candleshape.md) | [doc.go](../candleshape/doc.go) | Independently rounded closed OHLC body/shadow proportions, exact direction, separate presence and defined flags, row/column batches and detached results. |
+| `candleshape` | [CANDLESHAPE.md](CANDLESHAPE.md) | [doc.go](../candleshape/doc.go) | Independently rounded closed OHLC body/shadow proportions, exact direction, separate presence and defined flags, row/column batches and detached results. |
 | `fvg`           | [FVG.md](FVG.md)                     | [doc.go](../fvg/doc.go)           | Causal three-bar gap events, exact represented-width thresholds, original boundaries and confirmation indices; batch-only.                  |
 | `doubleturn` | [DOUBLETURN.md](DOUBLETURN.md) | [doc.go](../doubleturn/doc.go) | Exact consecutive-pivot geometry, strict later neckline crossing and replayable masked close stream. |
 
 ## Evaluation: risk, realized performance and forecast quality (5)
 
+Target directory: `evaluation/` (proposed).
+
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
-| `drawdown`      | [DRAWDOWN.md](DRAWDOWN.md)           | [doc.go](../drawdown/doc.go)      | Correctly rounded sampled equity depth, exact maximum witness and first recovery; batch-only.                                               |
-| `sharpe`        | [SHARPE.md](SHARPE.md)               | [doc.go](../sharpe/doc.go)        | Exact-input excess-return ratio, explicit population/sample denominator and conditional independently rounded annualization; batch-only.    |
-| `sortino`       | [SORTINO.md](SORTINO.md)             | [doc.go](../sortino/doc.go)       | Exact target-relative full-count downside RMS ratio, independently rounded conditional annualization; batch-only.                           |
-| `profitfactor`  | [PROFITFACTOR.md](PROFITFACTOR.md)   | [doc.go](../profitfactor/doc.go)  | Exact closed-cycle net PnL aggregation, correctly rounded ratio and explicit undefined reasons; batch-only.                                 |
-| `pairedloss` | [PAIREDLOSS.md](PAIREDLOSS.md) | [doc.go](../pairedloss/doc.go) | Exact matched forecast losses and independent coverage; trace or bounded summary, disjoint fold Merge and PLL1. |
+| `drawdown`      | [DRAWDOWN.md](DRAWDOWN.md)           | [doc.go](../evaluation/drawdown/doc.go)      | Correctly rounded sampled equity depth, exact maximum witness and first recovery; batch-only.                                               |
+| `sharpe`        | [SHARPE.md](SHARPE.md)               | [doc.go](../evaluation/sharpe/doc.go)        | Exact-input excess-return ratio, explicit population/sample denominator and conditional independently rounded annualization; batch-only.    |
+| `sortino`       | [SORTINO.md](SORTINO.md)             | [doc.go](../evaluation/sortino/doc.go)       | Exact target-relative full-count downside RMS ratio, independently rounded conditional annualization; batch-only.                           |
+| `profitfactor`  | [PROFITFACTOR.md](PROFITFACTOR.md)   | [doc.go](../evaluation/profitfactor/doc.go)  | Exact closed-cycle net PnL aggregation, correctly rounded ratio and explicit undefined reasons; batch-only.                                 |
+| `pairedloss` | [PAIREDLOSS.md](PAIREDLOSS.md) | [doc.go](../evaluation/pairedloss/doc.go) | Exact matched forecast losses and independent coverage; trace or bounded summary, disjoint fold Merge and PLL1. |
 

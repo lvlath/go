@@ -425,8 +425,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -542,8 +542,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -643,8 +643,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -732,8 +732,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -805,8 +805,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -876,7 +876,7 @@ func main() {
 
 **Scenario:** A control plane connects access, core, and recovery zones using bidirectional links and one-way forwarding rules. A stale recovery rule closes a potential loop. The audit expands its component witness into original endpoints, removes the known policy edge between completed calls, and repeats the gate.
 
-**Canonical executable source:** [`ExampleDetectCyclesContext_hybridRouteAudit`](../dfs/example_cycles_test.go). The fixed fixture has 13 vertices and 14 relations, including independent observability sinks.
+**Canonical executable source:** [`ExampleDetectCyclesContext_hybridRouteAudit`](../graph/dfs/example_cycles_test.go). The fixed fixture has 13 vertices and 14 relations, including independent observability sinks.
 
 ```bash
 go test ./dfs -run '^ExampleDetectCyclesContext_hybridRouteAudit$' -v
@@ -896,7 +896,7 @@ potential loop after stale rule removal: false
 
 **Scenario:** A registry merges a legacy combined `finance,legal` queue and a newer `finance -> legal` workflow. Both return to `approvals`; the release gate must report both independent loops and remain blocked until both return rules are removed.
 
-**Canonical executable source:** [`ExampleDetectCycles_compositeWorkflowIdentifiers`](../dfs/example_cycles_test.go). Fourteen directed relations include review, notification, risk, and archival paths.
+**Canonical executable source:** [`ExampleDetectCycles_compositeWorkflowIdentifiers`](../graph/dfs/example_cycles_test.go). Fourteen directed relations include review, notification, risk, and archival paths.
 
 ```bash
 go test ./dfs -run '^ExampleDetectCycles_compositeWorkflowIdentifiers$' -v
@@ -918,7 +918,7 @@ blocked after both repairs: false
 
 **Scenario:** A physical data-center inventory includes 13 links, two of which are distinct fibers between the same racks. A maintenance ticket removes one named fiber after the first audit, then checks the revised inventory.
 
-**Canonical executable source:** [`ExampleHasCycle_parallelFiberAudit`](../dfs/example_cycles_test.go).
+**Canonical executable source:** [`ExampleHasCycle_parallelFiberAudit`](../graph/dfs/example_cycles_test.go).
 
 ```bash
 go test ./dfs -run '^ExampleHasCycle_parallelFiberAudit$' -v

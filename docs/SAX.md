@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/SAX.md
-  Package: github.com/lvlath/go/sax
+  Package: github.com/lvlath/go/timeseries/sax
   Purpose: implemented API reference, mathematical proof, numerical policies,
     failure contract, examples, and cross-package integration guidance.
   Contract status: implemented; package sax/doc.go and current source are authoritative.
@@ -390,7 +390,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/sax"
+	"github.com/lvlath/go/timeseries/sax"
 )
 
 func main() {
@@ -462,8 +462,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/sax"
-	"github.com/lvlath/go/series"
+	"github.com/lvlath/go/timeseries/sax"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func main() {
@@ -511,7 +511,7 @@ The example assumes an upstream guarantee of uniform sampling; `WindowRanges` al
 
 **Industrial sensor faults:** constant/flat-lined channels require a deliberate policy. `ZeroWord` keeps the pipeline running but intentionally erases constant amplitude. Preserve original `Mean`, and run a separate Raw amplitude or sensor-health check when a stuck-hot sensor matters.
 
-Five executable and independently verified scenario examples are in [`sax/example_test.go`](../sax/example_test.go): ECG morphology, market returns, cluster telemetry, grid-frequency deviation, and constant sensors.
+Five executable and independently verified scenario examples are in [`sax/example_test.go`](../timeseries/sax/example_test.go): ECG morphology, market returns, cluster telemetry, grid-frequency deviation, and constant sensors.
 
 ## 13. Error precedence and sentinel protocol
 
@@ -539,7 +539,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lvlath/go/sax"
+	"github.com/lvlath/go/timeseries/sax"
 )
 
 func main() {
@@ -688,10 +688,10 @@ Report actual PASS/FAIL/SKIP for your environment instead of presenting these co
 
 ## 19. Further reading
 
-- [`sax/doc.go`](../sax/doc.go): authoritative package charter, error and ownership laws.
-- [`sax/api.go`](../sax/api.go), [`sax/types.go`](../sax/types.go): implemented facades and result model.
-- [`sax/normalization.go`](../sax/normalization.go): safe anchor and compensated population fitting.
-- [`sax/example_test.go`](../sax/example_test.go): five executable application-style scenarios; [`sax/example_repair_test.go`](../sax/example_repair_test.go) demonstrates exact offset removal.
+- [`sax/doc.go`](../timeseries/sax/doc.go): authoritative package charter, error and ownership laws.
+- [`sax/api.go`](../timeseries/sax/api.go), [`sax/types.go`](../timeseries/sax/types.go): implemented facades and result model.
+- [`sax/normalization.go`](../timeseries/sax/normalization.go): safe anchor and compensated population fitting.
+- [`sax/example_test.go`](../timeseries/sax/example_test.go): five executable application-style scenarios; [`sax/example_repair_test.go`](../timeseries/sax/example_repair_test.go) demonstrates exact offset removal.
 - [`examples/sax/main.go`](../examples/sax/main.go): synthetic aligned vibration-pattern screening, not a validated fault detector.
 - [`PAA.md`](PAA.md): exact fractional segment geometry and rounding policy.
 - [`SERIES.md`](SERIES.md): cadence checking and complete index windows.

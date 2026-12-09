@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/PACF.md
-  Package reference: github.com/lvlath/go/pacf
+  Package reference: github.com/lvlath/go/timeseries/pacf
   Purpose: finite-window partial autocorrelation, Durbin-Levinson mathematics,
     numerical policy, error protocol, ownership, performance and operational use.
   Contract status: implemented public API; package doc.go and source are authoritative.
@@ -16,7 +16,7 @@
 > **One finite observation window. One common autocovariance denominator. One
 > Durbin–Levinson recurrence.** No hidden estimator, noise model, or AR-order choice.
 
-`github.com/lvlath/go/pacf` computes the partial autocorrelation at each lag
+`github.com/lvlath/go/timeseries/pacf` computes the partial autocorrelation at each lag
 from zero through a caller-specified maximum and returns the corresponding
 sequence of *one-step linear prediction-error variances*. It is useful for
 examining remaining linear lag dependence after accounting for intermediate
@@ -116,7 +116,7 @@ func (r *Result) Clone() *Result
 ```
 
 These are API signatures, not an alternative package implementation. Use
-`import "github.com/lvlath/go/pacf"` from consuming code.
+`import "github.com/lvlath/go/timeseries/pacf"` from consuming code.
 
 | Call                                              | Purpose                                | Important behavior                                              |
 |:--------------------------------------------------|:---------------------------------------|:----------------------------------------------------------------|
@@ -483,7 +483,7 @@ default:
 ```
 
 The snippet assumes the caller already has a `ctx`, `samples`, and an
-error-returning function. Use [`example_test.go`](../pacf/example_test.go)
+error-returning function. Use [`example_test.go`](../timeseries/pacf/example_test.go)
 for self-contained runnable examples.
 
 ---
@@ -506,7 +506,7 @@ import (
     "context"
     "fmt"
 
-    "github.com/lvlath/go/pacf"
+    "github.com/lvlath/go/timeseries/pacf"
 )
 
 func main() {

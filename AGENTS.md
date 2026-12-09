@@ -17,6 +17,8 @@ an older release. Do not silently prefer one conflicting source.
 
 ## Package map
 
+See [the proposed physical layout](docs/PACKAGE_LAYOUT.md) and [composition maps](docs/PACKAGE_COMPOSITION.md). Do not introduce family import paths until the separate migration is approved and verified.
+
 Use [the component catalog](docs/README.md) as the inventory. When an API or input contract changes, update the owning package guide and the routes that consume it. For a new component, count top-level importable algorithm packages, list its directory exactly once in its catalog family, and update any stated totals. Exclude the repository overview and example programs.
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
@@ -73,8 +75,8 @@ independent scalar kernels should not import either for cosmetic reuse.
 ### Hidden regimes and econometrics (3)
 
 - [`hmm`](hmm/doc.go): Categorical/diagonal-Gaussian hidden states, filtering, smoothing, decoding and learning.
-- [`arima`](arima/doc.go): Fixed-order conditional nonseasonal Gaussian model and anchored forecasts.
-- [`gjrgarch`](gjrgarch/doc.go): Asymmetric causal conditional variance and QMLE.
+- [`arima`](econometrics/arima/doc.go): Fixed-order conditional nonseasonal Gaussian model and anchored forecasts.
+- [`gjrgarch`](econometrics/gjrgarch/doc.go): Asymmetric causal conditional variance and QMLE.
 
 ### Trend, momentum, range and candle volume (10)
 
@@ -104,8 +106,8 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`drawdown`](drawdown/doc.go): Sampled equity depth and one exact maximum episode.
 - [`sharpe`](sharpe/doc.go): Matched-period excess-return mean divided by standard deviation.
 - [`sortino`](sortino/doc.go): Target-relative mean divided by downside deviation.
-- [`profitfactor`](profitfactor/doc.go): Exact gross positive/net-negative trade totals and ratio.
-- [`pairedloss`](pairedloss/doc.go): Exact paired absolute forecast errors; independent coverage, detached trace, fixed-state summary/chunk, exact Merge and PLL1.
+- [`profitfactor`](evaluation/profitfactor/doc.go): Exact gross positive/net-negative trade totals and ratio.
+- [`pairedloss`](evaluation/pairedloss/doc.go): Exact paired absolute forecast errors; independent coverage, detached trace, fixed-state summary/chunk, exact Merge and PLL1.
 
 ## Repository-wide laws
 
@@ -201,36 +203,36 @@ not every private field or branch. Apply the shared laws to all packages.
 
 ### Time, features and alignment (9)
 
-- **`series`:** No implicit interpolation or gap compression. Keep sample indices, masks, event availability and source revisions separate. Read [series charter](series/doc.go).
-- **`acf`:** Common-n versus lag-adjusted conventions differ; no automatic stationarity test, clipping or causal-prefix claim. Read [acf charter](acf/doc.go).
-- **`pacf`:** Nonpositive prediction variance is not silently repaired. Does not fit or select an ARIMA model. Read [pacf charter](pacf/doc.go).
-- **`paa`:** Every observation contributes; no integer-bin tail loss, arbitrary padding or caller-hidden normalization. Read [paa charter](paa/doc.go).
-- **`sax`:** Use matching encoder configuration and breakpoint policy; no certified generic DTW lower bound. Read [sax charter](sax/doc.go).
-- **`dtw`:** Cost, penalty, window and storage are explicit; certified exact search is a distinct domain from general DTW. No automatic metric or SAX pruning guarantee. Read [dtw charter](dtw/doc.go).
-- **`tfsax`:** Not a production trend-symbolic encoder; Complete and Exact differ. Retain research provenance and measure recall against full truth. Read [tfsax charter](tfsax/doc.go).
-- **`pivots`:** Gate decisions by KnownAt=Index+Right; strict ties are excluded, gaps retain indices, no Flush. Read [pivots charter](pivots/doc.go).
-- **`cusum`:** Finite fixed Options with Scale/Threshold>0 and Allowance>=0. Analyze/AnalyzeStandardized/PushBatch return Events and Final; Detect projects events. Restore enforces v1, matching canonical options, Next>=0 and both sums in [0,h), zero at Next=0; both positive is legal. NewFromState validates saved options, not independent identity. No implicit baseline updates, early rounding, saturation, one-sided reset, gap compression or event backdating. Next=MaxInt64 rejects any slot; empty chunk can succeed. One Stream owner; Result.IsNil and Clone preserve pointer/ownership semantics. Read [charter](cusum/doc.go) and [guide](docs/CUSUM.md).
+- **`series`:** No implicit interpolation or gap compression. Keep sample indices, masks, event availability and source revisions separate. Read [series charter](timeseries/series/doc.go).
+- **`acf`:** Common-n versus lag-adjusted conventions differ; no automatic stationarity test, clipping or causal-prefix claim. Read [acf charter](timeseries/acf/doc.go).
+- **`pacf`:** Nonpositive prediction variance is not silently repaired. Does not fit or select an ARIMA model. Read [pacf charter](timeseries/pacf/doc.go).
+- **`paa`:** Every observation contributes; no integer-bin tail loss, arbitrary padding or caller-hidden normalization. Read [paa charter](timeseries/paa/doc.go).
+- **`sax`:** Use matching encoder configuration and breakpoint policy; no certified generic DTW lower bound. Read [sax charter](timeseries/sax/doc.go).
+- **`dtw`:** Cost, penalty, window and storage are explicit; certified exact search is a distinct domain from general DTW. No automatic metric or SAX pruning guarantee. Read [dtw charter](timeseries/dtw/doc.go).
+- **`tfsax`:** Not a production trend-symbolic encoder; Complete and Exact differ. Retain research provenance and measure recall against full truth. Read [tfsax charter](timeseries/tfsax/doc.go).
+- **`pivots`:** Gate decisions by KnownAt=Index+Right; strict ties are excluded, gaps retain indices, no Flush. Read [pivots charter](timeseries/pivots/doc.go).
+- **`cusum`:** Finite fixed Options with Scale/Threshold>0 and Allowance>=0. Analyze/AnalyzeStandardized/PushBatch return Events and Final; Detect projects events. Restore enforces v1, matching canonical options, Next>=0 and both sums in [0,h), zero at Next=0; both positive is legal. NewFromState validates saved options, not independent identity. No implicit baseline updates, early rounding, saturation, one-sided reset, gap compression or event backdating. Next=MaxInt64 rejects any slot; empty chunk can succeed. One Stream owner; Result.IsNil and Clone preserve pointer/ownership semantics. Read [charter](timeseries/cusum/doc.go) and [guide](docs/CUSUM.md).
 
 ### Fitted models and recurrent inference (4)
 
-- **`ols`:** Explicit intercept/origin, no normal-equation inverse or hidden pseudoinverse. Prediction uses frozen parameters. Read [ols charter](ols/doc.go).
-- **`ridge`:** Penalty acts in declared optimization coordinates, not intercept. No silent lambda-zero fallback. Read [ridge charter](ridge/doc.go).
-- **`pca`:** Freeze basis/center/scale; compare repeated-eigenvalue subspaces. Do not advertise ThinSVD without an implemented contract. Read [pca charter](pca/doc.go).
-- **`lstm`:** No training or prediction head; preserve gate order, mask behavior and compatible Hidden/Cell state. Read [lstm charter](lstm/doc.go).
+- **`ols`:** Explicit intercept/origin, no normal-equation inverse or hidden pseudoinverse. Prediction uses frozen parameters. Read [ols charter](ml/ols/doc.go).
+- **`ridge`:** Penalty acts in declared optimization coordinates, not intercept. No silent lambda-zero fallback. Read [ridge charter](ml/ridge/doc.go).
+- **`pca`:** Freeze basis/center/scale; compare repeated-eigenvalue subspaces. Do not advertise ThinSVD without an implemented contract. Read [pca charter](ml/pca/doc.go).
+- **`lstm`:** No training or prediction head; preserve gate order, mask behavior and compatible Hidden/Cell state. Read [lstm charter](ml/lstm/doc.go).
 
 ### Stochastic computation and resampling (5)
 
-- **`rng`:** One owner per mutable stream; preserve draw order and spare state. Not cryptographic randomness. Read [rng charter](rng/doc.go).
-- **`bootstrap`:** Indices are not confidence intervals; keep paired data and complete rows. Budget and path identity explicit. Read [bootstrap charter](bootstrap/doc.go).
-- **`montecarlo`:** Sampler owns the model and payoff. Logical index, not worker, selects RNG. Partial prefix is not complete quantile evidence. Read [montecarlo charter](montecarlo/doc.go).
-- **`gbm`:** Explicit elapsed time, finite positive initial state, no implicit calibration or annualization. Sigma zero consumes no entropy. Read [gbm charter](gbm/doc.go).
-- **`jumpdiffusion`:** Arithmetic jump compensator, exact bounded Poisson count policy, no Gaussian fallback; zero intensity follows GBM. Read [jumpdiffusion charter](jumpdiffusion/doc.go).
+- **`rng`:** One owner per mutable stream; preserve draw order and spare state. Not cryptographic randomness. Read [rng charter](stochastic/rng/doc.go).
+- **`bootstrap`:** Indices are not confidence intervals; keep paired data and complete rows. Budget and path identity explicit. Read [bootstrap charter](stochastic/bootstrap/doc.go).
+- **`montecarlo`:** Sampler owns the model and payoff. Logical index, not worker, selects RNG. Partial prefix is not complete quantile evidence. Read [montecarlo charter](stochastic/montecarlo/doc.go).
+- **`gbm`:** Explicit elapsed time, finite positive initial state, no implicit calibration or annualization. Sigma zero consumes no entropy. Read [gbm charter](stochastic/gbm/doc.go).
+- **`jumpdiffusion`:** Arithmetic jump compensator, exact bounded Poisson count policy, no Gaussian fallback; zero intensity follows GBM. Read [jumpdiffusion charter](stochastic/jumpdiffusion/doc.go).
 
 ### Hidden regimes and econometrics (3)
 
-- **`hmm`:** Filter is causal; smoothing and full Viterbi are retrospective. Keep independent training sequences and support constraints. Read [hmm charter](hmm/doc.go).
-- **`arima`:** Explicit differencing, burn-in and Schur policy; no automatic order selection or parameter-uncertainty guarantee. Read [arima charter](arima/doc.go).
-- **`gjrgarch`:** Variance for return t is set before observing it; stationarity and convergence matter. Variance is not VaR. Read [gjrgarch charter](gjrgarch/doc.go).
+- **`hmm`:** Filter is causal; smoothing and full Viterbi are retrospective. Keep independent training sequences and support constraints. Read [hmm charter](econometrics/hmm/doc.go).
+- **`arima`:** Explicit differencing, burn-in and Schur policy; no automatic order selection or parameter-uncertainty guarantee. Read [arima charter](econometrics/arima/doc.go).
+- **`gjrgarch`:** Variance for return t is set before observing it; stationarity and convergence matter. Variance is not VaR. Read [gjrgarch charter](econometrics/gjrgarch/doc.go).
 
 ### Trend, momentum, range and candle volume (10)
 
@@ -251,17 +253,17 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`cvd`:** Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot. Read [cvd charter](cvd/doc.go).
 - **`volumeprofile`:** Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills. Read [volumeprofile charter](volumeprofile/doc.go).
 - **`sessionlevels`:** Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready. Read [sessionlevels charter](sessionlevels/doc.go).
-- **`candleshape`:** Finite signed OHLC; nonfinite before geometry per admitted row, false mask skips all payload, flat is Valid=true/Defined=false. Exact independent ratios with canonical +0 and original direction. Non-nil empty successful batch, atomic errors, nilable Result and no stream. Column admission includes math.MaxInt/32 bound; retain masks and source revisions, not fabricated continuity. Read [charter](candleshape/doc.go) and [guide](docs/candleshape.md).
+- **`candleshape`:** Finite signed OHLC; nonfinite before geometry per admitted row, false mask skips all payload, flat is Valid=true/Defined=false. Exact independent ratios with canonical +0 and original direction. Non-nil empty successful batch, atomic errors, nilable Result and no stream. Column admission includes math.MaxInt/32 bound; retain masks and source revisions, not fabricated continuity. Read [charter](candleshape/doc.go) and [guide](docs/CANDLESHAPE.md).
 - **`fvg`:** Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap. Read [fvg charter](fvg/doc.go).
 - **`doubleturn`:** Positive finite finalized closes; nil mask or exact shape, false resets both layers without shifting indices. Strict consecutive FIFO (including repeated kinds), exact represented-value geometry, inclusive wait from C.KnownAt and strict current-close crossing. Check the old candidate before registering a new one; directional wrappers project the full ledger. Join at BreakAt, restore full v1 state with matching options, authenticate the source/cursor externally. Read [doubleturn charter](doubleturn/doc.go) and [guide](docs/DOUBLETURN.md).
 
 ### Evaluation: risk, realized performance and forecast quality (5)
 
-- **`drawdown`:** Positive initial equity, nonnegative later; exact ties, first peak/earliest trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only. Read [drawdown charter](drawdown/doc.go).
-- **`sharpe`:** DDOF explicit; fewer than two pairs or zero variance undefined (status, no error). Conditional sqrt(K) annualization assumes IID scaling, no implicit funding or calendars. Read [sharpe charter](sharpe/doc.go).
-- **`sortino`:** Use actual target-relative denominator convention; no-loss/insufficient statuses are not profitable infinite scores. Explicit annualization assumptions. Read [sortino charter](sortino/doc.go).
-- **`profitfactor`:** Integer net P/L units, preserve MinInt64 magnitude. No trades/no losses yield undefined status, not infinity; no hidden fee calculation. Read [profitfactor charter](profitfactor/doc.go).
-- **`pairedloss`:** Score/ScoreRows/ScoreZeroBaseline publish trace and summary; Summarize/SummarizeRows omit trace. AddRows is atomic, Add and Merge retain exact state even if a row or summary cannot be published. Validate actual/model/baseline in order and count capacity before commit. PLL1 is 586 bytes, big-endian, structurally checked but not authenticated. Use errors.Is, independent rational/integer oracles, original-index masks and disjoint folds. Read [charter](pairedloss/doc.go) and [guide](docs/PAIREDLOSS.md).
+- **`drawdown`:** Positive initial equity, nonnegative later; exact ties, first peak/earliest trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only. Read [drawdown charter](evaluation/drawdown/doc.go).
+- **`sharpe`:** DDOF explicit; fewer than two pairs or zero variance undefined (status, no error). Conditional sqrt(K) annualization assumes IID scaling, no implicit funding or calendars. Read [sharpe charter](evaluation/sharpe/doc.go).
+- **`sortino`:** Use actual target-relative denominator convention; no-loss/insufficient statuses are not profitable infinite scores. Explicit annualization assumptions. Read [sortino charter](evaluation/sortino/doc.go).
+- **`profitfactor`:** Integer net P/L units, preserve MinInt64 magnitude. No trades/no losses yield undefined status, not infinity; no hidden fee calculation. Read [profitfactor charter](evaluation/profitfactor/doc.go).
+- **`pairedloss`:** Score/ScoreRows/ScoreZeroBaseline publish trace and summary; Summarize/SummarizeRows omit trace. AddRows is atomic, Add and Merge retain exact state even if a row or summary cannot be published. Validate actual/model/baseline in order and count capacity before commit. PLL1 is 586 bytes, big-endian, structurally checked but not authenticated. Use errors.Is, independent rational/integer oracles, original-index masks and disjoint folds. Read [charter](evaluation/pairedloss/doc.go) and [guide](docs/PAIREDLOSS.md).
 
 ## Documentation parity and AI-generated changes
 

@@ -2,7 +2,7 @@
   SPDX-License-Identifier: AGPL-3.0-only
   Copyright (C) 2025-2026 katalvlaran
   File: docs/CUSUM.md
-  Package reference: github.com/lvlath/go/cusum
+  Package reference: github.com/lvlath/go/timeseries/cusum
   Purpose: mathematical contract, numerical proof, public API and operational recipes.
   Contract status: binary64 transition and State format version 1.
   Scope: two-sided tabular CUSUM, scalar/batch/chunk analysis, transactional continuation and causal composition.
@@ -441,7 +441,7 @@ import (
 	"os"
 	"slices"
 
-	"github.com/lvlath/go/cusum"
+	"github.com/lvlath/go/timeseries/cusum"
 )
 
 func run() error {
@@ -579,7 +579,7 @@ CUSUM itself uses only the standard library. In particular:
 | Compressor RMS vibration | Fixed sensor and calibration revision, mm/s | Sustained higher / lower vibration level | Maintenance labels, other sensors, equipment operating mode. |
 | Service p95 latency | One metric per completed reporting window, ms | Persistent latency deviation from fixed baseline | Traffic mix, quantile estimator, missing windows and incident evidence. |
 
-The five [GoDoc examples](../cusum/example_test.go) are executable engineered
+The five [GoDoc examples](../timeseries/cusum/example_test.go) are executable engineered
 fixtures, not exchange-audited historical records or production model claims:
 `ExampleStream_Push_cryptoRegime`, `ExampleAnalyze_forecastDegradation`,
 `ExampleDetect_sessionGap`, `ExampleNewFromState_checkpointReplay`, and

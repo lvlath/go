@@ -2,7 +2,7 @@
 SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 
-Package: github.com/lvlath/go/match
+Package: github.com/lvlath/go/graph/match
 Authority: match/doc.go and the implemented exported Go API.
 Focus: exact-or-error weighted Blossom; deterministic explicit Greedy;
        ordered original-index subsets; detached results; error classification.
@@ -329,8 +329,8 @@ import (
     "fmt"
     "log"
 
-    "github.com/lvlath/go/match"
-    "github.com/lvlath/go/matrix"
+    "github.com/lvlath/go/graph/match"
+    "github.com/lvlath/go/numeric/matrix"
 )
 
 func main() {
