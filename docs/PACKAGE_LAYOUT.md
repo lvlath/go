@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2025-2026 katalvlaran -->
 # Package layout - nine domain families
 
-**Status:** proposed physical layout; current `main` still uses flat package directories. Reviewed source: [`d1eff6f5e731`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906). There are 55 algorithm packages, one module and nine objective-based families. The root package documentation is not counted as an algorithm package.
+**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Verified inventory: 55 algorithm packages, one module and nine objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
 ## Family map
 
-| Target directory | Packages | Mathematical responsibility |
+| Domain directory | Packages | Mathematical responsibility |
 | --- | --- | --- |
 | `graph/` (10) | `core`, `builder`, `gridgraph`, `bfs`, `dfs`, `dijkstra`, `mst`, `flow`, `match`, `tsp` | Topology, traversal, path costs, spanning structures, flows, matching, tours. |
 | `numeric/` (2) | `matrix`, `stats` | Dense representations, factorization, solves, SVD, stable moments and fitted scaling. |
@@ -19,95 +19,97 @@ The classification is about discoverability and mathematical responsibility, not
 | `market/` (7) | `vwap`, `cvd`, `volumeprofile`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume and confirmed market-structure events. |
 | `evaluation/` (5) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance and paired forecast quality. |
 
-## Target physical tree
+## Current physical tree
 
 ```text
 lvlath/go/
-├── graph/ (10)
-│   ├── README.md
-│   ├── core/
-│   ├── builder/
-│   ├── gridgraph/
-│   ├── bfs/
-│   ├── dfs/
-│   ├── dijkstra/
-│   ├── mst/
-│   ├── flow/
-│   ├── match/
-│   └── tsp/
 │
-├── numeric/ (2)
-│   ├── README.md
-│   ├── matrix/
-│   └── stats/
+├── graph/          (10)           # Topology, routing, capacity and discrete optimization
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── core/                      # Deterministic graph substrate, capabilities and stable edge IDs
+│   │   └── doc.go                 # Representative package-level API contract
+│   ├── builder/                   # Deterministic graph and numerical fixtures
+│   ├── gridgraph/                 # 2D lattice connectivity, island analysis and graph conversion
+│   ├── bfs/                       # Unweighted hop paths and weak components
+│   ├── dfs/                       # Depth-first forests, finish order, cycle witnesses and topological sort
+│   ├── dijkstra/                  # Full SSSP and target Dijkstra / bidirectional / consistent A* search
+│   ├── mst/                       # Prim/Kruskal MST/MSF, KMB Steiner approximation and covering walks
+│   ├── flow/                      # Ford-Fulkerson, Edmonds-Karp, Dinic; residual networks and cuts
+│   ├── match/                     # Minimum-weight perfect matching: Blossom and explicit Greedy
+│   └── tsp/                       # TSP/ATSP, Christofides, exact solvers and local improvement
 │
-├── timeseries/ (9)
-│   ├── README.md
-│   ├── series/
-│   ├── acf/
-│   ├── pacf/
-│   ├── paa/
-│   ├── sax/
-│   ├── dtw/
-│   ├── tfsax/
-│   ├── pivots/
-│   └── cusum/
+├── numeric/        (2)            # Dense linear algebra and reusable numerical statistics
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── matrix/                    # Dense algebra, graph adapters, pivoted solves and economy SVD
+│   └── stats/                     # Stable Welford/Chan moments and immutable fitted scaling
 │
-├── ml/ (4)
-│   ├── README.md
-│   ├── ols/
-│   ├── ridge/
-│   ├── pca/
-│   └── lstm/
+├── timeseries/     (9)            # Ordered data, dependence, representation and causal events
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── series/                    # Exact timestamp grids, causal transforms and complete index windows
+│   ├── acf/                       # Fixed-window sample autocorrelation with denominator and pair counts
+│   ├── pacf/                      # Durbin-Levinson partial autocorrelation and prediction variance
+│   ├── paa/                       # Fractional equal-duration aggregation with exact segment geometry
+│   ├── sax/                       # Symbolic PAA words, encoding identity and Euclidean MINDIST
+│   ├── dtw/                       # Temporal alignment, bounded outcomes and exact fixed-length search
+│   ├── tfsax/                     # Research-only SAX/DTW retrieval audit; no admitted TFSAX encoder
+│   ├── pivots/                    # Strict confirmed extrema, Index/KnownAt and stream replay
+│   └── cusum/                     # Frozen-baseline mean-shift alarms, gap handling and atomic replay
 │
-├── stochastic/ (5)
-│   ├── README.md
-│   ├── rng/
-│   ├── bootstrap/
-│   ├── montecarlo/
-│   ├── gbm/
-│   └── jumpdiffusion/
+├── ml/             (4)            # Regression, dimensionality reduction and recurrent inference
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── ols/                       # Full-rank pivoted-QR regression and frozen physical coefficients
+│   ├── ridge/                     # Positive-Lambda L2 regression via protected augmented QR
+│   ├── pca/                       # Certified covariance eigenbasis, frozen projection and reconstruction
+│   └── lstm/                      # Frozen IFGO recurrent inference, masked batches and chunk state
 │
-├── econometrics/ (3)
-│   ├── README.md
-│   ├── hmm/
-│   ├── arima/
-│   └── gjrgarch/
+├── stochastic/     (5)            # Reproducible randomness, simulation and resampling
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── rng/                       # Version-pinned SHA-256/PCG-DXSM streams and cached normals
+│   ├── bootstrap/                 # Moving/Circular/Stationary dependent-data block-index replicates
+│   ├── montecarlo/                # Bounded parallel sampling, ordered moments and empirical quantiles
+│   ├── gbm/                       # Exact-in-distribution lognormal endpoints on elapsed-time grids
+│   └── jumpdiffusion/             # Experimental Merton paths, compensated drift and Poisson jumps
 │
-├── indicators/ (10)
-│   ├── README.md
-│   ├── ema/
-│   ├── rsi/
-│   ├── macd/
-│   ├── atr/
-│   ├── bbands/
-│   ├── keltner/
-│   ├── donchian/
-│   ├── mfi/
-│   ├── obv/
-│   └── ad/
+├── econometrics/   (3)            # Hidden regimes, conditional forecasts and volatility models
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── hmm/                       # Categorical/Gaussian regimes, filter, smoother, Viterbi and MAP-EM
+│   ├── arima/                     # Fixed-order conditional Gaussian ARIMA and anchored forecasts
+│   └── gjrgarch/                  # Asymmetric conditional return variance, forecasts and Gaussian QMLE
 │
-├── market/ (7)
-│   ├── README.md
-│   ├── vwap/
-│   ├── cvd/
-│   ├── volumeprofile/
-│   ├── sessionlevels/
-│   ├── candleshape/
-│   ├── fvg/
-│   └── doubleturn/
+├── indicators/     (10)           # Causal smoothing, momentum, range and candle-volume features
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── ema/                       # Correctly rounded affine smoothing, two seeds and bounded replay
+│   ├── rsi/                       # Wilder gain/loss oscillator and checkpointable streams
+│   ├── macd/                      # SMA-seeded Appel EMAs, line/signal/histogram and aligned masks
+│   ├── atr/                       # True Range and Wilder ATR, signed candles and replay
+│   ├── bbands/                    # SMA/dispersion bands and independent ratios; batch-only
+│   ├── keltner/                   # EMA/ATR composition, joint readiness and fused bands; batch-only
+│   ├── donchian/                  # Rolling high/low range, current-bar policy and bounded deques
+│   ├── mfi/                       # Compensated rolling typical-price money flow and stream state
+│   ├── obv/                       # Compensated cumulative signed candle volume and checkpoints
+│   └── ad/                        # Chaikin close-location-weighted candle volume and replay
 │
-├── evaluation/ (5)
-│   ├── README.md
-│   ├── drawdown/
-│   ├── sharpe/
-│   ├── sortino/
-│   ├── profitfactor/
-│   └── pairedloss/
+├── market/         (7)            # Execution measurements, session references and structural events
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── vwap/                      # Exact anchored price-volume means, readiness and bounded replay
+│   ├── cvd/                       # Exact classified-flow prefixes, unknown volume and provenance
+│   ├── volumeprofile/             # Fixed tick/lot histogram, POC and contiguous value area
+│   ├── sessionlevels/             # Previous completed session high, low and final close
+│   ├── candleshape/               # Closed OHLC morphology, independent ratios and validity flags
+│   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
+│   └── doubleturn/                # Confirmed close-pivot geometry, strict later crossing and replay
 │
-├── examples/                 # flat programs; optional companion dataset
-├── docs/                     # existing guides, index, UES and maps
-├── .github/                  # workflows and repository metadata
+├── evaluation/     (5)            # Risk, realized performance and matched forecast quality
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── drawdown/                  # Sampled equity depth, exact maximum witness and first recovery
+│   ├── sharpe/                    # Excess-return risk ratio, denominator and conditional annualization
+│   ├── sortino/                   # Target-relative full-count downside RMS and conditional scaling
+│   ├── profitfactor/              # Exact net closed-cycle PnL sums and defined ratio policy
+│   └── pairedloss/                # Matched matured losses, coverage, exact Gain, folds and PLL1
+││
+├── examples/                      # flat programs; optional companion dataset
+├── docs/                          # existing guides, index, UES and maps
+├── .github/                       # workflows and repository metadata
 ├── .gitignore
 ├── .golangci.yml
 ├── AGENTS.md
@@ -116,13 +118,13 @@ lvlath/go/
 ├── llms.txt
 ├── doc.go
 ├── codecov.yml
-├── go.mod                    # one module, unchanged except major release path if needed
-├── go.sum                    # retain if required by the selected module
+├── go.mod                        # one module; current path github.com/lvlath/go
+├── go.sum                        # module checksum manifest
 ├── img.png
 └── LICENSE
 ```
 
-Retain every package directory as a unit: implementation, exported names, error identities within the same build, package tests, benchmarks, package-local documentation, test fixtures and notices. Existing root support files remain at root. This is a structural proposal, not a claim that the target directories exist today.
+Retain every package directory as a unit: implementation, exported names, error identities within the same build, package tests, benchmarks, package-local documentation, test fixtures and notices. Existing root support files remain at root. The grouped directories and their README files are present on `main`. For a fully annotated tree, see [Repository structure](../README.md#repository-structure).
 
 ## Why these boundaries
 
@@ -134,11 +136,11 @@ Retain every package directory as a unit: implementation, exported names, error 
 - `indicators` contains streaming or batch numerical transforms of admitted market observations. `market` contains richer price geometry, session/anchor policies and executed-volume evidence. The line is semantic: `mfi`, `obv`, `ad` use candle-level volumes; `cvd`, `volumeprofile` require explicit execution data. VWAP belongs with anchor/quantity policy. CandleShape stays in market rather than inventing a morphology family. `doubleturn` uses general `pivots` internally but adds market-close geometry and confirmation. Cross-family reuse is expected.
 - `evaluation` supersedes `risk`: drawdown, Sharpe, Sortino and ProfitFactor assess realized outcomes under explicit accounting assumptions, while PairedLoss assesses matched matured forecasts. A forecast score is not realized performance. Keep this family independent of forecasting and trading decisions.
 
-## Flat versus grouped
+## Why the flat layout was replaced
 
-| Concern | Existing flat layout | Proposed family layout |
+| Concern | Former flat layout | Current family layout |
 | --- | --- | --- |
-| Import spelling | Short, stable | One semantic segment longer |
+| Import spelling | Shorter paths | One semantic segment longer |
 | Discoverability | 55 peers in root; index essential | 9 entry points, each with 2-10 algorithm packages |
 | Mathematical kernel or memory cost | Unchanged | Unchanged if relocation is mechanical |
 | Source compatibility | Existing clients continue | Import paths and named type identities change |
@@ -146,12 +148,14 @@ Retain every package directory as a unit: implementation, exported names, error 
 | Maintenance | One root listing | Family READMEs + single central catalog need synchronization |
 | Release risk | Low for navigation-only changes | Requires version decision, complete mechanical migration and verification |
 
-Recommendation: use the nine-family layout as the long-term physical target; until a planned breaking release, improve navigation in the current layout. If the project is still at v0 with controlled clients, relocate before freezing v1; if a stable v1 API is already published, use a new major version (e.g. `github.com/lvlath/go/v2`) or keep the flat imports. Do not remove a published v1 package in a minor release. The directory move itself does not improve algorithm speed, allocations or runtime concurrency.
+The grouped layout is now the source layout on `main`. It improves discoverability without implying a new algorithm dependency hierarchy or runtime optimization. The module path remains `github.com/lvlath/go`; the new paths have one additional domain segment. Consumers pinned to older releases must consult that release's own API paths. Moving a package changes its Go import identity even if its source and exported names are unchanged. The published v0.1.0 contains eleven flat packages; v1.0.0 establishes the grouped import surface. See [the v1 migration guide](MIGRATION_V1.md) and [compatibility policy](RELEASE.md). A stable v1 package cannot be removed in a compatible minor release. A future major version v2 would use the `/v2` module suffix.
 
-## Mechanical migration contract
+## Mechanical migration contract and verification checklist
+
+The relocation has already been merged on `main`. Retain this checklist as the historical migration contract and the procedure for checking the move or making a later incompatible layout change; it is not a claim that every item has passed.
 
 1. Record the exact baseline commit, current release tags, complete package list and the current `go list -json ./...` / `go list -deps -json ./...` output. Inventory Go imports in production/tests/examples, build tags, documentation links, examples in Markdown, `pkg.go.dev` links, package-specific commands, CI/Codecov paths, coverage tools and any consumers. Fix existing baseline failures separately.
-2. Choose the version and module path first. For a pre-v1 move with unchanged module path, `github.com/lvlath/go/timeseries/dtw` becomes `github.com/lvlath/go/timeseries/dtw`; for a v2 release it becomes `github.com/lvlath/go/v2/timeseries/dtw`. `package dtw` and `dtw.Align` stay unchanged. The old/new named types are distinct identities if both package paths are loaded. No alias bridge or forwarding package without a separate approved compatibility contract.
+2. Choose the version and module path first. For a pre-v1 move with unchanged module path, `github.com/lvlath/go/dtw` becomes `github.com/lvlath/go/timeseries/dtw`; for a v2 release it becomes `github.com/lvlath/go/v2/timeseries/dtw`. `package dtw` and `dtw.Align` stay unchanged. The old/new named types are distinct identities if both package paths are loaded. No alias bridge or forwarding package without a separate approved compatibility contract.
 3. Move complete algorithm directories using `git mv`. Rewrite only import paths and necessary path references (including external test imports, example file lists, coverage filters and docs). Do not change algorithms, public symbol names, constants, error contracts, snapshot versions or fixtures merely because paths changed. Do not add nested modules, family `doc.go` packages, duplicated implementations or `internal` around public APIs.
 4. Keep `docs/` and `examples/` flat. Family README files are navigation entries that link to owning package charters, the existing guides and selected composite scenarios; they do not repeat the math. Update old path references and stable anchors as a distinct mechanical commit. Update the organization and personal profiles only after the relocated paths exist on the published branch.
 5. Compare the pre/post package sets under a one-to-one path mapping. Compare the actual import edges after normalization (not the composition drawings); reject cycles, stale imports, missing files, changed algorithm sources beyond path edits and missing tests or examples. Check every fixture checksum. Inspect `go.sum`/module graph; no accidental external dependencies.

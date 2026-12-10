@@ -8,8 +8,9 @@
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
 // foundational representations. The catalog contains 55 packages; nine navigation
-// families describe mathematical objectives, not Go import layers or a completed
-// directory relocation.
+// families are actual domain directories, not dependency layers or facade
+// packages. From v1, import github.com/lvlath/go/<family>/<package>.
+// The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
 //
 // # Error model and invariants
 //

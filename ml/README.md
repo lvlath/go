@@ -1,12 +1,55 @@
-# ml - domain navigation
+# Machine learning & fitted inference
 
-This README is for the proposed relocated directory, **not current `main`**. The family owns 4 algorithm packages; it is not a Go package or an import layer. See [package layout](../docs/PACKAGE_LAYOUT.md), [composition maps](../docs/PACKAGE_COMPOSITION.md) and [examples](../examples/README.md).
+**Regression, dimensionality reduction and recurrent inference.**
 
-| Package | Owning contract | Detailed guide |
-| --- | --- | --- |
-| `ols` | [doc.go](ols/doc.go) | [Guide](../docs/OLS.md) |
-| `ridge` | [doc.go](ridge/doc.go) | [Guide](../docs/RIDGE.md) |
-| `pca` | [doc.go](pca/doc.go) | [Guide](../docs/PCA.md) |
-| `lstm` | [doc.go](lstm/doc.go) | [Guide](../docs/LSTM.md) |
+This family provides narrowly defined fitted models and inference kernels for finite numerical features. It owns unweighted linear regression, L2-regularized regression, covariance PCA and deterministic forward inference for externally supplied LSTM weights. It is not a general-purpose training, tensor or deep-learning framework.
 
-Import the selected package using the module path declared by the relocated `go.mod`; do not import the family directory itself. Preserve all existing package names, APIs and numerical contracts.
+The common workflow is to establish an eligible training cohort, fit or supply the model, freeze its coordinates and parameters, then publish predictions, projections or recurrent outputs on compatible observations. The task-specific target, feature packing and downstream decision remain caller-owned.
+
+This directory groups 4 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/ml/<package>`; the family itself is a navigation directory, not an aggregate API.
+
+## Choose a package
+
+| Package / contract | Responsibility | When to choose it | Guide |
+| --- | --- | --- | --- |
+| [`ols`](ols/doc.go) | Full-column-rank ordinary least squares via column-pivoted QR, physical-unit coefficients and immutable fit. | Use an identifiable linear model when the admitted design has full rank. | [Guide](../docs/OLS.md) |
+| [`ridge`](ridge/doc.go) | Positive-Lambda Tikhonov regression via protected augmented pivoted QR. | Use a declared L2 objective for wide or correlated designs; not a hidden OLS fallback. | [Guide](../docs/RIDGE.md) |
+| [`pca`](pca/doc.go) | Certified covariance eigenbasis, frozen projection and reconstruction in original units. | Reduce dimensions or inspect reconstruction with a training-only basis. | [Guide](../docs/PCA.md) |
+| [`lstm`](lstm/doc.go) | Single-layer unidirectional IFGO recurrent forward inference, masks and chunk-state continuation. | Supply compatible external weights and task-specific input/output adapters; no training. | [Guide](../docs/LSTM.md) |
+
+## How these packages compose
+
+```text
+ Training rows ──► numeric/matrix + optional stats scaler
+                              │
+                              ▼
+                     declared coordinates
+               ┌──────────────┼──────────────┐
+               ▼              ▼              ▼
+             ols            ridge           pca
+               │              │              │
+               └──────────────┼──────────────┘
+                              ▼
+                        frozen models
+                              │
+ Holdout rows ───────────────►┴──► prediction / projection
+  (same fitted coordinates)
+
+ External weights + tensor packing ──► lstm ──► recurrent outputs
+```
+The caller may use PCA as preprocessing, but it is not mandatory. Use an explicit prediction head/target adapter before scoring with [`evaluation/pairedloss`](../evaluation/pairedloss/doc.go).
+
+## Contract boundaries
+
+- Freeze preprocessing, feature ordering, intercept/scaling choices and model identity before evaluation. Fit and transform are different operations.
+- Ridge solves a different objective from OLS; PCA is a covariance model, not a replacement for numerical SVD. Honor rank, convergence and numerical failures.
+- LSTM accepts the documented IFGO parameter layout and state/mask contract. Do not infer a trained forecasting head or promise bitwise equality to another framework.
+
+## Applied workflows
+
+- [Calibration and regimes](../examples/calibration_and_regimes.go) — Fit linear and regularized sensor models with PCA and independent regime evidence.
+- [Masked recurrent monitor](../examples/masked_recurrent_monitor.go) — Apply frozen scaling and supplied recurrent weights; compare full and chunked inference.
+
+From the repository root, `go test ./ml/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
+
+[Repository](../README.md) · [Package index](../docs/README.md) · [Composition maps](../docs/PACKAGE_COMPOSITION.md) · [Package layout](../docs/PACKAGE_LAYOUT.md) · [Engineering standard](../docs/lvlath_UES.md)

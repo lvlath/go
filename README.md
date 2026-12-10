@@ -120,164 +120,206 @@ contracts, numerical caveats, formulas and teaching programs.
 ## Installation
 
 ```bash
-go get github.com/lvlath/go@latest
+go get github.com/lvlath/go@v1.0.0
 ```
 
 Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
+
+Use the explicit `v1.0.0` version after publication; when reviewing the release candidate before the tag exists, use the exact candidate commit instead. Migrating from the flat v0 layout? Read the [migration guide](docs/MIGRATION_V1.md), [changelog](CHANGELOG.md), and [release compatibility policy](docs/RELEASE.md).
 
 ---
 
 ## Repository structure
 
-**Current source:** all 55 algorithm packages are still at the module root. The following tree documents the current checkout; it is not a relocated API. The proposed [nine-family layout](docs/PACKAGE_LAYOUT.md) groups the existing packages by responsibility without changing their kernels or package names. A physical move will require a separate import-path migration and release decision.
+The current repository contains **55 algorithm packages in nine domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
-Target navigation: `graph/` (10), `numeric/` (2), `timeseries/` (9), `ml/` (4), `stochastic/` (5), `econometrics/` (3), `indicators/` (10), `market/` (7), `evaluation/` (5). The complete proposed tree is in [PACKAGE_LAYOUT.md](docs/PACKAGE_LAYOUT.md).
+The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
 ```text
-lvlath/
+lvlath/go/
 │
-├── graph/                (10) # ..??
-│   ├── README.md
-│   ├── core/                  # deterministic graph substrate
-│   │   └── doc.go             # package-level API contract
-│   │
-│   ├── builder/               # deterministic fixtures and graph generators
-│   ├── gridgraph/             # 2D lattice graph generation
-│   ├── bfs/                   # unweighted hop traversal and weak components
-│   ├── dfs/                   # post-order traversal, cycle witnesses, topological sort
-│   ├── dijkstra/              # full SSSP + Dijkstra/A* target-search family
-│   ├── mst/                   # Prim/Kruskal MST/MSF, KMB Steiner networks, tree-covering walks
-│   ├── flow/                  # Ford-Fulkerson, Edmonds-Karp, Dinic
-│   ├── match/                 # independent minimum-weight perfect matching: Blossom and Greedy
-│   └── tsp/                   # tours, Christofides adapter over match, local search, exact routing
+├── graph/          (10)           # Topology, routing, capacity and discrete optimization
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── core/                      # Deterministic graph substrate, capabilities and stable edge IDs
+│   │   └── doc.go                 # Representative package-level API contract
+│   ├── builder/                   # Deterministic graph and numerical fixtures
+│   ├── gridgraph/                 # 2D lattice connectivity, island analysis and graph conversion
+│   ├── bfs/                       # Unweighted hop paths and weak components
+│   ├── dfs/                       # Depth-first forests, finish order, cycle witnesses and topological sort
+│   ├── dijkstra/                  # Full SSSP and target Dijkstra / bidirectional / consistent A* search
+│   ├── mst/                       # Prim/Kruskal MST/MSF, KMB Steiner approximation and covering walks
+│   ├── flow/                      # Ford-Fulkerson, Edmonds-Karp, Dinic; residual networks and cuts
+│   ├── match/                     # Minimum-weight perfect matching: Blossom and explicit Greedy
+│   └── tsp/                       # TSP/ATSP, Christofides, exact solvers and local improvement
 │
-├── numeric/               (2) # ..??
-│   ├── README.md
-│   ├── matrix/                # dense graph algebra, stable statistics, pivoted factors, solves and economy SVD
-│   └── stats/                 # scaled Welford/Chan moments and immutable fitted scaling
+├── numeric/        (2)            # Dense linear algebra and reusable numerical statistics
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── matrix/                    # Dense algebra, graph adapters, pivoted solves and economy SVD
+│   └── stats/                     # Stable Welford/Chan moments and immutable fitted scaling
 │
-├── timeseries/            (9) # ..??
-│   ├── README.md
-│   ├── series/                # exact timestamp grids, causal transforms, complete index windows
-│   ├── acf/                   # direct sample ACF, common/lag-adjusted modes, pair counts
-│   ├── pacf/                  # biased autocovariance, Durbin-Levinson PACF, prediction variance
-│   ├── paa/                   # fractional PAA, exact rational geometry, detached averages
-│   ├── sax/                   # symbolic PAA words, SHA-256 policy identity, Euclidean MINDIST
-│   ├── dtw/                   # temporal alignment, bounded outcomes and exact window search
-│   ├── tfsax/                 # research-only exact-DTW/SAX comparison; no TFSAX encoder or certified pruning
-│   ├── pivots/                # strict local extrema, KnownAt causality, replayable stream
-│   └── cusum/                 # correctly rounded mean-shift events, transactional chunks and v1 replay
+├── timeseries/     (9)            # Ordered data, dependence, representation and causal events
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── series/                    # Exact timestamp grids, causal transforms and complete index windows
+│   ├── acf/                       # Fixed-window sample autocorrelation with denominator and pair counts
+│   ├── pacf/                      # Durbin-Levinson partial autocorrelation and prediction variance
+│   ├── paa/                       # Fractional equal-duration aggregation with exact segment geometry
+│   ├── sax/                       # Symbolic PAA words, encoding identity and Euclidean MINDIST
+│   ├── dtw/                       # Temporal alignment, bounded outcomes and exact fixed-length search
+│   ├── tfsax/                     # Research-only SAX/DTW retrieval audit; no admitted TFSAX encoder
+│   ├── pivots/                    # Strict confirmed extrema, Index/KnownAt and stream replay
+│   └── cusum/                     # Frozen-baseline mean-shift alarms, gap handling and atomic replay
 │
-├── ml/                    (4) # ..??
-│   ├── README.md
-│   ├── ols/                   # QR regression, full-rank gate, frozen physical coefficients
-│   ├── ridge/                 # positive-Lambda Tikhonov, balanced augmented QR, immutable fit
-│   ├── pca/                   # certified covariance PCA, frozen projection and reconstruction
-│   └── lstm/                  # immutable IFGO forward inference, masked batches, stateful chunks
+├── ml/             (4)            # Regression, dimensionality reduction and recurrent inference
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── ols/                       # Full-rank pivoted-QR regression and frozen physical coefficients
+│   ├── ridge/                     # Positive-Lambda L2 regression via protected augmented QR
+│   ├── pca/                       # Certified covariance eigenbasis, frozen projection and reconstruction
+│   └── lstm/                      # Frozen IFGO recurrent inference, masked batches and chunk state
 │
-├── stochastic/            (5) # ..??
-│   ├── README.md
-│   ├── rng/                   # pinned SHA256LE/PCG-DXSM streams, open uniforms and cached normals
-│   ├── bootstrap/             # versioned Moving/Circular/Stationary block-index ensembles
-│   ├── montecarlo/            # bounded parallel paths, ordered moments, exact sample quantiles
-│   ├── gbm/                   # exact lognormal GBM paths, explicit units, positive-price prefix law
-│   └── jumpdiffusion/         # experimental Merton Poisson jumps, compensated drift, PTRS
+├── stochastic/     (5)            # Reproducible randomness, simulation and resampling
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── rng/                       # Version-pinned SHA-256/PCG-DXSM streams and cached normals
+│   ├── bootstrap/                 # Moving/Circular/Stationary dependent-data block-index replicates
+│   ├── montecarlo/                # Bounded parallel sampling, ordered moments and empirical quantiles
+│   ├── gbm/                       # Exact-in-distribution lognormal endpoints on elapsed-time grids
+│   └── jumpdiffusion/             # Experimental Merton paths, compensated drift and Poisson jumps
 │
-├── econometrics/          (3) # ..??
-│   ├── README.md
-│   ├── hmm/                   # categorical/Gaussian HMM, causal filter, smoother, Viterbi, MAP EM
-│   ├── arima/                 # conditional Gaussian ARIMA, anchored level/variance forecasts
-│   └── gjrgarch/              # causal asymmetric return variance, forecast and Gaussian QMLE
+├── econometrics/   (3)            # Hidden regimes, conditional forecasts and volatility models
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── hmm/                       # Categorical/Gaussian regimes, filter, smoother, Viterbi and MAP-EM
+│   ├── arima/                     # Fixed-order conditional Gaussian ARIMA and anchored forecasts
+│   └── gjrgarch/                  # Asymmetric conditional return variance, forecasts and Gaussian QMLE
 │
-├── indicators/           (10) # ..??
-│   ├── README.md
-│   ├── ema/                   # exact affine levels, dual seed modes, bounded restart state
-│   ├── rsi/                   # Wilder RSI batch and single-owner streaming with versioned snapshots
-│   ├── macd/                  # SMA-seeded EMA MACD, aligned masks, transactional stream and snapshots
-│   ├── atr/                   # exact True Range, Wilder ATR, signed candles and replay
-│   ├── bbands/                # exact SMA/std bands, two independent ratios, batch-only
-│   ├── keltner/               # EMA/ATR composition, joint readiness, fused bands, batch-only
-│   ├── donchian/              # observed ranges, explicit current-bar policy, bounded deques
-│   ├── mfi/                   # compensated rolling OHLCV Money Flow Index, stream and snapshots
-│   ├── obv/                   # compensated cumulative On-Balance Volume, stream and checkpoints
-│   └── ad/                    # Chaikin A/D from current-candle geometry, compensated cumulative stream
+├── indicators/     (10)           # Causal smoothing, momentum, range and candle-volume features
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── ema/                       # Correctly rounded affine smoothing, two seeds and bounded replay
+│   ├── rsi/                       # Wilder gain/loss oscillator and checkpointable streams
+│   ├── macd/                      # SMA-seeded Appel EMAs, line/signal/histogram and aligned masks
+│   ├── atr/                       # True Range and Wilder ATR, signed candles and replay
+│   ├── bbands/                    # SMA/dispersion bands and independent ratios; batch-only
+│   ├── keltner/                   # EMA/ATR composition, joint readiness and fused bands; batch-only
+│   ├── donchian/                  # Rolling high/low range, current-bar policy and bounded deques
+│   ├── mfi/                       # Compensated rolling typical-price money flow and stream state
+│   ├── obv/                       # Compensated cumulative signed candle volume and checkpoints
+│   └── ad/                        # Chaikin close-location-weighted candle volume and replay
 │
-├── market/                (7) # ..??
-│   ├── README.md
-│   ├── vwap/                  # exact anchored weighted means, masks and bounded replay
-│   ├── cvd/                   # exact classified-flow prefixes, provenance and completeness
-│   ├── volumeprofile/         # exact fixed-grid execution histogram, POC and contiguous VA
-│   ├── sessionlevels/         # prior completed session H/L/last close and shared readiness
-│   ├── candleshape/           # exact closed OHLC morphology, row/column batches and detached results
-│   ├── fvg/                   # causal confirmed gap events, exact width threshold, batch-only
-│   └── doubleturn/            # strict later neckline crossings and masked pivot replay
+├── market/         (7)            # Execution measurements, session references and structural events
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── vwap/                      # Exact anchored price-volume means, readiness and bounded replay
+│   ├── cvd/                       # Exact classified-flow prefixes, unknown volume and provenance
+│   ├── volumeprofile/             # Fixed tick/lot histogram, POC and contiguous value area
+│   ├── sessionlevels/             # Previous completed session high, low and final close
+│   ├── candleshape/               # Closed OHLC morphology, independent ratios and validity flags
+│   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
+│   └── doubleturn/                # Confirmed close-pivot geometry, strict later crossing and replay
 │
-├── evaluation/            (5) # ..??
-│   ├── README.md
-│   ├── drawdown/              # observed equity depth, exact maximum witness and recovery
-│   ├── sharpe/                # exact excess-return ratio, explicit DDOF/K and undefined reasons
-│   ├── sortino/               # exact full-count downside RMS ratio, explicit MAR and K
-│   ├── profitfactor/          # exact closed-cycle net PnL sums, ratio and undefined status
-│   └── pairedloss/            # matched forecast losses, coverage, exact folds and PLL1
+├── evaluation/     (5)            # Risk, realized performance and matched forecast quality
+│   ├── README.md                  # Scope, package selection, composition and workflows
+│   ├── drawdown/                  # Sampled equity depth, exact maximum witness and first recovery
+│   ├── sharpe/                    # Excess-return risk ratio, denominator and conditional annualization
+│   ├── sortino/                   # Target-relative full-count downside RMS and conditional scaling
+│   ├── profitfactor/              # Exact net closed-cycle PnL sums and defined ratio policy
+│   └── pairedloss/                # Matched matured losses, coverage, exact Gain, folds and PLL1
 │
-├── docs/
-│   ├── ACF.md                 # ..??
-│   ├── CORE.md                # ..??
-│   ├── BFS.md                 # ..??
-│  ...
-│   ├── EMA.md                 # ..??
-│   ├── FAQ_&_TIPS.md          # ..??
-│   ├── FLOW.md                # ..??
-│  ...
-│   ├── LSTM.md                # ..??
-│   ├── lvlath_UES.md          # ..??
-│   ├── MACD.md                # ..??
-│   ├── MATCH.md               # ..??
-│   ├── MATRICES.md            # canonical complete matrix reference
-│  ...
-│   ├── PACF.md                # ..??
-│   ├── PACKAGE_COMPOSITION.md # ..??
-│   ├── PACKAGE_LAYOUT.md      # proposed domain layout and migration contract
-│   ├── PAIREDLOSS.md          # ..??
-│  ...
-│   ├── PROFITFACTOR.md        # ..??
-│   ├── README.md              # package guide and charter index
-│   ├── RIDGE.md               # package guide and charter index
-│  ...
-│   ├── TFSAX.md               # research gate, exact/heuristic boundaries, provenance, optional JSON artifacts
-│   ├── TSP.md                 # ..??
-│   ├── TUTORIAL.md            # ..??
-│   └── VWAP.md                # ..??
+├── docs/                          # Mathematical guides, architecture, tutorials and engineering standard
+│   ├── ACF.md                     # Autocorrelation estimators, lag conventions and pair-count evidence
+│   ├── AD.md                      # Chaikin A/D geometry, volume accumulation and checkpoint semantics
+│   ├── ARIMA.md                   # Conditional likelihood, order, stability and anchored forecast contracts
+│   ├── ascii_draw_helper.md       # Unicode box-drawing and diagram reference
+│   ├── ATR.md                     # True Range, Wilder smoothing, readiness and replay
+│   ├── BBANDS.md                  # Bollinger bands, dispersion, ratio rounding and undefined states
+│   ├── BFS.md                     # Hop traversal, path reconstruction, hooks and weak components
+│   ├── BOOTSTRAP.md               # Dependent-data block designs, index replicates and replay
+│   ├── CANDLESHAPE.md             # Closed-bar ratios, exact direction, masks and causal use
+│   ├── CORE.md                    # Graph capabilities, stable identities, ownership and traversal contracts
+│   ├── CUSUM.md                   # Sequential mean-shift equations, thresholds, gaps and continuation
+│   ├── CVD.md                     # Classified volume, signed deltas, completeness and reset policy
+│   ├── DFS.md                     # Depth-first forest, finish order, topological sorting and cycle witnesses
+│   ├── DIJKSTRA.md                # Weighted SSSP, target search, heuristics and path witnesses
+│   ├── DONCHIAN.md                # Prior/inclusive rolling channels, masks and range arithmetic
+│   ├── DOUBLETURN.md              # Consecutive-pivot geometry, confirmation and neckline crossing
+│   ├── DRAWDOWN.md                # Sampled equity depth, maximum drawdown and recovery
+│   ├── DTW.md                     # Alignment costs, paths, memory/window modes and failure semantics
+│   ├── DTW_SEARCH.md              # Exact fixed-length retrieval, admissible bounds and top-K verification
+│   ├── EMA.md                     # Affine smoothing, seed laws, numerical rounding and restart state
+│   ├── FAQ_&_TIPS.md              # Package selection, error diagnosis, pitfalls and practical recipes
+│   ├── FLOW.md                    # Maximum-flow algorithms, residual invariants and min-cut evidence
+│   ├── FVG.md                     # Three-bar gap geometry, exact thresholds and original coordinates
+│   ├── GBM.md                     # Lognormal endpoint dynamics, time units and complete paths
+│   ├── GJRGARCH.md                # Asymmetric volatility recursion, stationarity, QMLE and forecasting
+│   ├── GRID_GRAPH.md              # Grid connectivity, island bridging and topology conversion
+│   ├── HMM.md                     # Emission models, filtering, smoothing, Viterbi and MAP-EM
+│   ├── JUMPDIFFUSION.md           # Merton dynamics, Poisson sampling, compensation and replay
+│   ├── KELTNER.md                 # EMA/ATR channel composition, joint readiness and rounding
+│   ├── LSTM.md                    # Frozen IFGO weights, masked inference and state continuation
+│   ├── lvlath_UES.md              # Universal Engineering Standard: mandatory engineering contracts
+│   ├── MACD.md                    # Appel EMA convention, readiness, line/signal and histogram semantics
+│   ├── MATCH.md                   # Perfect matching objectives, Blossom, Greedy and numerical evidence
+│   ├── MATRICES.md                # Canonical dense-matrix reference: representations, decompositions, solves and SVD
+│   ├── MFI.md                     # Typical-price money flow, compensated windows and stream recovery
+│   ├── MIGRATION_V1.md            # v0-to-v1 import mapping and consumer migration
+│   ├── MONTECARLO.md              # Path-indexed sampling, scheduling, moments, quantiles and partial results
+│   ├── MST.md                     # Spanning trees/forests, graph Steiner approximation and covering walks
+│   ├── OBV.md                     # Signed candle-volume recurrence, compensation and checkpointing
+│   ├── OLS.md                     # Full-rank QR least squares, coefficient units and immutable fit
+│   ├── PAA.md                     # Fractional segment geometry and correctly rounded aggregation
+│   ├── PACF.md                    # Autocovariance, Durbin-Levinson recurrence and interpretation
+│   ├── PACKAGE_COMPOSITION.md     # Seven maps of admitted data flow and selected internal reuse
+│   ├── PACKAGE_LAYOUT.md          # Current domain directories and historical import migration contract
+│   ├── PAIREDLOSS.md              # Common forecast cohort, exact loss aggregation, coverage and PLL1
+│   ├── PCA.md                     # Covariance eigenpairs, frozen projection, reconstruction and limits
+│   ├── PIVOTS.md                  # Strict extrema, confirmation timing, masks and replay
+│   ├── PROFITFACTOR.md            # Closed-cycle net PnL, exact aggregation and undefined ratios
+│   ├── README.md                  # Complete package guide, source charter and workflow index
+│   ├── RELEASE.md                 # compatibility policy, release checks and publication procedure
+│   ├── RIDGE.md                   # Regularized objective, augmented QR and immutable prediction
+│   ├── RNG.md                     # Pinned stream derivation, distribution transforms and state ownership
+│   ├── RSI.md                     # Wilder momentum, seed/readiness semantics and continuation
+│   ├── SAX.md                     # Symbolic quantization, normalization, encoding identity and Euclidean bounds
+│   ├── SERIES.md                  # Time-grid admission, aligned transforms, gaps and window rules
+│   ├── SESSIONLEVELS.md           # Session partitions, previous completed references and readiness
+│   ├── SHARPE.md                  # Excess-return score, variance convention, scaling and undefined states
+│   ├── SORTINO.md                 # Target-relative downside deviation, MAR and annualization policy
+│   ├── STATS.md                   # Stable moments, deterministic merges and fitted scaling contracts
+│   ├── TFSAX.md                   # Research admission, exact-DTW/SAX comparison and reproducible evidence
+│   ├── TSP.md                     # Tour objectives, exact search, Christofides and local improvement
+│   ├── TUTORIAL.md                # Step-by-step mathematical foundations and composite workflows
+│   ├── VOLUMEPROFILE.md           # Exact tick/lot bins, POC, value area and tie rules
+│   └── VWAP.md                    # Anchored weighted means, readiness, exact state and resets
 │
-├── examples/                  # runnable scenario programs
-├── .github/                   # CI and repository metadata
+├── examples/                      # Standalone composite scenarios, companion data and verifier
+├── .github/                       # GitHub Actions workflows and repository automation
 │
-├── AGENTS.md
-├── CONTRIBUTING.md            # contribution workflow and quality gates
-├── README.md                  # ..??
-├── llms.txt
-├── doc.go                     # ..??
-├── go.mod
-├── go.sum
-├── codecov.yml
-├── .golangci.yml
-├── .gitignore
-└── LICENSE                    # ..??
+├── AGENTS.md                      # Operational engineering rules for contributors and coding agents
+├── CHANGELOG.md                   # release history and user-visible changes
+├── CONTRIBUTING.md                # Contribution workflow, review and quality expectations
+├── README.md                      # Public entry point, package map, examples and project overview
+├── llms.txt                       # Machine-oriented source and documentation discovery index
+├── doc.go                         # Module-level GoDoc: scope, contracts and package overview
+├── go.mod                         # Canonical module path, required Go version and dependency declarations
+├── go.sum                         # Module checksum manifest (currently empty)
+├── codecov.yml                    # Coverage reporting and review policy
+├── .golangci.yml                  # Static-analysis and lint configuration
+├── .gitignore                     # Untracked local and generated file exclusions
+├── img.png                        # Repository banner asset
+└── LICENSE                        # AGPL-3.0-only license text
 ```
 
 ### Two documentation layers
 
 ```text
-lvlath/{package}/doc.go
+lvlath/go/{family}/{package}/doc.go
   ↓
   The implemented API contract:
   exported types, options, errors, complexity, ownership, and package guarantees.
 
-lvlath/docs/{PACKAGE}.md
+lvlath/go/docs/{PACKAGE}.md
   ↓
   The learning and specification layer:
   mathematics, proofs, pseudocode, diagrams, pitfalls, scenarios, and package selection guidance.
 ```
+
+Use the family README to select an algorithm, then the owning package charter and guide for its precise contract. The [documentation index](docs/README.md) maps all current package paths, including Builder's source charter and the separate DTW search guide.
 
 ---
 
@@ -610,7 +652,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-55 packages, nine navigation families, one module. Each package is listed once. Families classify objectives; imports remain at the module root. See the [proposed physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+55 packages, nine domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -631,8 +673,8 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
-| [`matrix`](matrix/doc.go)        | Dense graph algebra, scaled covariance/Pearson/L2, reusable pivoted LU/QR/Cholesky solves, and rectangular economy SVD.                        | True residuals, immutable factors, independent SVD column scales, honest nonconvergence and detached result modes.         | Graph features, calibration, RF measurements, sensor and return-matrix compression.                            |
-| [`stats`](stats/doc.go)         | Stable scalar mean/variance, mergeable Welford/Chan states, train-only fitted feature standardization.                                         | Exact binary-input mean and scaled second moments, detached fitted metadata, immutable inference without refit.            | Telemetry aggregation, distributed metrics, ML feature preparation, anomaly-score calibration.                 |
+| [`matrix`](numeric/matrix/doc.go)        | Dense graph algebra, scaled covariance/Pearson/L2, reusable pivoted LU/QR/Cholesky solves, and rectangular economy SVD.                        | True residuals, immutable factors, independent SVD column scales, honest nonconvergence and detached result modes.         | Graph features, calibration, RF measurements, sensor and return-matrix compression.                            |
+| [`stats`](numeric/stats/doc.go)         | Stable scalar mean/variance, mergeable Welford/Chan states, train-only fitted feature standardization.                                         | Exact binary-input mean and scaled second moments, detached fitted metadata, immutable inference without refit.            | Telemetry aggregation, distributed metrics, ML feature preparation, anomaly-score calibration.                 |
 
 ### 3. Time, features and alignment (9)
 
@@ -694,13 +736,13 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
-| [`vwap`](vwap/doc.go)          | Owning Values/Valid for exact anchored price-volume means; single-owner Stream and exact-sum Snapshot.                                         | Explicit first anchor, one-round ratios, bounded 67-limb arithmetic and transactional reset.                               | Session benchmarks, fill-price comparisons, available-at AVWAP and replayable signed bases.                    |
-| [`cvd`](cvd/doc.go)           | Exact classified per-record deltas, reset-anchored signed prefixes and unknown quantity.                                                       | O(n) time, O(n) detached output, O(1) auxiliary state; checked signed/unsigned domains.                                    | Order-flow research, session reconciliation and independent feed-quality gates.                                |
-| [`volumeprofile`](volumeprofile/doc.go) | Exact executed-volume bins, lowest-index POC, contiguous VA, half-open tick endpoints.                                                         | O(n+B) time, O(B) memory; B<=65536, checked uint64 lots.                                                                   | Session distribution, auction review, source reconciliation and compatible composite profiles.                 |
-| [`sessionlevels`](sessionlevels/doc.go) | PreviousHigh/PreviousLow/PreviousClose and shared Valid; batch-only.                                                                           | Explicit half-open partitions; earliest equal extrema, exact final close, O(n+s) time/O(1) auxiliary state.                | Opening-risk references, holiday-week levels, causal replay and signed spreads.                                |
-| [`candleshape`](candleshape/doc.go) | Independent dimensionless body and shadow ratios of final OHLC bars. | Correct nearest-even rounding, exact direction, Valid distinct from Defined. | Candle morphology, complete feature windows and event context. |
-| [`fvg`](fvg/doc.go)           | Confirmed three-bar gap events with exact width decisions and original bounds.                                                                 | O(n) time, O(g+1) output; O(1) auxiliary state; directional projections retain all canonical events transiently.           | Versioned event archives, partitioned replay and separate crossing studies.                                    |
-| [`doubleturn`](doubleturn/doc.go) | Confirmed double-top/bottom events from consecutive pivots and strict later neckline crossings. | Exact represented-input thresholds, masked reset, full v1 stream checkpoint. | Causal structural event surveillance. |
+| [`vwap`](market/vwap/doc.go)          | Owning Values/Valid for exact anchored price-volume means; single-owner Stream and exact-sum Snapshot.                                         | Explicit first anchor, one-round ratios, bounded 67-limb arithmetic and transactional reset.                               | Session benchmarks, fill-price comparisons, available-at AVWAP and replayable signed bases.                    |
+| [`cvd`](market/cvd/doc.go)           | Exact classified per-record deltas, reset-anchored signed prefixes and unknown quantity.                                                       | O(n) time, O(n) detached output, O(1) auxiliary state; checked signed/unsigned domains.                                    | Order-flow research, session reconciliation and independent feed-quality gates.                                |
+| [`volumeprofile`](market/volumeprofile/doc.go) | Exact executed-volume bins, lowest-index POC, contiguous VA, half-open tick endpoints.                                                         | O(n+B) time, O(B) memory; B<=65536, checked uint64 lots.                                                                   | Session distribution, auction review, source reconciliation and compatible composite profiles.                 |
+| [`sessionlevels`](market/sessionlevels/doc.go) | PreviousHigh/PreviousLow/PreviousClose and shared Valid; batch-only.                                                                           | Explicit half-open partitions; earliest equal extrema, exact final close, O(n+s) time/O(1) auxiliary state.                | Opening-risk references, holiday-week levels, causal replay and signed spreads.                                |
+| [`candleshape`](market/candleshape/doc.go) | Independent dimensionless body and shadow ratios of final OHLC bars. | Correct nearest-even rounding, exact direction, Valid distinct from Defined. | Candle morphology, complete feature windows and event context. |
+| [`fvg`](market/fvg/doc.go)           | Confirmed three-bar gap events with exact width decisions and original bounds.                                                                 | O(n) time, O(g+1) output; O(1) auxiliary state; directional projections retain all canonical events transiently.           | Versioned event archives, partitioned replay and separate crossing studies.                                    |
+| [`doubleturn`](market/doubleturn/doc.go) | Confirmed double-top/bottom events from consecutive pivots and strict later neckline crossings. | Exact represented-input thresholds, masked reset, full v1 stream checkpoint. | Causal structural event surveillance. |
 
 ### 9. Evaluation: risk, realized performance and forecast quality (5)
 
@@ -868,7 +910,7 @@ pipeline, [FAQ](docs/FAQ_%26_TIPS.md#cusum-faq) for recovery and errors, and
 [the five GoDoc examples](timeseries/cusum/example_test.go). Run:
 
 ```sh
-go test ./cusum -run '^Example' -count=1
+go test ./timeseries/cusum -run '^Example' -count=1
 go run ./examples/verify.go -only quality -repeat
 ```
 
@@ -1194,7 +1236,7 @@ these demonstrations establishes production alarm thresholds, trading
 returns, or identifiability.
 
 ```sh
-go test ./matrix -run 'ExampleSVD_' -count=1
+go test ./numeric/matrix -run 'ExampleSVD_' -count=1
 ```
 
 The five executable Go examples are in [`matrix/example_test.go`](numeric/matrix/example_test.go).
@@ -1657,7 +1699,7 @@ Read [`docs/EMA.md`](docs/EMA.md), [`ema/doc.go`](indicators/ema/doc.go),
 [the Tutorial](docs/TUTORIAL.md),
 and [the FAQ](docs/FAQ_%26_TIPS.md).
 The six scenarios in [`ema/example_test.go`](indicators/ema/example_test.go) are executable
-with `go test -run '^Example' ./ema`.
+with `go test -run '^Example' ./indicators/ema`.
 
 ### ATR: exact candle ranges, Wilder smoothing, and source-bound replay
 
@@ -1802,7 +1844,7 @@ report, prior-20 event audit, 10/50 compression, signed spread monitoring, and f
 quarantine. Frozen vendor-demo provenance and synthetic fixtures remain distinct.
 
 ```sh
-go test ./donchian -run '^Example' -count=1 -v
+go test ./indicators/donchian -run '^Example' -count=1 -v
 ```
 
 ### BBands: exact rolling dispersion and independent relative features
@@ -1843,7 +1885,7 @@ and [five checked scenarios](indicators/bbands/example_test.go). The historical 
 fixture is retrospective; other examples are explicitly engineered data.
 
 ```sh
-go test ./bbands -run '^Example' -count=1 -v
+go test ./indicators/bbands -run '^Example' -count=1 -v
 ```
 
 ### Keltner: composed volatility channels with joint readiness
@@ -1886,7 +1928,7 @@ Read the [guide](docs/KELTNER.md), [charter](indicators/keltner/doc.go),
 fixed published historical rows; the four other scenarios use engineered data.
 
 ```sh
-go test ./keltner -run '^Example' -count=1 -v
+go test ./indicators/keltner -run '^Example' -count=1 -v
 go run ./examples/causal_channel_monitor.go
 ```
 
@@ -2019,7 +2061,7 @@ checkpoint/cursor failover, and a signed matched-pair basis. Frozen and engineer
 data remain explicitly distinguished in [their helpers](market/vwap/test_helper_test.go).
 
 ```sh
-go test ./vwap -run '^Example' -count=1 -v
+go test ./market/vwap -run '^Example' -count=1 -v
 ```
 
 ### SessionLevels: fixed references from the previous completed session
@@ -2058,7 +2100,7 @@ The [charter](market/sessionlevels/doc.go), [FAQ](docs/FAQ_%26_TIPS.md)
 and [five examples](market/sessionlevels/example_test.go) cover operational boundaries.
 
 ```sh
-go test ./sessionlevels -run '^Example' -count=1 -v
+go test ./market/sessionlevels -run '^Example' -count=1 -v
 go run ./examples/execution_tape_audit.go
 ```
 
@@ -2091,7 +2133,7 @@ For NAV admission, error precedence and proofs, see the [guide](docs/DRAWDOWN.md
 and [package charter](evaluation/drawdown/doc.go).
 
 ```sh
-go test ./drawdown -run '^Example' -count=1 -v
+go test ./evaluation/drawdown -run '^Example' -count=1 -v
 go run ./examples/portfolio_risk_audit.go
 ```
 
@@ -2347,7 +2389,7 @@ errors, resource model and complete runnable examples. See the
 and [standalone audit](examples/market_structure_surveillance.go). Run:
 
 ```sh
-go test ./candleshape -run '^Example' -count=1
+go test ./market/candleshape -run '^Example' -count=1
 go run ./examples/verify.go -only structure -repeat
 ```
 
@@ -4274,7 +4316,7 @@ This fragment belongs inside a function returning `error`; add the imports
 `fmt`, `github.com/lvlath/go/numeric/matrix` and `github.com/lvlath/go/graph/match`.
 For a complete executable 20-task transport handoff, 12-node radio pairing
 and MST/odd-degree/Eulerian integration, run
-`go test ./match -run '^ExamplePerfect_' -count=1` and see
+`go test ./graph/match -run '^ExamplePerfect_' -count=1` and see
 [`docs/MATCH.md`](docs/MATCH.md) and [`match/example_test.go`](graph/match/example_test.go).
 The suite explicitly demonstrates Greedy cost **101** on the four-node trap
 versus exact cost **4**. The TSP Christofides adapter validates the detached
@@ -4365,7 +4407,7 @@ symmetric **metric** TSP matrix; matching alone does not establish metricity.
 | Branch-and-Bound timeout is mistaken for optimality                                                         | Inspect TSP `Result.TimedOut` and TSP `Result.Optimal`.                                                                                                                               |
 | Local-search TSP treated as proof                                                                           | 2-opt/3-opt improve tours; they do not certify global optimum.                                                                                                                        |
 | Randomized tests/benchmarks drift                                                                           | Use fixed seeds or deterministic `builder` fixtures.                                                                                                                                  |
-| Docs describe fictional APIs                                                                                | `{package}/doc.go`, `docs/{PACKAGE}.md`, examples, and tests must stay synchronized.                                                                                                  |
+| Docs describe fictional APIs                                                                                | `{family}/{package}/doc.go`, `docs/{PACKAGE}.md`, examples, and tests must stay synchronized.                                                                                                  |
 | QR rank failure silently treated as direct SVD                                                              | QR stays full-column-rank only; use standalone `matrix.SVD` for decomposition, not an implicit solve.                                                                                 |
 | SVD nonconvergence used as a successful factorization                                                       | Reject `ErrNotConverged` for downstream computation; optional returned factors are diagnostic only.                                                                                   |
 
@@ -4375,14 +4417,14 @@ symmetric **metric** TSP matrix; matching alone does not establish metricity.
 
 Documentation quality is part of the project standard. A package is considered mature when it has:
 
-1. `{package}/doc.go` with implemented API, options, errors, and complexity.
+1. `{family}/{package}/doc.go` with implemented API, options, errors, and complexity.
 2. `docs/{PACKAGE}.md` with math, proofs/invariants, pseudocode, diagrams, examples, and pitfalls.
 3. Scenario-driven examples in `examples/` or `example_test.go`.
 4. Validation, medium, and special tests.
 5. Benchmarks where performance matters.
 6. CI passing: `go test`, `go vet`, and `golangci-lint`.
 
-For any owning package, run its actual examples with `go test ./PACKAGE -run '^Example' -count=1` (replace PACKAGE with the import directory). For cross-package programs use the [scenario index](examples/README.md) and `go run ./examples/verify.go`. The [documentation index](docs/README.md) links each guide and charter. The release gate includes the full package test suite, `go vet`, race tests where applicable, repository lint configuration and the composite verifier. A successful format or syntax check is not a CI pass.
+For any owning package, run its actual examples with `go test ./FAMILY/PACKAGE -run '^Example' -count=1` (replace FAMILY/PACKAGE with the actual owning directory). For cross-package programs use the [scenario index](examples/README.md) and `go run ./examples/verify.go`. The [documentation index](docs/README.md) links each guide and charter. The release gate includes the full package test suite, `go vet`, race tests where applicable, repository lint configuration and the composite verifier. A successful format or syntax check is not a CI pass.
 
 For contribution rules, branch flow, tests, linting, and coverage expectations, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

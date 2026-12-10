@@ -3,7 +3,7 @@
 
 Architecture reviewed at [`d1eff6f5e73168c4c7d0e78811f6a7196977a906`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906).
 
-Seven data-flow views across all 55 packages. The [nine target families](PACKAGE_LAYOUT.md) classify objectives; all current package import paths remain at the module root. The box-drawing palette follows `docs/ascii_draw_helper.md`.
+Seven data-flow views across all 55 packages. The [nine domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -63,7 +63,7 @@ Seven data-flow views across all 55 packages. The [nine target families](PACKAGE
 │  lag dependence │  │ partial lag │  │ segment means │  │  symbolic words │  │ alignment │
 └─────────────────┘  └─────────────┘  └───────────────┘  └─────────────────┘  └───────────┘
     [acf] ───┐
-              ├──► caller order review ──► [arima] (map 4)
+             ├──► caller order review ──► [arima] (map 4)
     [pacf] ──┘
 
     [paa] ══► [sax]    internal fractional aggregation
