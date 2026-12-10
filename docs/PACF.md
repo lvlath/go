@@ -11,10 +11,10 @@
   License: AGPL-3.0-only; see ../LICENSE.
 -->
 
-# PACF: Durbin–Levinson Partial Autocorrelation
+# PACF: Durbin-Levinson Partial Autocorrelation
 
 > **One finite observation window. One common autocovariance denominator. One
-> Durbin–Levinson recurrence.** No hidden estimator, noise model, or AR-order choice.
+> Durbin-Levinson recurrence.** No hidden estimator, noise model, or AR-order choice.
 
 `github.com/lvlath/go/timeseries/pacf` computes the partial autocorrelation at each lag
 from zero through a caller-specified maximum and returns the corresponding
@@ -35,7 +35,7 @@ for executable domain examples.
 1. [When to use PACF](#1-when-to-use-pacf)
 2. [Public API and configuration](#2-public-api-and-configuration)
 3. [Mathematics: covariance and Toeplitz structure](#3-mathematics-covariance-and-toeplitz-structure)
-4. [Durbin–Levinson derivation and recurrence](#4-durbinlevinson-derivation-and-recurrence)
+4. [Durbin-Levinson derivation and recurrence](#4-durbinlevinson-derivation-and-recurrence)
 5. [Numerical safeguards and failure boundaries](#5-numerical-safeguards-and-failure-boundaries)
 6. [Deterministic execution and ownership](#6-deterministic-execution-and-ownership)
 7. [Errors, precedence and degenerate inputs](#7-errors-precedence-and-degenerate-inputs)
@@ -51,7 +51,7 @@ for executable domain examples.
 Ordinary autocorrelation measures the relationship of a signal with a lagged
 copy. **Partial autocorrelation at lag `m`** measures the additional linear
 relationship of the two endpoints after the contributions of lags
-`1..m-1` have been accounted for through a Yule–Walker prediction model.
+`1..m-1` have been accounted for through a Yule-Walker prediction model.
 
 Typical investigations:
 
@@ -74,7 +74,7 @@ lag duration matters, validate time-grid integrity with `series` upstream.
 | Question                                | `acf`                                      | `pacf`                                                                              |
 |:----------------------------------------|:-------------------------------------------|:------------------------------------------------------------------------------------|
 | Ordinary lag correlation                | `acf.ComputeDefault` or explicit estimator | `Values[1]` agrees mathematically at lag one for the same centered/common estimator |
-| Influence of lags between the endpoints | Not removed                                | Removed by the Yule–Walker recursion                                                |
+| Influence of lags between the endpoints | Not removed                                | Removed by the Yule-Walker recursion                                                |
 | Denominator modes                       | `CommonDenominator` **or** `LagAdjusted`   | **Common `n` only**                                                                 |
 | Centering zero value                    | `acf.Options{}` centers (`NoCenter=false`) | `pacf.Options{}` does **not** center (`Center=false`)                               |
 | Additional returned evidence            | PairCounts, Mean, estimator metadata       | `PredictionVariance` and original Count                                             |
@@ -230,9 +230,9 @@ both calls use the **same centering and observation window**. For orders
 
 ---
 
-## 4. Durbin–Levinson derivation and recurrence
+## 4. Durbin-Levinson derivation and recurrence
 
-At prediction order `m`, the Yule–Walker coefficients `a[m,j]` solve
+At prediction order `m`, the Yule-Walker coefficients `a[m,j]` solve
 
 $$
 T_m a_m=(\gamma_1,\ldots,\gamma_m)^\mathsf{T},
@@ -241,7 +241,7 @@ $$
 where the `m x m` Toeplitz matrix satisfies
 `T_m[i,j]=gamma[|i-j|]` for `i,j=1..m`.
 The last fitted coefficient `a[m,m]` is precisely the PACF at lag `m`.
-The Durbin–Levinson recurrence incrementally solves that system without a
+The Durbin-Levinson recurrence incrementally solves that system without a
 generic dense matrix factorization.
 
 **Base step:**
@@ -274,7 +274,7 @@ $$
 A successful update requires a positive previous variance, finite
 coefficient arithmetic, `abs(kappa_m)<1`, and positive next variance.
 `PredictionVariance` therefore measures the residual quadratic scale of
-one-step *linear* prediction under the sample Yule–Walker equations; it is
+one-step *linear* prediction under the sample Yule-Walker equations; it is
 **not** a confidence interval, a forecast RMSE, or a prediction band.
 
 ### Why two coefficient rows are required
@@ -585,7 +585,7 @@ For `n` samples and inclusive maximum lag `L`:
 | Context, shape, finite scan | `O(n)`             | `O(1)`            | No output allocation before validation                       |
 | Stable centering frame      | `O(n)`             | `O(1)`            | Three full scans when centered; no `n`-sized deviation slice |
 | Biased sample covariance    | `O(n*(L+1))`       | `O(L+1)`          | Exactly `sum_{k=0}^L (n-k)` lag-pair products                |
-| Durbin–Levinson             | `O(L^2)`           | `O(L+1)`          | Two coefficient rows, up to `sum_{m=1}^L (m-1)` updates      |
+| Durbin-Levinson             | `O(L^2)`           | `O(L+1)`          | Two coefficient rows, up to `sum_{m=1}^L (m-1)` updates      |
 | Final result                | `O(1)` publication | `O(L+1)` retained | Two separate caller-owned curves                             |
 | `Result.Clone()`            | `O(L+1)`           | `O(L+1)`          | Copies both curves                                           |
 | `ComputeAtLag(...,m,...)`   | `O(n*(m+1)+m^2)`   | `O(m+1)`          | Computes entire prefix then returns one scalar               |

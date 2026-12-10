@@ -90,7 +90,7 @@ $$
 
 ![Exact conditional GBM log increment](https://latex.codecogs.com/svg.image?%5Cdisplaystyle%20%5CDelta%5Clog%20S_i%3D%5Cmu%5CDelta%20t-%5Cfrac%7B1%7D%7B2%7D%28%5Csigma%5Csqrt%7B%5CDelta%20t%7D%29%5E2%2B%5Csigma%5Csqrt%7B%5CDelta%20t%7DZ_i)
 
-Thus conditional on `S[i-1]`, the mathematical ratio `S[i]/S[i-1]` is lognormal. **Exact in distribution** means the requested endpoints follow the exact constant-parameter transition law *assuming ideal independent standard normals*, rather than the numerical SDE discretization of Euler–Maruyama. It does not mean infinite arithmetic precision, exact sampling from an arbitrary custom RNG, or a correct financial model for every asset.
+Thus conditional on `S[i-1]`, the mathematical ratio `S[i]/S[i-1]` is lognormal. **Exact in distribution** means the requested endpoints follow the exact constant-parameter transition law *assuming ideal independent standard normals*, rather than the numerical SDE discretization of Euler-Maruyama. It does not mean infinite arithmetic precision, exact sampling from an arbitrary custom RNG, or a correct financial model for every asset.
 
 For `sigma == 0`, the deterministic solution is
 
@@ -309,7 +309,7 @@ Cancellation is **cooperative at step boundaries**. The package checks `ctx.Err(
 | `sigma > 0`, nonfinite draw at step `k`   | Exactly `k` attempted draws | The failed endpoint is not published                |
 | `sigma > 0`, cancellation before step `k` | `k-1` for prior steps       | Context checked before requesting step `k`'s normal |
 
-These counts refer to GBM calls to `RNG.Normal()`, not raw `Uint64()` consumption **inside** a generator: the pinned Box–Muller RNG caches a spare Gaussian value. A custom provider is responsible for the distribution and operational quality of its draws. `gbm` neither detects non-Gaussian finite values nor proves statistical independence of different streams.
+These counts refer to GBM calls to `RNG.Normal()`, not raw `Uint64()` consumption **inside** a generator: the pinned Box-Muller RNG caches a spare Gaussian value. A custom provider is responsible for the distribution and operational quality of its draws. `gbm` neither detects non-Gaussian finite values nor proves statistical independence of different streams.
 
 For a reproducible standalone path, `SimulateSeeded` uses a fresh stream identified by **both** `seed` and logical `pathID`. Persist the `rng.Factory.Version()` string along with model parameters, grid, seed and pathID when replay across deployed versions matters. A Monte Carlo driver allocates its own stream by `(Seed,pathID)` and performs ordered reductions; worker scheduling must not select RNG identities. Full-run bitwise worker-count parity is an orchestration guarantee **in the same backend/environment and with a concurrency-safe deterministic sampler**, not a promise of cross-platform transcendental equality.
 
@@ -446,7 +446,7 @@ The five checked examples in [`gbm/example_test.go`](../stochastic/gbm/example_t
 | Example                                           | Operational decision aid                                                                          | Critical boundary                                                   |
 |:--------------------------------------------------|:--------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------|
 | `ExampleSimulate_intradayExecutionGuard`          | Count synthetic consecutive price gaps above a chosen basis-point threshold on 33 irregular ticks | Explicit milliseconds → seconds; model gap is not measured slippage |
-| `ExampleSimulate_europeanCallHedgingCheck`        | Compare a discounted call-payoff experiment with Black–Scholes analytic sanity and worker replay  | Risk-neutral `r-q`, complete paths only                             |
+| `ExampleSimulate_europeanCallHedgingCheck`        | Compare a discounted call-payoff experiment with Black-Scholes analytic sanity and worker replay  | Risk-neutral `r-q`, complete paths only                             |
 | `ExampleSimulate_foreignExchangeReserveStress`    | Translate severe five-year FX path maxima into reserve-liability exposure                         | Annual units, synthetic tail scenario, no market inference          |
 | `ExampleSimulate_zeroVolatilityProcurementBudget` | Compute twenty quarterly contractual escalation payments                                          | Zero Gaussian draws, but RNG remains validated                      |
 | `ExampleSimulate_explicitTelemetryUnitConversion` | Reject annual-parameter/seconds-grid mismatch, then convert explicitly                            | `mu/C` versus `sigma/sqrt(C)`                                       |

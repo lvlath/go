@@ -35,7 +35,7 @@ func TestIDFns(t *testing.T) {
 		{"DefaultIDFn_zero", builder.DefaultIDFn, 0, "0", false},
 		{"DefaultIDFn_multi", builder.DefaultIDFn, 123, "123", false},
 
-		// SymbolIDFn: uppercase letters A–Z, panics out of range
+		// SymbolIDFn: uppercase letters A-Z, panics out of range
 		{"SymbolIDFn_min", builder.SymbolIDFn, 0, "A", false},
 		{"SymbolIDFn_max", builder.SymbolIDFn, 25, "Z", false},
 		{"SymbolIDFn_neg", builder.SymbolIDFn, -1, "", true},
@@ -62,7 +62,6 @@ func TestIDFns(t *testing.T) {
 	}
 
 	// iterate over each test case in the table
-	var got string
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel() // allow subtests to run in parallel
@@ -71,7 +70,7 @@ func TestIDFns(t *testing.T) {
 				assertPanics(t, func() { tc.fn(tc.input) }, tc.name)
 			} else {
 				// call the IDFn and compare its output to the expected string
-				got = tc.fn(tc.input)
+				got := tc.fn(tc.input)
 				if got != tc.want {
 					t.Errorf("%s: expected %q, got %q", tc.name, tc.want, got)
 				}

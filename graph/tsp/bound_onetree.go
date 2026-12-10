@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2025-2026 katalvlaran
 
-// Package tsp - Held–Karp 1-tree (Lagrangian) lower bound for symmetric TSP.
+// Package tsp - Held-Karp 1-tree (Lagrangian) lower bound for symmetric TSP.
 //
 // This module computes an admissible lower bound on OPT via the classical
-// Held–Karp relaxation:
+// Held-Karp relaxation:
 //
 //   - Choose vertex r as the "root". For a multiplier vector π ∈ ℝ^n define
 //     reduced costs   c'_{ij} = c_{ij} + π_i + π_j  (symmetric case).
@@ -73,7 +73,7 @@ import (
 type OneTreeConfig struct {
 	// MaxIter is the maximum number of subgradient iterations (≥ 1).
 	MaxIter int
-	// Alpha ∈ (0, 2): step scale. 0.8–1.2 is common; we default to 0.9.
+	// Alpha ∈ (0, 2): step scale. 0.8-1.2 is common; we default to 0.9.
 	Alpha float64
 	// UB: optional incumbent (feasible tour) cost for adaptive steps.
 	// If UB ≤ 0 or +Inf, the schedule ignores UB and uses a decreasing sequence.
@@ -260,7 +260,7 @@ func OneTreeLowerBound(
 			return 0, nil, err
 		}
 
-		// L(π) = cost_c'(T) − 2*Σπ (classical Held–Karp dual objective).
+		// L(π) = cost_c'(T) − 2*Σπ (classical Held-Karp dual objective).
 		sumPi = 0
 		for i = 0; i < n; i++ {
 			sumPi += eng.pi[i] // accumulate Σ π_i over all vertices
@@ -282,7 +282,7 @@ func OneTreeLowerBound(
 		}
 
 		// Step size policy:
-		//  - With UB:  t = α * (UB − L) / ||s||²  (standard Held–Karp recipe),
+		//  - With UB:  t = α * (UB − L) / ||s||²  (standard Held-Karp recipe),
 		//    clamped to a non-negative value to avoid moving in the wrong direction.
 		//  - Without UB: monotone decreasing schedule t = α / (1 + iter).
 		if haveUB {

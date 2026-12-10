@@ -6,7 +6,7 @@
 // impl_random_sparse.go - implementation of RandomSparse(n, p) constructor.
 //
 // Canonical model (approved in Ta-builder V1):
-//   - Erdős–Rényi-like generator: include each admissible edge independently with prob p.
+//   - Erdős-Rényi-like generator: include each admissible edge independently with prob p.
 //   - Undirected: iterate unordered pairs {i,j} with i<j.
 //   - Directed: iterate ordered pairs (i,j); allow self-loops iff g.Looped()==true.
 //
@@ -44,7 +44,7 @@ const (
 	probMax                 = 1.0
 )
 
-// RandomSparse returns a Constructor that samples an Erdős–Rényi-like graph
+// RandomSparse returns a Constructor that samples an Erdős-Rényi-like graph
 // over n vertices with independent edge probability p.
 func RandomSparse(n int, p float64) Constructor {
 	// The returned closure captures (n, p); BuildGraph supplies (g, cfg).

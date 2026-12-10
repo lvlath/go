@@ -20,7 +20,7 @@
 //   - O(n + |chords|) time, O(1) extra space; n is the base ring size per variant.
 //
 // Design contract:
-//  – Ring IDs follow cfg.idFn(0..n-1); wheel hub is literal "Center" (document explicitly).
+//  - Ring IDs follow cfg.idFn(0..n-1); wheel hub is literal "Center" (document explicitly).
 //  - Idempotency: chords are added only if edge absent (both orientations for undirected).
 //  - Directed mirroring: always mirror to preserve undirected semantics.
 //
@@ -129,7 +129,7 @@ func hasEdgeUndirAware(g *core.Graph, u, v string) bool {
 //
 // Returns:
 //
-//	– GraphConstructor.
+//   - GraphConstructor.
 //
 // Errors:
 //   - builderErrorf(MethodHexagram, "unknown variant").

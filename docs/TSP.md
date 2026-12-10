@@ -883,7 +883,7 @@ Use a real graph-derived or measured matrix after independent source validation.
 | Armored transport, five directed stops | Risk cost 34; direction-dependent return arcs | Directed 2-opt local optimum, no exactness |
 | Semiconductor drilling, five sites | 16.8 ms per board; 840 s per 50,000 boards | Completed exact Branch-and-Bound using one-tree lower bound |
 
-### 11.8.1–11.8.3. Full working Go examples
+### 11.8.1-11.8.3. Full working Go examples
 
 The functions are shown verbatim from the package's executable examples,
 including checked matrix construction, full finite data and the exact expected

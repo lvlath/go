@@ -63,23 +63,17 @@ var legacySelected = map[string]bool{
 // that a scenario actually exercises its imported package's contract.
 func checkManifest() error {
 	const prefix = "github.com/lvlath/go/"
-	root, err := os.ReadDir(".")
+	// Each owning package lives one level below its domain and provides a charter.
+	charters, err := filepath.Glob(filepath.Join("*", "*", "doc.go"))
 	if err != nil {
 		return err
 	}
-	packages := make(map[string]bool)
-	for _, entry := range root {
-		if !entry.IsDir() {
-			continue
-		}
-		if _, e := os.Stat(filepath.Join(entry.Name(), "doc.go")); e == nil {
-			packages[entry.Name()] = false
-		} else if !os.IsNotExist(e) {
-			return e
-		}
+	if len(charters) == 0 {
+		return fmt.Errorf("no algorithm package charters below domain directories")
 	}
-	if len(packages) == 0 {
-		return fmt.Errorf("no algorithm package charters at module root")
+	packages := make(map[string]bool, len(charters))
+	for _, charter := range charters {
+		packages[filepath.ToSlash(filepath.Dir(charter))] = false
 	}
 	entries, err := os.ReadDir("examples")
 	if err != nil {
@@ -161,9 +155,10 @@ func checkManifest() error {
 			return fmt.Errorf("unregistered example or dataset: %s", entry.Name())
 		}
 	}
-	for _, entry := range root {
-		if covered, ok := packages[entry.Name()]; ok && !covered {
-			return fmt.Errorf("algorithm package not represented: %s", entry.Name())
+	for _, charter := range charters {
+		pkg := filepath.ToSlash(filepath.Dir(charter))
+		if !packages[pkg] {
+			return fmt.Errorf("algorithm package not represented: %s", pkg)
 		}
 	}
 	return nil

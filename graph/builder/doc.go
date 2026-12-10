@@ -51,11 +51,16 @@
 //
 //   - Option mutates an internal builderConfig snapshot (immutable to impls).
 //     Typical fields (kept stable across implementations):
-//     – rng / seed               - for stochastic builders (rngFrom honors cfg.rng first)
-//     – idFn                     - vertex ID scheme for graph builders
-//     – leftPrefix/rightPrefix   - bipartite label roots
-//     – weightFn                 - edge-weight policy for Weighted() graphs
-//     – partition/namespace      - optional scoping utilities for composite IDs
+//
+//   - rng / seed               - for stochastic builders (rngFrom honors cfg.rng first)
+//
+//   - idFn                     - vertex ID scheme for graph builders
+//
+//   - leftPrefix/rightPrefix   - bipartite label roots
+//
+//   - weightFn                 - edge-weight policy for Weighted() graphs
+//
+//   - partition/namespace      - optional scoping utilities for composite IDs
 //
 //   - ID schemes (examples):
 //     DefaultIDFn (0,1,2,…), SymbolIDFn (A,B,…), ExcelColumnIDFn (A..Z,AA..),
@@ -89,8 +94,10 @@
 //     RandomSparse/Regular             → per docs in api.go; deterministic per seed/options
 //
 //   - Error model:
-//     – Nil constructor passed to BuildGraph → ErrConstructFailed
-//     – Incompatible graph modes (e.g., trying to add self-loops when Looped()==false)
+//
+//   - Nil constructor passed to BuildGraph → ErrConstructFailed
+//
+//   - Incompatible graph modes (e.g., trying to add self-loops when Looped()==false)
 //     are handled explicitly by the implementation or delegated to core.AddEdge.
 //
 // -----------------------------------------------------------------------------
@@ -103,12 +110,15 @@
 //     JOINER = "_" is the only delimiter; changing it is a breaking change for fixtures.
 //
 //   - Building logic (impl_letters.go):
-//     – Letters(text, scope) Constructor
+//
+//   - Letters(text, scope) Constructor
 //     Adds one connected component per glyph with strict idempotency.
 //     scope=="" → uses pure canonical IDs; repeated glyphs would collide → ErrOptionViolation.
 //     scope!="" → each glyph is namespaced "<scope>::<pos>::<CanonicalID>" for collision-free reuse.
-//     – Word(word, scope) is a thin alias over Letters.
-//     – Digit(d, scope) and Number(number, decimal, scope) produce numeric glyphs
+//
+//   - Word(word, scope) is a thin alias over Letters.
+//
+//   - Digit(d, scope) and Number(number, decimal, scope) produce numeric glyphs
 //     from numberSpec; non-digit runes are ignored unless added to the registry.
 //
 //   - Directed/Weighted policy:
@@ -149,8 +159,8 @@
 //     else → local rand.New(rand.NewSource(seed)).
 //     This keeps replayability both for isolated calls and for composed pipelines.
 //   - Golden testing advice:
-//     – Fix seed=1 and assert first K values of Pulse/Chirp (don’t overfit on entire series).
-//     – For OHLC, assert invariants, positivity, and stable length.
+//   - Fix seed=1 and assert first K values of Pulse/Chirp (don’t overfit on entire series).
+//   - For OHLC, assert invariants, positivity, and stable length.
 //
 // -----------------------------------------------------------------------------
 // Error signaling & invariants

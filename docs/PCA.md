@@ -15,7 +15,7 @@
 
 > Package: [`pca`](../pca/) | Contract: immutable fitted transform, covariance-based reference solver | Go 1.23.4+
 
-The `pca` package learns an **orthogonal latent coordinate system** from a training matrix and reuses that fixed coordinate system on future data. It provides dimensionality reduction, controlled reconstruction, a variance spectrum, and training-space reconstruction diagnostics. It does **not** choose alert thresholds, forecast future observations, estimate Nelson–Siegel parameters, or perform direct singular-value decomposition. Rows are observations, but temporal independence, stationarity and causal interpretations are not inferred by this algorithm.
+The `pca` package learns an **orthogonal latent coordinate system** from a training matrix and reuses that fixed coordinate system on future data. It provides dimensionality reduction, controlled reconstruction, a variance spectrum, and training-space reconstruction diagnostics. It does **not** choose alert thresholds, forecast future observations, estimate Nelson-Siegel parameters, or perform direct singular-value decomposition. Rows are observations, but temporal independence, stationarity and causal interpretations are not inferred by this algorithm.
 
 **Numerical admission is strict.** PCA does not compensate for corrupted sample covariance by symmetrizing it, does not clip a materially negative eigenvalue, and does not publish an unconverged Jacobi result. The `CovarianceEigen` solver is a reference implementation; nearly rank-deficient data can require a future direct SVD solver rather than a looser tolerance.
 
@@ -143,7 +143,7 @@ $$
 
 This identity is a *test oracle*, not an instruction to replace the direct residual kernel with the eigenvalue tail. The residual is measured across **all n training observations**, not on a single row. A heldout per-observation squared prediction error (SPE) instead starts from the difference between the **measured** row and its `Model.Reconstruct` output. With `Standardize=false` and physically homogeneous features, `SPE(x)=sum_j (x_j-xhat_j)^2` has squared sensor units; with `Standardize=true`, the corresponding optimization-space score requires frozen training scales and is not obtained by naively adding mixed-unit raw squares. The current `Model` intentionally exposes no fitted-scale getter: downstream code must explicitly define and freeze its own independently auditable weighting policy when such a metric is needed.
 
-Hotelling's `T²` is a *different* retained-score statistic, typically proportional to `sum_i score_i^2/lambda_i` with validated positive retained eigenvalues. It requires independent threshold calibration, a defensible near-zero-eigenvalue policy and population assumptions. The package exports no `SPE`, `T²`, Nelson–Siegel or alarm-threshold API.
+Hotelling's `T²` is a *different* retained-score statistic, typically proportional to `sum_i score_i^2/lambda_i` with validated positive retained eigenvalues. It requires independent threshold calibration, a defensible near-zero-eigenvalue policy and population assumptions. The package exports no `SPE`, `T²`, Nelson-Siegel or alarm-threshold API.
 
 ## 4. Solver, rank, and numerical certification
 
@@ -326,7 +326,7 @@ There is no computation of the holdout mean. This is essential: a single new obs
 
 ### 6.1. Yield-curve factor decomposition and stress
 
-Rows represent time-ordered curves; columns represent fixed maturities such as 6 months, 1, 2, 3, 5, 10, 20, and 30 years. Train the factor model on an initial window, reconstruct future **observed** curves without refitting, and compare out-of-sample RMSE to a **frozen training-mean curve**. A reconstruction check is not a forward forecast: the full future curve is already an input to `Reconstruct`. Inspect loading shapes before assigning economic *level/slope/curvature* labels: PCA does not promise the Nelson–Siegel functional form and cannot forecast yield changes from scores alone. Apply a deliberate parallel-rate shock to a heldout curve and analyze the displacement in the frozen factor coordinates. See `ExampleFit_yieldCurveFactorRisk`.
+Rows represent time-ordered curves; columns represent fixed maturities such as 6 months, 1, 2, 3, 5, 10, 20, and 30 years. Train the factor model on an initial window, reconstruct future **observed** curves without refitting, and compare out-of-sample RMSE to a **frozen training-mean curve**. A reconstruction check is not a forward forecast: the full future curve is already an input to `Reconstruct`. Inspect loading shapes before assigning economic *level/slope/curvature* labels: PCA does not promise the Nelson-Siegel functional form and cannot forecast yield changes from scores alone. Apply a deliberate parallel-rate shock to a heldout curve and analyze the displacement in the frozen factor coordinates. See `ExampleFit_yieldCurveFactorRisk`.
 
 ### 6.2. Industrial fault review using squared prediction error
 

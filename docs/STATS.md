@@ -32,7 +32,7 @@
 
 # Statistical Moments and Fitted Standardization
 
-> **Package:** `github.com/lvlath/go/numeric/stats` · **Core:** Welford / Chan–Golub–LeVeque · **Numerics:** extended-range compensated central moments + exact binary mean sum · **Inference:** immutable, detached, train-only fitted scaling
+> **Package:** `github.com/lvlath/go/numeric/stats` · **Core:** Welford / Chan-Golub-LeVeque · **Numerics:** extended-range compensated central moments + exact binary mean sum · **Inference:** immutable, detached, train-only fitted scaling
 
 `stats` is the numerical calibration boundary between **observations**, **partitioned reductions**, and **inference-time feature transformations**. It solves three related - but deliberately separate - problems: calculating stable moments from finite scalar values, merging independently accumulated partitions without replaying their data, and fitting per-column standardization parameters **only on training data**.
 
@@ -287,7 +287,7 @@ $$\begin{aligned}M'_2&=M_2+n(\mu'-\mu)^2+(x-\mu')^2\\&=M_2+\delta^2\frac{n}{n+1}
 
 In code, the first observation initializes `mean=x`, `M2=0`, `min=max=x`. Subsequent updates use the centered delta in extended-range arithmetic. This eliminates the large **raw-moment subtraction** responsible for classical cancellation. It does not make every floating-point operation exact.
 
-### 4.3. Derivation of the Chan–Golub–LeVeque merge
+### 4.3. Derivation of the Chan-Golub-LeVeque merge
 
 Let partitions \(A,B\) have positive counts \(n_A,n_B\), means \(\mu_A,\mu_B\), and central sums \(M_{2,A},M_{2,B}\). Define \(\delta=\mu_B-\mu_A\) and \(n=n_A+n_B\).
 

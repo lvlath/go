@@ -330,7 +330,7 @@ embedded fixture files or unaudited exchange claims enter tests.
 
 For the historical-rate fixture, source is Federal Reserve Board, H.15, monthly
 Federal Funds Effective Rate ([FRED FEDFUNDS table](https://fred.stlouisfed.org/data/FEDFUNDS)),
-January–December 2025: eight 4.33% monthly averages followed by 4.22%, 4.09%,
+January-December 2025: eight 4.33% monthly averages followed by 4.22%, 4.09%,
 3.88%, 3.72%. These observations are annualized percentage quotes, not net
 fund returns or a compound funding index. Portfolio returns are explicitly
 synthetic; the daily SOFR-like schedule is also synthetic. Do not present these

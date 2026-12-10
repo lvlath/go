@@ -9,7 +9,7 @@
 //  3. Weighted adjacency preserves zero-weight edges by switching to +Inf no-edge
 //     encoding when mixed zero/non-zero weights make 0-as-no-edge ambiguous.
 //     Effectively-unweighted all-zero input may still degrade to binary in auto mode.
-//  4. MetricClosure (Floyd–Warshall): diag=0, unreachable=+Inf (off-diagonal).
+//  4. MetricClosure (Floyd-Warshall): diag=0, unreachable=+Inf (off-diagonal).
 //  5. Deterministic iteration & stable vertex/edge order (no map order reliance).
 //
 // AI-Hints:
@@ -613,9 +613,9 @@ func returnEdge(g *core.Graph, fromID, toID string, aij float64, policy adjacenc
 
 // DegreeVector COMPUTE per-vertex degree/strength from adjacency semantics.
 //
-//	– Unweighted/binary: degree counts present off-diagonal edges as 1.
-//	– Weighted: strength sums present off-diagonal finite weights.
-//	– Loops: counted as exactly 1 if present, regardless of stored weight.
+//   - Unweighted/binary: degree counts present off-diagonal edges as 1.
+//   - Weighted: strength sums present off-diagonal finite weights.
+//   - Loops: counted as exactly 1 if present, regardless of stored weight.
 //
 // Implementation:
 //   - Stage 1: validate container and square shape.

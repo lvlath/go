@@ -33,7 +33,7 @@
 
 > **Package:** `lvlath/mst` | **Focus:** Prim/Kruskal MST/MSF · KMB Graph Steiner Networks · Closed/Fixed-End Tree-Covering Walks · Original Edge IDs
 
-The `lvlath/mst` package provides three mathematically distinct connectivity operations over `core.Graph`: exact minimum spanning trees/forests (Prim and Kruskal), polynomial-time original-edge graph Steiner approximation (Kou–Markowsky–Berman), and optimal edge-covering walks **on a supplied tree**. Its public results represent different objects: `Result` for a full-vertex backbone, `SteinerResult` for a unique-edge terminal network, and `WalkResult` for ordered, potentially repeated traversals. The package validates capabilities, separates numeric domains, preserves original identities, and suppresses partial results.
+The `lvlath/mst` package provides three mathematically distinct connectivity operations over `core.Graph`: exact minimum spanning trees/forests (Prim and Kruskal), polynomial-time original-edge graph Steiner approximation (Kou-Markowsky-Berman), and optimal edge-covering walks **on a supplied tree**. Its public results represent different objects: `Result` for a full-vertex backbone, `SteinerResult` for a unique-edge terminal network, and `WalkResult` for ordered, potentially repeated traversals. The package validates capabilities, separates numeric domains, preserves original identities, and suppresses partial results.
 
 The package answers one foundational question:
 
@@ -1708,7 +1708,7 @@ $$
 \mathrm{OPT}_{ST}(G,T)=\min_{H\subseteq G,\ H\text{ connected},\ T\subseteq V(H)}\ \sum_{e\in E(H)}w(e). 
 $$
 
-The general graph Steiner problem is NP-hard. `SteinerTree` implements the Kou–Markowsky–Berman (**KMB**) polynomial-time approximation, not Dreyfus–Wagner exact dynamic programming. In exact arithmetic, for `k=|T|>1`, the result satisfies the conservative bound:
+The general graph Steiner problem is NP-hard. `SteinerTree` implements the Kou-Markowsky-Berman (**KMB**) polynomial-time approximation, not Dreyfus-Wagner exact dynamic programming. In exact arithmetic, for `k=|T|>1`, the result satisfies the conservative bound:
 
 $$
 \mathrm{cost}(T_{KMB})\le 2\left(1-\frac{1}{k}\right)\mathrm{OPT}_{ST}.

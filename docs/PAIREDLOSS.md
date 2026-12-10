@@ -174,14 +174,14 @@ Inputs are borrowed read-only for the call; no retention. Detached output buffer
 
 | Inclusive offset | Field | Bytes |
 |---|---|---:|
-| 0–3 | ASCII PLL1 | 4 |
-| 4–11 | Scheduled | 8 |
-| 12–19 | ActualCount | 8 |
-| 20–27 | ModelCount | 8 |
-| 28–35 | BaselineCount | 8 |
-| 36–43 | PairedCount | 8 |
-| 44–314 | Model sum | 271 |
-| 315–585 | Baseline sum | 271 |
+| 0-3 | ASCII PLL1 | 4 |
+| 4-11 | Scheduled | 8 |
+| 12-19 | ActualCount | 8 |
+| 20-27 | ModelCount | 8 |
+| 28-35 | BaselineCount | 8 |
+| 36-43 | PairedCount | 8 |
+| 44-314 | Model sum | 271 |
+| 315-585 | Baseline sum | 271 |
 
 All counts and sums are unsigned big-endian; each sum has leading zero padding (top five bits must be zero). Empty golden frame: PLL1 plus 582 zero bytes. Require exact size/magic, P<=min(A,M,B), max(A,M,B)<=S, A+M+B<=2S+P and each sum<=P*2*MaxFloat64/u. With P=0 the same bound forces both sums zero. Avoid overflowing marginal sums by checking `left=A-P`, `gap=S-M`, then `left<=gap || left-gap<=S-B` after basic relations. Decode into a detached candidate, then commit. Marshaled bytes are freshly allocated, and restored state does not alias the input. Structural admission cannot establish that an arbitrary accepted frame came from real observations; PLL1 is not a checksum or authentication scheme.
 

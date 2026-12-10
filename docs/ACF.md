@@ -60,7 +60,7 @@ Appropriate questions include:
 An ACF coefficient is a **descriptive sample statistic**. It does not establish
 that a process is stationary, that a peak is statistically significant, that a
 period is causal, or that the resulting ARMA/ARIMA model will forecast well.
-No missing samples, timestamp intervals, confidence bands, Ljung–Box p-values,
+No missing samples, timestamp intervals, confidence bands, Ljung-Box p-values,
 PACF, Fourier spectrum, or spectral density are supplied by this package.
 
 ## 2. Public API and estimator selection
@@ -239,7 +239,7 @@ The right-hand side is a sum of squares divided by positive `S_0` and is
 nonnegative. Therefore the common-denominator Toeplitz matrix is PSD for any
 finite dimension in real arithmetic. **PSD is weaker than positive
 *definiteness***: this proof alone does not establish that a downstream
-factorization or Levinson–Durbin recursion has strictly positive prediction
+factorization or Levinson-Durbin recursion has strictly positive prediction
 error at every step.
 
 `LagAdjusted` introduces a different factor at each `k`. For the exact
@@ -600,7 +600,7 @@ flowchart TD
   not agree at the last bit for arbitrary adversarial inputs.
 - **`ols` and `ridge`** produce regression results/residual diagnostics; a
   caller may compute a *fixed residual window* ACF to investigate serial
-  dependence. The package does not calculate Durbin–Watson, whiten residuals,
+  dependence. The package does not calculate Durbin-Watson, whiten residuals,
   or provide a significance decision. If parameters or residuals are fitted
   using future data, preserve that noncausal provenance.
 - **`pca`** projects multivariate features using frozen training parameters;
@@ -613,7 +613,7 @@ flowchart TD
   signal at fixed integer lags; neither substitutes for the other.
 - **Future `pacf`** requires a documented common-denominator contract plus
   its own positive-definiteness/conditioning checks. ACF does not compute
-  Levinson–Durbin coefficients or repair Toeplitz matrices.
+  Levinson-Durbin coefficients or repair Toeplitz matrices.
 
 ## 10. Complexity, testing and benchmark governance
 

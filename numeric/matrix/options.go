@@ -85,7 +85,7 @@ const (
 	DefaultAllowLoops = false
 
 	// DefaultMetricClosure converts adjacency to all-pairs shortest-path distances
-	// (Floyd–Warshall) when true: diag=0, off-diag=+Inf if no path.
+	// (Floyd-Warshall) when true: diag=0, off-diag=+Inf if no path.
 	// IMPORTANT: ToGraph is unsupported under MetricClosure (ErrMatrixNotImplemented).
 	DefaultMetricClosure = false
 
@@ -682,7 +682,7 @@ func WithAutoZeroWeights() Option {
 	}
 }
 
-// WithMetricClosure converts adjacency into all-pairs shortest-path distances via Floyd–Warshall (APSP).
+// WithMetricClosure converts adjacency into all-pairs shortest-path distances via Floyd-Warshall (APSP).
 // Implementation:
 //   - Stage 1: no validation needed.
 //   - Stage 2: set metricClose=true (APSP later performed in builders).
@@ -698,7 +698,7 @@ func WithAutoZeroWeights() Option {
 //   - none here; APSP may surface errors during execution.
 //
 // Determinism:
-//   - Floyd–Warshall uses a fixed k→i→j loop order.
+//   - Floyd-Warshall uses a fixed k→i→j loop order.
 //
 // Complexity:
 //   - Time O(1) to set; APSP later is O(n^3).

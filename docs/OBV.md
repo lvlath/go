@@ -433,7 +433,7 @@ history. Authenticate the full record and enforce source cursor consistency.
 ## 10. Verification and related documentation
 
 The package tests belong to `package obv_test` and interact only through the
-exported facade. Independent acceptance anchors include OBV01–OBV08, full
+exported facade. Independent acceptance anchors include OBV01-OBV08, full
 OHLCV validation, overflow rollback, exact-bit batch/stream equivalence,
 compensation-preserving failover, snapshot alias isolation, zero-allocation
 Push and row/column facade equivalence. Benchmarks exercise rising, flat

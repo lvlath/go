@@ -35,7 +35,7 @@ import (
 	"github.com/lvlath/go/numeric/matrix"
 )
 
-// MaxExactN bounds problem size for the Held–Karp solver (time/memory guard).
+// MaxExactN bounds problem size for the Held-Karp solver (time/memory guard).
 const MaxExactN = 16
 
 // ErrSizeTooLarge signals that n exceeds MaxExactN (pragmatic resource limit).

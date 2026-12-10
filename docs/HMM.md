@@ -9,7 +9,7 @@
   Source of truth: ../hmm/doc.go, ../hmm/api.go, ../hmm/types.go.
 -->
 
-# HMM - causal filtering, retrospective smoothing, Viterbi and Baum–Welch
+# HMM - causal filtering, retrospective smoothing, Viterbi and Baum-Welch
 
 > **Discrete hidden states, two typed observation families, one explicit probability contract.**
 > Import: `github.com/lvlath/go/econometrics/hmm` · minimum declared module Go version: **1.23.4**.
@@ -26,7 +26,7 @@ All examples in this chapter are deterministic engineering fixtures-not calibrat
 4. [Causal Forward and stateful replay](#4-causal-forward-and-stateful-replay)
 5. [Backward smoothing and transition expectations](#5-backward-smoothing-and-transition-expectations)
 6. [Viterbi: maximum joint path](#6-viterbi-maximum-joint-path)
-7. [Multi-sequence Baum–Welch and MAP objective](#7-multi-sequence-baumwelch-and-map-objective)
+7. [Multi-sequence Baum-Welch and MAP objective](#7-multi-sequence-baumwelch-and-map-objective)
 8. [Public Go API and result semantics](#8-public-go-api-and-result-semantics)
 9. [Validation, error precedence and failure policy](#9-validation-error-precedence-and-failure-policy)
 10. [Memory, performance and concurrency](#10-memory-performance-and-concurrency)
@@ -44,7 +44,7 @@ All examples in this chapter are deterministic engineering fixtures-not calibrat
 | What would the risk monitor have believed at each historical step?  | `FilterWithHistory` / `Filter(..., FilterOptions{ReturnHistory:true})` | Causal `P(z_t \| x_0:t)` for each t | **No**                       |
 | With the entire incident log, what likely happened earlier?         | `Smooth`                                                               | `P(z_t \| x_0:T-1)`                 | **Yes**                      |
 | What single valid hidden-state trajectory best explains the record? | `Decode`                                                               | `argmax_z P(z_0:T-1, x_0:T-1)`      | **Yes**                      |
-| How should fixed-seed parameters be updated from independent runs?  | `FitCategorical` / `FitGaussian`                                       | Constrained MAP / Baum–Welch EM     | Training observations only   |
+| How should fixed-seed parameters be updated from independent runs?  | `FitCategorical` / `FitGaussian`                                       | Constrained MAP / Baum-Welch EM     | Training observations only   |
 
 A smoothed posterior is **not** a real-time alert probability from the historical instant, and independent per-time argmaxes are **not** necessarily a valid Viterbi path. This distinction is part of the API rather than a naming preference.
 
@@ -176,7 +176,7 @@ The first row uses `log πⱼ + log bⱼ(x₀)`. Backpointers occupy `T×K` inte
 
 This yields a single consistent whole-trajectory witness. Applying `argmax` independently to each row of `SmoothResult.Posterior` can produce illegal transitions (zero `A[i,j]`) and does not optimize the joint probability. Decoder complexity: `O(TK²)` time, `O(TK)` memory; Gaussian emission calculation adds `O(TKD)` time.
 
-## 7. Multi-sequence Baum–Welch and MAP objective
+## 7. Multi-sequence Baum-Welch and MAP objective
 
 Training requires **caller-supplied initial model parameters**; there is no hidden random seed, initialization, retraining, or feature scaling. Let `s` index independent sequences with lengths `T_s` and let `θ` denote all model parameters. A batch log evidence factorizes as `Σ_s log P(X⁽ˢ⁾|θ)`.
 

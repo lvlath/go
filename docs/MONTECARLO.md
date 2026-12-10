@@ -519,16 +519,16 @@ Do not parse `err.Error()` strings. Multi-layer errors may classify with both mo
 
 ## 13. Verification and benchmark regimes
 
-The package's tests use `package montecarlo_test`, the exported facades and `errors.Is`. The primary contract grid is `MC01–MC09`, supplemented by deterministic worker-count parity, cancellation barriers, allocation checks, ownership regression tests and fuzzing.
+The package's tests use `package montecarlo_test`, the exported facades and `errors.Is`. The primary contract grid is `MC01-MC09`, supplemented by deterministic worker-count parity, cancellation barriers, allocation checks, ownership regression tests and fuzzing.
 
 | Test group               | What it must protect                                                                                  |
 |:-------------------------|:------------------------------------------------------------------------------------------------------|
-| `MC01–MC02`              | Analytical two-feature means, Bessel variance, SE and type-7 quantiles                                |
+| `MC01-MC02`              | Analytical two-feature means, Bessel variance, SE and type-7 quantiles                                |
 | `MC03` / determinism     | Bitwise equality of **complete** outputs for workers `1,2,4,8`                                        |
 | `MC04`                   | Path zero blocked: at most `2W` issued paths; no `O(Paths)` queue growth                              |
-| `MC05–MC06`              | Exact quantiles without public sample retention; budget rejected before sampler calls                 |
+| `MC05-MC06`              | Exact quantiles without public sample retention; budget rejected before sampler calls                 |
 | `MC07` / cancellation    | Contiguous prefix and classification of context cancellation                                          |
-| `MC08–MC09`              | Opposite-sign quantile interpolation and separate variance overflow; shape/nonfinite rejection        |
+| `MC08-MC09`              | Opposite-sign quantile interpolation and separate variance overflow; shape/nonfinite rejection        |
 | Nilability and ownership | `Result.IsNil()`, detached levels/rows, prefix matrix bounds and clone behavior                       |
 | Numerics and overflow    | Constant MaxFloat, checked preflight arithmetic, tiny positive SE, all-or-nothing published summaries |
 

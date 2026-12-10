@@ -20,7 +20,7 @@ import (
 //   - Neighbor tie-break is delegated to core.Graph.NeighborIDs(): unique neighbor IDs in lex order.
 //   - Components() computes weak connectivity (undirected relation), not SCC.
 
-// ExampleBFS_IncidentRunbook demonstrates shortest-hop routing in a service mesh.
+// ExampleBFS_incidentRunbook demonstrates shortest-hop routing in a service mesh.
 //
 // Scenario:
 //
@@ -57,7 +57,7 @@ import (
 //
 // AI-Hints:
 //   - If you need a different tie-break, enforce it at the graph layer (neighbor ordering / IDs).
-func ExampleBFS_IncidentRunbook() {
+func ExampleBFS_incidentRunbook() {
 	g, _ := core.NewGraph(core.WithDirected(true))
 
 	// Mesh edges (>= 12):
@@ -116,7 +116,7 @@ func ExampleBFS_IncidentRunbook() {
 	// depth: api-gw 1 edge 1 db 3
 }
 
-// ExampleBFS_BlastRadius demonstrates inclusive MaxDepth as a practical "blast radius" tool.
+// ExampleBFS_blastRadius demonstrates inclusive MaxDepth as a practical "blast radius" tool.
 //
 // Scenario:
 //
@@ -150,7 +150,7 @@ func ExampleBFS_IncidentRunbook() {
 //
 // AI-Hints:
 //   - Prefer bfs.MaxDepthUnlimited for unlimited traversal; avoid magic -1.
-func ExampleBFS_BlastRadius() {
+func ExampleBFS_blastRadius() {
 	g, _ := core.NewGraph(core.WithDirected(true))
 
 	// Dependency fan-out from "auth" (>= 12 edges).
@@ -192,7 +192,7 @@ func ExampleBFS_BlastRadius() {
 	// [auth audit session user archive ledger cache metrics db search]
 }
 
-// ExampleBFS_PolicyFirewall demonstrates relation-level filtering with Skipped accounting.
+// ExampleBFS_policyFirewall demonstrates relation-level filtering with Skipped accounting.
 //
 // Scenario:
 //
@@ -225,7 +225,7 @@ func ExampleBFS_BlastRadius() {
 //
 // AI-Hints:
 //   - Use filters for policy simulation without mutating the graph.
-func ExampleBFS_PolicyFirewall() {
+func ExampleBFS_policyFirewall() {
 	g, _ := core.NewGraph(core.WithDirected(true))
 
 	// IDs embed environment: prod:* and stg:*.
@@ -279,7 +279,7 @@ func ExampleBFS_PolicyFirewall() {
 	// skipped: 3
 }
 
-// ExampleBFS_CancellationPartial demonstrates deterministic cancellation and partial results.
+// ExampleBFS_cancellationPartial demonstrates deterministic cancellation and partial results.
 //
 // Scenario:
 //
@@ -312,7 +312,7 @@ func ExampleBFS_PolicyFirewall() {
 //
 // AI-Hints:
 //   - Never use WithTimeout in examples; cancel based on graph events instead.
-func ExampleBFS_CancellationPartial() {
+func ExampleBFS_cancellationPartial() {
 	g, _ := core.NewGraph(core.WithDirected(true))
 
 	edges := [][2]string{
@@ -360,7 +360,7 @@ func ExampleBFS_CancellationPartial() {
 	// order: [root a b c d e f tripwire]
 }
 
-// ExampleComponents_DiscoveryAndForest demonstrates weak connectivity discovery and full forest traversal.
+// ExampleComponents_discoveryAndForest demonstrates weak connectivity discovery and full forest traversal.
 //
 // Scenario:
 //
@@ -396,7 +396,7 @@ func ExampleBFS_CancellationPartial() {
 // AI-Hints:
 //   - Components ≠ SCC; it is weak connectivity.
 //   - Under FullTraversal, Visited != reachable-from-StartID; PathTo enforces correctness.
-func ExampleComponents_DiscoveryAndForest() {
+func ExampleComponents_discoveryAndForest() {
 	g, _ := core.NewGraph(core.WithDirected(true))
 
 	// Component #1: A -> B -> C -> D

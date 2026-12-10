@@ -123,7 +123,7 @@ func BuildGraph(gopts []core.GraphOption, bopts []Option, cons ...Constructor) (
 // Complexity: O(R*C) vertices + O(R*C) edges; O(1) extra space.
 //func Grid(rows, cols int) Constructor
 
-// RandomSparse builds an Erdős–Rényi-like sparse graph.
+// RandomSparse builds an Erdős-Rényi-like sparse graph.
 // Requires cfg.rng != nil and 0 ≤ p ≤ 1.
 // Complexity: undirected O(n^2) pair checks; directed O(n^2) ordered pairs.
 // Deterministic for fixed seed and options.

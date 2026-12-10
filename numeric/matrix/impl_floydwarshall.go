@@ -4,7 +4,7 @@
 // Package: matrix
 //
 // Purpose:
-//   - Canonical dense APSP (Floyd–Warshall) implementation with deterministic loop order.
+//   - Canonical dense APSP (Floyd-Warshall) implementation with deterministic loop order.
 //   - Shared by adjacency/metric-closure paths; in-place, O(n³) time, O(1) extra space.
 //
 // Contract:
@@ -50,7 +50,7 @@ const opFloydWarshall = "FloydWarshall"
 //   - Time O(n^2), Space O(1).
 //
 // Notes:
-//   - Used by adjacency metric-closure before Floyd–Warshall.
+//   - Used by adjacency metric-closure before Floyd-Warshall.
 //
 // AI-Hints:
 //   - Use when starting from 0/weight adjacency; then run FloydWarshall.
@@ -130,7 +130,7 @@ func InitDistancesInPlace(mat *Dense) error {
 // Detects negative cycles by checking whether any final diagonal entry is < -tol.
 //
 // Why:
-//   - Floyd–Warshall exposes negative cycles as negative diagonal distances.
+//   - Floyd-Warshall exposes negative cycles as negative diagonal distances.
 //   - This is an algorithmic postcondition, not a general shape validator.
 //
 // Implementation:

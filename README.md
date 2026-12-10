@@ -1472,13 +1472,13 @@ mask-aware `series` integration example.
 
 ---
 
-### PACF: partial lag dependence and Durbin–Levinson prediction variance
+### PACF: partial lag dependence and Durbin-Levinson prediction variance
 
 `github.com/lvlath/go/timeseries/pacf` measures how much **additional linear lag
 structure** remains at order `m` after accounting for lags `1..m-1`. It
 computes a fixed-window, biased sample autocovariance with **one common
-`n` denominator** for every lag, then solves the Yule–Walker prediction
-system by Durbin–Levinson recursion. This is not the `acf.LagAdjusted`
+`n` denominator** for every lag, then solves the Yule-Walker prediction
+system by Durbin-Levinson recursion. This is not the `acf.LagAdjusted`
 estimator, Burg, or an OLS-based PACF.
 
 | Need                    | Public API                                               | Meaning                                           |
@@ -3195,7 +3195,7 @@ This printed metadata is deterministic; the sampled path is **not** a
 validated frequency of real flash crashes. Five operational examples in
 [`jumpdiffusion/example_test.go`](stochastic/jumpdiffusion/example_test.go) cover
 flash-crash collateral controls, European call/put Monte Carlo with
-put–call parity, PTRS high-intensity event flow, path-ID audit replay and
+put-call parity, PTRS high-intensity event flow, path-ID audit replay and
 credit-event reserves. See [`docs/JUMPDIFFUSION.md`](docs/JUMPDIFFUSION.md)
 for formula derivations, algorithm branches, complete error precedence,
 benchmarks and attribution; [`jumpdiffusion/doc.go`](stochastic/jumpdiffusion/doc.go)

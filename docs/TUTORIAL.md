@@ -1666,7 +1666,7 @@ $$\mu' = \mu + \frac{x-\mu}{n+1},\qquad M'_2=M_2+\frac{n(x-\mu)^2}{n+1}.$$
 
 ![Welford update](https://latex.codecogs.com/svg.image?%5Cmu%5Cprime%3D%5Cmu%2B%5Cfrac%7Bx-%5Cmu%7D%7Bn%2B1%7D%2C%5Cquad%20M_2%5Cprime%3DM_2%2B%5Cfrac%7Bn%28x-%5Cmu%29%5E2%7D%7Bn%2B1%7D)
 
-`Moments.Merge` combines two completed partitions using Chan–Golub–LeVeque:
+`Moments.Merge` combines two completed partitions using Chan-Golub-LeVeque:
 
 $$M_{2,A\cup B}=M_{2,A}+M_{2,B}+\frac{n_A n_B}{n_A+n_B}(\mu_B-\mu_A)^2.$$
 
@@ -2148,7 +2148,7 @@ positive definite in exact arithmetic; binary64 rounding can still cause a
 conservative numerical `ErrSingular`. Never clamp a failed prediction
 variance to a made-up epsilon.
 
-### 13.2. Durbin–Levinson is not an ordinary ACF ratio at high lags
+### 13.2. Durbin-Levinson is not an ordinary ACF ratio at high lags
 
 For order `m`, the new reflection coefficient is
 
@@ -2532,7 +2532,7 @@ A scientific search experiment must distinguish **what was executed**, **which c
                                 family-local report
 ```
 
-The underlying objective is `dtw.Align` with **absolute** local cost `|a-b|`, fixed endpoints and explicit Sakoe–Chiba radius. `window=-1` is unrestricted, `window=0` is diagonal only. Classical `sax.Encoder.Mindist` relates to compatible Euclidean representations; it is **not** a safe universal lower bound for this DTW objective. Therefore `SAXIndex.Search` returns exact DTW scores *within the heuristic shortlist*, but `Diagnostics.Exact=false` for the global corpus, even when measured recall happens to equal one.
+The underlying objective is `dtw.Align` with **absolute** local cost `|a-b|`, fixed endpoints and explicit Sakoe-Chiba radius. `window=-1` is unrestricted, `window=0` is diagonal only. Classical `sax.Encoder.Mindist` relates to compatible Euclidean representations; it is **not** a safe universal lower bound for this DTW objective. Therefore `SAXIndex.Search` returns exact DTW scores *within the heuristic shortlist*, but `Diagnostics.Exact=false` for the global corpus, even when measured recall happens to equal one.
 
 `RetrievalResult.Complete` means the requested algorithm has finished; `Diagnostics.Exact` means mathematical completeness relative to the frozen exact target. They are not synonyms. An empty exact TopK makes `RecallAtK(...).Applicable=false` rather than a fabricated 100% success. Equal DTW costs break ties by the smaller numerical `CandidateID`.
 
@@ -4058,7 +4058,7 @@ $$
 
 ![GBM lognormal increment](https://latex.codecogs.com/svg.image?%5Cdisplaystyle%20%5CDelta%5Clog%20S%3D%5Cmu%5CDelta%20t-%5Cfrac12%28%5Csigma%5Csqrt%7B%5CDelta%20t%7D%29%5E2%2B%5Csigma%5Csqrt%7B%5CDelta%20t%7DZ)
 
-This uses the exact law at specified endpoints; **unlike Euler–Maruyama**, it does not approximate the SDE with a price-level Euler step. It still uses rounded floating arithmetic and the particular normal distribution delivered by the RNG. It also does not know what the continuous trajectory did between sampled timestamps, which matters for continuously monitored barriers.
+This uses the exact law at specified endpoints; **unlike Euler-Maruyama**, it does not approximate the SDE with a price-level Euler step. It still uses rounded floating arithmetic and the particular normal distribution delivered by the RNG. It also does not know what the continuous trajectory did between sampled timestamps, which matters for continuously monitored barriers.
 
 **Why the logarithmic state matters:** a naive `S * math.Exp(increment)` can overflow at the exponential while the final product is representable. Likewise, forming `sigma*sigma` before multiplying by a tiny interval can overflow even though `sigma*sqrt(dt)` is finite. The canonical kernel accumulates log growth relative to the unchanged initial price and forms its drift, diffusion scale and Itô correction in fixed-precision wide arithmetic. Only a positive finite final `float64` price may be published; positive subnormals remain valid, while a rounded zero or infinity is `ErrOverflow`.
 
@@ -8450,7 +8450,7 @@ Use an explicit identical `TimeUnit` in `gbm.Parameters` and `gbm.TimeGrid`, reb
 A Merton jump-diffusion step preserves its *mathematical* mean through the
 explicit `lambda*expm1(m+s^2/2)` drift compensator, not by adjusting
 sampled outcomes after the fact. Preserve the `Intensity==0` direct GBM
-parity path, the ordered diffusion–Poisson–jump draw protocol, the Poisson
+parity path, the ordered diffusion-Poisson-jump draw protocol, the Poisson
 upper mean/count limits, and `Complete=false` on runtime errors. A reproducible
 Monte Carlo result is still conditional on the supplied jump intensity and
 log-mark distribution: estimate and validate parameters in a **separate

@@ -166,8 +166,8 @@ type GreatPerson struct {
 }
 
 // PeopleRelation represents a directed edge in the influence/affinity graph.
-// Relation uses a 1..10 scenario scale (1–3: antagonism/rivalry, 4–6: tension/critical respect,
-// 7–10: mentorship, deep resonance or close alliance).
+// Relation uses a 1..10 scenario scale (1-3: antagonism/rivalry, 4-6: tension/critical respect,
+// 7-10: mentorship, deep resonance or close alliance).
 type PeopleRelation struct {
 	From, To string
 	Relation float64
@@ -642,10 +642,10 @@ var listOfGreatest = []GreatPerson{
 	{Name: "Steve_Jobs", Time: 20, Nation: USA, Category: []string{CatBusiness, CatInventor}, Reasons: "Mac, iPhone & design-led consumer electronics"},
 	{Name: "Bill_Gates", Time: 20, Nation: USA, Category: []string{CatBusiness}, Reasons: "Microsoft OS ubiquity & global health philanthropy"},
 	{Name: "Warren_Buffett", Time: 20, Nation: USA, Category: []string{CatBusiness}, Reasons: "Long-term value investing at Berkshire Hathaway"},
-	{Name: "Adnan_Khashoggi", Time: 20, Nation: SAU, Category: []string{CatShadow, CatBusiness}, Reasons: "1970s–80s international arms-deal super-broker"},
+	{Name: "Adnan_Khashoggi", Time: 20, Nation: SAU, Category: []string{CatShadow, CatBusiness}, Reasons: "1970s-80s international arms-deal super-broker"},
 	{Name: "Meyer_Lansky", Time: 20, Nation: BLR, Category: []string{CatShadow}, Reasons: "Organised-crime financier; casino & laundering web"},
 	{Name: "Lucky_Luciano", Time: 20, Nation: USA, Category: []string{CatShadow}, Reasons: "Formed Mafia ‘Commission’; modernised syndicate"},
-	{Name: "Alan_Greenspan", Time: 20, Nation: USA, Category: []string{CatShadow, CatBusiness}, Reasons: "Fed Chair (1987–2006); steered monetary policy"},
+	{Name: "Alan_Greenspan", Time: 20, Nation: USA, Category: []string{CatShadow, CatBusiness}, Reasons: "Fed Chair (1987-2006); steered monetary policy"},
 	{Name: "Kazuo_Taoka", Time: 20, Nation: JPN, Category: []string{CatShadow}, Reasons: "Third Yamaguchi-gumi boss; scaled modern yakuza"},
 	{Name: "Pablo_Escobar", Time: 20, Nation: COL, Category: []string{CatShadow}, Reasons: "Medellín cartel boss; 80% global cocaine at peak"},
 	{Name: "Felix_Dzerzhinsky", Time: 20, Nation: POL, Category: []string{CatShadow}, Reasons: "Founded Soviet Cheka secret police apparatus"},

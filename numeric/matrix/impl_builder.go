@@ -340,7 +340,7 @@ func initAdjacencyNoEdgeInf(d *Dense) error {
 //   - Preserves finite negative self-loops as negative-cycle witnesses.
 //
 // Why:
-//   - Floyd–Warshall consumes distance matrices, whose diagonal baseline is 0.
+//   - Floyd-Warshall consumes distance matrices, whose diagonal baseline is 0.
 //   - In +Inf-no-edge adjacency, missing loops are stored as +Inf.
 //   - Positive self-loops do not improve dist(i,i), so min(0,w_loop>=0) is 0.
 //   - Negative self-loops prove a negative cycle and must be preserved for
@@ -405,7 +405,7 @@ func normalizeInfNoEdgeDistanceDiagonal(d *Dense) error {
 //   - Stage 1: validate vertex list and build VertexID→index map.
 //   - Stage 2: allocate V×V dense and decide weight policy (degrade to binary if all-zero).
 //   - Stage 3: populate entries deterministically; mirror when undirected (except loops).
-//   - Stage 4: optional metric-closure (distances via Floyd–Warshall).
+//   - Stage 4: optional metric-closure (distances via Floyd-Warshall).
 //
 // Behavior highlights:
 //   - First-edge-wins when AllowMulti=false (directed uses ordered (u,v), undirected uses unordered {min,max} keys).

@@ -402,7 +402,7 @@ func edgesCount(adj [][]int) int {
 }
 
 // doubleAdj duplicates every undirected edge in an adjacency list in-place style.
-// Input 'adj' is a *simple* undirected graph where every u–v appears once in adj[u]
+// Input 'adj' is a *simple* undirected graph where every u-v appears once in adj[u]
 // and once in adj[v]. Output represents a multigraph with two parallel edges per pair.
 // Complexity: O(E) memory/time where E is the number of undirected edges.
 func doubleAdj(adj [][]int) [][]int {

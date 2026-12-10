@@ -3,7 +3,7 @@
 
 // Package tsp_test contains validation tests for lvlath/tsp input options and
 // matrix preconditions. The focus is on strict sentinel errors, determinism,
-// and clean table-driven structure per lvlath Coding Standard (Rules 1–99).
+// and clean table-driven structure per lvlath Coding Standard (Rules 1-99).
 package tsp_test
 
 import (

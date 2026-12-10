@@ -120,7 +120,7 @@ var (
 	//     proves a negative self-cycle.
 	//
 	// Notes:
-	//   - Negative finite off-diagonal distances are valid Floyd–Warshall inputs.
+	//   - Negative finite off-diagonal distances are valid Floyd-Warshall inputs.
 	//   - A negative diagonal is not merely bad shape; mathematically it represents a
 	//   negative cycle witness.
 	ErrNegativeCycle = errors.New("matrix: negative cycle")

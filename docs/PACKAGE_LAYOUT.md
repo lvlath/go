@@ -139,7 +139,7 @@ Retain every package directory as a unit: implementation, exported names, error 
 | Concern | Existing flat layout | Proposed family layout |
 | --- | --- | --- |
 | Import spelling | Short, stable | One semantic segment longer |
-| Discoverability | 55 peers in root; index essential | 9 entry points, each with 2–10 algorithm packages |
+| Discoverability | 55 peers in root; index essential | 9 entry points, each with 2-10 algorithm packages |
 | Mathematical kernel or memory cost | Unchanged | Unchanged if relocation is mechanical |
 | Source compatibility | Existing clients continue | Import paths and named type identities change |
 | Dependency design | Cross-package imports | Same graph, with renamed paths; no layer rule |

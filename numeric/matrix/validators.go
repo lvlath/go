@@ -813,7 +813,7 @@ func ValidateAllFinite(m Matrix) error {
 // ValidateDistanceMatrix VALIDATES the semantic numeric contract of a distance/APSP matrix.
 //
 // What:
-//   - Checks that m is a square distance matrix suitable for Floyd–Warshall-style
+//   - Checks that m is a square distance matrix suitable for Floyd-Warshall-style
 //     shortest-path processing.
 //
 // Why:
@@ -837,7 +837,7 @@ func ValidateAllFinite(m Matrix) error {
 //   - Off-diagonal finite negative distances are allowed.
 //   - +Inf off-diagonal means "no path".
 //   - +Inf diagonal is invalid.
-//   - The validator does not require triangle inequality; Floyd–Warshall produces closure.
+//   - The validator does not require triangle inequality; Floyd-Warshall produces closure.
 //
 // Inputs:
 //   - m: matrix to validate.
@@ -868,7 +868,7 @@ func ValidateAllFinite(m Matrix) error {
 // AI-Hints:
 //   - Do not replace this with ValidateSquareNonNil in FloydWarshall.
 //   - Do not treat +Inf as valid on the diagonal.
-//   - Do not reject finite negative off-diagonal distances; Floyd–Warshall supports them.
+//   - Do not reject finite negative off-diagonal distances; Floyd-Warshall supports them.
 func ValidateDistanceMatrix(m Matrix, opts ...Option) error {
 	// Distance matrices use +Inf as "no path" by default.
 	//

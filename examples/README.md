@@ -61,8 +61,8 @@ go run ./examples/core_university_network.go ./examples/university_data.go -scop
 
 The data are an authored crossover fixture, not a historical social network.
 Each individual directed observation is shown with original ID, context,
-reason, peer group and academic role. Ratings 1–3 are scenario rivalry/enemy,
-4–6 mixed/critical respect, 7–10 alliance/friend. Extrema retain all tied
+reason, peer group and academic role. Ratings 1-3 are scenario rivalry/enemy,
+4-6 mixed/critical respect, 7-10 alliance/friend. Extrema retain all tied
 identities; no positive/negative category is inferred when no admitted score
 exists. Incoming and outgoing reports are distinct. Reciprocal reports use
 observed ranges; conflicting parallel contexts are not averaged away. Mutual
@@ -70,7 +70,7 @@ strong alliance requires **every** observation in both directions to be >=7;
 mutual rivalry requires every observation to be <=3. The conservative scores
 are respectively min of the two minima and max of the two maxima.
 
-The weighted affinity graph (1–10), directed zero-weight hop view, separate
+The weighted affinity graph (1-10), directed zero-weight hop view, separate
 positive-cost graph (`11-strength`) and undirected handshake projection answer
 different questions. The latter deduplicates unordered neighbor pairs without
 inferring friendship. The longest reported chain is the **farthest shortest

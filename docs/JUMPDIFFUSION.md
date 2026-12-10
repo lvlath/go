@@ -354,7 +354,7 @@ error category when applicable.
 
 A fixed `(seed,pathID)` and unchanged model/grid/kernel/RNG version provide
 reproducibility on a specified runtime/backend. **Normal draws may use a
-cached Box–Muller spare**, so matching only the total number of method calls
+cached Box-Muller spare**, so matching only the total number of method calls
 without preserving their *order* is not sufficient for stream parity.
 Changing the Poisson cutoff, rejection algorithm, acceptance constants or
 draw sequence changes replay identity even if probability laws still match.
@@ -476,7 +476,7 @@ Five executable, distinct package examples are in
 | Executable example                       | Practical model boundary                                                                  |
 |:-----------------------------------------|:------------------------------------------------------------------------------------------|
 | `ExampleSimulate_flashCrashCollateral`   | Preselected crash replay and collateral drawdown; **not** crash likelihood                |
-| `ExampleSimulateTerminal_optionPricing`  | Independent Monte Carlo call/put comparison and pathwise put–call parity                  |
+| `ExampleSimulateTerminal_optionPricing`  | Independent Monte Carlo call/put comparison and pathwise put-call parity                  |
 | `ExampleSimulate_highIntensityCapacity`  | PTRS at 50 arrivals/second encoded in a synthetic price index; **not** a native queue API |
 | `ExampleSimulateSeeded_scenarioReplay`   | Bitwise replay keyed by stable logical path IDs                                           |
 | `ExampleSimulatePath_creditEventReserve` | Irregular time grid and explicit downward-jump credit reserve model                       |
@@ -629,7 +629,7 @@ One seed by itself is not a complete experiment identifier.
 
 The PTRS algorithm originates with **W. Hörmann**, *The transformed rejection
 method for generating Poisson random variables* (1993), *Insurance:
-Mathematics and Economics*, 12, pp. 39–45. The proposal and squeeze
+Mathematics and Economics*, 12, pp. 39-45. The proposal and squeeze
 parameterization in this Go package were cross-checked against NumPy 2.2.0's
 `random_poisson_ptrs` implementation; see
 [`jumpdiffusion/THIRD_PARTY_NOTICES.txt`](../stochastic/jumpdiffusion/THIRD_PARTY_NOTICES.txt).

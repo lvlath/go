@@ -99,7 +99,7 @@ func validateOptionsStandalone(opts Options) error {
 		return ErrATSPNotSupportedByAlgo
 	}
 
-	// OneTreeBound is symmetric-only (Held–Karp 1-tree).
+	// OneTreeBound is symmetric-only (Held-Karp 1-tree).
 	if opts.BoundAlgo == OneTreeBound && !opts.Symmetric {
 		return ErrATSPNotSupportedByAlgo
 	}

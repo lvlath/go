@@ -235,7 +235,7 @@ func QRDecompose(m Matrix) (Matrix, Matrix, error) { return QR(m) }
 
 // ---------- APSP / Metric Closure (graph kernels; O(n^3)) ----------
 
-// APSPInPlace runs Floyd–Warshall in-place on m (all-pairs shortest paths).
+// APSPInPlace runs Floyd-Warshall in-place on m (all-pairs shortest paths).
 // Thin alias to FloydWarshall; provided for graph-oriented API discoverability.
 // Contract: m square; +Inf for “no edge”; diagonal 0. Deterministic k→i→j loop order.
 // AI-Hints: For *Dense, the fast path uses a single in-slice triple loop.
@@ -257,7 +257,7 @@ func APSPInPlace(m Matrix) error { return FloydWarshall(m) }
 //   - ToGraph must refuse the result.
 //
 // Complexity:
-//   - O(n²) conversion + O(n³) Floyd–Warshall.
+//   - O(n²) conversion + O(n³) Floyd-Warshall.
 //
 // AI-Hints:
 //   - Do not call FloydWarshall directly on raw 0/weight adjacency.
@@ -302,12 +302,12 @@ func MetricClosure(am *AdjacencyMatrix) error {
 // Implementation:
 //   - Stage 1: force metric-closure distance policy in Options.
 //   - Stage 2: delegate to NewAdjacencyMatrix, whose builder performs adjacency
-//     construction, distance initialization, Floyd–Warshall, and negative-cycle detection.
+//     construction, distance initialization, Floyd-Warshall, and negative-cycle detection.
 //   - Stage 3: persist policy flags on the wrapper for downstream ToGraph refusal.
 //
 // Notes:
 //   - Empty graphs are supported: the result is a valid 0×0 distance matrix.
-//   - Floyd–Warshall must run exactly once here; NewAdjacencyMatrix already does it
+//   - Floyd-Warshall must run exactly once here; NewAdjacencyMatrix already does it
 //     because opts.metricClose=true.
 //
 // AI-Hints:

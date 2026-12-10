@@ -165,7 +165,7 @@
 // # Performance & AI-Hints
 //
 // - Reuse buffers (ZerosLike) for hot paths; avoid per-call allocations in MatVec/Mul when shapes repeat.
-// - For APSP on *Dense, Floyd–Warshall fast path uses a single in-slice triple loop.
+// - For APSP on *Dense, Floyd-Warshall fast path uses a single in-slice triple loop.
 // - IdentityLike/ZerosLike help preallocate deterministic staging matrices.
 //
 // See also:

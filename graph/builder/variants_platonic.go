@@ -149,9 +149,9 @@ var platonicEdgeSets = map[PlatonicName][]chord{
 	//   - Bottom ring: 6-7-8-9-10-6
 	//   - Bottom pole: 11
 	//   - Edges:
-	//       – Pole connections:   0 to {1..5}; 11 to {6..10}
-	//       – Ring cycles:        (top) 1-2-3-4-5-1; (bottom) 6-7-8-9-10-6
-	//       – Cross connections:  Ti connects to Bi and B(i+1 mod 5)
+	//       - Pole connections:   0 to {1..5}; 11 to {6..10}
+	//       - Ring cycles:        (top) 1-2-3-4-5-1; (bottom) 6-7-8-9-10-6
+	//       - Cross connections:  Ti connects to Bi and B(i+1 mod 5)
 	//
 	// This yields the classical icosahedral graph (dual to the dodecahedral graph),
 	// with deterministic labeling and pre-sorted edges.

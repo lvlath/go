@@ -1347,7 +1347,7 @@ After any contract or implementation change, an audit is mandatory:
 - Maintain a deterministic scenario manifest/runner in examples/verify.go. Run
   it explicitly in CI, since go test ./... does not select ignored standalone
   files. The watchdog is an operational limit, not an algorithmic cancellation test.
-- Each new composite scenario uses 3–7 distinct public algorithm packages with
+- Each new composite scenario uses 3-7 distinct public algorithm packages with
   substantive data flow and independently checked artifacts. Discover all mains
   and companion Go files via Go AST and compare to the runner manifest. Across
   the suite, every algorithm package must be represented; counting imports alone

@@ -17,9 +17,9 @@
 //   - Public entry points return Constructor (same pattern as other builders).
 //   - Vertex IDs come from the canonical spec. For multi-glyph inputs that
 //     contain repeated glyphs (e.g., "AA"), you have two options:
-//       – Pass an explicit non-empty `scope` to namespace IDs like
+//       - Pass an explicit non-empty `scope` to namespace IDs like
 //         "<scope>::<idx>::<CanonicalID>" (collision-free).
-//       – Or keep `scope == ""` (pure canonical IDs) but avoid repeated glyphs,
+//       - Or keep `scope == ""` (pure canonical IDs) but avoid repeated glyphs,
 //         otherwise an ErrOptionViolation is returned.
 //   - For non-loop-capable graphs (g.Looped()==false) self-loop edges from the
 //     dataset are safely skipped (no error).

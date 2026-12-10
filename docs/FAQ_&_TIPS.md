@@ -2028,7 +2028,7 @@ warping; `acf` examines one fixed sequence at integer lags. HMM
 `FilterStep` produces a genuinely causal posterior using observations
 through the current time only. PACF is implemented in the separate
 `pacf` package, with biased common-`n` covariance and Durbin-Levinson;
-`acf` does **not** provide it. Ljung–Box tests, confidence bands,
+`acf` does **not** provide it. Ljung-Box tests, confidence bands,
 FFT/spectral density and stationarity inference are **not** provided by
 either package. See [`PACF.md`](PACF.md).
 
@@ -2068,8 +2068,8 @@ illustrative, not p-values.
 ### Q15.1. How is PACF different from ordinary ACF?
 
 `acf` reports ordinary normalized lagged cross-products; `pacf` reports
-reflection coefficients from the Durbin–Levinson solution of the
-Yule–Walker equations. At lag one the two estimands agree **mathematically**
+reflection coefficients from the Durbin-Levinson solution of the
+Yule-Walker equations. At lag one the two estimands agree **mathematically**
 when both use the same full-window centering and common denominator. At
 lag `m>1`, PACF accounts for the shorter intermediate lags rather than
 reporting the ordinary correlation with `x[t-m]`.
@@ -2121,7 +2121,7 @@ answer a different scientific question; none is a silent fallback.
 | Error | Meaning | Typical stage |
 | :--- | :--- | :--- |
 | `ErrZeroVariance` | Selected centered energy or raw second moment is zero | Whole-window preparation / lag zero |
-| `ErrSingular` | Recursion cannot keep `abs(kappa)<1` and positive next variance | Durbin–Levinson order step |
+| `ErrSingular` | Recursion cannot keep `abs(kappa)<1` and positive next variance | Durbin-Levinson order step |
 | `ErrOverflow` | Required arithmetic, workspace byte product, or public physical variance cannot be represented | Admission, products, scale restoration |
 | `ErrNonFinite` | Caller provided NaN or infinity | Input validation |
 
@@ -2135,7 +2135,7 @@ already been computed privately.
 ### Q15.7. Does `PredictionVariance` measure forecast uncertainty or a p-value?
 
 No. `V[m]` is the *in-window* one-step linear prediction-error variance
-from the order-`m` Yule–Walker projection in **squared input units**;
+from the order-`m` Yule-Walker projection in **squared input units**;
 `V[0]=gamma[0]`. The order increment satisfies
 `V[m]/V[m-1] = 1 - kappa[m]^2` in exact arithmetic. This is not a
 confidence band, a calibrated risk interval, a held-out MSE, or a
@@ -2154,7 +2154,7 @@ test or a universal guarantee.
 ### Q15.9. Can I calculate just one high lag in O(n) time?
 
 `ComputeAtLag(ctx,values,lag,center)` is a **projection wrapper**.
-It computes all covariances and all Durbin–Levinson orders through `lag`,
+It computes all covariances and all Durbin-Levinson orders through `lag`,
 then returns the one coefficient. Its cost is
 `O(n*(lag+1)+lag^2)` time and `O(lag+1)` memory, not O(n) generally.
 For multiple lag queries, call `ComputeCentered` or `Compute` once and
@@ -2276,7 +2276,7 @@ Use external `package paa_test` tests, `errors.Is`, exact rational overlap oracl
 
 ### Q17.1. What can SAX answer that `paa` cannot?
 
-`paa.Transform` returns real-valued equal-duration fractional averages and exact rational interval geometry. `sax` takes those averages, maps them into an alphabet of 2–256 bins and returns a `Result` containing `Symbols`, source geometry, normalization metadata and `EncodingID`. It also computes a compatible **Euclidean MINDIST lower-bound dissimilarity**. SAX is useful when you need stable symbolic signatures and coarse ranking; PAA is useful when you need the actual aggregate values and geometry. Neither package builds a search index or repairs timestamps.
+`paa.Transform` returns real-valued equal-duration fractional averages and exact rational interval geometry. `sax` takes those averages, maps them into an alphabet of 2-256 bins and returns a `Result` containing `Symbols`, source geometry, normalization metadata and `EncodingID`. It also computes a compatible **Euclidean MINDIST lower-bound dissimilarity**. SAX is useful when you need stable symbolic signatures and coarse ranking; PAA is useful when you need the actual aggregate values and geometry. Neither package builds a search index or repairs timestamps.
 
 ### Q17.2. Should I choose `ZPopulation` or `Raw`?
 
@@ -3124,7 +3124,7 @@ No. `Components()` returns a detached `d×k` matrix whose mutation cannot change
 
 ### Q24.7. How do I use PCA for industrial SPE or Hotelling T² alerts?
 
-Compute residuals from the frozen model, then independently calibrate a domain-specific threshold using **healthy validation data excluded from Fit**. Equal physical units permit an unweighted physical-unit SPE; mixed units require justified scaling or a single-channel diagnostic. The current `pca` package **does not** publish `SPE`, `T²`, threshold fitting, Nelson–Siegel estimation, anomaly root-cause attribution or automatic safety decisions. Do not mistake a demonstration's calibrated engineering threshold for a certified alarm limit.
+Compute residuals from the frozen model, then independently calibrate a domain-specific threshold using **healthy validation data excluded from Fit**. Equal physical units permit an unweighted physical-unit SPE; mixed units require justified scaling or a single-channel diagnostic. The current `pca` package **does not** publish `SPE`, `T²`, threshold fitting, Nelson-Siegel estimation, anomaly root-cause attribution or automatic safety decisions. Do not mistake a demonstration's calibrated engineering threshold for a certified alarm limit.
 
 <a id="q228-how-should-i-interpret-repeated-eigenvalues-very-high-condition-numbers-or-rotation-limits"></a>
 
@@ -3152,9 +3152,9 @@ Fix the chronological/entity partition first. Fit means, scales and eigenvectors
 
 <a id="q2212-does-a-pca-yield-curve-factor-represent-nelsonsiegel-level-slope-or-curvature"></a>
 
-### Q24.12. Does a PCA yield-curve factor represent Nelson–Siegel level, slope, or curvature?
+### Q24.12. Does a PCA yield-curve factor represent Nelson-Siegel level, slope, or curvature?
 
-Not automatically. PCA eigenvectors diagonalize **sample covariance** for the selected maturities and observation window. Their signs are fixed for display, but economically named level/slope/curvature interpretations require inspecting maturity loadings and checking stability on holdout curves. Nelson–Siegel uses a separate parametric yield-curve model, which `pca` does not fit; PCA scores also do not predict tomorrow's yields.
+Not automatically. PCA eigenvectors diagonalize **sample covariance** for the selected maturities and observation window. Their signs are fixed for display, but economically named level/slope/curvature interpretations require inspecting maturity loadings and checking stability on holdout curves. Nelson-Siegel uses a separate parametric yield-curve model, which `pca` does not fit; PCA scores also do not predict tomorrow's yields.
 
 <a id="q2213-what-must-i-validate-before-admitting-pca-to-a-production-analytics-pipeline"></a>
 
@@ -4092,7 +4092,7 @@ Use `rng` to obtain reproducible normal draws, `gbm` to transform those draws in
 
 <a id="q272-is-the-simulated-process-really-exact-or-is-this-eulermaruyama"></a>
 
-### Q29.2. Is the simulated process really exact, or is this Euler–Maruyama?
+### Q29.2. Is the simulated process really exact, or is this Euler-Maruyama?
 
 The requested endpoints use **exact-in-distribution conditional lognormal transitions** for constant `mu` and `sigma`:
 
@@ -4102,7 +4102,7 @@ $$
 
 ![GBM conditional lognormal transition](https://latex.codecogs.com/svg.image?%5Cdisplaystyle%20%5CDelta%5Clog%20S%3D%28%5Cmu-%5Csigma%5E2%2F2%29%5CDelta%20t%2B%5Csigma%5Csqrt%7B%5CDelta%20t%7DZ)
 
-There is no Euler–Maruyama time-discretization bias for these endpoints. There *is* finite-precision arithmetic error, RNG approximation, and model risk. Simulating only discrete endpoints also says nothing about a continuous-time barrier crossing between them.
+There is no Euler-Maruyama time-discretization bias for these endpoints. There *is* finite-precision arithmetic error, RNG approximation, and model risk. Simulating only discrete endpoints also says nothing about a continuous-time barrier crossing between them.
 
 <a id="q273-is-timeyears-the-automatic-default-when-unit-is-omitted"></a>
 
@@ -4153,7 +4153,7 @@ The canonical public validation law does not change with model parameters. A mis
 
 ### Q29.9. How many Gaussian draws will a stochastic path consume?
 
-A successful `n`-timestamp path with `sigma>0` calls `random.Normal()` exactly `n-1` times in increasing step order. A step that produces a nonfinite draw or unrepresentable price may consume its own draw but is excluded from the published result. Cancellation detected before a step consumes no draw for that step. The underlying pinned RNG's *raw word* consumption is different because Box–Muller caches a spare Gaussian variate.
+A successful `n`-timestamp path with `sigma>0` calls `random.Normal()` exactly `n-1` times in increasing step order. A step that produces a nonfinite draw or unrepresentable price may consume its own draw but is excluded from the published result. Cancellation detected before a step consumes no draw for that step. The underlying pinned RNG's *raw word* consumption is different because Box-Muller caches a spare Gaussian variate.
 
 <a id="q2710-why-not-compute-s--expincrement-directly"></a>
 
@@ -4347,7 +4347,7 @@ measure consistent with the model. Under that assumption, compensated
 The caller still computes the contractual payoff and discounts it by
 `exp(-r*T)`; `jumpdiffusion` does not price options or fit a volatility smile.
 See the checked `ExampleSimulateTerminal_optionPricing` for a caller-owned
-`montecarlo.Sampler` and a put–call-parity diagnostic.
+`montecarlo.Sampler` and a put-call-parity diagnostic.
 
 <a id="q286-why-not-replace-a-large-poisson-count-by-a-gaussian-approximation"></a>
 
@@ -4421,7 +4421,7 @@ For each positive-intensity admitted step: `Normal()` for diffusion only if
 `sigma>0`; then `UniformOpen()` attempts for Poisson; then **one** jump
 `Normal()` only if `N>0 && s>0`. When `sigma=0` or `s=0`, its corresponding
 normal call is skipped. One-point `[0]` grids consume no interval draws.
-Because `rng` may cache a Box–Muller normal, **method order**, not just the
+Because `rng` may cache a Box-Muller normal, **method order**, not just the
 normal count, is part of replay identity.
 
 <a id="q2813-why-does-the-package-not-generate-n-gaussian-jump-draws"></a>
@@ -4555,7 +4555,7 @@ source. See [`JUMPDIFFUSION.md`](JUMPDIFFUSION.md#13-algorithm-provenance-and-li
 
 ### Q30.24. What tests protect the mathematical contract?
 
-The external-package suite covers JD01–JD08, fixed-seed compensated moment
+The external-package suite covers JD01-JD08, fixed-seed compensated moment
 checks, independent Poisson frequencies, exact count/draw-order fixtures,
 large-mean acceptance thresholds, partial publication, numerical underflow,
 context cancellation, result ownership and `core.Nilable`. `bench_test.go`
@@ -4615,7 +4615,7 @@ Exact zero probabilities are legal and remain zero after constructor validation.
 
 <a id="q297-what-does-pseudocount-do-in-baumwelch"></a>
 
-#### Q31.7. What does `Pseudocount` do in Baum–Welch?
+#### Q31.7. What does `Pseudocount` do in Baum-Welch?
 
 `Pseudocount=lambda>=0` corresponds to symmetric Dirichlet MAP prior `alpha=1+lambda` over prior/transition rows and categorical emission rows. Its optimization target is **data log likelihood plus `lambda * sum(log(simplex cell))`**. With `lambda=0`, the penalty is disabled completely, including exact zero cells. Gaussian means and variances are not Dirichlet-regularized. Never test only whether raw log likelihood increases when `lambda>0`; the objective used for convergence has changed.
 
@@ -6947,7 +6947,7 @@ Any screening threshold or strategy belongs to the caller, not this package.
 ### Q42.14. How should I verify this package before production?
 
 Start with independent hand or rational oracles, not only batch/stream parity
-through the shared kernel. Cover OBV01–OBV08: first-bar zero, cancellation
+through the shared kernel. Cover OBV01-OBV08: first-bar zero, cancellation
 `(+1e16,+1,-1e16)`, equal close with huge volume, true overflow and state
 rollback, volume scaling, malformed OHLC, and checkpoint continuation at
 count zero/one and after cancellation. Test nonfinite fields, nil receivers,
@@ -9223,7 +9223,7 @@ func main() {
 ```
 
 The `nextCloseHigher` label is intentionally historical and **not** a MACD
-prediction. The remaining closes (indices 40–47) are outside the training
+prediction. The remaining closes (indices 40-47) are outside the training
 block; an application may reserve them for holdout after fixing its entire
 feature and label policy. The package itself does not split datasets, fit
 models, produce probabilities or promise positive trading performance.

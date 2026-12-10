@@ -43,7 +43,7 @@ func TestGraph_Queries(t *testing.T) {
 	// Stage 1: Use a weighted, loop-enabled graph.
 	g, _ := core.NewGraph(core.WithWeighted(), core.WithLoops())
 
-	// Stage 2: Add one undirected edge V1–V2 and one self-loop V1–V1.
+	// Stage 2: Add one undirected edge V1-V2 and one self-loop V1-V1.
 	MustErrorNil(t, g.AddVertex(VertexV1), "AddVertex(V1)")
 	_, err := g.AddEdge(VertexV1, VertexV2, Weight0)
 	MustErrorNil(t, err, "AddEdge(V1,V2,0)")
