@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/MONTECARLO.md
-  Package reference: github.com/lvlath/go/montecarlo
+  Package reference: github.com/lvlath/go/stochastic/montecarlo
   Purpose: reproducible parallel simulation, ordered moment reduction, and exact empirical quantiles.
   Contract status: implemented API; source of truth is ../montecarlo/doc.go and the current exported code.
   Scope: mathematical and operational contracts, public facades, reproducibility,
@@ -15,7 +15,7 @@
 
 > **Model-independent simulation driver, path-indexed randomness, canonical reduction order, bounded in-flight memory.**
 
-`github.com/lvlath/go/montecarlo` runs independent, fixed-dimensional trials supplied by an application `Sampler`. Its job is to **execute**, **check**, **reduce**, and **publish** the experiment. It does not define asset returns, equipment failure distributions, confidence levels, pricing assumptions, or an importance-sampling model. Those remain caller responsibilities.
+`github.com/lvlath/go/stochastic/montecarlo` runs independent, fixed-dimensional trials supplied by an application `Sampler`. Its job is to **execute**, **check**, **reduce**, and **publish** the experiment. It does not define asset returns, equipment failure distributions, confidence levels, pricing assumptions, or an importance-sampling model. Those remain caller responsibilities.
 
 The central distinction is between *independent path generation* (which may be parallel) and *floating-point reduction* (which has one prescribed order). With a deterministic and concurrency-safe sampler, a complete experiment has bit-identical results across worker counts on the same platform and backend. Cancellation and simultaneous errors deliberately have weaker timing-dependent guarantees, described below.
 
@@ -384,8 +384,8 @@ import (
     "context"
     "fmt"
 
-    "github.com/lvlath/go/montecarlo"
-    "github.com/lvlath/go/rng"
+    "github.com/lvlath/go/stochastic/montecarlo"
+    "github.com/lvlath/go/stochastic/rng"
 )
 
 type controlledBatch struct{}
@@ -436,7 +436,7 @@ The example's values do not depend on random draws, so they are an independent s
 
 ## 11. Operational scenarios and package composition
 
-The package's five executable examples are in [`../montecarlo/example_test.go`](../montecarlo/example_test.go). Each has a fixed seed, a complete setup-to-consumption pipeline and a checked `// Output:` block; the models and observations are **illustrative engineering fixtures**, not claimed historical market data or certified safety cases.
+The package's five executable examples are in [`../montecarlo/example_test.go`](../stochastic/montecarlo/example_test.go). Each has a fixed seed, a complete setup-to-consumption pipeline and a checked `// Output:` block; the models and observations are **illustrative engineering fixtures**, not claimed historical market data or certified safety cases.
 
 | Scenario                                         | Sampler returns                                                   | Which public result matters                                    | Interpretation boundary                                                                                     |
 |:-------------------------------------------------|:------------------------------------------------------------------|:---------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------|
@@ -519,16 +519,16 @@ Do not parse `err.Error()` strings. Multi-layer errors may classify with both mo
 
 ## 13. Verification and benchmark regimes
 
-The package's tests use `package montecarlo_test`, the exported facades and `errors.Is`. The primary contract grid is `MC01–MC09`, supplemented by deterministic worker-count parity, cancellation barriers, allocation checks, ownership regression tests and fuzzing.
+The package's tests use `package montecarlo_test`, the exported facades and `errors.Is`. The primary contract grid is `MC01-MC09`, supplemented by deterministic worker-count parity, cancellation barriers, allocation checks, ownership regression tests and fuzzing.
 
 | Test group               | What it must protect                                                                                  |
 |:-------------------------|:------------------------------------------------------------------------------------------------------|
-| `MC01–MC02`              | Analytical two-feature means, Bessel variance, SE and type-7 quantiles                                |
+| `MC01-MC02`              | Analytical two-feature means, Bessel variance, SE and type-7 quantiles                                |
 | `MC03` / determinism     | Bitwise equality of **complete** outputs for workers `1,2,4,8`                                        |
 | `MC04`                   | Path zero blocked: at most `2W` issued paths; no `O(Paths)` queue growth                              |
-| `MC05–MC06`              | Exact quantiles without public sample retention; budget rejected before sampler calls                 |
+| `MC05-MC06`              | Exact quantiles without public sample retention; budget rejected before sampler calls                 |
 | `MC07` / cancellation    | Contiguous prefix and classification of context cancellation                                          |
-| `MC08–MC09`              | Opposite-sign quantile interpolation and separate variance overflow; shape/nonfinite rejection        |
+| `MC08-MC09`              | Opposite-sign quantile interpolation and separate variance overflow; shape/nonfinite rejection        |
 | Nilability and ownership | `Result.IsNil()`, detached levels/rows, prefix matrix bounds and clone behavior                       |
 | Numerics and overflow    | Constant MaxFloat, checked preflight arithmetic, tiny positive SE, all-or-nothing published summaries |
 
@@ -556,4 +556,4 @@ The benchmark modes are explicitly `mean`, `retained`, and `quantiles`, with dim
 5. **The statistics are distinct.** Sample variance, mean SE, exact sample quantiles, and model uncertainty are not synonyms.
 6. **Context/runtime errors permit only the committed prefix.** Quantiles must remain nil on every unsuccessful run.
 7. **No panic swallowing.** An error-aware sampler must return an error; the driver must not disguise a panic or use reflection to classify arbitrary typed nils.
-8. **Document the actual dependency boundaries.** See [`../montecarlo/doc.go`](../montecarlo/doc.go), [`../montecarlo/api.go`](../montecarlo/api.go), [`../montecarlo/types.go`](../montecarlo/types.go), [`../montecarlo/example_test.go`](../montecarlo/example_test.go) and the shared [`lvlath_UES.md`](lvlath_UES.md).
+8. **Document the actual dependency boundaries.** See [`../montecarlo/doc.go`](../stochastic/montecarlo/doc.go), [`../montecarlo/api.go`](../stochastic/montecarlo/api.go), [`../montecarlo/types.go`](../stochastic/montecarlo/types.go), [`../montecarlo/example_test.go`](../stochastic/montecarlo/example_test.go) and the shared [`lvlath_UES.md`](lvlath_UES.md).

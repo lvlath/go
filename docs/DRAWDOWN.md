@@ -1,6 +1,6 @@
 <!--
 File: docs/DRAWDOWN.md
-Package: github.com/lvlath/go/drawdown
+Package: github.com/lvlath/go/evaluation/drawdown
 Purpose: sampled equity drawdown and exact witness audit
 Contract status: Usage guide; package doc.go and current Go source define the public API.
 Scope: observed equity batch, exact arithmetic, witness, ownership, validation, NAV admission and risk reporting.
@@ -273,7 +273,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/lvlath/go/drawdown"
+    "github.com/lvlath/go/evaluation/drawdown"
 )
 
 func main() {
@@ -286,7 +286,7 @@ func main() {
 
 ## Operational scenarios
 
-All five [executable examples](../drawdown/example_test.go) use offline
+All five [executable examples](../evaluation/drawdown/example_test.go) use offline
 engineered fixtures. They demonstrate operational workflows rather than claim
 historical market performance.
 
@@ -375,7 +375,7 @@ measurement. Short runs are smoke evidence, not statistically established speedu
 
 ## Further reading
 
-- [Package charter](../drawdown/doc.go), [facades](../drawdown/api.go), [exact comparison](../drawdown/witness.go) and [kernel](../drawdown/compute.go).
+- [Package charter](../evaluation/drawdown/doc.go), [facades](../evaluation/drawdown/api.go), [exact comparison](../evaluation/drawdown/witness.go) and [kernel](../evaluation/drawdown/compute.go).
 - [Tutorial](TUTORIAL.md#11ab-drawdown-foundations-sampled-equity-risk-and-recovery) and [FAQ](FAQ_%26_TIPS.md#13aa-drawdown-faq-exact-witness-and-nav-boundaries).
 - [SessionLevels](SESSIONLEVELS.md), [Donchian](DONCHIAN.md), [VWAP](VWAP.md), [ATR](ATR.md): separate price-feature inputs, not equity adapters.
 - [Series](SERIES.md) and [Stats](STATS.md): independent caller-side grid, returns and statistics tools.

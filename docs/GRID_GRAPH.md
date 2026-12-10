@@ -109,7 +109,7 @@ import (
 	"log"
 	"sort"
 
-	"github.com/lvlath/go/gridgraph"
+	"github.com/lvlath/go/graph/gridgraph"
 )
 
 func main() {
@@ -238,7 +238,7 @@ func main() {
 	// If cost=2, then the planner found a route where only two flooded cells
 	// need conversion. Dry infrastructure already present on the path costs 0.
 	//
-	// This is exactly what 0–1 BFS is good at:
+	// This is exactly what 0-1 BFS is good at:
 	//   - step into dry land:   cost 0
 	//   - step into water:      cost 1
 	//   - total bridge cost:    number of water cells converted

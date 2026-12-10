@@ -9,10 +9,10 @@
   Source of truth: ../hmm/doc.go, ../hmm/api.go, ../hmm/types.go.
 -->
 
-# HMM - causal filtering, retrospective smoothing, Viterbi and Baum–Welch
+# HMM - causal filtering, retrospective smoothing, Viterbi and Baum-Welch
 
 > **Discrete hidden states, two typed observation families, one explicit probability contract.**
-> Import: `github.com/lvlath/go/hmm` · minimum declared module Go version: **1.23.4**.
+> Import: `github.com/lvlath/go/econometrics/hmm` · minimum declared module Go version: **1.23.4**.
 
 `hmm` answers four distinct questions. Given observations from a process whose internal operating regime cannot be measured directly, it (1) estimates the regime using only evidence currently available, (2) retrospectively attributes regimes using the complete recorded sequence, (3) finds one most likely *joint* regime path, and (4) learns a transition/emission model from **independent** recorded sequences. These operations share model parameters but deliberately do **not** share the same conditioning information or output semantics.
 
@@ -26,7 +26,7 @@ All examples in this chapter are deterministic engineering fixtures-not calibrat
 4. [Causal Forward and stateful replay](#4-causal-forward-and-stateful-replay)
 5. [Backward smoothing and transition expectations](#5-backward-smoothing-and-transition-expectations)
 6. [Viterbi: maximum joint path](#6-viterbi-maximum-joint-path)
-7. [Multi-sequence Baum–Welch and MAP objective](#7-multi-sequence-baumwelch-and-map-objective)
+7. [Multi-sequence Baum-Welch and MAP objective](#7-multi-sequence-baumwelch-and-map-objective)
 8. [Public Go API and result semantics](#8-public-go-api-and-result-semantics)
 9. [Validation, error precedence and failure policy](#9-validation-error-precedence-and-failure-policy)
 10. [Memory, performance and concurrency](#10-memory-performance-and-concurrency)
@@ -44,7 +44,7 @@ All examples in this chapter are deterministic engineering fixtures-not calibrat
 | What would the risk monitor have believed at each historical step?  | `FilterWithHistory` / `Filter(..., FilterOptions{ReturnHistory:true})` | Causal `P(z_t \| x_0:t)` for each t | **No**                       |
 | With the entire incident log, what likely happened earlier?         | `Smooth`                                                               | `P(z_t \| x_0:T-1)`                 | **Yes**                      |
 | What single valid hidden-state trajectory best explains the record? | `Decode`                                                               | `argmax_z P(z_0:T-1, x_0:T-1)`      | **Yes**                      |
-| How should fixed-seed parameters be updated from independent runs?  | `FitCategorical` / `FitGaussian`                                       | Constrained MAP / Baum–Welch EM     | Training observations only   |
+| How should fixed-seed parameters be updated from independent runs?  | `FitCategorical` / `FitGaussian`                                       | Constrained MAP / Baum-Welch EM     | Training observations only   |
 
 A smoothed posterior is **not** a real-time alert probability from the historical instant, and independent per-time argmaxes are **not** necessarily a valid Viterbi path. This distinction is part of the API rather than a naming preference.
 
@@ -70,11 +70,11 @@ Let `K>=1` be the number of hidden states. For a discrete-time index `t=0,...,T-
 - `Transition[i,j] = Aᵢⱼ = P(zₜ=j | zₜ₋₁=i)`, a row-stochastic `K×K` matrix. **Row = current; column = next.**
 - `bⱼ(xₜ)` is the emission probability (categorical) or probability **density** (Gaussian) in hidden state `j`.
 
-In [`CategoricalSpec`](../hmm/types.go), `Emission` is `K×A`, where `A>=1` is the fixed alphabet size and every input `uint32` must satisfy `0<=symbol<A`. The symbol identifies a *column*, not a scalar sensor magnitude. A clickstream encoder may map `view`, `compare`, `checkout` to `0`, `1`, `2`; its mapping and version are application-owned. For categorical observations,
+In [`CategoricalSpec`](../econometrics/hmm/types.go), `Emission` is `K×A`, where `A>=1` is the fixed alphabet size and every input `uint32` must satisfy `0<=symbol<A`. The symbol identifies a *column*, not a scalar sensor magnitude. A clickstream encoder may map `view`, `compare`, `checkout` to `0`, `1`, `2`; its mapping and version are application-owned. For categorical observations,
 
 ![Categorical HMM joint mass](https://latex.codecogs.com/svg.image?P%28z_%7B0%3AT-1%7D%2Cx_%7B0%3AT-1%7D%29%3D%5Cpi_%7Bz_0%7Db_%7Bz_0%7D%28x_0%29%5Cprod_%7Bt%3D1%7D%5E%7BT-1%7DA_%7Bz_%7Bt-1%7D%2Cz_t%7Db_%7Bz_t%7D%28x_t%29)
 
-In [`GaussianSpec`](../hmm/types.go), `Means` and `Variances` are `K×D`, where `D>=1` is the fixed feature count and each observation is a finite `D`-vector. Each hidden state models **conditional independence across feature coordinates** (diagonal covariance); that assumption does not imply unconditional independence. The log emission density is
+In [`GaussianSpec`](../econometrics/hmm/types.go), `Means` and `Variances` are `K×D`, where `D>=1` is the fixed feature count and each observation is a finite `D`-vector. Each hidden state models **conditional independence across feature coordinates** (diagonal covariance); that assumption does not imply unconditional independence. The log emission density is
 
 ![Gaussian diagonal log density](https://latex.codecogs.com/svg.image?%5Cln%20b_k%28x%29%3D-%5Cfrac%7B1%7D%7B2%7D%5Csum_%7Bd%3D1%7D%5E%7BD%7D%5Cleft%5B%5Cln%282%5Cpi%5Csigma_%7Bkd%7D%5E%7B2%7D%29%2B%5Cfrac%7B%28x_d-%5Cmu_%7Bkd%7D%29%5E2%7D%7B%5Csigma_%7Bkd%7D%5E%7B2%7D%7D%5Cright%5D)
 
@@ -176,7 +176,7 @@ The first row uses `log πⱼ + log bⱼ(x₀)`. Backpointers occupy `T×K` inte
 
 This yields a single consistent whole-trajectory witness. Applying `argmax` independently to each row of `SmoothResult.Posterior` can produce illegal transitions (zero `A[i,j]`) and does not optimize the joint probability. Decoder complexity: `O(TK²)` time, `O(TK)` memory; Gaussian emission calculation adds `O(TKD)` time.
 
-## 7. Multi-sequence Baum–Welch and MAP objective
+## 7. Multi-sequence Baum-Welch and MAP objective
 
 Training requires **caller-supplied initial model parameters**; there is no hidden random seed, initialization, retraining, or feature scaling. Let `s` index independent sequences with lengths `T_s` and let `θ` denote all model parameters. A batch log evidence factorizes as `Σ_s log P(X⁽ˢ⁾|θ)`.
 
@@ -245,8 +245,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/lvlath/go/hmm"
-	"github.com/lvlath/go/matrix"
+	"github.com/lvlath/go/econometrics/hmm"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 func newMatrix(rows [][]float64) (matrix.Matrix, error) {
@@ -420,12 +420,12 @@ The regression suite uses **only `package hmm_test`**, calling exported HMM meth
 
 **Limitations worth keeping visible:** (1) EM converges to a stationary/local solution, not necessarily a global maximum; (2) hidden-state labels are exchangeable; (3) diagonal covariance may misfit correlated features; (4) genuinely unrepresentable Gaussian density, expected variance, or total objective remains an explicit numeric failure; (5) the log-domain implementation is finite-precision, not arbitrary precision; (6) ModelID is neither authentication nor a durable state serialization protocol; (7) all input data must be held stable for the duration of each call; (8) the current EM stores private pair responsibilities for one sequence and Gaussian EM recomputes responsibilities for central variance, which costs time; (9) no built-in probabilistic calibration or decision threshold is supplied.
 
-For the library's general engineering policies, see [`lvlath_UES.md`](lvlath_UES.md), [`TUTORIAL.md`](TUTORIAL.md), [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md), and the package charter in [`hmm/doc.go`](../hmm/doc.go).
+For the library's general engineering policies, see [`lvlath_UES.md`](lvlath_UES.md), [`TUTORIAL.md`](TUTORIAL.md), [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md), and the package charter in [`hmm/doc.go`](../econometrics/hmm/doc.go).
 
 
 ## 13. Numerical hardening: bounded coordinates and classified failures
 
-The following cases are **implemented numerical contracts**, not suggested new APIs. Their tests are in [`audit_h01_h03_test.go`](../hmm/audit_h01_h03_test.go), [`audit_h04_h06_test.go`](../hmm/audit_h04_h06_test.go), and [`oracle_exact_path_test.go`](../hmm/oracle_exact_path_test.go). All use `package hmm_test` and the exported API only.
+The following cases are **implemented numerical contracts**, not suggested new APIs. Their tests are in [`audit_h01_h03_test.go`](../econometrics/hmm/audit_h01_h03_test.go), [`audit_h04_h06_test.go`](../econometrics/hmm/audit_h04_h06_test.go), and [`oracle_exact_path_test.go`](../econometrics/hmm/oracle_exact_path_test.go). All use `package hmm_test` and the exported API only.
 
 ### 13.1. Local forward normalization (posterior versus evidence)
 

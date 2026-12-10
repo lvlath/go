@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/OLS.md
-  Package reference: github.com/lvlath/go/ols
+  Package reference: github.com/lvlath/go/ml/ols
   Purpose: mathematical derivation, API contracts, validation, numerical
            failure modes, and operational least-squares workflows.
   Contract status: implemented full-column-rank OLS surface; exact behavior is
@@ -309,8 +309,8 @@ import (
     "errors"
     "fmt"
 
-    "github.com/lvlath/go/matrix"
-    "github.com/lvlath/go/ols"
+    "github.com/lvlath/go/numeric/matrix"
+    "github.com/lvlath/go/ml/ols"
 )
 
 func main() {
@@ -508,10 +508,10 @@ The quality gate is at least 80% coverage measured against the **real** package 
 
 ## 17. Related contracts and non-goals
 
-- [`ols/doc.go`](/ols/doc.go) - normative domain, nil, concurrency, numeric, and error charter.
-- [`ols/api.go`](/ols/api.go) - canonical Fit and four option-transparent wrappers.
-- [`ols/types.go`](/ols/types.go) - options, immutable Model, FitResult and `core.Nilable`.
-- [`ols/example_test.go`](/ols/example_test.go) - five runnable engineering scenarios with stable `// Output:`.
+- [`ols/doc.go`](/ml/ols/doc.go) - normative domain, nil, concurrency, numeric, and error charter.
+- [`ols/api.go`](/ml/ols/api.go) - canonical Fit and four option-transparent wrappers.
+- [`ols/types.go`](/ml/ols/types.go) - options, immutable Model, FitResult and `core.Nilable`.
+- [`ols/example_test.go`](/ml/ols/example_test.go) - five runnable engineering scenarios with stable `// Output:`.
 - [`MATRICES.md`](MATRICES.md) - pivoted QR internals, condition estimate, row-major matrix ownership.
 - [`STATS.md`](STATS.md) - DDOF=0, population scales, `UnitScaleConstant`, and train-only fitted transforms.
 - [`SERIES.md`](SERIES.md) - exact timestamp grids, validity masks, and explicit preparation before regression.

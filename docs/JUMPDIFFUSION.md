@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/JUMPDIFFUSION.md
-  Package reference: github.com/lvlath/go/jumpdiffusion
+  Package reference: github.com/lvlath/go/stochastic/jumpdiffusion
   Purpose: Merton jump-diffusion mathematics, API selection, numerical law,
            reproducibility, partial-result policy, and practical integration.
   Contract status: implemented experimental model; lvlath-spec-23-v1.
@@ -70,9 +70,9 @@ change**; the price multiplier is `exp(Y)`.
 The *arithmetic mean relative price jump* is **not** `m`:
 
 $$
-  k=\mathbb E[\exp(Y)-1]
-    =\exp\left(m+\tfrac12s^2\right)-1
-    =\operatorname{expm1}\left(m+\tfrac12s^2\right).
+k=\mathbb{E}[\exp(Y)-1]
+=\exp\left(m+\tfrac12s^2\right)-1
+=\mathrm{expm1}\left(m+\tfrac12s^2\right).
 $$
 
 ![Merton jump compensator](https://latex.codecogs.com/svg.image?%5Cdisplaystyle%20k%3D%5Cmathbb%7BE%7D%5Be%5EY-1%5D%3D%5Coperatorname%7Bexpm1%7D%5Cleft%28m%2B%5Cfrac%7Bs%5E2%7D%7B2%7D%5Cright%29)
@@ -273,7 +273,7 @@ $$
 \log\Pr\{N=K\}=
 \begin{cases}
 -a,&K=0,\\
--D(K,a)-\frac12\log(2\pi K)-\operatorname{StirlErr}(K),&K>0,
+-D(K,a)-\frac12\log(2\pi K)-\mathrm{StirlErr}(K),&K>0,
 \end{cases}
 $$
 
@@ -354,7 +354,7 @@ error category when applicable.
 
 A fixed `(seed,pathID)` and unchanged model/grid/kernel/RNG version provide
 reproducibility on a specified runtime/backend. **Normal draws may use a
-cached Box–Muller spare**, so matching only the total number of method calls
+cached Box-Muller spare**, so matching only the total number of method calls
 without preserving their *order* is not sufficient for stream parity.
 Changing the Poisson cutoff, rejection algorithm, acceptance constants or
 draw sequence changes replay identity even if probability laws still match.
@@ -429,8 +429,8 @@ import (
     "errors"
     "fmt"
 
-    "github.com/lvlath/go/gbm"
-    "github.com/lvlath/go/jumpdiffusion"
+    "github.com/lvlath/go/stochastic/gbm"
+    "github.com/lvlath/go/stochastic/jumpdiffusion"
 )
 
 func main() {
@@ -471,12 +471,12 @@ func main() {
 ```
 
 Five executable, distinct package examples are in
-[`jumpdiffusion/example_test.go`](../jumpdiffusion/example_test.go):
+[`jumpdiffusion/example_test.go`](../stochastic/jumpdiffusion/example_test.go):
 
 | Executable example                       | Practical model boundary                                                                  |
 |:-----------------------------------------|:------------------------------------------------------------------------------------------|
 | `ExampleSimulate_flashCrashCollateral`   | Preselected crash replay and collateral drawdown; **not** crash likelihood                |
-| `ExampleSimulateTerminal_optionPricing`  | Independent Monte Carlo call/put comparison and pathwise put–call parity                  |
+| `ExampleSimulateTerminal_optionPricing`  | Independent Monte Carlo call/put comparison and pathwise put-call parity                  |
 | `ExampleSimulate_highIntensityCapacity`  | PTRS at 50 arrivals/second encoded in a synthetic price index; **not** a native queue API |
 | `ExampleSimulateSeeded_scenarioReplay`   | Bitwise replay keyed by stable logical path IDs                                           |
 | `ExampleSimulatePath_creditEventReserve` | Irregular time grid and explicit downward-jump credit reserve model                       |
@@ -629,10 +629,10 @@ One seed by itself is not a complete experiment identifier.
 
 The PTRS algorithm originates with **W. Hörmann**, *The transformed rejection
 method for generating Poisson random variables* (1993), *Insurance:
-Mathematics and Economics*, 12, pp. 39–45. The proposal and squeeze
+Mathematics and Economics*, 12, pp. 39-45. The proposal and squeeze
 parameterization in this Go package were cross-checked against NumPy 2.2.0's
 `random_poisson_ptrs` implementation; see
-[`jumpdiffusion/THIRD_PARTY_NOTICES.txt`](../jumpdiffusion/THIRD_PARTY_NOTICES.txt).
+[`jumpdiffusion/THIRD_PARTY_NOTICES.txt`](../stochastic/jumpdiffusion/THIRD_PARTY_NOTICES.txt).
 NumPy's code is published under **BSD-3-Clause** and the attribution/license
 notice is retained for source-provenance compliance. **NumPy is not an import,
 Go module dependency, runtime library, or sampler backend**: the Go
@@ -640,8 +640,8 @@ implementation uses `rng.RNG` and standard-library math. Removing an attribution
 file without reviewing whether copied/adapted protected source is present
 would be a licensing decision, not a performance optimization.
 
-For companion contracts: [`gbm/doc.go`](../gbm/doc.go),
-[`rng/doc.go`](../rng/doc.go), [`montecarlo/doc.go`](../montecarlo/doc.go),
+For companion contracts: [`gbm/doc.go`](../stochastic/gbm/doc.go),
+[`rng/doc.go`](../stochastic/rng/doc.go), [`montecarlo/doc.go`](../stochastic/montecarlo/doc.go),
 [`docs/GBM.md`](GBM.md), [`docs/RNG.md`](RNG.md),
 [`docs/MONTECARLO.md`](MONTECARLO.md),
 [`docs/TUTORIAL.md`](TUTORIAL.md) and

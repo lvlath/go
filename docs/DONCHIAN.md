@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/DONCHIAN.md
-  Package reference: github.com/lvlath/go/donchian
+  Package reference: github.com/lvlath/go/indicators/donchian
   Purpose: explain observed rolling ranges, exact midpoint arithmetic, and safe consumption.
   Contract status: operational guide; package GoDoc and source define the implemented API.
   Scope: batch windows, masks, errors, ownership, cancellation, examples, and verification.
@@ -12,7 +12,7 @@
 
 # Donchian: causal rolling range channels
 
-Package: `github.com/lvlath/go/donchian`.
+Package: `github.com/lvlath/go/indicators/donchian`.
 
 This is a batch-only numerical component, not a trading system. It computes observed
 rolling extrema, their correctly rounded midpoint, and a shared readiness mask.
@@ -314,7 +314,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/lvlath/go/donchian"
+	"github.com/lvlath/go/indicators/donchian"
 )
 
 func main() {

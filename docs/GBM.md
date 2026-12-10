@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/GBM.md
-  Package reference: github.com/lvlath/go/gbm
+  Package reference: github.com/lvlath/go/stochastic/gbm
   Purpose: operational reference for exact-in-distribution GBM paths, numerical
     boundaries, error/prefix governance, deterministic RNG and Monte Carlo composition.
   Contract status: documents the implemented public gbm API; gbm/doc.go and source
@@ -17,7 +17,7 @@
 
 > Generate auditable, positive-price stochastic trajectories on nonuniform time grids, with explicit physical units and error-safe partial publication.
 
-**Package:** `github.com/lvlath/go/gbm` · **Canonical facade:** `gbm.Simulate` · **Companions:** [`rng`](RNG.md) supplies draws; [`montecarlo`](MONTECARLO.md) schedules and reduces independent paths.
+**Package:** `github.com/lvlath/go/stochastic/gbm` · **Canonical facade:** `gbm.Simulate` · **Companions:** [`rng`](RNG.md) supplies draws; [`montecarlo`](MONTECARLO.md) schedules and reduces independent paths.
 
 ## Contents
 
@@ -90,7 +90,7 @@ $$
 
 ![Exact conditional GBM log increment](https://latex.codecogs.com/svg.image?%5Cdisplaystyle%20%5CDelta%5Clog%20S_i%3D%5Cmu%5CDelta%20t-%5Cfrac%7B1%7D%7B2%7D%28%5Csigma%5Csqrt%7B%5CDelta%20t%7D%29%5E2%2B%5Csigma%5Csqrt%7B%5CDelta%20t%7DZ_i)
 
-Thus conditional on `S[i-1]`, the mathematical ratio `S[i]/S[i-1]` is lognormal. **Exact in distribution** means the requested endpoints follow the exact constant-parameter transition law *assuming ideal independent standard normals*, rather than the numerical SDE discretization of Euler–Maruyama. It does not mean infinite arithmetic precision, exact sampling from an arbitrary custom RNG, or a correct financial model for every asset.
+Thus conditional on `S[i-1]`, the mathematical ratio `S[i]/S[i-1]` is lognormal. **Exact in distribution** means the requested endpoints follow the exact constant-parameter transition law *assuming ideal independent standard normals*, rather than the numerical SDE discretization of Euler-Maruyama. It does not mean infinite arithmetic precision, exact sampling from an arbitrary custom RNG, or a correct financial model for every asset.
 
 For `sigma == 0`, the deterministic solution is
 
@@ -101,8 +101,8 @@ $$
 The real-arithmetic marginal moments, which provide useful **independent test oracles**, are
 
 $$
-\mathbb E[S_t]=S_0e^{\mu t},\qquad
-\operatorname{Var}(S_t)=S_0^2e^{2\mu t}\bigl(e^{\sigma^2 t}-1\bigr).
+\mathbb{E}[S_t]=S_0e^{\mu t},\qquad
+\mathrm{Var}(S_t)=S_0^2e^{2\mu t}\bigl(e^{\sigma^2 t}-1\bigr).
 $$
 
 These formulas may individually overflow ordinary floating arithmetic even if other desired statistics remain representable. Statistical Monte Carlo assertions should use prespecified tolerances, enough paths, and reproducible seeds; they do not replace deterministic zero-shock or analytic oracles.
@@ -208,7 +208,7 @@ Validation runs before trajectory allocation and before any `Normal()` call. Whe
 | 8     | A later `Normal()` returns nonfinite                                          | `ErrNonFinite` + incomplete prefix        |
 | 8     | A computed price becomes zero or nonfinite                                    | `ErrOverflow` + incomplete prefix         |
 
-This is the **actual validation order** implemented in [`gbm/validators.go`](../gbm/validators.go). A finite negative drift is valid. A NaN timestamp is not an order violation merely because IEEE comparisons behave unusually. A custom typed-nil RNG without an optional `IsNil() bool` method cannot be reliably discovered without reflection: custom RNG providers should follow that optional nilability convention.
+This is the **actual validation order** implemented in [`gbm/validators.go`](../stochastic/gbm/validators.go). A finite negative drift is valid. A NaN timestamp is not an order violation merely because IEEE comparisons behave unusually. A custom typed-nil RNG without an optional `IsNil() bool` method cannot be reliably discovered without reflection: custom RNG providers should follow that optional nilability convention.
 
 Classify with `errors.Is`:
 
@@ -309,7 +309,7 @@ Cancellation is **cooperative at step boundaries**. The package checks `ctx.Err(
 | `sigma > 0`, nonfinite draw at step `k`   | Exactly `k` attempted draws | The failed endpoint is not published                |
 | `sigma > 0`, cancellation before step `k` | `k-1` for prior steps       | Context checked before requesting step `k`'s normal |
 
-These counts refer to GBM calls to `RNG.Normal()`, not raw `Uint64()` consumption **inside** a generator: the pinned Box–Muller RNG caches a spare Gaussian value. A custom provider is responsible for the distribution and operational quality of its draws. `gbm` neither detects non-Gaussian finite values nor proves statistical independence of different streams.
+These counts refer to GBM calls to `RNG.Normal()`, not raw `Uint64()` consumption **inside** a generator: the pinned Box-Muller RNG caches a spare Gaussian value. A custom provider is responsible for the distribution and operational quality of its draws. `gbm` neither detects non-Gaussian finite values nor proves statistical independence of different streams.
 
 For a reproducible standalone path, `SimulateSeeded` uses a fresh stream identified by **both** `seed` and logical `pathID`. Persist the `rng.Factory.Version()` string along with model parameters, grid, seed and pathID when replay across deployed versions matters. A Monte Carlo driver allocates its own stream by `(Seed,pathID)` and performs ordered reductions; worker scheduling must not select RNG identities. Full-run bitwise worker-count parity is an orchestration guarantee **in the same backend/environment and with a concurrency-safe deterministic sampler**, not a promise of cross-platform transcendental equality.
 
@@ -325,7 +325,7 @@ import (
     "fmt"
     "math"
 
-    "github.com/lvlath/go/gbm"
+    "github.com/lvlath/go/stochastic/gbm"
 )
 
 func main() {
@@ -380,9 +380,9 @@ import (
     "fmt"
     "math"
 
-    "github.com/lvlath/go/gbm"
-    "github.com/lvlath/go/montecarlo"
-    "github.com/lvlath/go/rng"
+    "github.com/lvlath/go/stochastic/gbm"
+    "github.com/lvlath/go/stochastic/montecarlo"
+    "github.com/lvlath/go/stochastic/rng"
 )
 
 // callSampler is immutable while the Monte Carlo driver invokes it concurrently.
@@ -441,12 +441,12 @@ For exact quantiles or retained path vectors, use the explicit [`montecarlo.RunW
 
 ## 11. Other operational scenarios
 
-The five checked examples in [`gbm/example_test.go`](../gbm/example_test.go) represent distinct workflows and are independently executable with `go test ./gbm -run Example -count=1`:
+The five checked examples in [`gbm/example_test.go`](../stochastic/gbm/example_test.go) represent distinct workflows and are independently executable with `go test ./gbm -run Example -count=1`:
 
 | Example                                           | Operational decision aid                                                                          | Critical boundary                                                   |
 |:--------------------------------------------------|:--------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------|
 | `ExampleSimulate_intradayExecutionGuard`          | Count synthetic consecutive price gaps above a chosen basis-point threshold on 33 irregular ticks | Explicit milliseconds → seconds; model gap is not measured slippage |
-| `ExampleSimulate_europeanCallHedgingCheck`        | Compare a discounted call-payoff experiment with Black–Scholes analytic sanity and worker replay  | Risk-neutral `r-q`, complete paths only                             |
+| `ExampleSimulate_europeanCallHedgingCheck`        | Compare a discounted call-payoff experiment with Black-Scholes analytic sanity and worker replay  | Risk-neutral `r-q`, complete paths only                             |
 | `ExampleSimulate_foreignExchangeReserveStress`    | Translate severe five-year FX path maxima into reserve-liability exposure                         | Annual units, synthetic tail scenario, no market inference          |
 | `ExampleSimulate_zeroVolatilityProcurementBudget` | Compute twenty quarterly contractual escalation payments                                          | Zero Gaussian draws, but RNG remains validated                      |
 | `ExampleSimulate_explicitTelemetryUnitConversion` | Reject annual-parameter/seconds-grid mismatch, then convert explicitly                            | `mu/C` versus `sigma/sqrt(C)`                                       |
@@ -487,8 +487,8 @@ The shape-aware benchmark distinguishes **`n=100` versus `n=10,000`** and **`sig
 ## 13. References and next steps
 
 - [`gbm/doc.go`](../../../../Downloads/lvlath_gbm_phase22_docs/gbm/doc.go): authoritative package charter, error/ownership/complexity laws.
-- [`gbm/api.go`](../gbm/api.go) and [`gbm/types.go`](../gbm/types.go): exact exported signatures and result interpretation.
-- [`gbm/example_test.go`](../gbm/example_test.go): five deterministic operational examples with checked `Output` blocks.
+- [`gbm/api.go`](../stochastic/gbm/api.go) and [`gbm/types.go`](../stochastic/gbm/types.go): exact exported signatures and result interpretation.
+- [`gbm/example_test.go`](../stochastic/gbm/example_test.go): five deterministic operational examples with checked `Output` blocks.
 - [`examples/gbm/main.go`](../examples/gbm/main.go): standalone complete scenario runner.
 - [`RNG.md`](RNG.md): stream identity, Gaussian draw consumption and versioned replay.
 - [`MONTECARLO.md`](MONTECARLO.md): per-path scheduling, ordered moments, exact quantiles, resource limits and partial experiments.

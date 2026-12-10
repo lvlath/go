@@ -14,11 +14,11 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/ad"
-	"github.com/lvlath/go/mfi"
-	"github.com/lvlath/go/obv"
-	"github.com/lvlath/go/series"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/indicators/ad"
+	"github.com/lvlath/go/indicators/mfi"
+	"github.com/lvlath/go/indicators/obv"
+	"github.com/lvlath/go/numeric/stats"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func run() error {

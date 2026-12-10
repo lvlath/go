@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/SERIES.md
-  Package: github.com/lvlath/go/series
+  Package: github.com/lvlath/go/timeseries/series
   Purpose: Mathematical and operational guide to exact timestamp grids,
            causal array transformations, numeric limits, and index windows.
   Contract status: Implemented API; synchronized with series public GoDoc.
@@ -15,7 +15,7 @@
 
 > **A time index is not a clock, a missing grid slot is not a missing value, and an invalid warmup cell is not numeric zero.**
 
-`github.com/lvlath/go/series` supplies small, deterministic operations that can be composed without inventing observations or changing their order. The package checks exact integer-nanosecond grids, transforms finite scalar sequences using available history, and enumerates complete index windows. It has **no dependencies beyond the Go standard library** and deliberately does not depend on `core`, `matrix`, or `dtw`.
+`github.com/lvlath/go/timeseries/series` supplies small, deterministic operations that can be composed without inventing observations or changing their order. The package checks exact integer-nanosecond grids, transforms finite scalar sequences using available history, and enumerates complete index windows. It has **no dependencies beyond the Go standard library** and deliberately does not depend on `core`, `matrix`, or `dtw`.
 
 This chapter teaches the implemented contract, not a proposed streaming engine. The authoritative callable surface is in [`series/api.go`](../series/api.go); the package charter is [`series/doc.go`](../../../../Downloads/series_nilable_examples_v4/series/doc.go); runnable output assertions are in [`series/example_test.go`](../../../../Downloads/series_nilable_examples_v4/series/example_test.go).
 
@@ -503,7 +503,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lvlath/go/series"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func main() {
@@ -559,7 +559,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/series"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func main() {
@@ -612,7 +612,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/series"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func main() {
@@ -657,7 +657,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/lvlath/go/series"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func main() {
@@ -798,4 +798,4 @@ For numeric oracle tests, treat each source float64 as the exact binary number i
 
 ---
 
-For the canonical Go signatures and per-symbol failure classes, consult [`series/api.go`](../series/api.go), [`series/types.go`](../../../../Downloads/series_nilable_examples_v4/series/types.go), and [`series/errors.go`](../series/errors.go). For executable examples, interface nilability tests, and boundary regressions, see [`series/example_test.go`](../../../../Downloads/series_nilable_examples_v4/series/example_test.go), [`series/nilable_test.go`](../../../../Downloads/series_nilable_examples_v4/series/nilable_test.go), [`series/independent_counterexamples_test.go`](../series/independent_counterexamples_test.go), and [`series/numeric_regression_test.go`](../series/numeric_regression_test.go).
+For the canonical Go signatures and per-symbol failure classes, consult [`series/api.go`](../timeseries/series/api.go), [`series/types.go`](../../../../Downloads/series_nilable_examples_v4/series/types.go), and [`series/errors.go`](../timeseries/series/errors.go). For executable examples, interface nilability tests, and boundary regressions, see [`series/example_test.go`](../../../../Downloads/series_nilable_examples_v4/series/example_test.go), [`series/nilable_test.go`](../../../../Downloads/series_nilable_examples_v4/series/nilable_test.go), [`series/independent_counterexamples_test.go`](../timeseries/series/independent_counterexamples_test.go), and [`series/numeric_regression_test.go`](../timeseries/series/numeric_regression_test.go).

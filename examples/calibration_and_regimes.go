@@ -16,12 +16,12 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/hmm"
-	"github.com/lvlath/go/matrix"
-	"github.com/lvlath/go/ols"
-	"github.com/lvlath/go/pca"
-	"github.com/lvlath/go/ridge"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/econometrics/hmm"
+	"github.com/lvlath/go/ml/ols"
+	"github.com/lvlath/go/ml/pca"
+	"github.com/lvlath/go/ml/ridge"
+	"github.com/lvlath/go/numeric/matrix"
+	"github.com/lvlath/go/numeric/stats"
 )
 
 func dense(r, c int, v []float64) (*matrix.Dense, error) {

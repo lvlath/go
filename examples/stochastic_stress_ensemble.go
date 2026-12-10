@@ -16,12 +16,12 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/bootstrap"
-	"github.com/lvlath/go/gbm"
-	"github.com/lvlath/go/jumpdiffusion"
-	"github.com/lvlath/go/montecarlo"
-	"github.com/lvlath/go/rng"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/numeric/stats"
+	"github.com/lvlath/go/stochastic/bootstrap"
+	"github.com/lvlath/go/stochastic/gbm"
+	"github.com/lvlath/go/stochastic/jumpdiffusion"
+	"github.com/lvlath/go/stochastic/montecarlo"
+	"github.com/lvlath/go/stochastic/rng"
 )
 
 type stressSampler struct {

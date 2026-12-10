@@ -14,10 +14,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/lvlath/go/bfs"
-	"github.com/lvlath/go/builder"
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/matrix"
+	"github.com/lvlath/go/graph/bfs"
+	"github.com/lvlath/go/graph/builder"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 func run() error {

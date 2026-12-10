@@ -44,7 +44,7 @@ are inferred by this package.
 ## Public API
 
 ```go
-import "github.com/lvlath/go/sortino"
+import "github.com/lvlath/go/evaluation/sortino"
 
 // Options{} disables annualization.
 // The target is an explicit series, even if it is a zero or constant MAR.
@@ -308,7 +308,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/lvlath/go/sortino"
+    "github.com/lvlath/go/evaluation/sortino"
 )
 
 func main() {
@@ -359,7 +359,7 @@ imports neither `series` nor `core`, `stats`, `matrix`, `sharpe` or `drawdown`.
 
 ## Five operational scenarios
 
-These checked `Example...` functions in [example_test.go](../sortino/example_test.go)
+These checked `Example...` functions in [example_test.go](../evaluation/sortino/example_test.go)
 are complete offline workflows, not performance forecasts. The outputs below
 are rounded for display only; the public results themselves are nearest-even
 binary64. Engineered financial data are not exchange or fund history.
@@ -504,7 +504,7 @@ upstream time-grid admission, return conversion, reporting and serialization.
 
 ## Related references
 
-- [Package charter](../sortino/doc.go), [API](../sortino/api.go), [numeric rounding](../sortino/rounding.go) and [tests](../sortino/precision_test.go).
+- [Package charter](../evaluation/sortino/doc.go), [API](../evaluation/sortino/api.go), [numeric rounding](../evaluation/sortino/rounding.go) and [tests](../evaluation/sortino/precision_test.go).
 - [Series](SERIES.md), [Sharpe](SHARPE.md), [Drawdown](DRAWDOWN.md), [ACF](ACF.md) and [PACF](PACF.md) for complementary data preparation and risk diagnostics.
 - [TradingView Sortino definition](https://www.tradingview.com/support/solutions/43000681697-sortino-ratio/) for terminology; the implemented denominator, statuses and rounding are defined by the package charter, not by an external platform's undocumented policies.
 - [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md) for contribution and verification discipline.

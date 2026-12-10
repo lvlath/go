@@ -2,7 +2,7 @@
   SPDX-License-Identifier: AGPL-3.0-only
   Copyright (C) 2025-2026 katalvlaran
   File: docs/BBANDS.md
-  Package: github.com/lvlath/go/bbands
+  Package: github.com/lvlath/go/indicators/bbands
   Purpose: operational and mathematical guide for exact-input Bollinger Bands.
   Contract: v1 batch; public GoDoc and source define the implemented contract.
   Scope: current-inclusive rolling statistics and two independently masked ratios.
@@ -10,7 +10,7 @@
 
 # BBANDS - Bollinger Bands, PercentB and Bandwidth
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/lvlath/go/bbands.svg)](https://pkg.go.dev/github.com/lvlath/go/bbands)
+[![Go Reference](https://pkg.go.dev/badge/github.com/lvlath/go/indicators/bbands.svg)](https://pkg.go.dev/github.com/lvlath/go/indicators/bbands)
 
 ## 1. What and why
 
@@ -35,7 +35,7 @@ comparison on the published channel is a comparison at binary64 resolution.
 
 ## 2. Public contract
 
-Import `github.com/lvlath/go/bbands`. All four entry points return the same
+Import `github.com/lvlath/go/indicators/bbands`. All four entry points return the same
 complete owning `*Result`; the wrappers only assemble explicit options.
 
 | Entry point (parameters after ctx, x)           | Configuration                       | Use                                    |
@@ -250,7 +250,7 @@ import (
     "errors"
     "fmt"
 
-    "github.com/lvlath/go/bbands"
+    "github.com/lvlath/go/indicators/bbands"
 )
 
 func main() {

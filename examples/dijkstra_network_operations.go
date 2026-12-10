@@ -14,10 +14,10 @@ import (
 	"os"
 	"slices"
 
-	"github.com/lvlath/go/bfs"
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dijkstra"
-	"github.com/lvlath/go/matrix"
+	"github.com/lvlath/go/graph/bfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dijkstra"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 // buildTransport admits every historical fixture row. All costs are integer tenths

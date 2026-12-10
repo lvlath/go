@@ -15,12 +15,12 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/dtw"
-	"github.com/lvlath/go/paa"
-	"github.com/lvlath/go/sax"
-	"github.com/lvlath/go/series"
-	"github.com/lvlath/go/stats"
-	"github.com/lvlath/go/tfsax"
+	"github.com/lvlath/go/numeric/stats"
+	"github.com/lvlath/go/timeseries/dtw"
+	"github.com/lvlath/go/timeseries/paa"
+	"github.com/lvlath/go/timeseries/sax"
+	"github.com/lvlath/go/timeseries/series"
+	"github.com/lvlath/go/timeseries/tfsax"
 )
 
 func run() error {

@@ -2,7 +2,7 @@
   SPDX-License-Identifier: AGPL-3.0-only
   Copyright (C) 2025-2026 katalvlaran
   File: docs/CVD.md
-  Package: github.com/lvlath/go/cvd
+  Package: github.com/lvlath/go/market/cvd
   Purpose: exact classified-volume prefixes and feed-quality audit.
   Contract status: implemented batch API; package GoDoc and source are normative.
   Scope: provenance, reset law, exact integer domains, error and ownership semantics,
@@ -58,7 +58,7 @@ particular side label is correct. Feed coverage is also an external property.
 
 ## 2. API and policy selection
 
-Import `github.com/lvlath/go/cvd`. The three facades share exactly one validator
+Import `github.com/lvlath/go/market/cvd`. The three facades share exactly one validator
 and kernel. Every method and reset vector is explicit; there is no default method.
 
 | Facade                                       | Policy                           | Use                                                        |
@@ -216,7 +216,7 @@ import (
     "errors"
     "fmt"
 
-    "github.com/lvlath/go/cvd"
+    "github.com/lvlath/go/market/cvd"
 )
 
 func main() {

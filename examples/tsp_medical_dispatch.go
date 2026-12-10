@@ -13,9 +13,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/lvlath/go/match"
-	"github.com/lvlath/go/matrix"
-	"github.com/lvlath/go/tsp"
+	"github.com/lvlath/go/graph/match"
+	"github.com/lvlath/go/graph/tsp"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 // ExampleTSP_ApproxDrones plans one closed medical-drone dispatch route over an

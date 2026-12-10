@@ -34,4 +34,4 @@ comment:
 
 ignore:
   - "examples" # complex use cases (similar to tests)
-  - "builder" # additional functionality for constructing various graphs (still covered by tests)
+  - "graph/builder" # additional functionality for constructing various graphs (still covered by tests)

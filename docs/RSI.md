@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/RSI.md
-  Package reference: github.com/lvlath/go/rsi
+  Package reference: github.com/lvlath/go/indicators/rsi
   Purpose: Wilder RSI mathematics, batch/stream contracts, checkpoint ABI,
            numerical safeguards, executable usage and integration boundaries.
   Contract status: implemented public API; rsi/doc.go and source are authoritative.
@@ -86,7 +86,7 @@ The same two private mean-update operations run in the batch and stream paths. `
 The classical identity `100*g/(g+loss)` can overflow when the sum does not fit `float64`, and the familiar `RS=g/loss` can overflow when loss is very small. Neither intermediate is needed:
 
 $$
-\operatorname{RSI}(g,\ell)=
+\mathrm{RSI}(g,\ell)=
 \begin{cases}
 50,& g=\ell=0,\\
 100,& \ell=0,\ g>0,\\
@@ -260,7 +260,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/lvlath/go/rsi"
+	"github.com/lvlath/go/indicators/rsi"
 )
 
 func main() {
@@ -292,7 +292,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/lvlath/go/rsi"
+	"github.com/lvlath/go/indicators/rsi"
 )
 
 func main() {

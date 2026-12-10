@@ -19,13 +19,13 @@ import (
 	"slices"
 	"time"
 
-	"github.com/lvlath/go/atr"
-	"github.com/lvlath/go/candleshape"
-	"github.com/lvlath/go/donchian"
-	"github.com/lvlath/go/doubleturn"
-	"github.com/lvlath/go/fvg"
-	"github.com/lvlath/go/pivots"
-	"github.com/lvlath/go/series"
+	"github.com/lvlath/go/indicators/atr"
+	"github.com/lvlath/go/indicators/donchian"
+	"github.com/lvlath/go/market/candleshape"
+	"github.com/lvlath/go/market/doubleturn"
+	"github.com/lvlath/go/market/fvg"
+	"github.com/lvlath/go/timeseries/pivots"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 // structureFixture is the original close-only double-turn dataset. The missing

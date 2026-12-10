@@ -176,6 +176,42 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ## 1. Choosing the right package
 
+### Package navigation by responsibility
+
+The [complete index](README.md) maps all 55 packages to nine families. The [proposed physical layout](PACKAGE_LAYOUT.md) is a navigation target, not the current import tree. Keep using `github.com/lvlath/go/<package>` until the relocation release is published. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+
+| Start with the question | Composition map | First contract boundary to verify |
+| --- | --- | --- |
+| Hops, weighted paths, flows, connecting or touring sites? | [Graph + Numeric](PACKAGE_COMPOSITION.md#1-graph--numeric-topology-and-optimization) | Topology, weight vs capacity, missing arc policy, desired witness. |
+| Dependence, compression or alignment of observations? | [Time series](PACKAGE_COMPOSITION.md#2-time-series-observations-to-representation-and-retrieval) | Original grid, masks, window, representation, distance/cost. |
+| Fit or use a model? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) | Training/holdout split, frozen coordinates, target and units. |
+| Regime, conditional variance or scenario distribution? | [Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Causal vs retrospective inference, model parameters, time units and logical RNG streams. |
+| Price/range channels or measured execution quantities? | [Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finality, readiness, anchor, session and source/classification policy. |
+| Geometry, confirmed turn, gap or sequential alarm? | [Structural events](PACKAGE_COMPOSITION.md#6-structural-events--sequential-change-monitoring) | Original indices, KnownAt/BreakAt/ConfirmedAt and actual release; frozen CUSUM baseline. |
+| Realized outcomes or forecast quality? | [Evaluation](PACKAGE_COMPOSITION.md#7-evaluation-realized-outcomes-and-forecast-quality) | Accounting policy or common matured target, independent masks, disjoint evaluation state. |
+
+### How to diagnose a composition failure
+
+```text
+    Input + caller policy
+              │
+              ▼
+    ┌───────────────────────┐    rejected ──► inspect err / domain / resource limit
+    │ Owning package API    │
+    └───────────┬───────────┘
+                ▼
+    successful result + readiness / completeness / witness
+                │
+                ▼
+    ┌───────────────────────┐    incompatible ──► align or reject; never fill silently
+    │ Caller artifact join  │
+    └───────────┬───────────┘
+                ▼
+    Next admitted API or independent report
+```
+
+Do not confuse a nil error with readiness, a structural checkpoint with authentication, an incomplete incumbent with an optimum, or an approximate research ranking with an exact nearest-neighbor certificate. The individual package FAQs below explain their own result/error laws; the maps explain how admitted artifacts may be joined.
+
 <a id="composition-questions"></a>
 
 #### When can I combine outputs from different indicators?
@@ -188,7 +224,7 @@ Yes. Distinct trade sequences can share the same bar extrema and total volume. R
 
 #### Which outputs should a forecast-quality report use?
 
-Compare a model and its baseline at exactly the same decision and target times. For example, score each forecast of next-close return by its absolute error once the target matures. Use [PairedLoss](PAIREDLOSS.md) to report independent counts, matched MAEs, exact Gain and coverage. Keep the original mask for downstream blocks. To monitor sustained deterioration, feed an aligned matured-loss grid into [CUSUM](CUSUM.md) with a frozen earlier baseline; an alarm is not a replacement for the paired evaluation. For a simulated portfolio, build equity, return and closed-trade series from its execution ledger, then select [drawdown](../drawdown/doc.go), [Sharpe](../sharpe/doc.go), [Sortino](../sortino/doc.go) or [profit factor](../profitfactor/doc.go) according to their input contract.
+Compare a model and its baseline at exactly the same decision and target times. For example, score each forecast of next-close return by its absolute error once the target matures. Use [PairedLoss](PAIREDLOSS.md) to report independent counts, matched MAEs, exact Gain and coverage. Keep the original mask for downstream blocks. To monitor sustained deterioration, feed an aligned matured-loss grid into [CUSUM](CUSUM.md) with a frozen earlier baseline; an alarm is not a replacement for the paired evaluation. For a simulated portfolio, build equity, return and closed-trade series from its execution ledger, then select [drawdown](../evaluation/drawdown/doc.go), [Sharpe](../evaluation/sharpe/doc.go), [Sortino](../evaluation/sortino/doc.go) or [profit factor](../evaluation/profitfactor/doc.go) according to their input contract.
 
 ### Q1.1. I have a graph. Which package should I start with?
 
@@ -1029,8 +1065,8 @@ caller-owned `Pairs` can make them inconsistent with the already published
 mutation of the source matrix is unsupported. The public facade is not a
 multi-pass atomic snapshot of arbitrary mutable matrix backends.
 
-Read [`MATCH.md`](MATCH.md), [`../match/doc.go`](../match/doc.go), and executable
-[`../match/example_test.go`](../match/example_test.go) for the exact API.
+Read [`MATCH.md`](MATCH.md), [`../match/doc.go`](../graph/match/doc.go), and executable
+[`../match/example_test.go`](../graph/match/example_test.go) for the exact API.
 
 ---
 
@@ -1225,7 +1261,9 @@ Do not discard the result automatically, and do not mark it optimal.
 
 In ATSP, direction matters:
 
-$$ c(u,v) \ne c(v,u) $$
+$$ 
+c(u,v) \ne c(v,u) 
+$$
 
 That changes the legal move cost. Symmetric 2-opt reverses a segment and only its two boundary connections contribute to the delta. **Directed 2-opt also reverses the segment**, but explicitly charges every internal reversed arc. This preserves one Hamiltonian cycle. The former two-arc directed tail swap would split one cycle into two subtours and is not the implemented method. Directed 3-opt is separately restricted and does not implement full arbitrary ATSP 3-opt.
 
@@ -1514,7 +1552,7 @@ _ = result.Rank // Safe to use only after the successful error check.
 ```
 
 The snippet assumes an existing `ctx context.Context`, finite `observations
-matrix.Matrix`, and imports `errors` and `github.com/lvlath/go/matrix`.
+matrix.Matrix`, and imports `errors` and `github.com/lvlath/go/numeric/matrix`.
 
 ### Q11.24. Why not compute singular values through `EigenSym(A^T*A)`?
 
@@ -1688,7 +1726,7 @@ Use independent rational oracles on the exact original binary64 input values for
 
 Benchmark `Update`, `Merge`, `FitStandardizer`, and `Transform` as **separate** regimes; preparation belongs outside `b.N`. Include realistic feature dimensions and report toolchain, CPU, allocations, and actual workload shape. `Update`'s hot loop may avoid heap allocation, while final mean materialization and owning matrix outputs legitimately allocate.
 
-For derivations, runnable examples, data-flow diagrams, and file boundaries, read [`STATS.md`](STATS.md), [`stats/doc.go`](../stats/doc.go), and [`stats/example_test.go`](../stats/example_test.go).
+For derivations, runnable examples, data-flow diagrams, and file boundaries, read [`STATS.md`](STATS.md), [`stats/doc.go`](../numeric/stats/doc.go), and [`stats/example_test.go`](../numeric/stats/example_test.go).
 
 ---
 
@@ -1837,8 +1875,8 @@ those zero placeholders as genuine data. Likewise, a grid validated with
 `AllowGaps: true` is not automatically a uniformly sampled sequence.
 
 For the full proofs, numeric examples, error tables, and tested workflows,
-read [`SERIES.md`](SERIES.md), [`series/doc.go`](../series/doc.go), and
-[`series/example_test.go`](../series/example_test.go).
+read [`SERIES.md`](SERIES.md), [`series/doc.go`](../timeseries/series/doc.go), and
+[`series/example_test.go`](../timeseries/series/example_test.go).
 
 ---
 
@@ -1990,7 +2028,7 @@ warping; `acf` examines one fixed sequence at integer lags. HMM
 `FilterStep` produces a genuinely causal posterior using observations
 through the current time only. PACF is implemented in the separate
 `pacf` package, with biased common-`n` covariance and Durbin-Levinson;
-`acf` does **not** provide it. Ljung–Box tests, confidence bands,
+`acf` does **not** provide it. Ljung-Box tests, confidence bands,
 FFT/spectral density and stationarity inference are **not** provided by
 either package. See [`PACF.md`](PACF.md).
 
@@ -2014,7 +2052,7 @@ returns lag coefficients and actual pair counts; compare a suspected
 15-minute recurrence, then *investigate* rather than claiming a diagnosed
 root cause. Run [`examples/acf/main.go`](../examples/acf/main.go) with
 `go run ./examples/acf`. The six independent executable examples in
-[`acf/example_test.go`](../acf/example_test.go) also cover refrigerated
+[`acf/example_test.go`](../timeseries/acf/example_test.go) also cover refrigerated
 loads, volatility amplitudes, pitch, vibration impacts, calibration, and
 standby current. All fixtures are synthetic and the review thresholds are
 illustrative, not p-values.
@@ -2030,8 +2068,8 @@ illustrative, not p-values.
 ### Q15.1. How is PACF different from ordinary ACF?
 
 `acf` reports ordinary normalized lagged cross-products; `pacf` reports
-reflection coefficients from the Durbin–Levinson solution of the
-Yule–Walker equations. At lag one the two estimands agree **mathematically**
+reflection coefficients from the Durbin-Levinson solution of the
+Yule-Walker equations. At lag one the two estimands agree **mathematically**
 when both use the same full-window centering and common denominator. At
 lag `m>1`, PACF accounts for the shorter intermediate lags rather than
 reporting the ordinary correlation with `x[t-m]`.
@@ -2083,7 +2121,7 @@ answer a different scientific question; none is a silent fallback.
 | Error | Meaning | Typical stage |
 | :--- | :--- | :--- |
 | `ErrZeroVariance` | Selected centered energy or raw second moment is zero | Whole-window preparation / lag zero |
-| `ErrSingular` | Recursion cannot keep `abs(kappa)<1` and positive next variance | Durbin–Levinson order step |
+| `ErrSingular` | Recursion cannot keep `abs(kappa)<1` and positive next variance | Durbin-Levinson order step |
 | `ErrOverflow` | Required arithmetic, workspace byte product, or public physical variance cannot be represented | Admission, products, scale restoration |
 | `ErrNonFinite` | Caller provided NaN or infinity | Input validation |
 
@@ -2097,7 +2135,7 @@ already been computed privately.
 ### Q15.7. Does `PredictionVariance` measure forecast uncertainty or a p-value?
 
 No. `V[m]` is the *in-window* one-step linear prediction-error variance
-from the order-`m` Yule–Walker projection in **squared input units**;
+from the order-`m` Yule-Walker projection in **squared input units**;
 `V[0]=gamma[0]`. The order increment satisfies
 `V[m]/V[m-1] = 1 - kappa[m]^2` in exact arithmetic. This is not a
 confidence band, a calibrated risk interval, a held-out MSE, or a
@@ -2116,7 +2154,7 @@ test or a universal guarantee.
 ### Q15.9. Can I calculate just one high lag in O(n) time?
 
 `ComputeAtLag(ctx,values,lag,center)` is a **projection wrapper**.
-It computes all covariances and all Durbin–Levinson orders through `lag`,
+It computes all covariances and all Durbin-Levinson orders through `lag`,
 then returns the one coefficient. Its cost is
 `O(n*(lag+1)+lag^2)` time and `O(lag+1)` memory, not O(n) generally.
 For multiple lag queries, call `ComputeCentered` or `Compute` once and
@@ -2165,7 +2203,7 @@ validate chronological sampling / missing intervals upstream (series)
 `pacf` is not a causal streaming state or a replacement for `arima.Fit`.
 Its outputs have no automatic statistical significance classification.
 For runnable realistic synthetic workflows see
-[`pacf/example_test.go`](../pacf/example_test.go) and
+[`pacf/example_test.go`](../timeseries/pacf/example_test.go) and
 [`examples/pacf/main.go`](../examples/pacf/main.go); for the proof and
 numerical contract see [`PACF.md`](PACF.md).
 
@@ -2223,7 +2261,7 @@ No. With matched series lengths and segment grids, Jensen's inequality gives a s
 
 ### Q16.9. How should I verify and benchmark it?
 
-Use external `package paa_test` tests, `errors.Is`, exact rational overlap oracles, bitwise rounding comparisons, fractional `n%w!=0` fixtures, and detached output checks. Benchmark global mean (`w=1`), small fixed `w`, identity (`w=n`), checked subranges and the `Means` projection separately. For the complete contract, examples, arithmetic proof and pitfalls, see [`PAA.md`](PAA.md), [`paa/doc.go`](../paa/doc.go) and [`paa/example_test.go`](../paa/example_test.go).
+Use external `package paa_test` tests, `errors.Is`, exact rational overlap oracles, bitwise rounding comparisons, fractional `n%w!=0` fixtures, and detached output checks. Benchmark global mean (`w=1`), small fixed `w`, identity (`w=n`), checked subranges and the `Means` projection separately. For the complete contract, examples, arithmetic proof and pitfalls, see [`PAA.md`](PAA.md), [`paa/doc.go`](../timeseries/paa/doc.go) and [`paa/example_test.go`](../timeseries/paa/example_test.go).
 
 ---
 
@@ -2238,7 +2276,7 @@ Use external `package paa_test` tests, `errors.Is`, exact rational overlap oracl
 
 ### Q17.1. What can SAX answer that `paa` cannot?
 
-`paa.Transform` returns real-valued equal-duration fractional averages and exact rational interval geometry. `sax` takes those averages, maps them into an alphabet of 2–256 bins and returns a `Result` containing `Symbols`, source geometry, normalization metadata and `EncodingID`. It also computes a compatible **Euclidean MINDIST lower-bound dissimilarity**. SAX is useful when you need stable symbolic signatures and coarse ranking; PAA is useful when you need the actual aggregate values and geometry. Neither package builds a search index or repairs timestamps.
+`paa.Transform` returns real-valued equal-duration fractional averages and exact rational interval geometry. `sax` takes those averages, maps them into an alphabet of 2-256 bins and returns a `Result` containing `Symbols`, source geometry, normalization metadata and `EncodingID`. It also computes a compatible **Euclidean MINDIST lower-bound dissimilarity**. SAX is useful when you need stable symbolic signatures and coarse ranking; PAA is useful when you need the actual aggregate values and geometry. Neither package builds a search index or repairs timestamps.
 
 ### Q17.2. Should I choose `ZPopulation` or `Raw`?
 
@@ -2295,7 +2333,7 @@ Use `sax.EncodeGaussian(values,w,a)` for an occasional normalized Gaussian word,
 
 ### Q17.14. How do I connect `series`, SAX and DTW safely?
 
-Validate cadence and gaps with `series.Validate` first if you have timestamps, choose complete sample-index windows with `series.WindowRanges`, and explicitly reject or segment windows crossing missing timestamp slots. `sax.Encode` neither checks timestamps nor consumes `series.TransformResult.Valid` masks; a warmup placeholder zero must not be mistaken for a genuine sample. Encode windows of equal length with one compatible policy and retain the original observations if DTW refinement is required. Ranking a SAX shortlist followed by exact per-candidate `dtw.Align` is only **approximate global retrieval**. For error tables, proofs and five executable synthetic scenarios see [`SAX.md`](SAX.md), [`sax/doc.go`](../sax/doc.go) and [`sax/example_test.go`](../sax/example_test.go).
+Validate cadence and gaps with `series.Validate` first if you have timestamps, choose complete sample-index windows with `series.WindowRanges`, and explicitly reject or segment windows crossing missing timestamp slots. `sax.Encode` neither checks timestamps nor consumes `series.TransformResult.Valid` masks; a warmup placeholder zero must not be mistaken for a genuine sample. Encode windows of equal length with one compatible policy and retain the original observations if DTW refinement is required. Ranking a SAX shortlist followed by exact per-candidate `dtw.Align` is only **approximate global retrieval**. For error tables, proofs and five executable synthetic scenarios see [`SAX.md`](SAX.md), [`sax/doc.go`](../timeseries/sax/doc.go) and [`sax/example_test.go`](../timeseries/sax/example_test.go).
 
 ---
 
@@ -2318,7 +2356,9 @@ Use the facade that matches the shape of your domain data.
 
 `AlignMatrix` uses squared L2 row distance:
 
-$$ c(i,j)=|X_i-Y_j|_2^2 $$
+$$ 
+c(i,j)=|X_i-Y_j|_2^2 
+$$
 
 That is powerful but also dangerous if feature scales are not comparable. Normalize or standardize outside DTW when one feature would otherwise dominate the local-cost surface.
 
@@ -2523,7 +2563,7 @@ change these performance counters but not the final sorted Hits.
 
 ### Q19.1. Is `tfsax` a finished symbolic time-series encoder?
 
-No. `github.com/lvlath/go/tfsax` contains real deterministic **research infrastructure**, including an exact absolute-cost DTW oracle, a standard SAX heuristic index, synthetic stress families, metrics and validation gates. It does not contain a source-backed mathematical TFSAX encoder, a `Fit` or `Encode` implementation for a proposed new representation, a certified symbolic-DTW lower bound, or a complete four-arm benchmark. `Run` therefore returns errors matching `ErrUndefinedRepresentation` and `ErrUncertifiedBound` for an otherwise validated experiment. A user-supplied `Definition.Approved` flag cannot supply proof or executable code.
+No. `github.com/lvlath/go/timeseries/tfsax` contains real deterministic **research infrastructure**, including an exact absolute-cost DTW oracle, a standard SAX heuristic index, synthetic stress families, metrics and validation gates. It does not contain a source-backed mathematical TFSAX encoder, a `Fit` or `Encode` implementation for a proposed new representation, a certified symbolic-DTW lower bound, or a complete four-arm benchmark. `Run` therefore returns errors matching `ErrUndefinedRepresentation` and `ErrUncertifiedBound` for an otherwise validated experiment. A user-supplied `Definition.Approved` flag cannot supply proof or executable code.
 
 ### Q19.2. Why are there `protocol.json` and `definition.json` files in a Go repository?
 
@@ -2546,7 +2586,7 @@ recall := tfsax.RecallAtK(heuristic.Candidates, exact.Candidates)
 _ = recall // Report as an empirical metric; do not change heuristic.Exact.
 ```
 
-This snippet requires `import "github.com/lvlath/go/tfsax"` and the stated local variables; for a full compilable pipeline, see [`TFSAX.md`](TFSAX.md#41-fully-in-memory-no-files-no-marshaling-executable-go-example) and `tfsax/example_test.go`.
+This snippet requires `import "github.com/lvlath/go/timeseries/tfsax"` and the stated local variables; for a full compilable pipeline, see [`TFSAX.md`](TFSAX.md#41-fully-in-memory-no-files-no-marshaling-executable-go-example) and `tfsax/example_test.go`.
 
 ### Q19.4. Why is SAX MINDIST **not** a DTW lower bound?
 
@@ -2580,7 +2620,7 @@ No. It counts serialized CandidateID and SAX symbol payload only, not copied raw
 
 A complete independently specified representation; independent reference encoder; certified bound if pruning is claimed; train-only fitted coordinates; actual four-arm results against one DTW oracle; zero false exclusions in certified exact mode; strict Recall@K at least 0.99 on **each predeclared** non-adversarial family; missed-best rate at most 0.01; median query latency at least twice as fast with measured index memory at most twice the SAX baseline. Report all adversarial and worst-case families. The current package has **not** met the definition and four-arm evidence requirements. A negative report means *not admitted on existing evidence*, not a proof that all future representations fail.
 
-See the [complete TFSAX reference](TFSAX.md), [SAX](SAX.md), [DTW search](DTW_SEARCH.md), and [`tfsax/doc.go`](../tfsax/doc.go).
+See the [complete TFSAX reference](TFSAX.md), [SAX](SAX.md), [DTW search](DTW_SEARCH.md), and [`tfsax/doc.go`](../timeseries/tfsax/doc.go).
 
 ---
 
@@ -2602,7 +2642,7 @@ No. DoubleTurn requires consecutive confirmed geometry, then a strictly later ne
 
 ### Q20.4. How do I recover after a checkpoint or a failed chunk?
 
-Use the owning stream's documented v1 state, with compatible options, cursor and valid suffix. Bind source identity and output cursor externally. Compare batch and scalar/restart ledgers against an independent window scan, including ties, gaps and short history. Read [pivots.md](pivots.md) and the [structure surveillance program](../examples/market_structure_surveillance.go).
+Use the owning stream's documented v1 state, with compatible options, cursor and valid suffix. Bind source identity and output cursor externally. Compare batch and scalar/restart ledgers against an independent window scan, including ties, gaps and short history. Read [PIVOTS.md](PIVOTS.md) and the [structure surveillance program](../examples/market_structure_surveillance.go).
 
 ---
 
@@ -2929,8 +2969,8 @@ with a stress scenario, a 24-point industrial sensor calibration, a strict
 zero-origin two-channel charging model, rank-deficient duplicate telemetry
 with caller-driven schema correction, and a chronological six-day holdout
 for energy-load forecasting. Their data are **synthetic**, not live feeds.
-See [`OLS.md`](OLS.md), [`ols/doc.go`](../ols/doc.go), and
-[`ols/example_test.go`](../ols/example_test.go) for the proofs and real API.
+See [`OLS.md`](OLS.md), [`ols/doc.go`](../ml/ols/doc.go), and
+[`ols/example_test.go`](../ml/ols/example_test.go) for the proofs and real API.
 
 ---
 
@@ -3032,7 +3072,7 @@ Both APIs return **nil output on error**, not partially filled results. Neither 
 
 Six deterministic `// Output:` examples model a chronological multi-factor portfolio holdout plus macro stress tests, 64-channel optical spectroscopy trained on only ten mixtures, AR(12) monthly energy demand against a seasonal-naive baseline, strict-zero dosimetry with an illustrative alarm threshold, the inability to identify 32 channel sensitivities from a single observation, and nonzero extreme-Lambda coefficients. All data are **synthetic engineering fixtures**, not market feeds or certified safety measurements. The independent test suite also checks correlated factors, wide systems, large Lambda with and without intercept, `Lambda=math.MaxFloat64`, original-unit predictions, and `core.Nilable`.
 
-For the precise contract, see [`RIDGE.md`](RIDGE.md), [`ridge/doc.go`](../ridge/doc.go), [`ridge/example_test.go`](../ridge/example_test.go), and the runnable [`examples/ridge/main.go`](../examples/ridge/main.go) scenario.
+For the precise contract, see [`RIDGE.md`](RIDGE.md), [`ridge/doc.go`](../ml/ridge/doc.go), [`ridge/example_test.go`](../ml/ridge/example_test.go), and the runnable [`examples/ridge/main.go`](../examples/ridge/main.go) scenario.
 
 ---
 
@@ -3084,7 +3124,7 @@ No. `Components()` returns a detached `d×k` matrix whose mutation cannot change
 
 ### Q24.7. How do I use PCA for industrial SPE or Hotelling T² alerts?
 
-Compute residuals from the frozen model, then independently calibrate a domain-specific threshold using **healthy validation data excluded from Fit**. Equal physical units permit an unweighted physical-unit SPE; mixed units require justified scaling or a single-channel diagnostic. The current `pca` package **does not** publish `SPE`, `T²`, threshold fitting, Nelson–Siegel estimation, anomaly root-cause attribution or automatic safety decisions. Do not mistake a demonstration's calibrated engineering threshold for a certified alarm limit.
+Compute residuals from the frozen model, then independently calibrate a domain-specific threshold using **healthy validation data excluded from Fit**. Equal physical units permit an unweighted physical-unit SPE; mixed units require justified scaling or a single-channel diagnostic. The current `pca` package **does not** publish `SPE`, `T²`, threshold fitting, Nelson-Siegel estimation, anomaly root-cause attribution or automatic safety decisions. Do not mistake a demonstration's calibrated engineering threshold for a certified alarm limit.
 
 <a id="q228-how-should-i-interpret-repeated-eigenvalues-very-high-condition-numbers-or-rotation-limits"></a>
 
@@ -3112,15 +3152,15 @@ Fix the chronological/entity partition first. Fit means, scales and eigenvectors
 
 <a id="q2212-does-a-pca-yield-curve-factor-represent-nelsonsiegel-level-slope-or-curvature"></a>
 
-### Q24.12. Does a PCA yield-curve factor represent Nelson–Siegel level, slope, or curvature?
+### Q24.12. Does a PCA yield-curve factor represent Nelson-Siegel level, slope, or curvature?
 
-Not automatically. PCA eigenvectors diagonalize **sample covariance** for the selected maturities and observation window. Their signs are fixed for display, but economically named level/slope/curvature interpretations require inspecting maturity loadings and checking stability on holdout curves. Nelson–Siegel uses a separate parametric yield-curve model, which `pca` does not fit; PCA scores also do not predict tomorrow's yields.
+Not automatically. PCA eigenvectors diagonalize **sample covariance** for the selected maturities and observation window. Their signs are fixed for display, but economically named level/slope/curvature interpretations require inspecting maturity loadings and checking stability on holdout curves. Nelson-Siegel uses a separate parametric yield-curve model, which `pca` does not fit; PCA scores also do not predict tomorrow's yields.
 
 <a id="q2213-what-must-i-validate-before-admitting-pca-to-a-production-analytics-pipeline"></a>
 
 ### Q24.13. What must I validate before admitting PCA to a production analytics pipeline?
 
-Use the exact repository toolchain; check `go test ./pca -count=1`, `go test -race ./pca`, `go test ./...`, `go vet ./...`, and `golangci-lint run`. Independently test extreme covariance construction, residual identities, repeated-subspace projectors, holdout-only evaluation, and numeric error classification through `errors.Is`. Benchmark **real** dependencies, not a compatibility stand-in. See [`PCA.md`](PCA.md) for the full API and [`pca/example_test.go`](../pca/example_test.go) for executable workflows.
+Use the exact repository toolchain; check `go test ./pca -count=1`, `go test -race ./pca`, `go test ./...`, `go vet ./...`, and `golangci-lint run`. Independently test extreme covariance construction, residual identities, repeated-subspace projectors, holdout-only evaluation, and numeric error classification through `errors.Is`. Benchmark **real** dependencies, not a compatibility stand-in. See [`PCA.md`](PCA.md) for the full API and [`pca/example_test.go`](../ml/pca/example_test.go) for executable workflows.
 
 <a id="q2214-why-can-an-accurate-covariance-still-produce-incorrectly-centered-scores"></a>
 
@@ -3440,7 +3480,7 @@ Keep the downstream trained head and alarm policy external. Compare against
 ARIMA/HMM/linear baselines on chronological holdout, and audit false alarms
 before taking automated production action. For the complete bridge, read
 [`LSTM.md`](LSTM.md), the [Tutorial LSTM walkthrough](TUTORIAL.md#11t-lstm-foundations-frozen-ifgo-inference-and-masked-streaming)
-and [`lstm/example_test.go`](../lstm/example_test.go).
+and [`lstm/example_test.go`](../ml/lstm/example_test.go).
 
 ---
 
@@ -3608,8 +3648,8 @@ go test -run '^$' -bench . -benchmem ./rng
 ```
 
 For full code, six executable operational examples and mathematical proofs,
-see [`RNG.md`](RNG.md), [`rng/doc.go`](../rng/doc.go) and
-[`rng/example_test.go`](../rng/example_test.go).
+see [`RNG.md`](RNG.md), [`rng/doc.go`](../stochastic/rng/doc.go) and
+[`rng/example_test.go`](../stochastic/rng/example_test.go).
 
 ---
 
@@ -3835,7 +3875,7 @@ vibration threshold calibration, deterministic regulatory replay and budget
 admission. `go run ./examples/bootstrap` performs a standalone portfolio
 review with source-risk estimates and replay metadata.
 For the exact laws and all limitations, read [`BOOTSTRAP.md`](BOOTSTRAP.md)
-and [`../bootstrap/doc.go`](../bootstrap/doc.go). These examples do not claim
+and [`../bootstrap/doc.go`](../stochastic/bootstrap/doc.go). These examples do not claim
 to be live financial or certified industrial measurements.
 
 ---
@@ -4026,7 +4066,7 @@ No. The driver cancels its child context, stops issuing new work, drains accepte
 
 ### Q28.25. How do I compute VaR and Expected Shortfall correctly?
 
-For a sampler returning **signed losses**, request the desired high quantile such as `0.99` through `RunWithQuantiles` and interpret it in the same loss units as the sampler. A quantile is **not** Expected Shortfall. One exact empirical tail calculation can replay the same per-path streams with a second sampler that returns `[lossIfInTail,tailIndicator]` under an explicit `loss>=VaR` tie convention; `mean(tailLoss)/mean(tailIndicator)` is then the conditional tail mean if the count is nonzero. That two-pass pipeline is demonstrated in [`../montecarlo/example_test.go`](../montecarlo/example_test.go). Its statistical validity still depends on the chosen loss model and the simulation ensemble.
+For a sampler returning **signed losses**, request the desired high quantile such as `0.99` through `RunWithQuantiles` and interpret it in the same loss units as the sampler. A quantile is **not** Expected Shortfall. One exact empirical tail calculation can replay the same per-path streams with a second sampler that returns `[lossIfInTail,tailIndicator]` under an explicit `loss>=VaR` tie convention; `mean(tailLoss)/mean(tailIndicator)` is then the conditional tail mean if the count is nonzero. That two-pass pipeline is demonstrated in [`../montecarlo/example_test.go`](../stochastic/montecarlo/example_test.go). Its statistical validity still depends on the chosen loss model and the simulation ensemble.
 
 <a id="q2626-how-should-i-benchmark-and-verify-a-production-monte-carlo-integration"></a>
 
@@ -4052,7 +4092,7 @@ Use `rng` to obtain reproducible normal draws, `gbm` to transform those draws in
 
 <a id="q272-is-the-simulated-process-really-exact-or-is-this-eulermaruyama"></a>
 
-### Q29.2. Is the simulated process really exact, or is this Euler–Maruyama?
+### Q29.2. Is the simulated process really exact, or is this Euler-Maruyama?
 
 The requested endpoints use **exact-in-distribution conditional lognormal transitions** for constant `mu` and `sigma`:
 
@@ -4062,7 +4102,7 @@ $$
 
 ![GBM conditional lognormal transition](https://latex.codecogs.com/svg.image?%5Cdisplaystyle%20%5CDelta%5Clog%20S%3D%28%5Cmu-%5Csigma%5E2%2F2%29%5CDelta%20t%2B%5Csigma%5Csqrt%7B%5CDelta%20t%7DZ)
 
-There is no Euler–Maruyama time-discretization bias for these endpoints. There *is* finite-precision arithmetic error, RNG approximation, and model risk. Simulating only discrete endpoints also says nothing about a continuous-time barrier crossing between them.
+There is no Euler-Maruyama time-discretization bias for these endpoints. There *is* finite-precision arithmetic error, RNG approximation, and model risk. Simulating only discrete endpoints also says nothing about a continuous-time barrier crossing between them.
 
 <a id="q273-is-timeyears-the-automatic-default-when-unit-is-omitted"></a>
 
@@ -4113,7 +4153,7 @@ The canonical public validation law does not change with model parameters. A mis
 
 ### Q29.9. How many Gaussian draws will a stochastic path consume?
 
-A successful `n`-timestamp path with `sigma>0` calls `random.Normal()` exactly `n-1` times in increasing step order. A step that produces a nonfinite draw or unrepresentable price may consume its own draw but is excluded from the published result. Cancellation detected before a step consumes no draw for that step. The underlying pinned RNG's *raw word* consumption is different because Box–Muller caches a spare Gaussian variate.
+A successful `n`-timestamp path with `sigma>0` calls `random.Normal()` exactly `n-1` times in increasing step order. A step that produces a nonfinite draw or unrepresentable price may consume its own draw but is excluded from the published result. Cancellation detected before a step consumes no draw for that step. The underlying pinned RNG's *raw word* consumption is different because Box-Muller caches a spare Gaussian variate.
 
 <a id="q2710-why-not-compute-s--expincrement-directly"></a>
 
@@ -4307,7 +4347,7 @@ measure consistent with the model. Under that assumption, compensated
 The caller still computes the contractual payoff and discounts it by
 `exp(-r*T)`; `jumpdiffusion` does not price options or fit a volatility smile.
 See the checked `ExampleSimulateTerminal_optionPricing` for a caller-owned
-`montecarlo.Sampler` and a put–call-parity diagnostic.
+`montecarlo.Sampler` and a put-call-parity diagnostic.
 
 <a id="q286-why-not-replace-a-large-poisson-count-by-a-gaussian-approximation"></a>
 
@@ -4381,7 +4421,7 @@ For each positive-intensity admitted step: `Normal()` for diffusion only if
 `sigma>0`; then `UniformOpen()` attempts for Poisson; then **one** jump
 `Normal()` only if `N>0 && s>0`. When `sigma=0` or `s=0`, its corresponding
 normal call is skipped. One-point `[0]` grids consume no interval draws.
-Because `rng` may cache a Box–Muller normal, **method order**, not just the
+Because `rng` may cache a Box-Muller normal, **method order**, not just the
 normal count, is part of replay identity.
 
 <a id="q2813-why-does-the-package-not-generate-n-gaussian-jump-draws"></a>
@@ -4515,7 +4555,7 @@ source. See [`JUMPDIFFUSION.md`](JUMPDIFFUSION.md#13-algorithm-provenance-and-li
 
 ### Q30.24. What tests protect the mathematical contract?
 
-The external-package suite covers JD01–JD08, fixed-seed compensated moment
+The external-package suite covers JD01-JD08, fixed-seed compensated moment
 checks, independent Poisson frequencies, exact count/draw-order fixtures,
 large-mean acceptance thresholds, partial publication, numerical underflow,
 context cancellation, result ownership and `core.Nilable`. `bench_test.go`
@@ -4525,8 +4565,8 @@ acceptance oracles and algebraic expectation identities are also necessary.
 
 For exact formulas, sample code and the complete error matrix, see
 [`docs/JUMPDIFFUSION.md`](JUMPDIFFUSION.md),
-[`jumpdiffusion/doc.go`](../jumpdiffusion/doc.go),
-[`jumpdiffusion/example_test.go`](../jumpdiffusion/example_test.go)
+[`jumpdiffusion/doc.go`](../stochastic/jumpdiffusion/doc.go),
+[`jumpdiffusion/example_test.go`](../stochastic/jumpdiffusion/example_test.go)
 and [`GBM FAQ`](#27-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-paths).
 
 <a id="13e-hmm-faq---causal-regimes-smoothing-decoding-and-em"></a>
@@ -4575,7 +4615,7 @@ Exact zero probabilities are legal and remain zero after constructor validation.
 
 <a id="q297-what-does-pseudocount-do-in-baumwelch"></a>
 
-#### Q31.7. What does `Pseudocount` do in Baum–Welch?
+#### Q31.7. What does `Pseudocount` do in Baum-Welch?
 
 `Pseudocount=lambda>=0` corresponds to symmetric Dirichlet MAP prior `alpha=1+lambda` over prior/transition rows and categorical emission rows. Its optimization target is **data log likelihood plus `lambda * sum(log(simplex cell))`**. With `lambda=0`, the penalty is disabled completely, including exact zero cells. Gaussian means and variances are not Dirichlet-regularized. Never test only whether raw log likelihood increases when `lambda>0`; the objective used for convergence has changed.
 
@@ -4631,7 +4671,7 @@ Categorical `FilterDefault` requires O(K) live workspace plus immutable model; `
 
 #### Q31.16. Where can I see practical, executable scenarios and independent proofs?
 
-[`hmm/example_test.go`](../hmm/example_test.go) exercises clickstream intent, live market regime monitoring, retrospective incident interpretation, industrial state decoding, and independent-session EM. [`examples/hmm`](../examples/hmm) (when installed) shows a standalone synthetic streaming regime scenario. The `hmm_test` suite checks exact tiny hidden-path enumeration, prefix invariance, state detachment, long-sequence log evidence, Viterbi ties, MAP objective behavior and concurrent inference. The worked formulas and decision boundaries are in [`HMM.md`](HMM.md). Real deployments must separately validate regime semantics, policy thresholds and out-of-sample calibration.
+[`hmm/example_test.go`](../econometrics/hmm/example_test.go) exercises clickstream intent, live market regime monitoring, retrospective incident interpretation, industrial state decoding, and independent-session EM. [`examples/hmm`](../examples/hmm) (when installed) shows a standalone synthetic streaming regime scenario. The `hmm_test` suite checks exact tiny hidden-path enumeration, prefix invariance, state detachment, long-sequence log evidence, Viterbi ties, MAP objective behavior and concurrent inference. The worked formulas and decision boundaries are in [`HMM.md`](HMM.md). Real deployments must separately validate regime semantics, policy thresholds and out-of-sample calibration.
 
 <a id="q2917-why-can-a-normalized-log-posterior-fail-after-a-very-large-gaussian-observation"></a>
 
@@ -4934,8 +4974,8 @@ and record an externally authenticated model/data revision. Application
 thresholds, economic consequences and approvals remain outside ARIMA.
 
 **Further reading:** [`ARIMA.md`](ARIMA.md),
-[`arima/doc.go`](../arima/doc.go),
-[`arima/example_test.go`](../arima/example_test.go),
+[`arima/doc.go`](../econometrics/arima/doc.go),
+[`arima/example_test.go`](../econometrics/arima/example_test.go),
 [`examples/arima/main.go`](../examples/arima/main.go),
 [`ACF.md`](ACF.md) and [`SERIES.md`](SERIES.md).
 
@@ -5130,8 +5170,8 @@ and forecast calibration; obtain independent model-risk approval. GJR's
 conditional variance is one input to a risk framework, not its release gate.
 
 **Further reading:** [`GJRGARCH.md`](GJRGARCH.md),
-[`gjrgarch/doc.go`](../gjrgarch/doc.go),
-[`gjrgarch/example_test.go`](../gjrgarch/example_test.go) and
+[`gjrgarch/doc.go`](../econometrics/gjrgarch/doc.go),
+[`gjrgarch/example_test.go`](../econometrics/gjrgarch/example_test.go) and
 [`examples/gjrgarch/main.go`](../examples/gjrgarch/main.go).
 
 ---
@@ -5239,7 +5279,7 @@ they do not reconstruct historical observations or prove provenance. The snapsho
 has no instrument ID, time, feed cursor, signature, or authentication tag. Restore
 can also intentionally rewind an existing stream. Authenticate an outer envelope
 and atomically persist the numeric state with its last accepted source event.
-Read the [failover example](../ema/example_test.go) and
+Read the [failover example](../indicators/ema/example_test.go) and
 [complete replay program](EMA.md#7-complete-checkpoint-and-replay-program).
 
 <a id="q329-how-should-i-serialize-a-snapshot-without-losing-its-meaning"></a>
@@ -5275,7 +5315,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/lvlath/go/ema"
+	"github.com/lvlath/go/indicators/ema"
 )
 
 // main retries a rejected observation without consuming a sample twice.
@@ -5620,7 +5660,7 @@ mutable Count or mean values. It has no secret key and is not an HMAC.
 Authenticate the *entire serialized snapshot* with an application-managed
 MAC or signature before trusting externally transported state; also ensure
 serialization preserves the exact binary64 bits. The
-[`ExampleStream_Snapshot`](../rsi/example_test.go) demonstrates a deterministic
+[`ExampleStream_Snapshot`](../indicators/rsi/example_test.go) demonstrates a deterministic
 HMAC-protected transfer with an illustrative key, not production key management.
 
 <a id="q3314-what-does-restore-reject-and-can-it-prove-historical-provenance"></a>
@@ -5689,8 +5729,8 @@ go vet ./rsi
 ```
 
 For exact formulas, error precedence and snapshot ABI, see
-[`RSI.md`](RSI.md), [`../rsi/doc.go`](../rsi/doc.go), and six executable
-operational scenarios in [`../rsi/example_test.go`](../rsi/example_test.go).
+[`RSI.md`](RSI.md), [`../rsi/doc.go`](../indicators/rsi/doc.go), and six executable
+operational scenarios in [`../rsi/example_test.go`](../indicators/rsi/example_test.go).
 
 ---
 
@@ -5940,8 +5980,8 @@ golangci-lint run
 ```
 
 The full mathematical contract and operational workflows are in
-[`MACD.md`](MACD.md), [`../macd/doc.go`](../macd/doc.go), and
-[`../macd/example_test.go`](../macd/example_test.go).
+[`MACD.md`](MACD.md), [`../macd/doc.go`](../indicators/macd/doc.go), and
+[`../macd/example_test.go`](../indicators/macd/example_test.go).
 
 ---
 
@@ -6384,7 +6424,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/lvlath/go/donchian"
+	"github.com/lvlath/go/indicators/donchian"
 )
 
 func main() {
@@ -6504,8 +6544,8 @@ scale or overflowing difference needs an explicit consumer policy, not an epsilo
 ### Q40.14. Where are executable scenarios and independent checks?
 
 Run `go test ./donchian -run '^Example' -count=1 -v`. The five programs are in
-[example_test.go](../donchian/example_test.go); shared fixtures and independent
-O(nP)/rational oracles are in [test_helper_test.go](../donchian/test_helper_test.go).
+[example_test.go](../indicators/donchian/example_test.go); shared fixtures and independent
+O(nP)/rational oracles are in [test_helper_test.go](../indicators/donchian/test_helper_test.go).
 The frozen vendor demo is not a live or exchange-audited feed; synthetic spreads
 and deliberately corrupted data are separately labeled. Tests use donchian_test,
 public calls, and bitwise comparisons rather than blanket tolerances. Report
@@ -6746,8 +6786,8 @@ go vet ./...
 golangci-lint run
 ```
 
-See [`MFI.md`](MFI.md), [`../mfi/doc.go`](../mfi/doc.go), and the five
-execution-checked scenarios in [`../mfi/example_test.go`](../mfi/example_test.go).
+See [`MFI.md`](MFI.md), [`../mfi/doc.go`](../indicators/mfi/doc.go), and the five
+execution-checked scenarios in [`../mfi/example_test.go`](../indicators/mfi/example_test.go).
 
 ---
 
@@ -6907,7 +6947,7 @@ Any screening threshold or strategy belongs to the caller, not this package.
 ### Q42.14. How should I verify this package before production?
 
 Start with independent hand or rational oracles, not only batch/stream parity
-through the shared kernel. Cover OBV01–OBV08: first-bar zero, cancellation
+through the shared kernel. Cover OBV01-OBV08: first-bar zero, cancellation
 `(+1e16,+1,-1e16)`, equal close with huge volume, true overflow and state
 rollback, volume scaling, malformed OHLC, and checkpoint continuation at
 count zero/one and after cancellation. Test nonfinite fields, nil receivers,
@@ -6925,8 +6965,8 @@ golangci-lint run
 ```
 
 For complete mathematics, ABI, code examples and the trust model, see
-[`OBV.md`](OBV.md), [`../obv/doc.go`](../obv/doc.go) and the five
-[`../obv/example_test.go`](../obv/example_test.go) scenarios.
+[`OBV.md`](OBV.md), [`../obv/doc.go`](../indicators/obv/doc.go) and the five
+[`../obv/example_test.go`](../indicators/obv/example_test.go) scenarios.
 
 ---
 
@@ -7187,8 +7227,8 @@ go vet ./...
 golangci-lint run
 ```
 
-See [`AD.md`](AD.md), [`../ad/doc.go`](../ad/doc.go) and the six
-executable usage cases in [`../ad/example_test.go`](../ad/example_test.go).
+See [`AD.md`](AD.md), [`../ad/doc.go`](../indicators/ad/doc.go) and the six
+executable usage cases in [`../ad/example_test.go`](../indicators/ad/example_test.go).
 
 ---
 
@@ -7266,7 +7306,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/lvlath/go/vwap"
+	"github.com/lvlath/go/market/vwap"
 )
 
 // main demonstrates overlapping error identities and per-index validation order.
@@ -7466,9 +7506,9 @@ a value copy of the constructed Stream instead has detached fixed state.
 ### Q44.17. Where are the real scenarios and the pure-Go coverage check?
 
 Run `go test ./vwap -run '^Example' -count=1 -v`. The five
-[examples](../vwap/example_test.go) use a frozen vendor-demo IBM bar subset and
+[examples](../market/vwap/example_test.go) use a frozen vendor-demo IBM bar subset and
 four separately labeled engineered market/fill, event-delivery, failover and paired-
-spread tapes. The [shared helpers](../vwap/test_helper_test.go) preserve provenance
+spread tapes. The [shared helpers](../market/vwap/test_helper_test.go) preserve provenance
 and independent rational oracles; no live requests, go:embed or data-file dependency
 is needed. A frozen demo is not a current quote or independently audited tick feed.
 
@@ -7566,7 +7606,7 @@ publication. Independent calls can read immutable shared inputs; outputs are
 detached, IsNil is a pure nil check. Time O(n), payload 26*n bytes plus allocator
 overhead; size admission does not guarantee physical RAM. See [guide](CVD.md),
 [tutorial](TUTORIAL.md#11ai-cvd-foundations-classified-flow-and-completeness),
-[examples](../cvd/example_test.go) and [standalone audit](../examples/cvd/main.go).
+[examples](../market/cvd/example_test.go) and [standalone audit](../examples/cvd/main.go).
 
 ---
 
@@ -7612,7 +7652,7 @@ Pool disjoint comparable executions (or checked bin sums on exactly compatible g
 
 ### Q46.6. What are the resource and cancellation guarantees?
 
-O(n+B) time, O(B) output storage with B<=65536 and no input copy. Independent calls can share immutable inputs; results are detached. Cancellation is polled every 1024 iterations and before publication. `BinBounds` is O(1) and rejects invalid options or indices. See [guide](VOLUMEPROFILE.md), [examples](../volumeprofile/example_test.go) and [standalone audit](../examples/volumeprofile/main.go) for reproducible synthetic scenarios and caller-supplied CSV admission.
+O(n+B) time, O(B) output storage with B<=65536 and no input copy. Independent calls can share immutable inputs; results are detached. Cancellation is polled every 1024 iterations and before publication. `BinBounds` is O(1) and rejects invalid options or indices. See [guide](VOLUMEPROFILE.md), [examples](../market/volumeprofile/example_test.go) and [standalone audit](../examples/volumeprofile/main.go) for reproducible synthetic scenarios and caller-supplied CSV admission.
 
 ---
 
@@ -7756,7 +7796,7 @@ one another or caller inputs; copying a Result value copies slice headers only.
 Independent calls may share stable inputs. Allocations are not interruptible,
 and context polling is not a hard real-time bound.
 
-Run the five [checked examples](../sessionlevels/example_test.go), the independent
+Run the five [checked examples](../market/sessionlevels/example_test.go), the independent
 oracle and regression suite, then the benchmark workloads (fixture generation
 excluded):
 
@@ -7893,7 +7933,7 @@ can read immutable shared inputs, but concurrent input/result mutation is not
 supported. Cancellation is checked at entry, each phase's first record/every
 1024 thereafter and before publication; no partial result, no hard latency/OOM
 guarantee. See [guide](FVG.md), [tutorial](TUTORIAL.md#11aj-fvg-foundations-causal-events-and-exact-width),
-[checked examples](../fvg/example_test.go) and [standalone audit](../examples/execution_tape_audit.go).
+[checked examples](../market/fvg/example_test.go) and [standalone audit](../examples/execution_tape_audit.go).
 
 ---
 
@@ -7915,7 +7955,7 @@ endpoint symmetry and relative depth. The third pivot is available at
 `C.KnownAt = C.Index + Right`, and even then only a candidate exists. A
 subsequent eligible crossing creates an Event. Missing or too-short history,
 failed geometry, replacement, expiry and no crossing can all produce an empty
-successful ledger. Use [pivots](pivots.md) for extrema alone; use
+successful ledger. Use [pivots](PIVOTS.md) for extrema alone; use
 [DOUBLETURN.md](DOUBLETURN.md#3-mathematics-and-exact-comparisons) for the exact
 candidate rules.
 
@@ -8017,7 +8057,7 @@ has one owner and cannot be copied by value or used concurrently. Run the
 external oracle, race tests, fresh statement-coverage gate and real benchmark
 workloads on the selected toolchain; do not infer 100% coverage, hard latency
 or zero allocation on every call. For runnable diagnostics use the
-[five package examples](../doubleturn/example_test.go),
+[five package examples](../market/doubleturn/example_test.go),
 [standalone surveillance](../examples/market_structure_surveillance.go),
 [Tutorial](TUTORIAL.md#doubleturn-foundations) and [guide](DOUBLETURN.md).
 
@@ -8031,7 +8071,7 @@ or zero allocation on every call. For runnable diagnostics use the
 
 ### Q50.1. When should I use CandleShape instead of ATR, Pivots or DoubleTurn?
 
-Use [`candleshape`](candleshape.md) for the three relative lengths and
+Use [`candleshape`](CANDLESHAPE.md) for the three relative lengths and
 Open/Close direction of one completed bar. ATR measures gap-aware range
 using a preceding close; Pivots confirms strict extrema across a window;
 DoubleTurn requires consecutive confirmed pivots and a later strict
@@ -8048,7 +8088,7 @@ rounded to nearest binary64, ties to even. Summing them adds rounding.
 Do not normalize the output or replace Lower with `1-Body-Upper`.
 That can erase a small, representable shadow. The contract is correct rounding
 of each ratio, not a floating-point partition constrained to exact unity.
-See [the proof](candleshape.md#31-geometry-and-independent-rounding).
+See [the proof](CANDLESHAPE.md#31-geometry-and-independent-rounding).
 
 <a id="q46b3-does-zero-body-imply-a-doji-what-about-a-zero-range-candle"></a>
 
@@ -8147,7 +8187,7 @@ coverage and matured labels for each arm and compare MAE on identical paired
 outcome IDs. A pure gate cannot change predictions on the intersection.
 A different cohort's average error is not paired improvement; no paired
 cases means NA. See the [Tutorial](TUTORIAL.md#candleshape-foundations) and
-[research protocol](candleshape.md#62-preregistered-comparison-dtw-with-and-without-morphology).
+[research protocol](CANDLESHAPE.md#62-preregistered-comparison-dtw-with-and-without-morphology).
 
 <a id="q46b10-do-i-need-a-snapshot-overlap-or-previous-close-for-replay"></a>
 
@@ -8177,9 +8217,9 @@ budget or an OOM guarantee. Test independently against math/big.Rat, including
 midpoints, signed zeros, large nearby prices, extreme ranges, cancellation,
 column parity, nilability and ownership. Measure statement coverage per file
 and total (>=92%; N/A for noninstrumented files), race, vet, lint and allocations
-on the selected toolchain. Run the six [examples](../candleshape/example_test.go)
+on the selected toolchain. Run the six [examples](../market/candleshape/example_test.go)
 and `go run ./examples/verify.go -only structure -repeat`; see
-[full verification commands](candleshape.md#8-complexity-allocations-and-verification).
+[full verification commands](CANDLESHAPE.md#8-complexity-allocations-and-verification).
 
 ---
 
@@ -8371,7 +8411,7 @@ retained input. Independent calls may run concurrently on stable slices; caller
 mutation during computation is unsupported. Cancellation polls at most 1024
 observations apart and before publication. Any error returns nil; IsNil checks
 pointer presence, not validity. Use explicit as-of windows and recompute revised
-history. See [SHARPE.md](SHARPE.md) and [the examples](../sharpe/example_test.go).
+history. See [SHARPE.md](SHARPE.md) and [the examples](../evaluation/sharpe/example_test.go).
 
 ---
 
@@ -8486,7 +8526,7 @@ corrections from the admitted paired history. Independent calls are safe on
 stable input; input slices are neither mutated nor retained. The detached
 scalar Result is caller-owned. `IsNil` only checks pointer presence, not Valid.
 
-See [SORTINO.md](SORTINO.md), [five checked examples](../sortino/example_test.go)
+See [SORTINO.md](SORTINO.md), [five checked examples](../evaluation/sortino/example_test.go)
 and [the standalone report](../examples/sortino/main.go).
 
 ---
@@ -8563,7 +8603,7 @@ a defensive exact range guard unreachable for an addressable int64 slice.
 Use errors.Is. IsNil checks pointer presence only. No stream/snapshot or input
 retention; independent calls on read-only slices may run concurrently.
 
-See [PROFITFACTOR.md](PROFITFACTOR.md), [five checked examples](../profitfactor/example_test.go)
+See [PROFITFACTOR.md](PROFITFACTOR.md), [five checked examples](../evaluation/profitfactor/example_test.go)
 and [standalone review](../examples/profitfactor/main.go).
 
 
@@ -9080,7 +9120,7 @@ Fit `stats.FitStandardizer` on a stable training `matrix.Matrix` with explicit `
 
 Fit `pca.FitWithComponents` on the healthy **training** matrix and retain the immutable `Model`. Reconstruct a separate healthy **calibration** matrix and derive a documented threshold from its per-row residuals in consistent units. Score untouched holdout/production rows with the same model; do not refit PCA or recompute feature means for the incoming batch. A threshold exceedance is an **investigation signal**, not a hardware shutdown or clinical decision. For mixed-unit channels, calibrate physical-channel residuals separately or define an independently fitted weighting rule; the PCA Model does not expose its internal scales.
 
-See [`PCA.md`](PCA.md) and [`pca/example_test.go`](../pca/example_test.go) for the actual public API and deterministic examples.
+See [`PCA.md`](PCA.md) and [`pca/example_test.go`](../ml/pca/example_test.go) for the actual public API and deterministic examples.
 
 ### Recipe L. Investigate fixed-window retry or vibration periodicity
 
@@ -9139,7 +9179,7 @@ package main
 import (
     "fmt"
 
-    "github.com/lvlath/go/macd"
+    "github.com/lvlath/go/indicators/macd"
 )
 
 func main() {
@@ -9183,7 +9223,7 @@ func main() {
 ```
 
 The `nextCloseHigher` label is intentionally historical and **not** a MACD
-prediction. The remaining closes (indices 40–47) are outside the training
+prediction. The remaining closes (indices 40-47) are outside the training
 block; an application may reserve them for holdout after fixing its entire
 feature and label policy. The package itself does not split datasets, fit
 models, produce probabilities or promise positive trading performance.
@@ -9195,7 +9235,7 @@ See [`MACD.md`](MACD.md) and the streaming/failover example in the
 
 ### Recipe O. Replay Monte Carlo percentiles without publishing the raw paths
 
-Use a fixed, versioned `Sampler` and a stable seed. Call `montecarlo.RunWithQuantiles(ctx, montecarlo.Plan{Paths: 100_000, Seed: seed, Workers: 4}, []float64{0.95, 0.99}, sampler)` for complete empirical quantiles with `Samples==nil`. A private `Paths*d` buffer is still budgeted and allocated; `MaxSamplesBytes=0` selects the 64 MiB optional-buffer ceiling. Inspect `err`, `Complete`, `Quantiles` and `QuantileLevels` before consuming any quantile. Persist the model revision/parameters and `Result.RNG`, not just `Seed`; never interpret the Monte Carlo SE as certainty about the stochastic model. For a two-pass VaR/Expected Shortfall pipeline, see [`../montecarlo/example_test.go`](../montecarlo/example_test.go) and [`MONTECARLO.md`](MONTECARLO.md).
+Use a fixed, versioned `Sampler` and a stable seed. Call `montecarlo.RunWithQuantiles(ctx, montecarlo.Plan{Paths: 100_000, Seed: seed, Workers: 4}, []float64{0.95, 0.99}, sampler)` for complete empirical quantiles with `Samples==nil`. A private `Paths*d` buffer is still budgeted and allocated; `MaxSamplesBytes=0` selects the 64 MiB optional-buffer ceiling. Inspect `err`, `Complete`, `Quantiles` and `QuantileLevels` before consuming any quantile. Persist the model revision/parameters and `Result.RNG`, not just `Seed`; never interpret the Monte Carlo SE as certainty about the stochastic model. For a two-pass VaR/Expected Shortfall pipeline, see [`../montecarlo/example_test.go`](../stochastic/montecarlo/example_test.go) and [`MONTECARLO.md`](MONTECARLO.md).
 
 ---
 
@@ -9234,7 +9274,7 @@ parameter identity, not an authorization token. The recurrent feature is
 **not** a calibrated equipment fault probability.
 
 See [`LSTM.md`](LSTM.md#6-streaming-chunks-and-exact-replay) and the
-[canonical executable telemetry example](../lstm/example_test.go).
+[canonical executable telemetry example](../ml/lstm/example_test.go).
 
 ---
 
@@ -9258,7 +9298,7 @@ cancellation without using any partial lag prefix. The kernel never
 epsilon-clamps prediction variance or switches to lag-adjusted covariance.
 
 See [`PACF.md`](PACF.md),
-[`pacf/example_test.go`](../pacf/example_test.go) and the runnable
+[`pacf/example_test.go`](../timeseries/pacf/example_test.go) and the runnable
 `go run ./examples/pacf` example for a fully reproducible diagnostic.
 
 ---
@@ -9273,7 +9313,7 @@ atomicity policy. Restore into a stream with matching Options, then resume at
 the first unprocessed source event. `Count` is not an event identifier.
 
 The [complete replay program](EMA.md#7-complete-checkpoint-and-replay-program)
-and [`ExampleStream_Restore_warmupFailover`](../ema/example_test.go) show the
+and [`ExampleStream_Restore_warmupFailover`](../indicators/ema/example_test.go) show the
 numerical continuation. They do not implement a distributed storage transaction.
 
 ---
@@ -9287,7 +9327,7 @@ For a prior volatility scale, separately require a ready finite positive ATR[t-1
 and finite derived arithmetic. Persist the mode, period, source revision, and
 row mapping beside the channels: Result does not retain that metadata.
 Do not infer execution, reset windows at arbitrary chunk boundaries, or silently
-substitute a current-inclusive range. Run the [five scenarios](../donchian/example_test.go)
+substitute a current-inclusive range. Run the [five scenarios](../indicators/donchian/example_test.go)
 and consult [the composition guide](DONCHIAN.md#composition-revision-and-batch-boundaries).
 
 ---

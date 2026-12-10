@@ -1,7 +1,8 @@
 name: CI
 
 on:
-  # Run the workflow on push to main or any version tags (like v1.0.0)
+  # Validate main, release tags and PRs. A manual run on the release candidate
+  # executes the same checks before the maintainer creates a stable tag.
   push:
     branches: [main]
     tags: ['v*']
@@ -17,16 +18,22 @@ jobs:
       # Step 1: Clone the repository code into the runner
       - name: Checkout code
         uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
 
       # Step 2: Install and configure the Go environment
+      # go.mod is the single source of truth for the supported toolchain.
       - name: Set up Go
         uses: actions/setup-go@v5.3.0
         with:
           go-version-file: go.mod
-      # Step 3: Install the linter with a locked version to prevent breaking changes
+
+      # Pin the final v1 linter line: .golangci.yml uses the v1 schema.
+      # Upgrade the binary and configuration together in a separate change.
       - name: Install linters
         run: |
-          go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+          go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.64.8
+          golangci-lint --version
 
       # Step 4: Run the linter. It will automatically detect and use '.golangci.yml'
       - name: Run linters

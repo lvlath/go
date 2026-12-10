@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/SHARPE.md
-  Package reference: github.com/lvlath/go/sharpe
+  Package reference: github.com/lvlath/go/evaluation/sharpe
   Purpose: executable usage, exact numerical derivation, reporting and verification.
   Contract status: implemented batch API; sharpe/doc.go and exported GoDoc define the contract.
   Scope: matched excess returns, population/sample SD, independent IID annualization,
@@ -220,7 +220,7 @@ not justified. No HAC, ACF adjustment, PSR or DSR is implemented here.
 
 ## 6. Exact rounding and finite-range proof
 
-[`round.go`](../sharpe/round.go) rounds each nonnegative rational squared magnitude
+[`round.go`](../evaluation/sharpe/round.go) rounds each nonnegative rational squared magnitude
 `q = N/D` independently, applying the sign only after the magnitude is selected.
 
 1. If q=0, return canonical +0. If q > MaxFloat64^2, return ErrOverflow; the
@@ -316,8 +316,8 @@ A value copy is sufficient; synchronize caller-side mutations of shared results.
 ## 8. Executable reporting workflows
 
 The package examples are deliberately offline, with checked outputs. See
-[`example_test.go`](../sharpe/example_test.go) and the procedural fixtures in
-[`test_helper_test.go`](../sharpe/test_helper_test.go). No credentials, live network,
+[`example_test.go`](../evaluation/sharpe/example_test.go) and the procedural fixtures in
+[`test_helper_test.go`](../evaluation/sharpe/test_helper_test.go). No credentials, live network,
 embedded fixture files or unaudited exchange claims enter tests.
 
 | Scenario                       | Operational evidence                                                                                                                                                                                           |
@@ -330,7 +330,7 @@ embedded fixture files or unaudited exchange claims enter tests.
 
 For the historical-rate fixture, source is Federal Reserve Board, H.15, monthly
 Federal Funds Effective Rate ([FRED FEDFUNDS table](https://fred.stlouisfed.org/data/FEDFUNDS)),
-January–December 2025: eight 4.33% monthly averages followed by 4.22%, 4.09%,
+January-December 2025: eight 4.33% monthly averages followed by 4.22%, 4.09%,
 3.88%, 3.72%. These observations are annualized percentage quotes, not net
 fund returns or a compound funding index. Portfolio returns are explicitly
 synthetic; the daily SOFR-like schedule is also synthetic. Do not present these
@@ -345,7 +345,7 @@ import (
     "context"
     "fmt"
 
-    "github.com/lvlath/go/sharpe"
+    "github.com/lvlath/go/evaluation/sharpe"
 )
 
 func main() {

@@ -1,6 +1,6 @@
 <!--
 File: docs/PAIREDLOSS.md
-Package: github.com/lvlath/go/pairedloss
+Package: github.com/lvlath/go/evaluation/pairedloss
 Purpose: mathematical reference, API selection, evaluation and checkpoint replay.
 Contract status: v1; PLL1 binary grammar; public source and GoDoc are authoritative.
 Scope: exact paired absolute forecast losses, detached traces and transactional summaries.
@@ -8,9 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 -->
 
-# PairedLoss — exact paired forecast evaluation
+# PairedLoss - exact paired forecast evaluation
 
-[GoDoc](https://pkg.go.dev/github.com/lvlath/go/pairedloss) · [Charter](../pairedloss/doc.go) · [Examples](../pairedloss/example_test.go) · [Executable audit](../examples/forecast_quality_monitor.go) · [Tutorial](TUTORIAL.md#pairedloss-foundations) · [FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
+[GoDoc](https://pkg.go.dev/github.com/lvlath/go/evaluation/pairedloss) · [Charter](../pairedloss/doc.go) · [Examples](../pairedloss/example_test.go) · [Executable audit](../examples/forecast_quality_monitor.go) · [Tutorial](TUTORIAL.md#pairedloss-foundations) · [FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
 
 ## 1. What and why
 
@@ -83,15 +83,15 @@ $$
 With P paired rows and exact sums Lm, Lb, publish each expression rounded independently to nearest binary64, ties-to-even:
 
 $$
-\operatorname{ModelMAE}=\operatorname{RN}_{64}(L_m/P),\quad
-\operatorname{BaseMAE}=\operatorname{RN}_{64}(L_b/P),\quad
-\operatorname{Gain}=\operatorname{RN}_{64}((L_b-L_m)/P)
+\mathrm{ModelMAE}=\mathrm{RN}_{64}(L_m/P),\quad
+\mathrm{BaseMAE}=\mathrm{RN}_{64}(L_b/P),\quad
+\mathrm{Gain}=\mathrm{RN}_{64}((L_b-L_m)/P)
 $$
 
 ![Exact gain](https://latex.codecogs.com/svg.image?%5Coperatorname%7BGain%7D%3D%5Coperatorname%7BRN%7D_%7B64%7D%28%28L_b-L_m%29%2FP%29)
 
 $$
-\operatorname{Coverage}=\operatorname{RN}_{64}(P/\operatorname{ActualCount})
+\mathrm{Coverage}=\mathrm{RN}_{64}(P/\mathrm{ActualCount})
 $$
 
 CoverageDefined iff ActualCount>0; LossDefined iff P>0. All undefined numeric values and every rounded zero are +0. RowDelta is RN64(d_i) on a pair, otherwise +0. Positive Gain favors the candidate, negative favors the baseline. A defined zero is not a statistical equivalence decision.
@@ -174,14 +174,14 @@ Inputs are borrowed read-only for the call; no retention. Detached output buffer
 
 | Inclusive offset | Field | Bytes |
 |---|---|---:|
-| 0–3 | ASCII PLL1 | 4 |
-| 4–11 | Scheduled | 8 |
-| 12–19 | ActualCount | 8 |
-| 20–27 | ModelCount | 8 |
-| 28–35 | BaselineCount | 8 |
-| 36–43 | PairedCount | 8 |
-| 44–314 | Model sum | 271 |
-| 315–585 | Baseline sum | 271 |
+| 0-3 | ASCII PLL1 | 4 |
+| 4-11 | Scheduled | 8 |
+| 12-19 | ActualCount | 8 |
+| 20-27 | ModelCount | 8 |
+| 28-35 | BaselineCount | 8 |
+| 36-43 | PairedCount | 8 |
+| 44-314 | Model sum | 271 |
+| 315-585 | Baseline sum | 271 |
 
 All counts and sums are unsigned big-endian; each sum has leading zero padding (top five bits must be zero). Empty golden frame: PLL1 plus 582 zero bytes. Require exact size/magic, P<=min(A,M,B), max(A,M,B)<=S, A+M+B<=2S+P and each sum<=P*2*MaxFloat64/u. With P=0 the same bound forces both sums zero. Avoid overflowing marginal sums by checking `left=A-P`, `gap=S-M`, then `left<=gap || left-gap<=S-B` after basic relations. Decode into a detached candidate, then commit. Marshaled bytes are freshly allocated, and restored state does not alias the input. Structural admission cannot establish that an arbitrary accepted frame came from real observations; PLL1 is not a checksum or authentication scheme.
 
@@ -195,7 +195,7 @@ package main
 import (
     "context"
     "fmt"
-    "github.com/lvlath/go/pairedloss"
+    "github.com/lvlath/go/evaluation/pairedloss"
 )
 
 func main() {

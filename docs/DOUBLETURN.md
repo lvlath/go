@@ -2,7 +2,7 @@
   SPDX-License-Identifier: AGPL-3.0-only
   Copyright (C) 2025-2026 katalvlaran
   File: docs/DOUBLETURN.md
-  Package reference: github.com/lvlath/go/doubleturn
+  Package reference: github.com/lvlath/go/market/doubleturn
   Purpose: mathematical guide, causal transition, numeric policy and recoverable usage.
   Contract status: implemented v1 behavior; the selected source revision and GoDoc own the API.
   Scope: completed positive closes, strict pivots, exact geometry, sparse breakout events,
@@ -10,11 +10,11 @@
   License: AGPL-3.0-only. See ../LICENSE.
 -->
 
-# DoubleTurn — confirmed double tops and double bottoms
+# DoubleTurn - confirmed double tops and double bottoms
 
 > A geometrically eligible triple is not a confirmed breakout. A confirmed breakout is not a forecast or an execution.
 
-[Go reference](https://pkg.go.dev/github.com/lvlath/go/doubleturn) · [Package charter](../doubleturn/doc.go) · [API source](../doubleturn/api.go) · [Pivot guide](pivots.md) · [Tutorial](TUTORIAL.md#doubleturn-foundations) · [FAQ](FAQ_%26_TIPS.md#doubleturn-faq) · [Examples](../doubleturn/example_test.go)
+[Go reference](https://pkg.go.dev/github.com/lvlath/go/market/doubleturn) · [Package charter](../doubleturn/doc.go) · [API source](../doubleturn/api.go) · [Pivot guide](pivots.md) · [Tutorial](TUTORIAL.md#doubleturn-foundations) · [FAQ](FAQ_%26_TIPS.md#doubleturn-faq) · [Examples](../doubleturn/example_test.go)
 
 ## Contents
 
@@ -85,7 +85,7 @@ Choose the appropriate mathematical object:
 
 ## 2. Public API and options
 
-Import `github.com/lvlath/go/doubleturn` and `github.com/lvlath/go/pivots` for
+Import `github.com/lvlath/go/market/doubleturn` and `github.com/lvlath/go/timeseries/pivots` for
 explicit pivot shoulders. There is no default policy or hidden tolerance.
 
 | API | Successful result / purpose |
@@ -154,7 +154,7 @@ Write the close at original coordinate $i$ as $x_i$. Let L and R be the left and
 right shoulders and W the full window length.
 
 $$
-W=L+R+1,\qquad \operatorname{KnownAt}(i)=i+R.
+W=L+R+1,\qquad \mathrm{KnownAt}(i)=i+R.
 $$
 
 At bar j, the only possible pivot has index i=j-R. Its entire closed window
@@ -217,7 +217,7 @@ unit conversion may change ties and threshold decisions.
 The common predicate compares the real difference and product:
 
 $$
-\operatorname{sgn}(u-v-tu),\qquad 0<v\le u,\quad 0\le t<1.
+\mathrm{sgn}(u-v-tu),\qquad 0<v\le u,\quad 0\le t<1.
 $$
 
 The symmetry check uses a nonpositive sign; depth uses a nonnegative sign.
@@ -405,8 +405,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/lvlath/go/doubleturn"
-	"github.com/lvlath/go/pivots"
+	"github.com/lvlath/go/market/doubleturn"
+	"github.com/lvlath/go/timeseries/pivots"
 )
 
 func run() error {
@@ -466,8 +466,8 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/doubleturn"
-	"github.com/lvlath/go/pivots"
+	"github.com/lvlath/go/market/doubleturn"
+	"github.com/lvlath/go/timeseries/pivots"
 )
 
 func run() error {

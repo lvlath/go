@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/LSTM.md
-  Package: github.com/lvlath/go/lstm
+  Package: github.com/lvlath/go/ml/lstm
   Purpose: Executable inference guide, PyTorch IFGO weight ABI, numeric policy,
            streaming equivalence, error precedence, and deployment boundaries.
   Contract status: implemented single-layer unidirectional float64 inference;
@@ -15,7 +15,7 @@
 
 # LSTM - deterministic, single-layer recurrent inference
 
-`github.com/lvlath/go/lstm` evaluates a **previously trained** LSTM layer using
+`github.com/lvlath/go/ml/lstm` evaluates a **previously trained** LSTM layer using
 finite `float64` weights and the PyTorch **input / forget / cell candidate /
 output** (`i, f, g, o`, or **IFGO**) gate layout. It computes hidden features
 for complete, variable-length, and streaming sequences. Its task is **forward
@@ -274,7 +274,9 @@ Go architectures, alternative CPU math libraries, or PyTorch CPU backends.
 
 `Tensor3.Data` represents `[B,T,D]` in row-major order:
 
-$$ \operatorname{offset}(b,t,d)=(bT+t)D+d. $$
+$$
+\mathrm{offset}(b,t,d)=(bT+t)D+d.
+$$
 
 ```text
 Batch=2, Time=3, Features=2
@@ -498,8 +500,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/lvlath/go/lstm"
-	"github.com/lvlath/go/matrix"
+	"github.com/lvlath/go/ml/lstm"
+	"github.com/lvlath/go/numeric/matrix"
 )
 
 func main() {
@@ -580,7 +582,7 @@ scenarios, run the executable Go examples with:
 go test ./lstm -run Example -v
 ```
 
-The six package examples in [`lstm/example_test.go`](../lstm/example_test.go)
+The six package examples in [`lstm/example_test.go`](../ml/lstm/example_test.go)
 cover order-book microstructure, pump vibration streaming, four-device
 telemetry masks, compressor comparison, deployment fingerprinting, and
 quarantined invalid telemetry. Their `// Output:` blocks run under `go test`.
@@ -599,7 +601,7 @@ the others:
    This is distinct from batch permutation/streaming consistency, which
    alone could preserve an identically wrong gate order.
 3. **Frozen external PyTorch CPU double fixture:**
-   [`lstm/pytorch_golden_test.go`](../lstm/pytorch_golden_test.go) contains
+   [`lstm/pytorch_golden_test.go`](../ml/lstm/pytorch_golden_test.go) contains
    numeric synthetic weights, input, expected outputs, final hidden/cell,
    and a canonical hash. The reference was generated with **PyTorch
    2.10.0+cpu**, `torch.float64`, one unidirectional layer,
@@ -642,7 +644,7 @@ batch with positive `T`. The package checks integer size products before
 error. It does not expose reusable mutable workspace because concurrent
 model calls must remain isolated.
 
-For benchmarks, see [`lstm/bench_test.go`](../lstm/bench_test.go), which
+For benchmarks, see [`lstm/bench_test.go`](../ml/lstm/bench_test.go), which
 covers `B∈{1,16}`, `T∈{0,32,1024}`, `H∈{16,128}`, relevant `D`, and both
 sequence-output policies. Use `go test -run '^$' -bench BenchmarkInfer -benchmem ./lstm`
 from the module root. Timings depend on CPU, Go version, memory and data;
@@ -693,9 +695,9 @@ percentage still applies after edits.
 
 Related material:
 
-- [`lstm/doc.go`](../lstm/doc.go) - authoritative implemented package charter.
-- [`lstm/api.go`](../lstm/api.go) - canonical entry point and convenient wrappers.
-- [`lstm/example_test.go`](../lstm/example_test.go) - executable practical examples.
+- [`lstm/doc.go`](../ml/lstm/doc.go) - authoritative implemented package charter.
+- [`lstm/api.go`](../ml/lstm/api.go) - canonical entry point and convenient wrappers.
+- [`lstm/example_test.go`](../ml/lstm/example_test.go) - executable practical examples.
 - [`TUTORIAL.md`](TUTORIAL.md#11t-lstm-foundations-frozen-ifgo-inference-and-masked-streaming) - first-use walkthrough.
 - [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md#13s-lstm-faq-ifgo-inference-masking-and-streaming-replay) - troubleshooting and integration advice.
 - [`lvlath_UES.md`](lvlath_UES.md) - shared contract and engineering requirements.

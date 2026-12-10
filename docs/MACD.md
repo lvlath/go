@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/MACD.md
-  Package: github.com/lvlath/go/macd
+  Package: github.com/lvlath/go/indicators/macd
   Purpose: rigorous mathematical and operational reference for the SMA-seeded MACD engine.
   Contract status: implemented batch/stream API; same canonical recurrence and versioned state.
   Scope: positive scalar closes; signed Line/Signal/Histogram; exact period-one identity; v2 replay.
@@ -168,7 +168,7 @@ For `Fast=2`, `Slow=3`, `Signal=2` and closes `[1,2,3,2,5]`, exact arithmetic yi
 
 These fractions are **independent mathematical oracles**, whereas comparing `Compute` with `Push` alone would only show that both reuse the same implementation. Floating results are compared with a justified IEEE-754 tolerance against the exact fractions; batch/stream output is compared **bitwise**.
 
-An independent positive-ramp fixture, `Fast=2, Slow=3, Signal=2` and `[1,2,3,4,5]`, yields `Line=1/2` at indexes 2–4, `Signal=1/2` at indexes 3–4, and a **valid zero** histogram at indexes 3–4. By contrast, for five constant closes near `math.MaxFloat64`, every valid output must be zero without overflowing the seed. Together these cases separate phase alignment from arithmetic representability.
+An independent positive-ramp fixture, `Fast=2, Slow=3, Signal=2` and `[1,2,3,4,5]`, yields `Line=1/2` at indexes 2-4, `Signal=1/2` at indexes 3-4, and a **valid zero** histogram at indexes 3-4. By contrast, for five constant closes near `math.MaxFloat64`, every valid output must be zero without overflowing the seed. Together these cases separate phase alignment from arithmetic representability.
 
 ---
 
@@ -423,7 +423,7 @@ package main
 import (
     "fmt"
 
-    "github.com/lvlath/go/macd"
+    "github.com/lvlath/go/indicators/macd"
 )
 
 func main() {
@@ -480,7 +480,7 @@ func main() {
 training=6 first=33 last=38 next-up=5
 ```
 
-Only indices 33–38 are used: indices 0–32 lack a valid Histogram, while a
+Only indices 33-38 are used: indices 0-32 lack a valid Histogram, while a
 feature from index 39 has no next-close label *within the training split*.
 The final eight closes remain outside this training block. The example
 shows the shape of an auditable labeled feature ledger, **not** a trading
@@ -599,4 +599,4 @@ The package targets at least 92% statement coverage overall and per file/functio
 9. Validate with independent math oracles plus bitwise batch/stream comparisons, and run race/fuzz/benchmark/CI gates on the exact release toolchain.
 10. Treat MACD as a descriptive lagging feature. Any production decision requires independent domain policy, execution/risk admission and proper holdout/backtest governance.
 
-Related references: [`macd/doc.go`](../macd/doc.go), [`macd/example_test.go`](../macd/example_test.go), [`examples/macd/main.go`](../examples/macd/main.go), [`TUTORIAL.md`](TUTORIAL.md), [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md), and the package-level [`README.md`](../README.md).
+Related references: [`macd/doc.go`](../indicators/macd/doc.go), [`macd/example_test.go`](../indicators/macd/example_test.go), [`examples/macd/main.go`](../examples/macd/main.go), [`TUTORIAL.md`](TUTORIAL.md), [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md), and the package-level [`README.md`](../README.md).

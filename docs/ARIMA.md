@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/ARIMA.md
-  Package: github.com/lvlath/go/arima
+  Package: github.com/lvlath/go/econometrics/arima
   Purpose: Mathematics, public API, numerical contracts, integration and operational examples.
   Contract status: Implemented fixed-order conditional Gaussian ARIMA baseline.
   Scope: Nonseasonal ARIMA(p,d,q), p/q 0..8, d 0..2, conditional estimation,
@@ -19,7 +19,7 @@
 
 ## 1. Select the correct mathematical problem
 
-Use `github.com/lvlath/go/arima` when observations are ordered, uniformly spaced,
+Use `github.com/lvlath/go/econometrics/arima` when observations are ordered, uniformly spaced,
 finite scalar measurements, a nonseasonal order `(p,d,q)` has been selected by the
 application, and you need an interpretable parametric forecast. Typical uses are
 capacity/backlog projections, demand-index scenarios, operational-spread baselines,
@@ -490,7 +490,7 @@ import (
     "fmt"
     "math"
 
-    "github.com/lvlath/go/arima"
+    "github.com/lvlath/go/econometrics/arima"
 )
 
 func main() {
@@ -546,7 +546,7 @@ Run inside the repository: `go run ./examples/arima` for a multi-horizon
 service-queue planning report. The package-level examples include GDP index
 planning, liquidity-spread review, day-ahead service backlog, industrial
 energy acceleration, a stationary data-center correction model and
-model-fingerprint governance in [`arima/example_test.go`](../arima/example_test.go).
+model-fingerprint governance in [`arima/example_test.go`](../econometrics/arima/example_test.go).
 
 ### 10.2. Applied decision boundaries
 
@@ -620,9 +620,9 @@ for a particular operational decision.
 11. Refit only by deliberate application policy and record the new model fingerprint.
 12. Cross-check analytic fixtures and a chronological holdout before deployment.
 
-Further reading: [`arima/doc.go`](../arima/doc.go),
-[`arima/api.go`](../arima/api.go),
-[`arima/example_test.go`](../arima/example_test.go),
+Further reading: [`arima/doc.go`](../econometrics/arima/doc.go),
+[`arima/api.go`](../econometrics/arima/api.go),
+[`arima/example_test.go`](../econometrics/arima/example_test.go),
 [`examples/arima/main.go`](../examples/arima/main.go),
 [`TUTORIAL.md`](TUTORIAL.md), [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md),
 [`SERIES.md`](SERIES.md) and [`ACF.md`](ACF.md).

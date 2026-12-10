@@ -16,12 +16,12 @@ import (
 	"math"
 	"os"
 
-	"github.com/lvlath/go/drawdown"
-	"github.com/lvlath/go/profitfactor"
-	"github.com/lvlath/go/series"
-	"github.com/lvlath/go/sharpe"
-	"github.com/lvlath/go/sortino"
-	"github.com/lvlath/go/stats"
+	"github.com/lvlath/go/evaluation/drawdown"
+	"github.com/lvlath/go/evaluation/profitfactor"
+	"github.com/lvlath/go/evaluation/sharpe"
+	"github.com/lvlath/go/evaluation/sortino"
+	"github.com/lvlath/go/numeric/stats"
+	"github.com/lvlath/go/timeseries/series"
 )
 
 func run() error {

@@ -1,6 +1,6 @@
 <!--
 File: docs/RIDGE.md
-Package: github.com/lvlath/go/ridge
+Package: github.com/lvlath/go/ml/ridge
 Purpose: executable API map, mathematical derivation, numeric limits, error and ownership laws
 Contract: lvlath-spec-10-v1; describes public symbols implemented by ridge
 License: SPDX-License-Identifier: AGPL-3.0-only
@@ -182,8 +182,8 @@ import (
     "fmt"
     "log"
 
-    "github.com/lvlath/go/matrix"
-    "github.com/lvlath/go/ridge"
+    "github.com/lvlath/go/numeric/matrix"
+    "github.com/lvlath/go/ml/ridge"
 )
 
 func main() {

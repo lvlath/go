@@ -2,7 +2,7 @@
 SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 File: docs/PAA.md
-Package: github.com/lvlath/go/paa
+Package: github.com/lvlath/go/timeseries/paa
 Purpose: Exact fractional geometry, numeric policy, integration and verification.
 Contract status: implemented Transform, TransformRange, and Means; no proposed API described as shipped.
 Scope: scalar uniformly spaced time series, not irregular timestamps.
@@ -27,7 +27,9 @@ Define `f(t)=values[i]` on `[i,i+1)`. For `0<=j<w`, output segment `I_j=[j*n/w,(
 
 Then the exact geometric average is
 
-$$ \overline{x}_j=\sum_i x_i\frac{\operatorname{overlap}(i,j)}{n}. $$
+$$
+\overline{x}_j=\sum_i x_i\frac{\mathrm{overlap}(i,j)}{n}.
+$$
 
 The weights of contributing samples are nonnegative and add to one; therefore each mean is in the closed convex hull of its inputs. Since each sample cell is fully covered by the output cells, the weighted-integral law is
 
@@ -122,7 +124,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/paa"
+	"github.com/lvlath/go/timeseries/paa"
 )
 
 func main() {
@@ -148,7 +150,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/lvlath/go/paa"
+	"github.com/lvlath/go/timeseries/paa"
 )
 
 func main() {

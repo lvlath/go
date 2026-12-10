@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/RNG.md
-  Package reference: github.com/lvlath/go/rng
+  Package reference: github.com/lvlath/go/stochastic/rng
   Purpose: reproducible pseudo-random stream contracts, numerical proofs,
     ownership, exact draw consumption, integration and operational examples.
   Contract status: implemented package reference for lvlath-spec-20-v1.
@@ -17,7 +17,7 @@
 
 > One logical simulation, one stream. The random path belongs to the **experiment**, never to the worker that happens to execute it.
 
-`github.com/lvlath/go/rng` supplies deterministic pseudo-random streams for risk simulations, sensor fault injection, stochastic optimizers, and dependent-data resampling. It pins its own 128-bit PCG-DXSM kernel rather than delegating sequence generation to a possibly changing Go standard-library revision. It is **not cryptographic randomness**.
+`github.com/lvlath/go/stochastic/rng` supplies deterministic pseudo-random streams for risk simulations, sensor fault injection, stochastic optimizers, and dependent-data resampling. It pins its own 128-bit PCG-DXSM kernel rather than delegating sequence generation to a possibly changing Go standard-library revision. It is **not cryptographic randomness**.
 
 The `rng` package has no business-domain strategy: it does not price an option, sample a block index, select a volatility model, implement Kalman filtering, or estimate confidence intervals. Consumers own those choices. This separation lets different applications share the *same exact stream protocol*.
 
@@ -142,7 +142,7 @@ byte index     00.....................21 22........29 30........37
 Formally,
 
 $$
-D=\operatorname{SHA256}(\mathrm{ASCII}(\texttt{lvlath/rng/pcg-dxsm-v1})\;\|\;\mathrm{LE64}(seed)\;\|\;\mathrm{LE64}(pathID)).
+D=\mathrm{SHA256}(\mathrm{ASCII}(\texttt{lvlath/rng/pcg-dxsm-v1})\;\|\;\mathrm{LE64}(seed)\;\|\;\mathrm{LE64}(pathID)).
 $$
 
 `hi = LE64(D[0:8])` and `lo = LE64(D[8:16])`. There is no NUL separator and no extra length prefix. The following literal known-answer vectors are pinned as external tests; hexadecimal values must never be regenerated from the implementation under test:
@@ -204,7 +204,7 @@ The local implementation is adapted from the PCG source of **Go 1.23.4 `math/ran
 For a raw word `x`, write `k = x >> 12`, thus `0 ≤ k ≤ 2^52−1`. The mandated conversion is:
 
 $$
-U=(\operatorname{float64}(k)+\tfrac12)2^{-52}.
+U=(\mathrm{float64}(k)+\tfrac12)2^{-52}.
 $$
 
 **Proof of strict openness.** Every integer `k` in that range converts exactly to binary64. Every midpoint `k+0.5`, including `2^52−0.5`, is also exactly representable. Multiplication by the binary power `2^-52` is exact. Consequently,
@@ -226,7 +226,7 @@ fmt.Println(rng.UniformOpenFromUint64(^uint64(0)) == math.Nextafter(1, 0))
 // true
 ```
 
-Here `fmt`, `math` and `rng` refer to the standard library and `github.com/lvlath/go/rng` imports in a complete Go program. See `rng/uniform_test.go` for a fully executable black-box regression.
+Here `fmt`, `math` and `rng` refer to the standard library and `github.com/lvlath/go/stochastic/rng` imports in a complete Go program. See `rng/uniform_test.go` for a fully executable black-box regression.
 
 ## 6. Box-Muller cache and exact consumption
 

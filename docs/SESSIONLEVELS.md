@@ -12,7 +12,7 @@
 
 # SessionLevels: previous completed session reference levels
 
-`github.com/lvlath/go/sessionlevels` selects the high, low, and final close of the
+`github.com/lvlath/go/market/sessionlevels` selects the high, low, and final close of the
 strictly preceding completed session. Every bar of a session with a completed
 predecessor receives that previous summary. The current session's developing or final prices never
 enter its own reference levels.
@@ -330,7 +330,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/lvlath/go/sessionlevels"
+	"github.com/lvlath/go/market/sessionlevels"
 )
 
 func main() {

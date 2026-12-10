@@ -58,20 +58,31 @@ The `lvlath/dfs` package models strict graph-theoretic properties. Distances are
 
 ### 4.2.1. DFS-Tree Depth
 For every visited vertex $v$ that is not a root of a DFS tree, its depth is exactly one greater than the vertex from which it was first entered:
-$$ \forall v \in V \setminus \{Roots\}, \quad Depth[v] = Depth[Parent[v]] + 1 $$
+
+$$
+\forall v \in V \setminus \{Roots\}, \quad Depth[v] = Depth[Parent[v]] + 1
+$$
 
 ### 4.2.2. Finish-Order Semantics
 Let $entry(v)$ and $finish(v)$ be the timestamps of entering and leaving $v$. A vertex $v$ is appended to `Order` exactly at $finish(v)$. Thus, if $u$ is an ancestor of $v$ in the DFS tree, the invariant holds:
-$$ finish(v) < finish(u) $$
+
+$$
+finish(v) < finish(u)
+$$
+
 This means descendants always appear *before* their ancestors in the `Order` slice.
 
 ### 4.2.3. Forest Semantics under FullTraversal
 With `WithFullTraversal()`, the graph is partitioned into a DFS forest. For each new tree root $r$ selected by the deterministic graph iteration:
-$$ \forall r \in Roots, \quad Depth[r] = 0 \quad \text{and} \quad r \notin keys(Parent) $$
+$$
+\forall r \in Roots, \quad Depth[r] = 0 \quad \text{and} \quad r \notin keys(Parent)
+$$
 
 ### 4.2.4. Cycle Witness Formulation
 Let the graph contain directed edges $E_d$ and undirected edges $E_u$. A valid cycle is a closed vertex sequence
-$$ W=(v_0,v_1,\ldots,v_{k-1},v_0),\qquad k\geq 1 $$
+$$
+W=(v_0,v_1,\ldots,v_{k-1},v_0),\qquad k\geq 1
+$$
 whose first $k$ vertices are distinct and whose steps admit distinct original edge IDs. Each directed step must follow `From -> To`; an undirected step may use either endpoint order.
 
 - A permitted self-loop has $k=1$.
@@ -79,19 +90,34 @@ whose first $k$ vertices are distinct and whose steps admit distinct original ed
 - The returned `[][]string` identifies vertex sequences, not all possible edge-ID realizations.
 
 **Mixed-graph cyclicity.** Let $U=(V,E_u)$ be the undirected projection, and let $Q$ be the directed multigraph obtained by contracting each connected component of $U$ into one vertex while preserving every directed arc (including internal arcs as quotient self-loops).
-$$ \operatorname{cyclic}(G)\iff \operatorname{cyclic}(U)\lor\operatorname{cyclic}(Q). $$
+
+$$
+\mathrm{cyclic}(G)\iff \mathrm{cyclic}(U)\lor\mathrm{cyclic}(Q).
+$$
+
 The forward implication follows because an all-undirected cycle lies in $U$, while a cycle containing directed edges projects to a non-empty directed closed walk in $Q$. Every such closed walk contains a directed cycle. For the reverse implication, an undirected witness already belongs to $G$; a simple quotient cycle can be expanded using unique paths in each component's undirected spanning tree. These components are disjoint, so the expansion is vertex-simple and uses distinct actual edges. An internal directed arc is closed by the tree path from its target back to its source.
 
 ### 4.2.5. Canonicalization, Orientation & Collision-Free Identity
 Apply Booth's minimal rotation to the **open** base sequence $C$; close the chosen representative only after normalization. Let $R(C)$ denote its lexicographically minimal rotation.
-$$ C_{canon}=\begin{cases} R(C) & \text{if the realization contains a directed edge} \\ \min_{lex}(R(C),R(\operatorname{Reverse}(C))) & \text{if every realizing edge is undirected}. \end{cases} $$
+
+$$
+C_{\mathrm{canon}}=\begin{cases}
+R(C) & \text{if the realization contains a directed edge} \\
+\min_{\mathrm{lex}}(R(C),R(\mathrm{Reverse}(C))) & \text{if every realizing edge is undirected}.
+\end{cases}
+$$
+
 The condition applies to the actual recorded path, not to `g.Directed()`. Mixed-enabled graphs with identical explicit edges therefore produce the same witnesses under either default orientation.
 
 **Identity is not display or ordering.** Internally the canonical open sequence is encoded with the byte length of each ID, a colon, and its unchanged bytes. For example, `["A","B,C"]` encodes as `1:A3:B,C`, while `["A","B","C"]` encodes as `1:A1:B1:C`. Each length determines exactly where the next token begins, so arbitrary separator-bearing IDs cannot collide. The encoding is private; publication instead compares the vertex tokens element by element. Parallel realizations of the same canonical vertex sequence are deduplicated. This does not enumerate every realization or merge two orientations merely because a different all-undirected realization might exist.
 
 ### 4.2.6. Topological Order Invariant
 For a directed acyclic graph (DAG), the final topological order guarantees that every directed edge points forward:
-$$ \forall (u \to v) \in E_{directed}, \quad \text{Index}(u) < \text{Index}(v) \text{ in Output} $$
+
+$$
+\forall (u \to v) \in E_{directed}, \quad \text{Index}(u) < \text{Index}(v) \text{ in Output}
+$$
+
 In a mixed-enabled graph accepted by the directed-default gate, topological sort orders only the directed projection. A successful topological order does not certify that the full mixed graph is acyclic.
 
 ### 4.2.7. Complexity Summary
@@ -399,8 +425,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -516,8 +542,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -617,8 +643,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -706,8 +732,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -779,8 +805,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lvlath/go/core"
-	"github.com/lvlath/go/dfs"
+	"github.com/lvlath/go/graph/core"
+	"github.com/lvlath/go/graph/dfs"
 )
 
 // Scenario:
@@ -850,7 +876,7 @@ func main() {
 
 **Scenario:** A control plane connects access, core, and recovery zones using bidirectional links and one-way forwarding rules. A stale recovery rule closes a potential loop. The audit expands its component witness into original endpoints, removes the known policy edge between completed calls, and repeats the gate.
 
-**Canonical executable source:** [`ExampleDetectCyclesContext_hybridRouteAudit`](../dfs/example_cycles_test.go). The fixed fixture has 13 vertices and 14 relations, including independent observability sinks.
+**Canonical executable source:** [`ExampleDetectCyclesContext_hybridRouteAudit`](../graph/dfs/example_cycles_test.go). The fixed fixture has 13 vertices and 14 relations, including independent observability sinks.
 
 ```bash
 go test ./dfs -run '^ExampleDetectCyclesContext_hybridRouteAudit$' -v
@@ -870,7 +896,7 @@ potential loop after stale rule removal: false
 
 **Scenario:** A registry merges a legacy combined `finance,legal` queue and a newer `finance -> legal` workflow. Both return to `approvals`; the release gate must report both independent loops and remain blocked until both return rules are removed.
 
-**Canonical executable source:** [`ExampleDetectCycles_compositeWorkflowIdentifiers`](../dfs/example_cycles_test.go). Fourteen directed relations include review, notification, risk, and archival paths.
+**Canonical executable source:** [`ExampleDetectCycles_compositeWorkflowIdentifiers`](../graph/dfs/example_cycles_test.go). Fourteen directed relations include review, notification, risk, and archival paths.
 
 ```bash
 go test ./dfs -run '^ExampleDetectCycles_compositeWorkflowIdentifiers$' -v
@@ -892,7 +918,7 @@ blocked after both repairs: false
 
 **Scenario:** A physical data-center inventory includes 13 links, two of which are distinct fibers between the same racks. A maintenance ticket removes one named fiber after the first audit, then checks the revised inventory.
 
-**Canonical executable source:** [`ExampleHasCycle_parallelFiberAudit`](../dfs/example_cycles_test.go).
+**Canonical executable source:** [`ExampleHasCycle_parallelFiberAudit`](../graph/dfs/example_cycles_test.go).
 
 ```bash
 go test ./dfs -run '^ExampleHasCycle_parallelFiberAudit$' -v

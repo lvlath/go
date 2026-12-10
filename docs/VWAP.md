@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/VWAP.md
-  Package reference: github.com/lvlath/go/vwap
+  Package reference: github.com/lvlath/go/market/vwap
   Purpose: explain exact anchored price-volume means, readiness, and recoverable operation.
   Contract status: operational guide; vwap/doc.go and the public source define API behavior.
   Scope: explicit segmentation, represented-binary64 arithmetic, errors, ownership,
@@ -38,7 +38,7 @@
 
 ## What and why
 
-`github.com/lvlath/go/vwap` computes a cumulative price-volume average within
+`github.com/lvlath/go/market/vwap` computes a cumulative price-volume average within
 explicitly marked segments. Session VWAP and anchored VWAP use exactly the same
 calculation. The difference is the reset schedule supplied by the application.
 
@@ -463,7 +463,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/lvlath/go/vwap"
+	"github.com/lvlath/go/market/vwap"
 )
 
 // main distinguishes a zero-volume anchor from a ready unchanged benchmark.
@@ -743,7 +743,7 @@ transaction-cost-estimation guarantee implied by a numerically correct mean.
 
 ## Contract clarifications and file routing
 
-The import path is `github.com/lvlath/go/vwap`. Use the single uppercase guide
+The import path is `github.com/lvlath/go/market/vwap`. Use the single uppercase guide
 path `docs/VWAP.md`; do not maintain a divergent case-only duplicate. `Options{}`
 is the entire current options domain. Session and anchored use cases differ only
 in caller-supplied resets, not hidden modes. Batch checks are per-index, and mixed

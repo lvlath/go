@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/AD.md
-  Package: github.com/lvlath/go/ad
+  Package: github.com/lvlath/go/indicators/ad
   Purpose: mathematical reference, public contracts, numeric safeguards,
            deterministic replay, and operational examples for Chaikin A/D.
   Contract status: implemented API; package ad/doc.go and source are authoritative.
@@ -87,7 +87,7 @@ The initial state is `A/D before bar 0 = 0` and the first **published** value
 includes the first candle's contribution:
 
 $$
-A_t = \operatorname{CompensatedSum}(d_0,\ldots,d_t),\qquad
+A_t = \mathrm{CompensatedSum}(d_0,\ldots,d_t),\qquad
 A_0=d_0,\quad Valid_t=\mathrm{true}.
 $$
 
@@ -425,7 +425,7 @@ import (
     "fmt"
     "math"
 
-    "github.com/lvlath/go/ad"
+    "github.com/lvlath/go/indicators/ad"
 )
 
 func main() {
@@ -500,7 +500,7 @@ import (
     "fmt"
     "math"
 
-    "github.com/lvlath/go/ad"
+    "github.com/lvlath/go/indicators/ad"
 )
 
 func main() {
