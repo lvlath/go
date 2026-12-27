@@ -22,7 +22,10 @@
 // that full intersection contributes to Events, Observed, both reports and Gain.
 // Included preserves the original row index. In a successful result, Defined is
 // equivalent to Paired > 0; both histograms have the requested length and their
-// counts each sum to Paired. Empty bins are undefined even if their published
+// counts each sum to Paired and their event counts each sum to Events. The
+// two forecast-target intersections cannot exceed the corresponding marginal
+// forecast count or Targets, and Paired cannot exceed either intersection.
+// Empty bins are undefined even if their published
 // fields equal zero; occupied bins with no events have a defined zero frequency.
 // An empty common cohort is successful, with positive-zero metrics, non-nil
 // Included and independent empty-bin histograms. IsNil checks pointer identity,
@@ -62,8 +65,9 @@
 // # Complexity and determinism
 //
 // With n scheduled rows and b bins per side, time is O(n+b) at fixed binary64/int
-// width. For variable W, count wide multiplication, addition and rational
-// reduction/division costs separately. Auxiliary state occupies O(b*W) bits
+// width. With k=Paired and variable operand width W, the cost is
+// O(n+k*M(W)+b*(W+R(W))), where M is wide multiplication and R includes
+// rational reduction, division and rounding. Auxiliary state occupies O(b*W) bits
 // plus bounded arithmetic scratch; detached output occupies O(n+b). The input
 // is not sorted, copied wholesale or retained. Independent calls on stable input
 // are concurrent-safe; mutation during a call is unsupported. Output Included
@@ -82,5 +86,9 @@
 // does not establish ranking usefulness, and ECE is partition-dependent rather
 // than a proper scoring rule. Pool disjoint periods with identical definitions
 // by replaying original rows: weighted fold ECE can differ even with exact fold
-// values because signed residuals cancel within a pooled bin before Abs.
+// values because signed residuals cancel within a pooled bin before Abs. For
+// nested partitions only, splitting an interval cannot decrease exact ECE by
+// the triangle inequality; do not extend this law to arbitrary resolutions.
+// Keep the partition, mask, target identity, reference and source version with
+// archived reports; rounding published coordinates is not an aggregation ABI.
 package forecastscore

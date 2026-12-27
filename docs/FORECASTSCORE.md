@@ -340,9 +340,19 @@ The full [package examples](../evaluation/forecastscore/example_test.go) cover
 battery witness and 24 service-hour opportunities. These are engineered,
 reproducible fixtures, not claimed industrial measurements. The payment audit
 keeps the same 10/16 pairs under a zero reference and holds the release review
-because scheduled coverage is below the predeclared 75% gate. The pump audit
-shows low historical and zero Brier despite failure of the candidate's alert
-budget. Inspect both count and calibration gap before taking action.
+because scheduled coverage is below the predeclared 75% gate; mature-target
+coverage is separately 10/13. The pump audit shows low historical and zero
+Brier while the candidate misses the only failure and raises ten false alerts
+against a six-inspection capacity. The manufacturing example retains four
+highest-risk lots on the candidate side versus an undefined legacy bin, and
+reports approximately 3.31 expected versus four observed defects as a display
+statistic (not an exact ECE numerator). The battery example refines the partition
+without changing Brier or Gain, isolating eight mid-confidence units versus 16
+under the constant forecast. The service example keeps the precommitted 1/8
+reference across two disjoint 12-hour blocks; their Gains and ECEs remain separate
+from the pooled report, which is calculated from the original 24 rows. These
+operational rules are explicitly caller-owned, not threshold or deployment
+policies in ScoreBinary. Inspect counts and calibration gaps before review.
 
 ## 7. Composition and rare-event evaluation
 
@@ -425,7 +435,14 @@ nine-row gold fixture, all mask combinations, tiny Gain and ECE, exact bin
 boundaries and their neighbors, subnormal ties, signed zeros, permutations,
 duplications, self-comparison, exchange of sides, partition independence,
 pooled-calibration cancellation, fixed-cohort stress replay, first-error
-precedence, cancellation, nilability and detached ownership. The oracle uses
+precedence, cancellation, nilability and detached ownership. A deterministic
+exponent-band sweep tests 8,192 singleton reports (four significands in each
+complete normal band below one, both outcome states, and explicit endpoint and
+subnormal cases). Nested partitions reconcile occupancy and test monotone ECE
+under refinement, not across arbitrary non-nested resolutions. A synthetic
+23,898-row/593-event constant-forecast audit checks analytic integer ratios at
+scale. Independent mask substitution tests six malformed payload classes on
+both probability fields for all eight validity combinations. The oracle uses
 `big.Rat.SetFloat64` and rational boundary comparisons rather than the production
 bit decoder. Test helpers are external; no test-only production export exists.
 

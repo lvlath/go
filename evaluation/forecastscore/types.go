@@ -5,31 +5,93 @@
 // This file owns availability, definition, ownership and nilability contracts.
 package forecastscore
 
-// MaxBins caps the number of equal-width bins in each independent report.
-// The inclusive bound limits the number of wide probability accumulators.
-// Inputs: ScoreBinary admits an explicit count in [1, MaxBins] for each side.
-// Errors: an out-of-range count returns ErrBins before payload inspection.
-// Complexity: O(b) bin descriptors and O(b*W) exact accumulator bits for b bins.
-// AI-Hints: choose a partition before evaluation; MaxBins is a resource ceiling,
-// not a recommendation about statistical resolution.
+// MaxBins caps the number of equal-width intervals per report.
+// The inclusive ceiling bounds wide per-bin storage independently of row count.
+//
+// What:
+//   - Define the upper endpoint of the explicit histogram configuration domain.
+//
+// Why:
+//   - Prevent accidental requests for an unbounded number of wide accumulators.
+//
+// Implementation:
+//   - Stage 1: Check the bin count against [1, MaxBins].
+//   - Stage 2: Reserve both public and private histograms at the admitted length.
+//   - Stage 3: Finalize exactly that many intervals per side, including empty intervals.
+//
+// Behavior highlights:
+//   - The ceiling does not impose a default or a statistically recommended resolution.
+//
+// Inputs:
+//   - bins: explicit argument to ScoreBinary.
+//
+// Returns:
+//   - Constant 1024; it bounds each report separately.
+//
+// Errors:
+//   - ErrBins for a count outside [1, MaxBins].
+//
+// Determinism:
+//   - Same inclusive limit on every supported architecture.
+//
+// Complexity:
+//   - Time O(1) to check; O(b*W) private bits and O(b) public bin descriptors for b admitted
+//     bins.
+//
+// Notes:
+//   - Changing the ceiling changes resource admission and must preserve arithmetic
+//     representability.
+//
+// AI-Hints:
+//   - Predeclare bin resolution before evaluation; do not interpret a very sparse 1024-bin
+//     report as reliable calibration evidence.
 const MaxBins = 1024
 
 // BinaryRow carries two frozen predictions of one already aligned binary event.
 // Each independent validity flag gates access to exactly one payload field.
-// Implementation:
-//   - Validate available Model and Baseline probabilities in that order.
-//   - Count independent masks and their intersections.
-//   - Accumulate scores only when all three flags are true.
 //
-// Behavior highlights: a zero BinaryRow has no available components.
-// Inputs: finite probabilities in [0,1] when valid, binary outcome when valid.
-// Returns: a reference-free value; ScoreBinary borrows the enclosing slice.
-// Errors: ErrNaNInf and ErrProbability for available malformed probabilities.
-// Determinism: validation and scoring follow original row indices.
-// Complexity: O(1) storage and fixed-width per-row work.
-// Notes: absent payloads may contain NaN or arbitrary placeholder values.
-// AI-Hints: align event identity, horizon, version and issue provenance upstream.
-// Never use Event=false to encode a missing outcome without clearing EventValid.
+// What:
+//   - Represent one scheduled observation before common-cohort selection.
+//
+// Why:
+//   - Retain the source opportunity even if one or both forecasts or the outcome are
+//     unavailable.
+//
+// Implementation:
+//   - Stage 1: Validate available Model and Baseline in original row order.
+//   - Stage 2: Count each flag and its target intersections independently.
+//   - Stage 3: Include the event and both probabilities in numerical scores only when all flags
+//     are true.
+//
+// Behavior highlights:
+//   - Zero BinaryRow has no available components; valid probability zero and valid negative
+//     event are real observations.
+//
+// Inputs:
+//   - Model and Baseline: finite [0,1] probabilities when their flags are true; Event: known
+//     Boolean outcome when EventValid is true.
+//
+// Returns:
+//   - A reference-free record; ScoreBinary borrows the enclosing slice for the duration of the
+//     call.
+//
+// Errors:
+//   - ErrNaNInf or ErrProbability for malformed available probabilities, even on unpaired rows.
+//
+// Determinism:
+//   - Original input indices are preserved; validity gates do not depend on probability
+//     magnitudes.
+//
+// Complexity:
+//   - Space O(1) per row; fixed-width mask and validation work O(1) per row.
+//
+// Notes:
+//   - Absent payloads may contain NaN, infinity or arbitrary placeholders; the caller is
+//     responsible for alignment, event version, horizon and maturity.
+//
+// AI-Hints:
+//   - Never use Event=false to encode an unknown label without clearing EventValid. Do not make
+//     an unavailable baseline valid merely to increase coverage.
 type BinaryRow struct {
 	// Model is the candidate probability, in [0,1] when ModelValid is true.
 	// It must describe the same event and horizon as Baseline.
@@ -52,17 +114,48 @@ type BinaryRow struct {
 }
 
 // Bin describes one equal-width probability interval on the common cohort.
-// The final interval includes probability one; all other right edges are excluded.
-// Implementation: count membership/events and sum probabilities exactly, then
-// round mean and observed frequency independently for occupied intervals.
-// Behavior highlights: Defined is equivalent to Count > 0 in a successful report.
-// Inputs: the corresponding side's probabilities and shared valid outcomes.
-// Returns: a detached value, with positive-zero metrics if empty.
-// Errors: none directly; ScoreBinary owns admission and cancellation.
-// Determinism: membership uses the exact represented binary64 value.
-// Complexity: O(1) published storage; wide summation is private.
-// Notes: Events <= Count; zero events does not imply an undefined bin.
-// AI-Hints: do not reconstruct exact ECE from these rounded means.
+// The last interval includes probability one; other right endpoints are excluded.
+//
+// What:
+//   - Expose one side's occupancy, event count and reliability coordinates.
+//
+// Why:
+//   - Distinguish the absence of evidence from genuine zero event frequency and diagnose
+//     calibration by range.
+//
+// Implementation:
+//   - Stage 1: Assign each available common-cohort probability using exact represented binary64
+//     membership.
+//   - Stage 2: Count members and events and accumulate their probability sum exactly.
+//   - Stage 3: Publish independent mean and observed ratios for occupied bins; leave empty bins
+//     zero-valued.
+//
+// Behavior highlights:
+//   - Defined iff Count > 0 on success; 0 <= Events <= Count.
+//
+// Inputs:
+//   - One report's probabilities, the shared known outcomes and an explicit partition.
+//
+// Returns:
+//   - Detached value; an empty interval has Count=Events=0, Defined=false and positive-zero
+//     Mean/Observed.
+//
+// Errors:
+//   - None directly; ScoreBinary owns admission and cancellation.
+//
+// Determinism:
+//   - Membership uses exact j/b boundaries; publication is ascending by interval index.
+//
+// Complexity:
+//   - Published space O(1) per bin; wide accumulation and rounding are private.
+//
+// Notes:
+//   - The reported mean is a rounded coordinate, not an exact sum; a defined bin with no events
+//     has Observed=+0.
+//
+// AI-Hints:
+//   - Never reconstruct exact ECE from these rounded coordinates or interpret empty bins as
+//     perfectly calibrated.
 type Bin struct {
 	// Count counts common-cohort rows assigned to this interval.
 	// Zero is equivalent to an undefined bin in a successful result.
@@ -81,18 +174,50 @@ type Bin struct {
 	Defined bool
 }
 
-// Report contains one side's common-cohort loss and calibration evidence.
+// Report contains one side's common-cohort loss and reliability evidence.
 // Mean, Brier and ECE are independent rounded projections of exact aggregates.
-// Implementation: accumulate one probability sum, squared-error sum and bin
-// histogram; publish means, Brier and ECE from their exact numerators.
-// Behavior highlights: scalar metrics lie in [0,1]; zero cohort gives +0.
-// Inputs: one side of the same Included mask and binary event outcomes.
-// Returns: caller-owned Bins in increasing interval order.
-// Errors: none directly; inspect the enclosing ScoreBinary error.
-// Determinism: bin assignment is exact; no sorting or rounded intermediate mean.
-// Complexity: O(b) published storage; fixed-width accumulation O(n+b).
-// Notes: a shallow Report copy shares Bins, independent reports do not.
-// AI-Hints: ECE is partition-dependent descriptive evidence, not a proper score.
+//
+// What:
+//   - Expose one frozen forecast's metrics and independent histogram on the shared Included
+//     mask.
+//
+// Why:
+//   - Separate squared scoring from calibration diagnostics rather than selecting a model by
+//     ECE alone.
+//
+// Implementation:
+//   - Stage 1: Accumulate the side probability sum, squared-error sum and its own bin
+//     statistics.
+//   - Stage 2: Publish occupied-bin means and frequencies independently and sum exact absolute
+//     bin deviations.
+//   - Stage 3: Publish Mean, Brier and ECE independently; leave all divisive fields zero if
+//     there are no pairs.
+//
+// Behavior highlights:
+//   - Scalar metrics are in [0,1]; Brier is independent of the bin resolution but ECE is not.
+//
+// Inputs:
+//   - One side of the same full intersection and known binary outcomes.
+//
+// Returns:
+//   - Caller-owned Bins in ascending interval order, exactly the requested count on success.
+//
+// Errors:
+//   - None directly; inspect the enclosing ScoreBinary error before consuming a report.
+//
+// Determinism:
+//   - Exact bin membership and nearest-even ratios; no sorting or rounded intermediate mean.
+//
+// Complexity:
+//   - Published space O(b); fixed-width accumulation/finalization O(n+b) over n scheduled rows.
+//
+// Notes:
+//   - A shallow Report copy shares its Bins; independently returned Model/Baseline reports do
+//     not.
+//
+// AI-Hints:
+//   - ECE is partition-dependent descriptive evidence, not a proper score. Preserve source rows
+//     to replay pooled reports.
 type Report struct {
 	// Mean is the average probability over the complete common cohort.
 	// Compare with Result.Observed to inspect aggregate confidence bias.
@@ -110,21 +235,60 @@ type Report struct {
 }
 
 // Result separates scheduled coverage, paired scoring and independent calibration.
-// All metrics and both histograms refer to the same original-index intersection.
-// Implementation:
-//   - Count the independent and forecast-target masks without compacting rows.
-//   - Accumulate both reports for the full intersection only.
-//   - Publish detached slices and independently rounded scalars on success.
+// All numerical metrics and both histograms refer to the same original-index intersection.
 //
-// Behavior highlights: Defined iff Paired > 0; Gain > 0 favors Model.
-// Inputs: the aligned BinaryRow slice and explicit bin count passed to ScoreBinary.
-// Returns: caller-owned non-nil Included and two distinct Bins slices on success.
-// Errors: any failure returns Result{}; check error before consuming fields.
-// Determinism: Included preserves original row indices; bins ascend by probability.
-// Complexity: O(n+b) output storage and O(1) scalar metadata.
-// Notes: copying Result by value copies slice headers, not backing arrays.
-// AI-Hints: compare coverage before comparing gains across experiments; a zero
-// rounded Gain need not imply equal exact losses. IsNil does not test Defined.
+// What:
+//   - Carry independent availability counts, both forecast-target intersections and the common
+//     evaluation artifacts.
+//
+// Why:
+//   - Allow an auditor to reconcile model comparison with missing forecasts and matured
+//     outcomes before interpreting gain.
+//
+// Implementation:
+//   - Stage 1: Count availability without compacting rows, and record the three-way
+//     intersection in Included.
+//   - Stage 2: Accumulate both reports on exactly that intersection, and form the exact signed
+//     squared-sum difference.
+//   - Stage 3: Publish detached slices and independently rounded scalar ratios only after
+//     successful finalization.
+//
+// Behavior highlights:
+//   - Defined iff Paired > 0; positive Gain favors Model. Counts satisfy Paired <= ModelTargets
+//     <= min(Models, Targets) and the analogous baseline bounds.
+//   - Each side has sum(Bin.Count)=Paired and sum(Bin.Events)=Events on success.
+//
+// Inputs:
+//   - Aligned BinaryRow slice and explicit bin count passed to ScoreBinary.
+//
+// Returns:
+//   - Caller-owned non-nil Included and two distinct Bins slices on success; scalar counts
+//     describe original rows.
+//
+// Errors:
+//   - Any ScoreBinary error returns Result{}, with nil slices and zero scalars; no partial
+//     report.
+//
+// Determinism:
+//   - Included preserves source indices; bins ascend by probability; exact aggregation is
+//     permutation-invariant except for Included ordering.
+//
+// Complexity:
+//   - Published space O(n+b), O(1) scalar metadata; private wide storage is not retained.
+//
+// Notes:
+//   - Shallow copies share backing arrays with the original Result. A zero or undefined result
+//     is not evidence of equality or successful scoring.
+//
+// Nilability:
+//   - IsNil is a pointer-identity helper; check error first, then Defined for mathematical
+//     interpretation.
+//
+// AI-Hints:
+//   - Compare Included element by element across reports; equal Paired counts do not prove
+//     equal cohorts.
+//   - Do not subtract published Briers to reconstruct Gain or fit a baseline from Observed. A
+//     rounded zero Gain does not prove equal exact sums.
 type Result struct {
 	// Rows counts every scheduled input row, even when all components are missing.
 	// It equals len(Included) on success and is the scheduled coverage denominator.
@@ -157,7 +321,8 @@ type Result struct {
 	// It describes test prevalence; it must not be used to fit the held-out baseline.
 	Observed float64
 	// Gain is the exact baseline-minus-model squared loss difference divided by Paired.
-	// It is rounded once and never obtained by subtracting published Brier scores.
+	// Its range is [-1,1]; positive favors Model. It is rounded once, independently
+	// of both published Brier scores; zero may also be an underflowed advantage.
 	Gain float64
 	// Model describes the candidate on the common mask.
 	// Its bin membership is independent of the reference partition occupancy.
@@ -171,17 +336,48 @@ type Result struct {
 }
 
 // IsNil reports receiver identity without dereferencing a possibly nil pointer.
-// It implements structural nilability independently of result definition.
-// Implementation: compare the receiver pointer to nil.
-// Behavior highlights: a typed-nil pointer in an interface is recognized.
-// Inputs: r, a possibly nil *Result.
-// Returns: true only for nil; &Result{} is non-nil.
-// Errors: none; nil receivers are supported.
-// Determinism: depends only on receiver identity.
-// Complexity: O(1) time and space, no allocations.
-// Notes: no fields are read or modified.
-// AI-Hints: check error and Defined separately from nilability.
+// It implements structural nilability independently of the statistical definition of the result.
+//
+// What:
+//   - Identify a nil *Result even when stored inside an interface.
+//
+// Why:
+//   - Distinguish an absent object from a present but mathematically undefined report.
+//
+// Implementation:
+//   - Stage 1: Accept the receiver without accessing fields.
+//   - Stage 2: Compare the receiver pointer directly with nil.
+//   - Stage 3: Return that Boolean without allocation or mutation.
+//
+// Behavior highlights:
+//   - A typed-nil pointer is recognized; &Result{} is non-nil.
+//
+// Inputs:
+//   - r: possibly nil *Result.
+//
+// Returns:
+//   - true iff r == nil.
+//
+// Errors:
+//   - None; nil receivers are supported.
+//
+// Determinism:
+//   - Pure pointer check with no package state.
+//
+// Complexity:
+//   - Time O(1), space O(1), no allocation.
+//
+// Notes:
+//   - Does not classify errors or inspect Defined, Included or Bins.
+//
+// Nilability:
+//   - Nil receiver is legal; no dereference takes place.
+//
+// AI-Hints:
+//   - Use the nilable interface for optional pointers; for ScoreBinary always inspect error and
+//     then Defined.
 func (r *Result) IsNil() bool {
+	// Compare identity without accessing fields, including on a typed-nil receiver.
 	return r == nil
 }
 

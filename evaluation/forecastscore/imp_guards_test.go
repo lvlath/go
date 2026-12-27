@@ -3,6 +3,9 @@
 
 // Package forecastscore_test verifies admission, cancellation and detached ownership.
 // Logical context checkpoints make cancellation tests independent of wall-clock timing.
+//
+// AI-Hints:
+//   - validate available unpaired values and compare complete zero results on error.
 package forecastscore_test
 
 import (
@@ -61,9 +64,8 @@ func TestScoreBinaryFieldPrecedence(t *testing.T) {
 			got, err := forecastscore.ScoreBinary(context.Background(), tc.rows, 10)
 			mustErrorIs(t, err, tc.want)
 			mustEqualResult(t, got, forecastscore.Result{})
-			if err.Error() != tc.diagnostic {
-				t.Fatalf("diagnostic: %q want %q", err, tc.diagnostic)
-			}
+			// Sentinel identity has already been checked; this is a human-facing diagnostic.
+			mustEqualString(t, err.Error(), tc.diagnostic, "row/field diagnostic")
 		})
 	}
 }
@@ -144,7 +146,7 @@ func TestScoreBinaryOwnership(t *testing.T) {
 	}
 	first.Model.Bins[1] = forecastscore.Bin{Count: 999}
 	first.Included[0] = false
-	mustEqualReport(t, first.Baseline, second.Baseline)
+	mustEqualReport(t, first.Baseline, second.Baseline, "detached Baseline")
 	first.Baseline.Bins[0] = forecastscore.Bin{Count: 777}
 	rows[0] = fullRow(1, 0, true)
 	mustEqualResult(t, second, oracle(original, 2))
@@ -169,11 +171,110 @@ func TestScoreBinaryConcurrentIndependentCalls(t *testing.T) {
 func TestResultIsNil(t *testing.T) {
 	var typedNil *forecastscore.Result
 	var nilable interface{ IsNil() bool } = typedNil
-	if !nilable.IsNil() || (&forecastscore.Result{}).IsNil() {
-		t.Fatal("nilability contract")
-	}
+	// Test typed nil behind an interface as well as a non-nil zero-valued receiver.
+	mustNilState(t, nilable, true, "typed-nil Result")
+	mustNilState(t, &forecastscore.Result{}, false, "zero-valued Result")
 	got := mustScore(t, nil, 1)
-	if got.IsNil() || got.Defined {
-		t.Fatal("empty success is nonnil but undefined")
+	// An empty successful result has identity and shape but no defined divisive metrics.
+	mustNilState(t, &got, false, "empty successful Result")
+	mustNilState(t, got.Included, false, "empty successful Included")
+	mustEqualBool(t, got.Defined, false, "empty successful Defined")
+}
+
+// TestScoreBinaryMaskedPayloadSubstitution protects the independence of all three validity flags.
+// Changing only unavailable payloads must preserve every published bit and all coverage metadata.
+//
+// Implementation:
+//   - Stage 1: Build every mask combination with legal values and known positive outcomes.
+//   - Stage 2: Substitute NaN payloads, infinities, out-of-range values and hidden outcome bits.
+//   - Stage 3: Compare each full result with the original reference and test available-field rejection.
+//
+// Behavior highlights:
+//   - missing event does not exempt either available probability from validation.
+//
+// Inputs:
+//   - all eight masks, six malformed payload regimes and both forecast fields independently.
+//
+// Returns:
+//   - identical success artifacts or the appropriate sentinel and complete zero Result.
+//
+// Errors:
+//   - ErrNaNInf for nonfinite available payload; ErrProbability for finite out-of-domain payload.
+//
+// Determinism:
+//   - fixed mask and payload order, no time-based behavior.
+//
+// Complexity:
+//   - constant-size public calls over the complete mask lattice and bounded invalid cases.
+//
+// Notes:
+//   - deliberately compare hidden NaN encodings without arithmetic on them in the test.
+//
+// AI-Hints:
+//   - a skipped row is not an exemption from validating all available components.
+func TestScoreBinaryMaskedPayloadSubstitution(t *testing.T) {
+	const maskCount, bins = 8, 10
+	rows := make([]forecastscore.BinaryRow, maskCount)
+	for mask := range rows {
+		rows[mask] = forecastscore.BinaryRow{
+			Model: .3, Baseline: .6, Event: true,
+			ModelValid: mask&1 != 0, BaselineValid: mask&2 != 0, EventValid: mask&4 != 0,
+		}
+	}
+	want := oracle(rows, bins)
+	for _, tc := range []struct {
+		name  string
+		value float64
+		err   error
+	}{
+		{"nan-payload", math.Float64frombits(0x7ff8000000000042), forecastscore.ErrNaNInf},
+		{"negative-nan", math.Float64frombits(0xfff8000000000042), forecastscore.ErrNaNInf},
+		{"positive-infinity", math.Inf(1), forecastscore.ErrNaNInf},
+		{"negative-infinity", math.Inf(-1), forecastscore.ErrNaNInf},
+		{"below-zero", -math.SmallestNonzeroFloat64, forecastscore.ErrProbability},
+		{"above-one", math.Nextafter(1, 2), forecastscore.ErrProbability},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Only unavailable payloads change; leave all independent flags untouched.
+			changed := append([]forecastscore.BinaryRow(nil), rows...)
+			for i := range changed {
+				if !changed[i].ModelValid {
+					changed[i].Model = tc.value
+				}
+				if !changed[i].BaselineValid {
+					changed[i].Baseline = tc.value
+				}
+				if !changed[i].EventValid {
+					changed[i].Event = false
+				}
+			}
+			mustEqualResult(t, mustScore(t, changed, bins), want)
+			// Each available malformed field is rejected, even when the other masks are false.
+			for mask, row := range rows {
+				for _, model := range []bool{true, false} {
+					bad := row
+					available := row.BaselineValid
+					if model {
+						bad.Model = tc.value
+						available = row.ModelValid
+					} else {
+						bad.Baseline = tc.value
+					}
+					got, err := forecastscore.ScoreBinary(context.Background(), []forecastscore.BinaryRow{bad}, bins)
+					if available {
+						if err == nil {
+							t.Fatalf("mask=%03b model=%t: available malformed field accepted", mask, model)
+						}
+						mustErrorIs(t, err, tc.err)
+						mustEqualResult(t, got, forecastscore.Result{})
+					} else {
+						if err != nil {
+							t.Fatalf("mask=%03b model=%t: hidden payload rejected: %v", mask, model, err)
+						}
+						mustEqualResult(t, got, oracle([]forecastscore.BinaryRow{row}, bins))
+					}
+				}
+			}
+		})
 	}
 }

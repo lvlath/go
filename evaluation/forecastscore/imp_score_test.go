@@ -3,6 +3,9 @@
 
 // Package forecastscore_test protects exact arithmetic, mask counts and invariants.
 // All tests cross the public facade; the rational reference shares no grid decoder.
+//
+// AI-Hints:
+//   - assert exact published bits, not a tolerance that hides small Gain or ECE.
 package forecastscore_test
 
 import (
@@ -145,11 +148,11 @@ func TestScoreBinaryInvariants(t *testing.T) {
 	}
 	got := mustScore(t, self, 10)
 	mustEqualFloat(t, got.Gain, 0, "self gain")
-	mustEqualReport(t, got.Model, got.Baseline)
+	mustEqualReport(t, got.Model, got.Baseline, "self report")
 	mustEqualResult(t, got, oracle(self, 10))
 }
 
-// TestScoreBinaryRandomOracle covers all exponent bands, variable masks and histogram resolutions.
+// TestScoreBinaryRandomOracle samples exponent bands, variable masks and histogram resolutions.
 func TestScoreBinaryRandomOracle(t *testing.T) {
 	rng := rand.New(rand.NewPCG(51, 1074))
 	for k := 0; k < 20; k++ {
@@ -290,7 +293,7 @@ func TestScoreBinaryStressPreservesReferenceAvailability(t *testing.T) {
 	}
 	stress := mustScore(t, stressRows, 2)
 	mustEqualResult(t, stress, oracle(stressRows, 2))
-	mustEqualReport(t, stress.Model, historical.Model)
+	mustEqualReport(t, stress.Model, historical.Model, "stress Model")
 	mustEqualFloat(t, stress.Baseline.Brier, .5, "zero comparator equals prevalence")
 	if stress.Paired != historical.Paired || stress.Events != historical.Events || !slices.Equal(stress.Included, historical.Included) {
 		t.Fatal("zero comparator changed the historical cohort")
@@ -302,4 +305,206 @@ func TestScoreBinaryStressPreservesReferenceAvailability(t *testing.T) {
 		t.Fatal("new reference availability must change the reported cohort")
 	}
 	mustEqualResult(t, expanded, oracle(stressRows, 2))
+}
+
+// TestScoreBinaryExponentBands checks representative significands in every normal exponent band.
+// Each probability is evaluated alone so a large unrelated loss cannot hide a decoder defect.
+//
+// Implementation:
+//   - Stage 1: Construct powers, adjacent values and midpoints with math.Ldexp/Nextafter.
+//   - Stage 2: Compare both event states against the independent rational reference.
+//   - Stage 3: Compare the singleton Mean bit-for-bit with the admitted probability.
+//
+// Behavior highlights:
+//   - positive-event gain against zero preserves the linear term for tiny p.
+//
+// Inputs:
+//   - all 1022 full normal bands below one, plus subnormal endpoints and one.
+//
+// Returns:
+//   - a failing test on any bit discrepancy; the singleton check includes exponent and outcome coordinates.
+//
+// Errors:
+//   - no scoring errors are expected for this admitted finite domain.
+//
+// Determinism:
+//   - ascending exponents and a fixed set of probes; no random sampling.
+//
+// Complexity:
+//   - O(E*s) scoring calls at fixed widths, E=1022 and s=4 probes per band.
+//
+// Notes:
+//   - the test generates values with math.Ldexp, not the production decoder.
+//
+// AI-Hints:
+//   - combining all tiny probabilities into one report can hide a wrong grid shift.
+func TestScoreBinaryExponentBands(t *testing.T) {
+	// IEEE normal unbiased exponents spanning complete bands within [0,1).
+	const minNormalExponent, maxFullExponent = -1022, -1
+	const bins = 3
+	for exponent := minNormalExponent; exponent <= maxFullExponent; exponent++ {
+		// An exact power of two and its next power delimit a normal exponent band.
+		lo := math.Ldexp(1, exponent)
+		hi := math.Ldexp(1, exponent+1)
+		// Cover the first, next, middle and last representable significands in this band.
+		probes := [...]float64{lo, math.Nextafter(lo, hi), math.Ldexp(1.5, exponent), math.Nextafter(hi, lo)}
+		for _, p := range probes {
+			// Exercise both P and D-P without allowing a second row to mask an error.
+			for _, event := range []bool{false, true} {
+				rows := []forecastscore.BinaryRow{fullRow(p, 0, event)}
+				got := mustScore(t, rows, bins)
+				// The singleton mean is exactly its probability, regardless of event.
+				if math.Float64bits(got.Model.Mean) != math.Float64bits(p) {
+					t.Fatalf("exponent=%d p=%016x event=%t mean=%016x", exponent, math.Float64bits(p), event, math.Float64bits(got.Model.Mean))
+				}
+				// Compare all fields against rational arithmetic, not only the singleton mean.
+				mustEqualResult(t, got, oracle(rows, bins))
+			}
+		}
+	}
+	// The zero class and the transition from largest subnormal to smallest normal
+	// require no hidden leading bit in the subnormal representation.
+	s := math.SmallestNonzeroFloat64
+	minNormal := math.Ldexp(1, minNormalExponent)
+	for _, p := range []float64{math.Copysign(0, -1), 0, s, 2 * s, minNormal / 2, math.Nextafter(minNormal, 0), minNormal, 1} {
+		for _, event := range []bool{false, true} {
+			rows := []forecastscore.BinaryRow{fullRow(p, 0, event)}
+			mustEqualResult(t, mustScore(t, rows, bins), oracle(rows, bins))
+		}
+	}
+}
+
+// TestScoreBinaryNestedPartitionRefinement checks the exact coarsening law of equal-width bins.
+// Splitting every coarse interval into smaller intervals cannot reduce exact ECE.
+//
+// Implementation:
+//   - Stage 1: Select asymmetric probabilities around rational and dyadic boundaries.
+//   - Stage 2: Score the same rows at each nested resolution and compare to the oracle.
+//   - Stage 3: Reconcile coarse counts/events and verify invariant Brier/Gain and monotone ECE.
+//
+// Behavior highlights:
+//   - the triangle inequality applies only to nested, not arbitrary partitions.
+//
+// Inputs:
+//   - nine common observations and one unavailable event, with resolutions 5,10,20,40.
+//
+// Returns:
+//   - exact count and rounded-metric assertions for both independently occupied histograms.
+//
+// Errors:
+//   - none expected; the masked row contributes coverage only.
+//
+// Determinism:
+//   - fixed original row order and exact interval boundaries.
+//
+// Complexity:
+//   - O(n+b) per scoring call; reference membership checks O(n*b).
+//
+// Notes:
+//   - compare published ECE with <= because independent nearest-even rounding is monotone.
+//
+// AI-Hints:
+//   - never infer bin means from averages of already rounded finer-bin means.
+func TestScoreBinaryNestedPartitionRefinement(t *testing.T) {
+	// Use opposite calibration residuals and probabilities on both sides of exact 0.3.
+	rows := []forecastscore.BinaryRow{
+		fullRow(0, 1, false), fullRow(.3, .8, true), fullRow(math.Nextafter(.3, 1), .1, false),
+		fullRow(.5, .5, true), fullRow(.5, .4, false), fullRow(.7, .15, true),
+		fullRow(math.Nextafter(1, 0), .25, false), fullRow(1, 0, true), fullRow(.2, .9, true),
+		{Model: .4, Baseline: .5, ModelValid: true, BaselineValid: true},
+	}
+	const initialBins, splitFactor = 5, 2
+	// Obtain the initial coarse report and keep its independently computed reference.
+	coarse := mustScore(t, rows, initialBins)
+	mustEqualResult(t, coarse, oracle(rows, initialBins))
+	for _, bins := range []int{10, 20, 40} {
+		fine := mustScore(t, rows, bins)
+		mustEqualResult(t, fine, oracle(rows, bins))
+		// A new diagnostic partition cannot change the paired cohort or squared score.
+		if !slices.Equal(coarse.Included, fine.Included) || coarse.Paired != fine.Paired {
+			t.Fatalf("partition %d changed the cohort", bins)
+		}
+		mustEqualFloat(t, fine.Gain, coarse.Gain, "partition Gain")
+		for _, side := range [][2]forecastscore.Report{{coarse.Model, fine.Model}, {coarse.Baseline, fine.Baseline}} {
+			// Compare each side separately; the same events may occupy different bins.
+			low, high := side[0], side[1]
+			mustEqualFloat(t, high.Brier, low.Brier, "partition Brier")
+			mustEqualFloat(t, high.Mean, low.Mean, "partition Mean")
+			if high.ECE < low.ECE {
+				t.Fatalf("nested refinement %d decreased ECE: %.17g -> %.17g", bins, low.ECE, high.ECE)
+			}
+			for j, bin := range low.Bins {
+				// Each coarse interval is the disjoint union of exactly two finer intervals.
+				left, right := high.Bins[j*splitFactor], high.Bins[j*splitFactor+1]
+				if bin.Count != left.Count+right.Count || bin.Events != left.Events+right.Events {
+					t.Fatalf("partition %d bin %d lost membership", bins, j)
+				}
+			}
+		}
+		// Use this refinement as the coarse partition for the next iteration.
+		coarse = fine
+	}
+}
+
+// TestScoreBinaryRareEventScale verifies exact constant forecasts at a realistic audit size.
+// The engineered fixture reproduces only the documented event count, not historical source data.
+//
+// Implementation:
+//   - Stage 1: Distribute 593 known positive outcomes across 23,898 synthetic scheduled rows.
+//   - Stage 2: Compare zero against an independently frozen dyadic probability of 1/32.
+//   - Stage 3: Verify analytic integer-ratio scores, gain, prevalence, and independent bin totals.
+//
+// Behavior highlights:
+//   - the reference and zero forecasts occupy different bins; event counts agree.
+//
+// Inputs:
+//   - complete common mask, fixed prior numerator/denominator and 1024 bins.
+//
+// Returns:
+//   - bit-exact checks against independently derived small integer numerators.
+//
+// Errors:
+//   - none expected; the largest admitted histogram is intentional.
+//
+// Determinism:
+//   - distribute events by exact integer quotient transitions.
+//
+// Complexity:
+//   - O(n+b) at fixed widths, O(n+b) output and O(b*W) private accumulator bits.
+//
+// Notes:
+//   - this tests arithmetic/coverage at scale, not the ranking or dependence of actual windows.
+//
+// AI-Hints:
+//   - a test-period prevalence is not an admissible automatically fitted reference.
+func TestScoreBinaryRareEventScale(t *testing.T) {
+	const scheduled, events, priorDenominator = 23898, 593, 32
+	const prior = 1.0 / priorDenominator
+	rows := make([]forecastscore.BinaryRow, scheduled)
+	for i := range rows {
+		// Exactly events quotient transitions occur; no outcome changes the frozen forecast.
+		event := (i+1)*events/scheduled != i*events/scheduled
+		rows[i] = fullRow(0, prior, event)
+	}
+	got := mustScore(t, rows, forecastscore.MaxBins)
+	if !got.Defined || got.Paired != scheduled || got.Events != events {
+		t.Fatalf("rare-event cohort: paired=%d events=%d defined=%t", got.Paired, got.Events, got.Defined)
+	}
+	// With q=1/d, the reference squared-error numerator is H*(d-1)^2+(n-H).
+	// All integer quantities below fit exactly in float64 before the sole division.
+	const d = priorDenominator
+	const squareDenominator = d * d * scheduled
+	const referenceNumerator = events*(d-1)*(d-1) + scheduled - events
+	mustEqualFloat(t, got.Model.Brier, float64(events)/scheduled, "zero Brier")
+	mustEqualFloat(t, got.Observed, float64(events)/scheduled, "prevalence")
+	mustEqualFloat(t, got.Baseline.Brier, float64(referenceNumerator)/squareDenominator, "frozen Brier")
+	mustEqualFloat(t, got.Gain, float64(referenceNumerator-events*d*d)/squareDenominator, "exact constant Gain")
+	mustEqualFloat(t, got.Model.ECE, float64(events)/scheduled, "zero ECE")
+	mustEqualFloat(t, got.Baseline.ECE, float64(scheduled-events*d)/(d*scheduled), "frozen ECE")
+	// The exact dyadic prior belongs to interval 32; zero belongs to interval 0.
+	const priorBin = forecastscore.MaxBins / d
+	if got.Model.Bins[0].Count != scheduled || got.Model.Bins[0].Events != events ||
+		got.Baseline.Bins[priorBin].Count != scheduled || got.Baseline.Bins[priorBin].Events != events {
+		t.Fatal("constant forecasts lost independent bin occupancy")
+	}
 }
