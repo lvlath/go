@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 58 packages; nine navigation
+// foundational representations. The catalog contains 59 packages; nine navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -105,11 +105,12 @@
 //   - obv: Cumulative signed current-bar base volume.
 //   - ad: Chaikin close-location weighted volume.
 //
-// Market structure and execution evidence (7 packages)
+// Market structure and execution evidence (8 packages)
 //
 //   - vwap: Exact anchored price-volume mean.
 //   - cvd: Exact signed/unknown volume prefixes of preclassified trades.
 //   - volumeprofile: Exact execution histogram on signed price ticks and unsigned lots.
+//   - orderbook: Complete admitted L1/L2 snapshots, exact quote/depth metrics and immutable rank reads.
 //   - sessionlevels: Previous completed session High/Low/final Close.
 //   - fvg: Causal three-bar geometric price gaps.
 //   - doubleturn: Exact consecutive-pivot geometry, strictly later neckline crossings and recoverable masked close streams.
@@ -243,6 +244,8 @@
 //     checked signed and unsigned accumulators, no per-record heap allocation on success.
 //   - volumeprofile: O(n+B) time and O(B) output, B<=65536; two linear trade passes,
 //     bounded histogram scans and O(1) auxiliary state. BinBounds is O(1).
+//   - orderbook: O(nb+na+K) time, 16*(nb+na) owned level bytes (<=2 MiB);
+//     Counts/Bid/Ask O(1) without allocation; fresh bounded-width rational Metrics O(1).
 //   - sessionlevels: O(n+s) batch including validation, O(n) owning output, O(1) scalar
 //     workspace; four independent output buffers, no per-session allocation.
 //   - fvg: O(n) time, O(g+1) owning event storage and O(1) other workspace; directional
@@ -392,6 +395,9 @@
 //     volume, not feed completeness. No classifier, absorption proof, stream or snapshot.
 //   - volumeprofile: Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on
 //     ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills.
+//   - orderbook: Positive ticks/lots, full sides checked before prefix carries, explicit K;
+//     AnalyzeL1 never reconstructs L2. WeightedMid uses only best lots, not learned micro-price.
+//     Source sequence and availability are external; IsNil is not initialization.
 //   - sessionlevels: Caller-supplied adjacent half-open intervals and completion. No calendar or
 //     current-session overlay. Earliest equal extrema retain bits; first session unready.
 //   - fvg: Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future

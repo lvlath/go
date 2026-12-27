@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -100,6 +100,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [42. VWAP Foundations: Exact Weights, Explicit Anchors, and Replay](#tutorial-vwap-foundations-exact-weights-explicit-anchors-and-replay)
 - [43. CVD Foundations: Classified Flow and Completeness](#tutorial-cvd-foundations-classified-flow-and-completeness)
 - [44. VolumeProfile Foundations: Exact Executed Volume and Value Area](#tutorial-volumeprofile-foundations-exact-executed-volume-and-value-area)
+  - [Displayed order book admission and depth features](#orderbook-snapshot-workflow)
 - [45. SessionLevels Foundations: Previous Completed Session Levels](#tutorial-sessionlevels-foundations-previous-completed-session-levels)
 - [46. FVG Foundations: Causal Events and Exact Width](#tutorial-fvg-foundations-causal-events-and-exact-width)
 - [47. DoubleTurn Foundations: Geometry, Crossing and Replay](#doubleturn-foundations)
@@ -135,7 +136,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 58 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 59 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -176,6 +177,7 @@ excess-return performance  *sharpe.Result              Value / Annualized / inde
 target-relative downside   *sortino.Result             Value / Annualized / independent flags / Reason / Count
 closed-cycle profit factor *profitfactor.Result        Value / Valid / Reason / exact decimal sums / Wins / Losses / Flat
 fixed-grid traded volume   *volumeprofile.Result       BinVolumes / TotalVolume / POC / VAL / VAH / Valid / Reason
+displayed L1/L2 book       *orderbook.SnapshotResult   Counts / Bid / Ask / exact detached Metrics
 classified-volume flow     *cvd.Result                 Delta / Cumulative / UnknownVolume / Valid / Complete / Method
 confirmed price-gap events []fvg.Gap / *fvg.Result     original boundaries / ConfirmedAt / optional BarCount and Options
 confirmed strict extrema   *pivots.Result              sparse Index / KnownAt ledger
@@ -287,7 +289,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Stochastic computation and resampling (`stochastic/` target):** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
-- **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
+- **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [orderbook](ORDERBOOK.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
 - **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md).
 
 The exact-search guide [DTW_SEARCH.md](DTW_SEARCH.md) extends DTW. The [UES](lvlath_UES.md) specifies engineering discipline; the [FAQ](FAQ_%26_TIPS.md) diagnoses failures.
@@ -310,7 +312,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 58 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 59 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -531,6 +533,18 @@ HMM filtering is causal; smoothing and Viterbi are retrospective. Conditional GJ
 ```
 
 Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is not a claim that callers must feed it an EMA result. Donchian uses highs/lows, BBands uses the admitted price window; each readiness policy is independent. MFI, OBV and A/D are independent volume indicators. CVD requires classified records with an explicit unknown policy; VolumeProfile requires ticks/lots, VWAP requires compatible prices/weights and explicit anchors. Keep observed zero-volume rows, missing slots, readiness and session finality separate. No bar proxy becomes actual execution flow just by using an indicator.
+
+<a id="orderbook-snapshot-workflow"></a>
+
+### OrderBook: admit a synchronized snapshot before deriving depth features
+
+A displayed quote is a different evidence class from an execution record or an OHLC bar. On one caller-certified grid and observation cut, pass complete best-to-worst bid/ask slices to `orderbook.Analyze(ctx, bids, asks, K)`. Use `AnalyzeL1(ctx, bid, ask)` only for an actual available quote pair. No L2 feature may be synthesized from L1 or candles.
+
+For the small book bids `(100,8),(99,2)` and asks `(102,2),(104,18)`, K=1 gives I=3/5 and K=2 gives I=-1/3. Both produce spread 2, Mid=101 and WeightedMid=508/5. The two means use only best prices and best lots; only the imbalance uses K-prefix totals. A sign change is a feature-definition difference, not evidence that one estimate predicts execution.
+
+Store Method, K, grid revision, event and available-at times, source identity and readiness with each accepted feature. Retain every rejected or missing scheduled observation in the denominator. Compare L1 and L2 on the common admitted cohort; a valid zero imbalance is not missing. Full validation catches malformed tails even at K=1. `Counts()` and `Bid`/`Ask` read all retained ranks without allocating rational metrics; the consumer owns its own arbitrary-depth quantity and notional bounds.
+
+Run the [six executable scenarios](../market/orderbook/example_test.go), including depth reversal, visible-band audit, quarantine and L1 coverage: `go test ./market/orderbook -run '^Example' -count=1`. Read [ORDERBOOK.md](ORDERBOOK.md) for the complete API, rational range proof and ownership/cancellation rules. WeightedMid is static, not Stoikov's learned Markov micro-price; no admitted book guarantees a fill.
 
 ### Structural events + sequential change monitoring
 
@@ -8603,6 +8617,7 @@ separately for block evaluation. See [FORECASTSCORE.md](FORECASTSCORE.md), the
 | Mean excess relative to a target downside moment | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization` | Full-count downside, explicit MAR, independent flags and optional scaling. |
 | Realized completed-cycle profit versus absolute loss | `profitfactor.Compute` | Exact decimal sums, nearest-even ratio, counts and explicit undefined reasons. |
 | Fixed-grid executed-volume distribution | `volumeprofile.Compute` / `Compute70Percent` / `ComputeFullVolume` | Exact integer bins and contiguous VA; source coverage and cutoff external. |
+| Admitted displayed quote depth | `orderbook.Analyze` / `AnalyzeL1` / `Counts` / `Metrics` | Full immutable sides, explicit K, exact rational features; external L1/L2 availability and sequence. |
 | Classified signed execution-flow prefixes | `cvd.Compute` / `ComputeStrict` / `ComputeTracked` | Exact anchored CVD, separate unknown volume and completeness; explicit Method. |
 | Confirmed three-bar price intervals | `fvg.Detect` / `DetectResult` / `DetectBullish` / `DetectBearish` | Sparse causal events, original boundaries, exact width threshold; no lifecycle tracking. |
 | Strict local extrema on an original grid | `pivots.DetectResult` / `New` | Strict complete windows, Index and KnownAt, masked continuation. |

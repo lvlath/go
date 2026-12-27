@@ -19,6 +19,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Irregular, revisioned evidence | [asof](../timeseries/asof/doc.go) → caller readiness mask → [series](../timeseries/series/doc.go) | Keep event and availability clocks distinct; transform contiguous ready runs. |
 | Features and target                     | [pca](../ml/pca/doc.go), [ols](../ml/ols/doc.go) or [ridge](../ml/ridge/doc.go)                                                                     | Fit preprocessing and models on eligible training rows. Keep the target maturity time. |
 | Market observations                     | [donchian](../indicators/donchian/doc.go), [sessionlevels](../market/sessionlevels/doc.go), [cvd](../market/cvd/doc.go) or [volumeprofile](../market/volumeprofile/doc.go) | Supply the correct window, session boundaries and source fields.                       |
+| Displayed quote depth | [orderbook](../market/orderbook/doc.go) → caller readiness/feature ledger | Certify one L1/L2 cut and grid; keep full ranks, explicit K and missing observations. |
 | Closed OHLC morphology                 | [candleshape](../market/candleshape/doc.go) → caller-side join with [pivots](../timeseries/pivots/doc.go), [doubleturn](../market/doubleturn/doc.go); complete feature windows → [dtw](../timeseries/dtw/doc.go) | Preserve masks, original indices and actual availability; geometry is not confirmation. |
 | Sequential change monitoring | [series](../timeseries/series/doc.go) returns or matched matured forecast losses → [cusum](../timeseries/cusum/doc.go) with a frozen [stats](../numeric/stats/doc.go) baseline | Keep every masked slot, actual availability, calibration identity and the committed event cursor. |
 | Model and reproducible randomness       | [rng](../stochastic/rng/doc.go), [bootstrap](../stochastic/bootstrap/doc.go) and [montecarlo](../stochastic/montecarlo/doc.go)                                              | Record configuration and sampling unit.                                                |
@@ -41,7 +42,7 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 58 packages grouped into nine directions by mathematical objective, not
+The following map contains 59 packages grouped into nine directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -145,7 +146,7 @@ Domain directory: [`indicators/`](../indicators/README.md).
 | `obv`           | [OBV.md](OBV.md)                     | [doc.go](../indicators/obv/doc.go)           | Cumulative signed current-candle base volume with compensated accumulation.                                                                 |
 | `ad`            | [AD.md](AD.md)                       | [doc.go](../indicators/ad/doc.go)            | Chaikin close-location-weighted current-candle base volume with compensated accumulation.                                                   |
 
-## Market structure and execution evidence (7)
+## Market structure and execution evidence (8)
 
 Domain directory: [`market/`](../market/README.md).
 
@@ -154,12 +155,11 @@ Domain directory: [`market/`](../market/README.md).
 | `vwap`          | [VWAP.md](VWAP.md)                   | [doc.go](../market/vwap/doc.go)          | Exact anchored price-volume means with positive-weight readiness and transactional reset.                                                   |
 | `cvd`           | [CVD.md](CVD.md)                     | [doc.go](../market/cvd/doc.go)           | Exact preclassified signed deltas and reset prefixes, independent unknown volume and completeness, four explicit method labels; batch-only. |
 | `volumeprofile` | [VOLUMEPROFILE.md](VOLUMEPROFILE.md) | [doc.go](../market/volumeprofile/doc.go) | Exact fixed-grid executed-volume histogram, lowest-index POC and contiguous left-tie value area; batch-only.                                |
+| `orderbook` | [ORDERBOOK.md](ORDERBOOK.md) | [doc.go](../market/orderbook/doc.go) | Full validated immutable L1/L2 sides, exact best-price metrics and prefix imbalance; allocation-free rank access. |
 | `sessionlevels` | [SESSIONLEVELS.md](SESSIONLEVELS.md) | [doc.go](../market/sessionlevels/doc.go) | Exact previous completed session high, low and final close over explicit partitions, with shared readiness.                                 |
 | `candleshape` | [CANDLESHAPE.md](CANDLESHAPE.md) | [doc.go](../market/candleshape/doc.go) | Independently rounded closed OHLC body/shadow proportions, exact direction, separate presence and defined flags, row/column batches and detached results. |
 | `fvg`           | [FVG.md](FVG.md)                     | [doc.go](../market/fvg/doc.go)           | Causal three-bar gap events, exact represented-width thresholds, original boundaries and confirmation indices; batch-only.                  |
 | `doubleturn` | [DOUBLETURN.md](DOUBLETURN.md) | [doc.go](../market/doubleturn/doc.go) | Exact consecutive-pivot geometry, strict later neckline crossing and replayable masked close stream. |
-
-<a id="evaluation-risk-realized-performance-and-forecast-quality-6"></a>
 
 ## Evaluation: risk, realized performance and forecast quality (7)
 

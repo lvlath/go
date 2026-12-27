@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2025-2026 katalvlaran -->
 # Package layout - nine domain families
 
-**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 58 algorithm packages, one module and nine objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 59 algorithm packages, one module and nine objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -16,7 +16,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `stochastic/` (5) | `rng`, `bootstrap`, `montecarlo`, `gbm`, `jumpdiffusion` | Reproducible random streams, index resampling, simulation drivers and process paths. |
 | `econometrics/` (3) | `hmm`, `arima`, `gjrgarch` | Hidden state, conditional mean/level forecasting and asymmetric conditional variance. |
 | `indicators/` (10) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad` | Causal price, range, momentum and candle-volume transforms. |
-| `market/` (7) | `vwap`, `cvd`, `volumeprofile`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume and confirmed market-structure events. |
+| `market/` (8) | `vwap`, `cvd`, `volumeprofile`, `orderbook`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume, displayed order books and confirmed market-structure events. |
 | `evaluation/` (7) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss and binary probability scoring. |
 
 ## Current physical tree
@@ -90,11 +90,12 @@ lvlath/go/
 │   ├── obv/                       # Compensated cumulative signed candle volume and checkpoints
 │   └── ad/                        # Chaikin close-location-weighted candle volume and replay
 │
-├── market/         (7)            # Execution measurements, session references and structural events
+├── market/         (8)            # Execution measurements, session references and structural events
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── vwap/                      # Exact anchored price-volume means, readiness and bounded replay
 │   ├── cvd/                       # Exact classified-flow prefixes, unknown volume and provenance
 │   ├── volumeprofile/             # Fixed tick/lot histogram, POC and contiguous value area
+│   ├── orderbook/                 # Complete admitted snapshots, exact features and rank reads
 │   ├── sessionlevels/             # Previous completed session high, low and final close
 │   ├── candleshape/               # Closed OHLC morphology, independent ratios and validity flags
 │   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
@@ -137,6 +138,7 @@ Retain every package directory as a unit: implementation, exported names, error 
 - `ml` separates fitted or externally parameterized models from descriptive statistics. `pca` is an unsupervised model/projection, not a replacement for matrix SVD; `lstm` provides inference, not a full training framework.
 - `stochastic` owns path sampling, model dynamics and RNG/reduction. `econometrics` owns fitted sequence/regime/conditional-distribution models. HMM has applications outside economics; it sits here with temporal probabilistic models, not because its domain is restricted to prices. Do not force a stochastic dependency on ARIMA or HMM.
 - `indicators` contains streaming or batch numerical transforms of admitted market observations. `market` contains richer price geometry, session/anchor policies and executed-volume evidence. The line is semantic: `mfi`, `obv`, `ad` use candle-level volumes; `cvd`, `volumeprofile` require explicit execution data. VWAP belongs with anchor/quantity policy. CandleShape stays in market rather than inventing a morphology family. `doubleturn` uses general `pivots` internally but adds market-close geometry and confirmation. Cross-family reuse is expected.
+- `orderbook` owns aggregated displayed levels and a detached snapshot, not executed trades or bar proxies; venue sequence and grid admission are caller responsibilities. It imports neither `core` nor `matrix`.
 - `evaluation` supersedes `risk`: drawdown, Sharpe, Sortino and ProfitFactor assess realized outcomes under explicit accounting assumptions, while WalkForward admits chronological issue/score cohorts and PairedLoss assesses matched absolute forecast errors; ForecastScore evaluates paired binary probability Brier and reliability. A forecast score is not realized performance. Keep this family independent of forecasting and trading decisions.
 
 ## Why the flat layout was replaced

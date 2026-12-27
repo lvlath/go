@@ -23,7 +23,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 58 packages. The nine families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
+The catalog contains 59 packages. The nine families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -92,11 +92,12 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`obv`](obv/doc.go): Cumulative signed current-bar base volume.
 - [`ad`](ad/doc.go): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (7)
+### Market structure and execution evidence (8)
 
 - [`vwap`](vwap/doc.go): Exact anchored price-volume mean.
 - [`cvd`](cvd/doc.go): Exact signed/unknown volume prefixes of preclassified trades.
 - [`volumeprofile`](volumeprofile/doc.go): Exact execution histogram on signed price ticks and unsigned lots.
+- [`orderbook`](market/orderbook/doc.go): Complete immutable L1/L2 snapshots, exact spread and rational features, and allocation-free full-rank access.
 - [`sessionlevels`](sessionlevels/doc.go): Previous completed session High/Low/final Close.
 - [`candleshape`](candleshape/doc.go): Exact-input closed OHLC morphology, separate presence and defined flags, original direction and detached row/column results.
 - [`fvg`](fvg/doc.go): Causal three-bar geometric price gaps.
@@ -252,11 +253,12 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`obv`:** First bar zero, prior-close direction; compensated state. No implicit reset by calendar. Read [obv charter](obv/doc.go).
 - **`ad`:** First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law. Read [ad charter](ad/doc.go).
 
-### Market structure and execution evidence (7)
+### Market structure and execution evidence (8)
 
 - **`vwap`:** Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands. Read [vwap charter](vwap/doc.go).
 - **`cvd`:** Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot. Read [cvd charter](cvd/doc.go).
 - **`volumeprofile`:** Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills. Read [volumeprofile charter](volumeprofile/doc.go).
+- **`orderbook`:** All ranks before crossing and prefix carries; exact K, separate checked uint64 side sums, fresh rational metrics. `AnalyzeL1` never fabricates L2; `Counts` is independent of K; `IsNil` checks pointer nilability only. WeightedMid is not a learned micro-price. Preserve source sequence, grid, availability and readiness externally. Read [charter](market/orderbook/doc.go) and [guide](docs/ORDERBOOK.md).
 - **`sessionlevels`:** Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready. Read [sessionlevels charter](sessionlevels/doc.go).
 - **`candleshape`:** Finite signed OHLC; nonfinite before geometry per admitted row, false mask skips all payload, flat is Valid=true/Defined=false. Exact independent ratios with canonical +0 and original direction. Non-nil empty successful batch, atomic errors, nilable Result and no stream. Column admission includes math.MaxInt/32 bound; retain masks and source revisions, not fabricated continuity. Read [charter](candleshape/doc.go) and [guide](docs/CANDLESHAPE.md).
 - **`fvg`:** Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap. Read [fvg charter](fvg/doc.go).

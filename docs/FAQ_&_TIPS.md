@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -79,6 +79,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 **Getting started**
 
 - [1. Choosing the right package](#faq-choosing-the-right-package)
+  - [OrderBook FAQ: snapshot admission and depth features](#orderbook-faq)
 
 **Graph**
 
@@ -181,7 +182,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 58 packages to nine families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 59 packages to nine families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -232,6 +233,22 @@ Compare a model and its baseline at exactly the same decision and target times. 
 
 Use [ForecastScore](FORECASTSCORE.md) instead for paired probabilities of a binary target. Keep exact Brier Gain and independent reliability evidence separate from MAE, ranking and realized performance.
 
+<a id="orderbook-faq"></a>
+
+### OrderBook FAQ: snapshot admission and depth features
+
+**Why do M and WeightedMid not change when K changes?** Both are best-quote statistics. Only I(K) uses the checked prefix sums. WeightedMid=(a*u+b*v)/(u+v) with opposite-side best lots; it is not a learned Markov micro-price. Never substitute K-prefix lots for u,v.
+
+**Can I pass a bookTicker or a zero-volume delta as L2?** No. Pass a real quote pair via `AnalyzeL1`; K>1 requires a separately synchronized L2 source. Apply deletion deltas before admission, and mark a missing side or unsynchronized sequence unavailable. The package never reconstructs source data.
+
+**Why does an invalid tail fail at K=1?** K selects a feature, not the storage extent. Every row is checked before any prefix sum; a late ErrVolume outranks an early potential ErrOverflow. A consumer can read every admitted rank, so malformed tails cannot be hidden.
+
+**Do Counts or IsNil prove readiness?** Counts returns both full side lengths only on successful access; check its error. IsNil checks only receiver pointer identity. A non-nil zero result returns ErrUninitialized from all data accessors. Counts and rank reads are allocation-free on success; there is no need to calculate Metrics just to iterate ranks.
+
+**Can I reuse feed buffers and mutate the returned rationals?** Yes after Analyze returns; the snapshot owns its full arrays. Every Metrics invocation owns fresh rationals. Assigning the Metrics struct shares its pointers, so call Metrics again for independent mutation. Concurrent readers may not overwrite the shared SnapshotResult object.
+
+**Does a valid snapshot guarantee enough liquidity for execution?** No. The prefix sum guarantee covers only K, not arbitrary full-side sums or notional products. Use checked arithmetic and separately identify displayed, simulated and confirmed quantities. Keep source completeness, event/availability clocks and missing observations in the caller. See [the guide](ORDERBOOK.md) and [the tutorial](TUTORIAL.md#orderbook-snapshot-workflow).
+
 ### Q1.1. I have a graph. Which package should I start with?
 
 Start with the question, not the algorithm name.
@@ -272,6 +289,7 @@ Start with the question, not the algorithm name.
 | "How does average excess return compare with target-relative downside?" | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization` | Full-count lower moment, explicit MAR, negative singleton and independent scaling. |
 | "How do I compare realized winning and losing monetary outcomes?" | `profitfactor.Compute` | Exact closed-cycle net PnL totals and ratio with explicit undefined reasons. |
 | "Where did recorded execution volume trade?" | `volumeprofile.Compute` | Exact fixed-grid lots, deterministic POC/VA and explicit undefined state. |
+| "How do I admit a two-sided displayed quote and compute depth features?" | `orderbook.Analyze` / `AnalyzeL1` / `Counts` / `Metrics` | Full validated ranks, explicit K, exact rationals; source availability external. |
 | "How do I audit classified buy/sell flow over explicit periods?" | `cvd.Compute` / `ComputeStrict` / `ComputeTracked` | Exact signed prefixes, independent unknown volume and provenance; no classifier. |
 | "How do I archive a three-bar gap without future-fill leakage?" | `fvg.Detect` / `DetectResult` | Exact threshold, original endpoints, closed-bar confirmation and stable event ledger. |
 | "How do I obtain strict swings on a masked scalar series?" | `pivots.DetectResult` / `New` | Separate Index and KnownAt; strict window and v1 replay. |

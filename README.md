@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 58 composable packages for graph topology, routing, combinatorial
+One module, 59 composable packages for graph topology, routing, combinatorial
 optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -133,7 +133,7 @@ The `v1.0.0` tag predates WalkForward and ForecastScore. To use these packages, 
 
 ## Repository structure
 
-The current repository contains **58 algorithm packages in nine domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **59 algorithm packages in nine domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -206,11 +206,12 @@ lvlath/go/
 │   ├── obv/                       # Compensated cumulative signed candle volume and checkpoints
 │   └── ad/                        # Chaikin close-location-weighted candle volume and replay
 │
-├── market/         (7)            # Execution measurements, session references and structural events
+├── market/         (8)            # Execution measurements, session references and structural events
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── vwap/                      # Exact anchored price-volume means, readiness and bounded replay
 │   ├── cvd/                       # Exact classified-flow prefixes, unknown volume and provenance
 │   ├── volumeprofile/             # Fixed tick/lot histogram, POC and contiguous value area
+│   ├── orderbook/                 # Complete L1/L2 snapshots, exact quote metrics and rank access
 │   ├── sessionlevels/             # Previous completed session high, low and final close
 │   ├── candleshape/               # Closed OHLC morphology, independent ratios and validity flags
 │   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
@@ -269,6 +270,7 @@ lvlath/go/
 │   ├── MST.md                     # Spanning trees/forests, graph Steiner approximation and covering walks
 │   ├── OBV.md                     # Signed candle-volume recurrence, compensation and checkpointing
 │   ├── OLS.md                     # Full-rank QR least squares, coefficient units and immutable fit
+│   ├── ORDERBOOK.md               # Exact displayed-liquidity features and immutable rank access
 │   ├── PAA.md                     # Fractional segment geometry and correctly rounded aggregation
 │   ├── PACF.md                    # Autocovariance, Durbin-Levinson recurrence and interpretation
 │   ├── PACKAGE_COMPOSITION.md     # Seven maps of admitted data flow and selected internal reuse
@@ -557,6 +559,8 @@ HMM filtering is causal; smoothing and Viterbi are retrospective. Conditional GJ
 
 Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is not a claim that callers must feed it an EMA result. Donchian uses highs/lows, BBands uses the admitted price window; each readiness policy is independent. MFI, OBV and A/D are independent volume indicators. CVD requires classified records with an explicit unknown policy; VolumeProfile requires ticks/lots, VWAP requires compatible prices/weights and explicit anchors. Keep observed zero-volume rows, missing slots, readiness and session finality separate. No bar proxy becomes actual execution flow just by using an indicator.
 
+For displayed quotes rather than executions, use [OrderBook](docs/ORDERBOOK.md): caller-certified L1/L2 → complete admission → immutable snapshot → exact features or full-rank reads. `AnalyzeL1` admits a real quote pair, `Analyze` requires an explicit K, and `Counts` is independent of K. WeightedMid uses best lots only and is not a learned micro-price. Keep source availability and rejected observations outside the book; displayed liquidity does not establish fills.
+
 ### Structural events + sequential change monitoring
 
 ```text
@@ -686,7 +690,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-58 packages, nine domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+59 packages, nine domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -767,19 +771,18 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`obv`](indicators/obv/doc.go)           | Cumulative On-Balance Volume based on successive closing prices.                                                                               | First-bar zero, compensated signed volumes, transactional zero-allocation Push and deterministic snapshots.                | Feed-health audits, volume divergence monitoring and replayable multi-instrument screening.                    |
 | [`ad`](indicators/ad/doc.go)            | Chaikin close-location-weighted accumulation of current-candle base volume.                                                                    | First-bar contribution, stable bounded multiplier, Neumaier cancellation, error-atomic streaming and two-float snapshots.  | Intraday volume-pressure review, vendor OHLC quality gates, multi-asset research features and failover replay. |
 
-### 8. Market structure and execution evidence (7)
+### 8. Market structure and execution evidence (8)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
 | [`vwap`](market/vwap/doc.go)          | Owning Values/Valid for exact anchored price-volume means; single-owner Stream and exact-sum Snapshot.                                         | Explicit first anchor, one-round ratios, bounded 67-limb arithmetic and transactional reset.                               | Session benchmarks, fill-price comparisons, available-at AVWAP and replayable signed bases.                    |
 | [`cvd`](market/cvd/doc.go)           | Exact classified per-record deltas, reset-anchored signed prefixes and unknown quantity.                                                       | O(n) time, O(n) detached output, O(1) auxiliary state; checked signed/unsigned domains.                                    | Order-flow research, session reconciliation and independent feed-quality gates.                                |
 | [`volumeprofile`](market/volumeprofile/doc.go) | Exact executed-volume bins, lowest-index POC, contiguous VA, half-open tick endpoints.                                                         | O(n+B) time, O(B) memory; B<=65536, checked uint64 lots.                                                                   | Session distribution, auction review, source reconciliation and compatible composite profiles.                 |
+| [`orderbook`](market/orderbook/doc.go) | Validated owning L1/L2 snapshots; exact spread, Mid, WeightedMid and prefix Imbalance. | Full-tail admission, O(1) allocation-free Counts/Bid/Ask, fresh exact rational metrics. | Quote-quality gates, depth-feature comparison and displayed-liquidity research. |
 | [`sessionlevels`](market/sessionlevels/doc.go) | PreviousHigh/PreviousLow/PreviousClose and shared Valid; batch-only.                                                                           | Explicit half-open partitions; earliest equal extrema, exact final close, O(n+s) time/O(1) auxiliary state.                | Opening-risk references, holiday-week levels, causal replay and signed spreads.                                |
 | [`candleshape`](market/candleshape/doc.go) | Independent dimensionless body and shadow ratios of final OHLC bars. | Correct nearest-even rounding, exact direction, Valid distinct from Defined. | Candle morphology, complete feature windows and event context. |
 | [`fvg`](market/fvg/doc.go)           | Confirmed three-bar gap events with exact width decisions and original bounds.                                                                 | O(n) time, O(g+1) output; O(1) auxiliary state; directional projections retain all canonical events transiently.           | Versioned event archives, partitioned replay and separate crossing studies.                                    |
 | [`doubleturn`](market/doubleturn/doc.go) | Confirmed double-top/bottom events from consecutive pivots and strict later neckline crossings. | Exact represented-input thresholds, masked reset, full v1 stream checkpoint. | Causal structural event surveillance. |
-
-<a id="9-evaluation-risk-realized-performance-and-forecast-quality-6"></a>
 
 ### 9. Evaluation: risk, realized performance and forecast quality (7)
 
@@ -2295,7 +2298,7 @@ $$
 Both MAEs are rounded independently from their exact sums divided by $n$. Coverage is $n/\mathrm{ActualCount}$, defined only when ActualCount is nonzero; losses are defined only when $n>0$. Never derive Gain from rounded MAEs or RowDelta. `Score` publishes a trace; `Summarize` requests summary only. A row delta may be unrepresentable even when a summary is finite. A failed trace must not silently become a summary.
 
 The zero-ready `Accumulator` holds exact bounded sums and independent counts; `AddRows` commits atomically. Merge only disjoint folds of the same evaluation identity. PLL1 is a 586-byte structural checkpoint, not source authentication. Recompute Gain from pooled exact state rather than averaging fold gains. Keep original masks when passing a scalar trace to CUSUM or drawing contiguous blocks with bootstrap. Neither better MAE nor an alarm establishes realized profitability. See [the guide](docs/PAIREDLOSS.md) and [forecast quality monitor](examples/forecast_quality_monitor.go).
-\n<a id="walkforward-causal-admission"></a>
+<a id="walkforward-causal-admission"></a>
 
 ### WalkForward: issue eligibility and mature-target admission
 

@@ -3,7 +3,7 @@
 
 Architecture reviewed at [`d1eff6f5e73168c4c7d0e78811f6a7196977a906`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906).
 
-Seven data-flow views across all 58 packages. The [nine domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
+Seven data-flow views across all 59 packages. The [nine domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -226,6 +226,17 @@ HMM filtering is causal; smoothing and Viterbi are retrospective. Conditional GJ
 ```
 
 Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is not a claim that callers must feed it an EMA result. Donchian uses highs/lows, BBands uses the admitted price window; each readiness policy is independent. MFI, OBV and A/D are independent volume indicators. CVD requires classified records with an explicit unknown policy; VolumeProfile requires ticks/lots, VWAP requires compatible prices/weights and explicit anchors. Keep observed zero-volume rows, missing slots, readiness and session finality separate. No bar proxy becomes actual execution flow just by using an indicator.
+
+```text
+Caller-certified L1/L2 cut ──► orderbook ──► Counts / Bid / Ask
+                                   │
+                                   └──────► exact M, W, I(K)
+                                                │
+                                                ▼
+                                   caller-aligned feature ledger
+```
+
+This independent displayed-liquidity branch is caller data flow, not an import edge. Record grid, source cut, availability, Method and K. `AnalyzeL1` cannot create deeper levels; `WeightedMid` is a static best-quote statistic, not a learned micro-price or a fill estimate. A rejected observation remains unavailable.
 
 ## 6. Structural events + sequential change monitoring
 
