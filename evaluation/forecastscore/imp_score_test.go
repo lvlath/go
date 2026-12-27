@@ -8,6 +8,7 @@ package forecastscore_test
 import (
 	"math"
 	"math/rand/v2"
+	"slices"
 	"testing"
 
 	"github.com/lvlath/go/evaluation/forecastscore"
@@ -237,4 +238,68 @@ func TestScoreBinarySquaredUnderflow(t *testing.T) {
 	got = mustScore(t, []forecastscore.BinaryRow{fullRow(p, 0, false), fullRow(0, 0, false)}, 1)
 	mustEqualFloat(t, got.Model.Brier, 0, "half subnormal square")
 	mustEqualFloat(t, got.Gain, 0, "negative half subnormal gain")
+}
+
+// TestScoreBinaryPartitionIndependence proves that bin resolution affects calibration
+// evidence but never the shared cohort, exact Brier sums, means, or signed advantage.
+// Opposite residuals in a single bin cancel; splitting the bin exposes both gaps.
+func TestScoreBinaryPartitionIndependence(t *testing.T) {
+	rows := []forecastscore.BinaryRow{fullRow(.25, .5, false), fullRow(.75, .5, true)}
+	coarse := mustScore(t, rows, 1)
+	fine := mustScore(t, rows, 2)
+	mustEqualResult(t, coarse, oracle(rows, 1))
+	mustEqualResult(t, fine, oracle(rows, 2))
+	mustEqualFloat(t, coarse.Model.ECE, 0, "one-bin cancellation")
+	mustEqualFloat(t, fine.Model.ECE, .25, "separate calibration gaps")
+	mustEqualFloat(t, coarse.Model.Brier, fine.Model.Brier, "partition-independent Brier")
+	mustEqualFloat(t, coarse.Gain, fine.Gain, "partition-independent gain")
+}
+
+// TestScoreBinaryPooledCalibration demonstrates that even weighted fold ECE cannot
+// reconstruct pooled ECE: opposite residuals in the same bin must cancel before Abs.
+// Replay disjoint raw rows on one identical partition instead of merging reports.
+func TestScoreBinaryPooledCalibration(t *testing.T) {
+	first := []forecastscore.BinaryRow{fullRow(.5, .25, false)}
+	second := []forecastscore.BinaryRow{fullRow(.5, .25, true), fullRow(.5, .25, true)}
+	a := mustScore(t, first, 2)
+	b := mustScore(t, second, 2)
+	rows := append(append([]forecastscore.BinaryRow(nil), first...), second...)
+	pooled := mustScore(t, rows, 2)
+	mustEqualResult(t, pooled, oracle(rows, 2))
+	mustEqualFloat(t, a.Model.ECE, .5, "first period ECE")
+	mustEqualFloat(t, b.Model.ECE, .5, "second period ECE")
+	mustEqualFloat(t, pooled.Model.ECE, 1.0/6, "pooled ECE")
+	mustEqualFloat(t, pooled.Model.Brier, .25, "pooled Brier")
+}
+
+// TestScoreBinaryStressPreservesReferenceAvailability protects fixed-cohort comparisons.
+// An explicitly zero reference is a real forecast only on the original eligible cohort;
+// promoting an absent historical reference to valid would silently add a positive event.
+func TestScoreBinaryStressPreservesReferenceAvailability(t *testing.T) {
+	rows := []forecastscore.BinaryRow{
+		fullRow(.25, .5, false), fullRow(.75, .5, true),
+		{Model: .75, Baseline: math.NaN(), Event: true, ModelValid: true, EventValid: true},
+	}
+	historical := mustScore(t, rows, 2)
+	stressRows := append([]forecastscore.BinaryRow(nil), rows...)
+	for i := range stressRows {
+		// Leave the unavailable reference and its independent flag untouched.
+		if stressRows[i].BaselineValid {
+			stressRows[i].Baseline = 0
+		}
+	}
+	stress := mustScore(t, stressRows, 2)
+	mustEqualResult(t, stress, oracle(stressRows, 2))
+	mustEqualReport(t, stress.Model, historical.Model)
+	mustEqualFloat(t, stress.Baseline.Brier, .5, "zero comparator equals prevalence")
+	if stress.Paired != historical.Paired || stress.Events != historical.Events || !slices.Equal(stress.Included, historical.Included) {
+		t.Fatal("zero comparator changed the historical cohort")
+	}
+	// Deliberately show the changed experiment when the caller supplies a new available reference.
+	stressRows[2].Baseline, stressRows[2].BaselineValid = 0, true
+	expanded := mustScore(t, stressRows, 2)
+	if expanded.Paired != 3 || expanded.Events != 2 || !expanded.Included[2] {
+		t.Fatal("new reference availability must change the reported cohort")
+	}
+	mustEqualResult(t, expanded, oracle(stressRows, 2))
 }

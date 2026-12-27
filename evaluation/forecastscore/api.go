@@ -19,6 +19,9 @@ import "context"
 //
 // Behavior highlights:
 //   - All parameters are explicit. There is no default or automatically fitted baseline.
+//   - Changing bins changes calibration evidence, not the cohort, Brier, Mean, or Gain.
+//     For a fixed cohort stress audit, copy rows and replace only available Baseline
+//     payloads; retain all masks, including the original reference availability.
 //   - An empty common cohort is valid but undefined, with +0 metrics and full histograms.
 //   - Gain is not the difference of rounded Brier; ECE is not a sum of rounded bin means.
 //
@@ -57,7 +60,12 @@ import "context"
 // AI-Hints:
 //   - Use the same cohort for comparisons, freeze the historical baseline before test,
 //     and keep a separate zero stress comparison. Never substitute ECE for Brier.
-//   - Pool periods by replaying original rows, not averaging rounded reports.
+//   - Check Included index by index when comparing reports; equal Paired counts
+//     alone cannot establish that two cohorts contain the same observations.
+//   - Pool disjoint periods with identical event definitions by replaying original
+//     rows. Even count-weighted ECE is not generally the ECE of a pooled histogram.
+//   - The facade neither checks issue/label provenance nor computes a ranking score;
+//     use chronological admission and a separate, predeclared ranking evaluation.
 func ScoreBinary(ctx context.Context, rows []BinaryRow, bins int) (Result, error) {
 	// Nil interfaces cannot be queried for cancellation.
 	if ctx == nil {

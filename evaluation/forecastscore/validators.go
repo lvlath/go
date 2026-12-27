@@ -11,10 +11,12 @@ import (
 )
 
 const (
-	// Poll intervals bound logical work between cancellation observations.
+	// rowPollInterval bounds logical rows between cancellation observations in both passes.
 	rowPollInterval = 256
+	// binPollInterval bounds logical bins between cancellation observations on each side.
 	binPollInterval = 64
-	minBins         = 1
+	// minBins admits one global reliability interval, including both endpoints.
+	minBins = 1
 	// These fixed payload envelopes include both sides, slice element padding,
 	// wide integer headers and word payload, not runtime allocator overhead.
 	// On 32/64-bit gc, one published Bin is at most 40 bytes and one private
@@ -107,11 +109,13 @@ func validateRows(ctx context.Context, rows []BinaryRow) error {
 		}
 		// Borrow the row by address rather than copying masked numeric payloads.
 		row := &rows[i]
+		// Check the candidate first, even if the target or reference is absent.
 		if row.ModelValid {
 			if err := validateProbability(row.Model, i, "Model"); err != nil {
 				return err
 			}
 		}
+		// Check the reference independently; a missing candidate is not an exemption.
 		if row.BaselineValid {
 			if err := validateProbability(row.Baseline, i, "Baseline"); err != nil {
 				return err

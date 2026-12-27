@@ -24,6 +24,12 @@ The caller joins by `(profile, decision ID, horizon, target version)`, freezes f
 
 For a registered chronological experiment, apply [WalkForward](WALKFORWARD.md) before scoring: freeze predictions using Role/CanIssue only, then admit `Test && CanScore` targets after reconciliation. CanScore requires the predeclared risk end and final label availability at or before that period end. Keep all scheduled Test slots; ActualValid describes admitted target availability and the two forecast flags come from their independent frozen ledger. Pair coverage is not scheduled coverage. PairedLoss itself does not enforce those cutoffs or authenticate releases. See the [pressure audit](../examples/causal_split_audit.go).
 
+For binary probability forecasts use [ForecastScore](FORECASTSCORE.md) for exact
+Brier/Gain and independent reliability evidence. It has a distinct batch-only
+contract; do not pass rounded squared errors to PairedLoss or use PLL1 as a Brier
+checkpoint. Both metrics can share the exact same admitted labels and masks,
+as verified by the [binary forecast audit](../examples/binary_forecast_audit.go).
+
 ```text
 index          0  1  2  3  4  5
 actual valid   1  1  0  1  1  1
@@ -231,7 +237,7 @@ pairs=2 coverage=0.667 gain=0.5
 The [standalone audit](../examples/forecast_quality_monitor.go) preserves an audit of 22 engineered basis-point forecasts across three chronological folds; independent integer/rational checks verify every paired trace and report, restart rollback and exact replay. It produces 18 pairs out of 20 matured targets, gain +7.667 bps, and fails a caller-owned 95% coverage gate. These are illustrative, not actual exchange data. Run from module root:
 
 ```sh
-go test ./pairedloss -run '^Example' -count=1
+go test ./evaluation/pairedloss -run '^Example' -count=1
 go run ./examples/forecast_quality_monitor.go
 ```
 
@@ -244,15 +250,15 @@ For a future uncertainty analysis, retain `RowDelta` and `Paired` by predeclared
 ## 9. Verification and pitfalls
 
 ```sh
-gofmt -l pairedloss
-go test ./pairedloss -count=1
-go test -race ./pairedloss -count=1
-go vet ./pairedloss
-go test ./pairedloss -coverprofile=coverage.out -count=1
+gofmt -l evaluation/pairedloss
+go test ./evaluation/pairedloss -count=1
+go test -race ./evaluation/pairedloss -count=1
+go vet ./evaluation/pairedloss
+go test ./evaluation/pairedloss -coverprofile=coverage.out -count=1
 go tool cover -func=coverage.out
-go test ./pairedloss -run '^$' -fuzz '^FuzzPairedlossExact$' -fuzztime=30s
-go test ./pairedloss -run '^$' -fuzz '^FuzzPLL1Admission$' -fuzztime=30s
-go test ./pairedloss -run '^$' -bench . -benchmem
+go test ./evaluation/pairedloss -run '^$' -fuzz '^FuzzPairedlossExact$' -fuzztime=30s
+go test ./evaluation/pairedloss -run '^$' -fuzz '^FuzzPLL1Admission$' -fuzztime=30s
+go test ./evaluation/pairedloss -run '^$' -bench . -benchmem
 go test ./...
 golangci-lint run
 ```

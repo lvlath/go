@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 57 packages; nine navigation
+// foundational representations. The catalog contains 58 packages; nine navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -116,7 +116,7 @@
 //   - candleshape: Correctly rounded closed OHLC body/shadow proportions, exact direction,
 //     distinct presence/defined flags and row/column batch results.
 //
-// Evaluation: risk, realized performance and forecast quality (6 packages)
+// Evaluation: risk, realized performance and forecast quality (7 packages)
 //
 //   - drawdown: Sampled equity depth and one exact maximum episode.
 //   - sharpe: Matched-period excess-return mean divided by standard deviation.
@@ -126,6 +126,8 @@
 //     transactional AddRows, exact Merge and PLL1 continuation.
 //   - walkforward: Chronological three-way admission, predetermined risk purge,
 //     embargo, independent issue and mature-target masks.
+//   - forecastscore: Exact paired binary Brier and signed Gain, independent
+//     reliability histograms and ECE on the original-index common cohort.
 //
 // # Performance and trade-offs (concise, per area)
 //
@@ -265,6 +267,8 @@
 //     summary/chunk space, fixed exact state and no retained rows.
 //   - walkforward: One O(n) validation pass and one O(n) classification pass;
 //     O(1) auxiliary space, 4n-byte detached Admission payload on supported gc targets.
+//   - forecastscore: O(n+b) fixed-width work, O(b*W) private exact bits and
+//     O(n+b) detached output; rational publication costs grow with occupied bins.
 //
 // # Scope boundaries and known limitations
 //
@@ -399,7 +403,7 @@
 //     direction even when Body rounds to zero. Masked payload unread, flat valid but
 //     undefined; no warm-up, partial batch, threshold policy or trend inference.
 //
-// Evaluation: risk, realized performance and forecast quality (6 packages)
+// Evaluation: risk, realized performance and forecast quality (7 packages)
 //
 //   - drawdown: Positive initial equity, nonnegative later; exact ties, first peak/earliest
 //     trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only.
@@ -415,6 +419,9 @@
 //   - walkforward: Explicit nonempty signed-time periods, optional gaps and strict (Issue, Key)
 //     order; an early outcome or later embargo cannot extend the risk/maturity cutoff.
 //     No scheduling, feature/model fitting or source authentication; no partial output.
+//   - forecastscore: All available probabilities validated independently; exact
+//     represented-value bin assignment, Gain and ECE before rounding, positive
+//     zero publication. No fitting, ranking, implicit reference or merge state.
 //
 // # Choosing inputs for composition
 //
@@ -494,6 +501,10 @@
 // Its RowDelta/Paired may feed caller-side block resampling or frozen CUSUM;
 // preserve original fold boundaries and gaps. A mean interval is not confidence
 // in an individual forecast; forecast accuracy is not execution evidence.
+// ForecastScore evaluates two frozen binary probabilities on the same mature
+// cohort. Keep an earlier-period reference and a zero stress comparator on
+// identical Included masks. ECE is partition-dependent; replay original rows
+// for pooled evidence rather than averaging rounded reports.
 // A completed close is not an execution price. A snapshot does not authenticate
 // the caller's feed.
 //

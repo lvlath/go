@@ -399,6 +399,13 @@ count, admitted targets, independent prediction counts, paired count and reason
 histograms. PairedLoss Coverage is `PairedCount/ActualCount` when defined, not
 `PairedCount/Scheduled`.
 
+For binary probability pairs, adapt the same admitted slots to `forecastscore.BinaryRow`
+with EventValid instead of ActualValid. The two frozen probabilities and their
+independent flags stay unchanged. Compare Brier/Gain and separate reliability
+histograms through [ForecastScore](FORECASTSCORE.md), not rounded squared inputs
+to PairedLoss. The [binary audit](../examples/binary_forecast_audit.go) checks
+identical Included and Paired masks, frozen prior, and zero-stress evidence.
+
 ### 8.1 Executable industrial pressure audit
 
 The flat [causal_split_audit.go](../examples/causal_split_audit.go) uses real

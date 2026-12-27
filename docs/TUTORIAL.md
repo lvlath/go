@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -113,12 +113,13 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [52. Profit Factor Foundations: Exact Realized Trade Performance](#tutorial-profit-factor-foundations-exact-realized-trade-performance)
 - [53. PairedLoss Foundations: Matched Targets, Exact Gain and Replay](#pairedloss-foundations)
 - [54. WalkForward Foundations: Causal Admission, Purge and Label Maturity](#walkforward-foundations)
+- [55. ForecastScore Foundations: Paired Binary Probabilities and Reliability](#forecastscore-foundations)
 
 **Engineering and recipes**
 
-- [55. Algorithm Selection Guide](#tutorial-algorithm-selection-guide)
-- [56. Professional Best Practices](#tutorial-professional-best-practices)
-- [57. Where To Go Next](#tutorial-where-to-go-next)
+- [56. Algorithm Selection Guide](#tutorial-algorithm-selection-guide)
+- [57. Professional Best Practices](#tutorial-professional-best-practices)
+- [58. Where To Go Next](#tutorial-where-to-go-next)
 
 ---
 
@@ -134,7 +135,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 57 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 58 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -183,6 +184,7 @@ closed OHLC morphology     *candleshape.Result         aligned Shapes / Body, Up
 mean-shift alarms          *cusum.Result               absolute sparse Events / complete v1 Final state
 paired forecast evaluation pairedloss.Result           exact-pair Summary / original-index RowDelta and Paired
 chronological admission    walkforward.Result          original-index Role / Reason / CanIssue / CanScore
+binary probability audit   forecastscore.Result        common Included / Brier, Gain, independent bins and ECE
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -286,7 +288,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
-- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md).
+- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md).
 
 The exact-search guide [DTW_SEARCH.md](DTW_SEARCH.md) extends DTW. The [UES](lvlath_UES.md) specifies engineering discipline; the [FAQ](FAQ_%26_TIPS.md) diagnoses failures.
 
@@ -308,7 +310,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 57 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 58 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -426,6 +428,7 @@ Seven composition views cover all 57 packages. Read the [canonical maps](PACKAGE
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
+    Binary probability cohort from walkforward ─► [forecastscore] (map 7)
     Independent scalar samples ──────────► [stats] (moments)
 ```
 
@@ -624,12 +627,16 @@ Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is 
                                      ├──► Merge ──► pooled Summary
     State B (disjoint observations) ─┘
 
+    Binary probabilities + reconciled labels ──► [forecastscore] (Brier / Gain / ECE)
+
     No realized PnL or individual-forecast confidence follows from skill.
 ```
 
 For a chronological three-way experiment, `walkforward.Split` first separates issue eligibility from retrospective target admission: only Role/CanIssue reaches forecasting, while a later audit requires both the predetermined exclusive risk endpoint and final label availability to fit the same period cutoff. An early stop or embargo cannot extend that cutoff. Retain all scheduled Test positions and independent forecast masks. These are caller-owned artifact flows, not mandatory imports.
 
 The two reports are independent: forecast skill is not realized PnL. Risk measures require a cashflow policy, matched return/target fractions or settled closed cycles in a common monetary unit. `pairedloss` compares candidate and baseline on exactly the same three-way admitted cohort; Coverage has its own denominator and defined flag. Exact Gain is rounded independently of both MAEs and the trace. Summary-only and trace requests have different output-range obligations. Merge requires caller-proven disjoint identities and target revisions. PLL1 is a structural continuation frame, not authentication. Feed a finite requested RowDelta or another explicitly defined loss series to CUSUM only after target maturity and frozen calibration; do not confuse rounded trace resampling with exact Gain. Bootstrap blocks must not cross missing slots or independent fold boundaries unless the separately stated model explicitly permits it.
+
+For two frozen probabilities of the same binary event, `forecastscore.ScoreBinary` is an independent caller-selected branch from the same aligned records. It reports the original-index common cohort, exact paired Brier Gain, two independent reliability histograms and ECE. Its output is not a PairedLoss trace or checkpoint. Keep the historical and zero stress comparators on the same mask, and replay disjoint original rows for pooled Brier/ECE.
 
 ### Actual implementation versus application composition
 
@@ -8431,6 +8438,100 @@ one detached four-byte admission per source row on supported gc targets.
 
 ---
 
+<a id="forecastscore-foundations"></a>
+
+## 55. ForecastScore Foundations: Paired Binary Probabilities and Reliability
+
+### 55.1. Choose the score that matches the target
+
+Use `forecastscore.ScoreBinary` for two probabilities of **one binary event**,
+not for point forecasts of a continuous response. [PairedLoss](PAIREDLOSS.md)
+measures matched absolute error; ForecastScore measures Brier, exact signed
+Gain and independent reliability histograms. They can use the same binary
+labels without importing one another. First use [WalkForward](WALKFORWARD.md)
+for chronological admission, then align original target IDs and their versions.
+
+The complete [fixed-cohort program](FORECASTSCORE.md#6-complete-executable-usage-frozen-reference-and-zero-stress-audit)
+uses a historical prior of 1/4, a missing reference, and an immature label.
+It reports four scheduled rows, three known targets and two pairs. Its Brier
+values are 0.0625 (candidate), 0.3125 (prior), and 0.5000 (zero stress); the
+candidate Gain is 0.2500 or 0.4375 respectively. This is an engineered exact
+witness, not evidence of production model quality.
+
+### 55.2. Preserve the comparison cohort
+
+Keep all scheduled Test rows and set `EventValid` from the final target
+admission, not from a future feature or an issue-time decision. `ModelValid`
+and `BaselineValid` independently describe the frozen forecast ledger. Each
+available probability must be valid even outside the three-way intersection.
+Never turn a missing forecast into a valid zero. Freeze a historical reference
+before test; run a separate explicit stress reference with unchanged masks.
+
+```go
+historical, err := forecastscore.ScoreBinary(ctx, rows, bins)
+if err != nil {
+    return err
+}
+stressRows := append([]forecastscore.BinaryRow(nil), rows...)
+for i := range stressRows {
+    if stressRows[i].BaselineValid {
+        stressRows[i].Baseline = 0
+    }
+}
+stress, err := forecastscore.ScoreBinary(ctx, stressRows, bins)
+if err != nil {
+    return err
+}
+if !historical.Defined || !stress.Defined || !slices.Equal(historical.Included, stress.Included) {
+    return fmt.Errorf("undefined or changed comparison cohort")
+}
+```
+
+This fragment belongs in a caller returning `error`; the linked full program
+supplies the imports and data. Report `Paired/Rows` and `Paired/Targets` only
+with positive denominators. Equal paired counts do not certify equal IDs.
+`IsNil` is pointer identity; `Defined` is common-cohort availability.
+
+### 55.3. Read the two kinds of evidence separately
+
+For common rows $I$, Brier is the average squared error and signed Gain is the
+baseline-minus-model difference of exact squared sums divided by $|I|$.
+Calibration bins are independent between sides. The exact index is
+$\min(b-1,\lfloor bp\rfloor)$, using the represented binary64 value. At ten
+bins, literal `0.3` is in bin 2, not bin 3. Do not reconstruct ECE from rounded
+bin means or Gain from rounded Brier values.
+
+One bin can hide opposite calibration residuals; ECE depends on the declared
+partition while Brier does not. With forecasts `[0,0.5,0.5,1]`, constant
+reference 0.5 and outcomes `[0,1,0,1]`, both two-bin ECE values are zero but
+Brier is 1/8 versus 1/4. Keep bin occupancy visible. A rare-event zero stress
+forecast has Brier equal to prevalence, but cannot rank observations. Never
+fit the reference from the test frequency or select bins to optimize test ECE.
+
+### 55.4. Run an end-to-end audit
+
+The [binary forecast audit](../examples/binary_forecast_audit.go) uses real
+WalkForward, ForecastScore and PairedLoss APIs. It checks that changed future
+labels do not change earlier issued probabilities, freezes a 1/8 training
+reference, retains 16 test slots, and verifies the 11 pairs (3 events) with
+independent arithmetic. Candidate/prior Brier is 0.066051/0.220170; paired MAE
+is 0.215909/0.329545, while both ECE values are 0.147727. These are synthetic
+fixtures, not production performance claims.
+
+```bash
+go test ./evaluation/forecastscore -run '^ExampleScoreBinary_' -v
+go run ./examples/binary_forecast_audit.go
+go run ./examples/verify.go -only binary_forecast -repeat -race
+```
+
+For disjoint comparable periods replay the original rows rather than averaging
+rounded reports. Even weighted exact fold ECE cannot reconstruct pooled ECE
+because opposite residuals can cancel within a common bin. Preserve folds
+separately for block evaluation. See [FORECASTSCORE.md](FORECASTSCORE.md), the
+[external examples](../evaluation/forecastscore/example_test.go) and [FAQ](FAQ_%26_TIPS.md#forecastscore-faq).
+
+---
+
 <a id="12-algorithm-selection-guide"></a>
 
 <a id="tutorial-algorithm-selection-guide"></a>
@@ -8439,7 +8540,9 @@ one detached four-byte admission per source row on supported gc targets.
 
 <a id="54-algorithm-selection-guide"></a>
 
-## 55. Algorithm Selection Guide
+<a id="55-algorithm-selection-guide"></a>
+
+## 56. Algorithm Selection Guide
 
 ### If the input is a graph
 
@@ -8508,6 +8611,7 @@ one detached four-byte admission per source row on supported gc targets.
 | Causal two-sided mean-shift evidence | `cusum.Analyze` / `Detect` / `Stream.PushBatch` | Frozen baseline, exact rounding, absolute events, dual reset and transactional continuation. |
 | Matched forecast loss and coverage | `pairedloss.Score` / `Summarize` / `Accumulator.AddRows` | Exact common-pair Gain, trace or fixed state, atomic replay. |
 | Causal chronological admission | `walkforward.Split` | Explicit Train/Calibration/Test periods; fixed-risk purge, separate issuance and final-label masks. |
+| Paired binary probability score and reliability | `forecastscore.ScoreBinary` | Explicit masks and bin count, exact Brier Gain and ECE; batch only. |
 | Causal Wilder price-strength oscillator | `rsi.ComputePeriod` / `rsi.NewPeriod` | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset. |
 | SMA-seeded MACD and trend separation | `macd.ComputeDefault` / `macd.NewDefault` | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push. |
 | Volume-weighted OHLCV price direction and rolling MFI | `mfi.ComputeDefault` / `mfi.NewDefault` | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots. |
@@ -8553,13 +8657,17 @@ one detached four-byte admission per source row on supported gc targets.
 
 <a id="55-professional-best-practices"></a>
 
-## 56. Professional Best Practices
+<a id="56-professional-best-practices"></a>
+
+## 57. Professional Best Practices
 
 <a id="491-start-from-the-objective-not-the-function-name"></a>
 
 <a id="551-start-from-the-objective-not-the-function-name"></a>
 
-### 56.1. Start from the objective, not the function name
+<a id="561-start-from-the-objective-not-the-function-name"></a>
+
+### 57.1. Start from the objective, not the function name
 
 ```text
 min hops                                  -> bfs
@@ -8585,8 +8693,9 @@ confirmed three-bar intervals             -> fvg.Detect / DetectResult (closed H
 strict swings and confirmed double turns  -> pivots.DetectResult / doubleturn.DetectResult (KnownAt vs BreakAt)
 closed OHLC geometry                      -> candleshape.Describe / AnalyzeOHLC (Valid and Defined; independent ratios)
 sequential mean-shift monitoring          -> cusum.Analyze / Detect / Stream.PushBatch (frozen baseline; no backdating)
-admit chronological forecast cohorts     -> walkforward.Split (fixed risk, separate issue and score masks)
+admit chronological forecast cohorts      -> walkforward.Split (fixed risk, separate issue and score masks)
 compare matched matured forecasts         -> pairedloss.Score / Summarize / AddRows (exact common-pair losses)
+audit aligned binary probabilities        -> forecastscore.ScoreBinary (Brier, Gain, ECE, masks)
 dense topology/covariance                 -> matrix
 streaming mean/variance                   -> stats.Moments / stats.Summarize
 train-only standardization                -> stats.FitStandardizer
@@ -8608,7 +8717,9 @@ closed tour cost                          -> tsp
 
 <a id="552-model-graph-capabilities-honestly"></a>
 
-### 56.2. Model graph capabilities honestly
+<a id="562-model-graph-capabilities-honestly"></a>
+
+### 57.2. Model graph capabilities honestly
 
 Do not enable options “just in case.” A directed weighted multi-edge graph is not more correct than a simple graph; it is a different domain model.
 
@@ -8616,7 +8727,9 @@ Do not enable options “just in case.” A directed weighted multi-edge graph i
 
 <a id="553-keep-topology-stable-while-algorithms-run"></a>
 
-### 56.3. Keep topology stable while algorithms run
+<a id="563-keep-topology-stable-while-algorithms-run"></a>
+
+### 57.3. Keep topology stable while algorithms run
 
 `core` protects storage. Algorithm meaning still assumes the topology is not being changed underneath the run. Clone, freeze, or synchronize if reproducibility matters.
 
@@ -8624,7 +8737,9 @@ Do not enable options “just in case.” A directed weighted multi-edge graph i
 
 <a id="554-prefer-policy-over-destructive-graph-edits"></a>
 
-### 56.4. Prefer policy over destructive graph edits
+<a id="564-prefer-policy-over-destructive-graph-edits"></a>
+
+### 57.4. Prefer policy over destructive graph edits
 
 * Use filters, wall thresholds, max-distance cutoffs, forest mode, metric closure, matrix options, DTW windows, and TSP time limits instead of rewriting input data to simulate one run.
 * Use Dijkstra finite wall thresholds for degraded links; do not encode a failed link as a `+Inf` graph-edge weight.
@@ -8633,7 +8748,9 @@ Do not enable options “just in case.” A directed weighted multi-edge graph i
 
 <a id="555-preserve-result-meaning"></a>
 
-### 56.5. Preserve result meaning
+<a id="565-preserve-result-meaning"></a>
+
+### 57.5. Preserve result meaning
 
 Do not collapse rich result artifacts into anonymous tuples. Inspect the fields that matter:
 
@@ -8653,7 +8770,9 @@ Do not collapse rich result artifacts into anonymous tuples. Inspect the fields 
 
 <a id="556-separate-numeric-domains-explicitly"></a>
 
-### 56.6. Separate numeric domains explicitly
+<a id="566-separate-numeric-domains-explicitly"></a>
+
+### 57.6. Separate numeric domains explicitly
 
 The same `float64` value can have different meanings in different package domains.
 
@@ -8671,7 +8790,9 @@ Never transfer a sentinel from one domain into another implicitly.
 
 <a id="557-sanitize-before-statistics-and-spectral-workflows"></a>
 
-### 56.7. Sanitize before statistics and spectral workflows
+<a id="567-sanitize-before-statistics-and-spectral-workflows"></a>
+
+### 57.7. Sanitize before statistics and spectral workflows
 
 Raw telemetry can contain `NaN`, `Inf`, spikes, and unit-scale drift. Clean or reject them at a deliberate input-policy boundary. Use `stats.FitStandardizer` **only on training data** when fitted feature coordinates must be reused for heldout analysis or multivariate DTW; distinguish this from matrix-specific one-batch normalization and covariance/correlation.
 
@@ -8679,7 +8800,9 @@ Raw telemetry can contain `NaN`, `Inf`, spikes, and unit-scale drift. Clean or r
 
 <a id="558-preserve-zero-weight-edges-deliberately"></a>
 
-### 56.8. Preserve zero-weight edges deliberately
+<a id="568-preserve-zero-weight-edges-deliberately"></a>
+
+### 57.8. Preserve zero-weight edges deliberately
 
 A zero-cost replication or transfer edge is real topology. Use zero-preserving matrix policy when absence must be distinguishable from finite zero.
 
@@ -8687,7 +8810,9 @@ A zero-cost replication or transfer edge is real topology. Use zero-preserving m
 
 <a id="559-be-honest-about-exactness-and-guarantees"></a>
 
-### 56.9. Be honest about exactness and guarantees
+<a id="569-be-honest-about-exactness-and-guarantees"></a>
+
+### 57.9. Be honest about exactness and guarantees
 
 * Prim/Kruskal MST is exact for its full-vertex finite-weight domain.
 * KMB graph Steiner is a polynomial-time approximation for finite nonnegative edges, not an exact optimality certificate.
@@ -8706,7 +8831,9 @@ A zero-cost replication or transfer edge is real topology. Use zero-preserving m
 
 <a id="5510-make-examples-deterministic-and-inspectable"></a>
 
-### 56.10. Make examples deterministic and inspectable
+<a id="5610-make-examples-deterministic-and-inspectable"></a>
+
+### 57.10. Make examples deterministic and inspectable
 
 Avoid unstable map printing, time-flaky cancellation, hidden random seeds, and helper-heavy examples that obscure public calls. A good example shows:
 
@@ -8718,7 +8845,9 @@ build input -> choose policy -> run algorithm -> inspect result fields
 
 <a id="5511-benchmark-the-shape-you-claim"></a>
 
-### 56.11. Benchmark the shape you claim
+<a id="5611-benchmark-the-shape-you-claim"></a>
+
+### 57.11. Benchmark the shape you claim
 
 Sparse graph traversal, dense matrix kernels, flow residual pressure, DTW full-matrix mode, TSP exact search, and local search are different regimes. Benchmark them separately and name the regime clearly.
 
@@ -8727,7 +8856,9 @@ Sparse graph traversal, dense matrix kernels, flow residual pressure, DTW full-m
 
 <a id="5512-reproduce-a-full-stochastic-experiment-not-merely-its-seed"></a>
 
-### 56.12. Reproduce a full stochastic experiment, not merely its seed
+<a id="5612-reproduce-a-full-stochastic-experiment-not-merely-its-seed"></a>
+
+### 57.12. Reproduce a full stochastic experiment, not merely its seed
 
 For Monte Carlo, pin the model revision, model parameter values and units, base seed, and the returned RNG revision. Keep path IDs independent of worker IDs and require complete success before treating quantiles as an ensemble summary. Remember that sampling standard error is **not** model uncertainty and that a quantiles-only run still materializes raw observations internally. See [`MONTECARLO.md`](MONTECARLO.md).
 
@@ -8735,7 +8866,9 @@ For Monte Carlo, pin the model revision, model parameter values and units, base 
 
 <a id="5513-preserve-gbm-physical-dimensions-and-completion-semantics"></a>
 
-### 56.13. Preserve GBM physical dimensions and completion semantics
+<a id="5613-preserve-gbm-physical-dimensions-and-completion-semantics"></a>
+
+### 57.13. Preserve GBM physical dimensions and completion semantics
 
 Use an explicit identical `TimeUnit` in `gbm.Parameters` and `gbm.TimeGrid`, rebasing timestamps to elapsed time starting at zero. On any time-unit conversion, change both `mu` (in inverse time) and `sigma` (in inverse square-root time) in caller code. Keep one `rng.RNG` per logical scenario; never treat a non-nil incomplete `*gbm.Result` as a valid maturity payoff. The exact-distribution endpoint law is not a guarantee of market-model accuracy or continuous-barrier monitoring. See [`GBM.md`](GBM.md) and [GBM FAQ](FAQ_%26_TIPS.md#13o-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-paths).
 
@@ -8743,7 +8876,9 @@ Use an explicit identical `TimeUnit` in `gbm.Parameters` and `gbm.TimeGrid`, reb
 
 <a id="5514-separate-jump-model-assumptions-poisson-entropy-and-calibration"></a>
 
-### 56.14. Separate jump-model assumptions, Poisson entropy, and calibration
+<a id="5614-separate-jump-model-assumptions-poisson-entropy-and-calibration"></a>
+
+### 57.14. Separate jump-model assumptions, Poisson entropy, and calibration
 
 A Merton jump-diffusion step preserves its *mathematical* mean through the
 explicit `lambda*expm1(m+s^2/2)` drift compensator, not by adjusting
@@ -8761,7 +8896,9 @@ See [`JUMPDIFFUSION.md`](JUMPDIFFUSION.md) and its
 
 <a id="5515-never-confuse-causal-return-variance-with-a-validated-risk-quantile"></a>
 
-### 56.15. Never confuse causal return variance with a validated risk quantile
+<a id="5615-never-confuse-causal-return-variance-with-a-validated-risk-quantile"></a>
+
+### 57.15. Never confuse causal return variance with a validated risk quantile
 
 A GJR model assigns each conditional variance using only an earlier innovation.
 For a first held-out observation, continue from the **last training** `State`,
@@ -8776,7 +8913,9 @@ VaR/ES or margin requirements. See [`GJRGARCH.md`](GJRGARCH.md).
 
 <a id="5516-keep-conditional-arima-fitting-integration-and-evaluation-separate"></a>
 
-### 56.16. Keep conditional ARIMA fitting, integration and evaluation separate
+<a id="5616-keep-conditional-arima-fitting-integration-and-evaluation-separate"></a>
+
+### 57.16. Keep conditional ARIMA fitting, integration and evaluation separate
 
 Choose `(p,d,q)` and the drift interpretation explicitly. Check the
 conditional burn-in and strict Schur stability in the fitted model, preserve
@@ -8790,7 +8929,9 @@ controls. See [`ARIMA.md`](ARIMA.md) and the [ARIMA FAQ](FAQ_%26_TIPS.md#13r-ari
 
 <a id="5517-preserve-lstm-weight-abi-masks-and-model-provenance"></a>
 
-### 56.17. Preserve LSTM weight ABI, masks, and model provenance
+<a id="5617-preserve-lstm-weight-abi-masks-and-model-provenance"></a>
+
+### 57.17. Preserve LSTM weight ABI, masks, and model provenance
 
 For a live LSTM feature pipeline, record the trained architecture and IFGO
 weight mapping, feature order and training-only scaling, explicit input
@@ -8808,7 +8949,9 @@ For examples and the exact error law, read [`LSTM.md`](LSTM.md) and the
 
 <a id="5518-keep-weighted-price-origin-and-checkpoint-provenance-separate"></a>
 
-### 56.18. Keep weighted-price origin and checkpoint provenance separate
+<a id="5618-keep-weighted-price-origin-and-checkpoint-provenance-separate"></a>
+
+### 57.18. Keep weighted-price origin and checkpoint provenance separate
 
 For VWAP, the first reset is part of the input law; positive cumulative volume
 controls readiness, not the observation count. Publish a reset only after its row
@@ -8821,7 +8964,9 @@ a structurally valid snapshot does not authenticate trades. See
 
 <a id="5519-keep-previous-session-finality-and-availability-separate"></a>
 
-### 56.19. Keep previous-session finality and availability separate
+<a id="5619-keep-previous-session-finality-and-availability-separate"></a>
+
+### 57.19. Keep previous-session finality and availability separate
 
 Do not infer completeness from array length or mark a left-truncated predecessor
 complete. Admit calendar coverage and as-of data before computing, use each
@@ -8893,7 +9038,9 @@ or publish a rejected chunk. See [CUSUM foundations](#cusum-foundations).
 
 <a id="56-where-to-go-next"></a>
 
-## 57. Where To Go Next
+<a id="57-where-to-go-next"></a>
+
+## 58. Where To Go Next
 
 Use this tutorial as the entry point, then move into package-specific material:
 
@@ -8902,6 +9049,7 @@ Use this tutorial as the entry point, then move into package-specific material:
 >   [`CUSUM.md`](CUSUM.md) → [`cusum/example_test.go`](../timeseries/cusum/example_test.go) → [CUSUM FAQ](FAQ_%26_TIPS.md#cusum-faq)
 >   [`PAIREDLOSS.md`](PAIREDLOSS.md) → [`pairedloss/example_test.go`](../evaluation/pairedloss/example_test.go) → [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
 >   [`WALKFORWARD.md`](WALKFORWARD.md) → [`walkforward/example_test.go`](../evaluation/walkforward/example_test.go) → [WalkForward FAQ](FAQ_%26_TIPS.md#walkforward-faq)
+>   [`FORECASTSCORE.md`](FORECASTSCORE.md) → [`forecastscore/example_test.go`](../evaluation/forecastscore/example_test.go) → [ForecastScore FAQ](FAQ_%26_TIPS.md#forecastscore-faq)
 
 > For sampled capital risk and exact recovery evidence:
 >

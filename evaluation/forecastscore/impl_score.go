@@ -8,8 +8,15 @@ package forecastscore
 import "context"
 
 // scoreBinary executes the admitted two-sided scoring operation.
-// Implementation: allocate detached slices and stable accumulators, scan masks,
-// finalize both reports, then publish only after the last context checkpoint.
+// The same original-index intersection drives both independent numerical reports.
+// Implementation:
+//   - Stage 1: allocate detached slices, stable accumulators and private workspace.
+//   - Stage 2: count the mask lattice and add the exact paired operands on both sides.
+//   - Stage 3: finalize both histograms, round prevalence and signed gain, then poll
+//     before publishing; discard all pending output on an observed cancellation.
+//
+// Behavior highlights: missing components are counted but never imputed; empty
+// cohorts still allocate the requested output shapes and finalize both bin passes.
 // Inputs: stable validated rows, admitted bins and usable context.
 // Returns: complete Result or Result{} on any cancellation.
 // Determinism: original row order, Model then Baseline, ascending bins.
@@ -71,9 +78,13 @@ func scoreBinary(ctx context.Context, rows []BinaryRow, bins int) (Result, error
 }
 
 // countRow updates independent availability and intersection counts from flags only.
+// The returned flag is the sole admission decision for both numerical reports.
+// Implementation: count each forecast, gate target counts and then test the full intersection.
 // Inputs: private result and one stable row; no numeric or outcome payload is read.
 // Returns: true precisely for the full intersection, incrementing Paired once.
+// Determinism: the same three booleans always contribute the same count increments.
 // Complexity: O(1) time and space; no allocations.
+// Notes: all counters are bounded by len(rows), already represented by int.
 // AI-Hints: EventValid gates target counts, not the independent forecast counts.
 func countRow(out *Result, row *BinaryRow) bool {
 	// Count each forecast irrespective of the other two masks.
@@ -123,6 +134,7 @@ func (w *binaryWorkspace) finalize(ctx context.Context, a *sideAccumulator, repo
 		}
 		// Do not copy the populated bin accumulator by value.
 		bin := &a.bins[j]
+		// The zero-valued published bin already encodes an empty, undefined interval.
 		if bin.count == 0 {
 			continue
 		}

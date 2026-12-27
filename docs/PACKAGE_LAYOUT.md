@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2025-2026 katalvlaran -->
 # Package layout - nine domain families
 
-**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 57 algorithm packages, one module and nine objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 58 algorithm packages, one module and nine objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -17,7 +17,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `econometrics/` (3) | `hmm`, `arima`, `gjrgarch` | Hidden state, conditional mean/level forecasting and asymmetric conditional variance. |
 | `indicators/` (10) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad` | Causal price, range, momentum and candle-volume transforms. |
 | `market/` (7) | `vwap`, `cvd`, `volumeprofile`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume and confirmed market-structure events. |
-| `evaluation/` (6) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological forecast admission and paired forecast quality. |
+| `evaluation/` (7) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss and binary probability scoring. |
 
 ## Current physical tree
 
@@ -100,14 +100,15 @@ lvlath/go/
 │   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
 │   └── doubleturn/                # Confirmed close-pivot geometry, strict later crossing and replay
 │
-├── evaluation/     (6)            # Risk, chronological admission and matched forecast quality
+├── evaluation/     (7)            # Risk, chronological admission and matched forecast quality
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── drawdown/                  # Sampled equity depth, exact maximum witness and first recovery
 │   ├── sharpe/                    # Excess-return risk ratio, denominator and conditional annualization
 │   ├── sortino/                   # Target-relative full-count downside RMS and conditional scaling
 │   ├── profitfactor/              # Exact net closed-cycle PnL sums and defined ratio policy
 │   ├── pairedloss/                # Matched matured losses, coverage, exact Gain, folds and PLL1
-│   └── walkforward/               # Causal three-way splits, fixed-risk purge and label maturity
+│   ├── walkforward/               # Causal three-way splits, fixed-risk purge and label maturity
+│   └── forecastscore/             # Paired binary Brier, exact Gain and reliability bins
 │
 ├── examples/                      # flat programs; optional companion dataset
 ├── docs/                          # existing guides, index, UES and maps
@@ -136,7 +137,7 @@ Retain every package directory as a unit: implementation, exported names, error 
 - `ml` separates fitted or externally parameterized models from descriptive statistics. `pca` is an unsupervised model/projection, not a replacement for matrix SVD; `lstm` provides inference, not a full training framework.
 - `stochastic` owns path sampling, model dynamics and RNG/reduction. `econometrics` owns fitted sequence/regime/conditional-distribution models. HMM has applications outside economics; it sits here with temporal probabilistic models, not because its domain is restricted to prices. Do not force a stochastic dependency on ARIMA or HMM.
 - `indicators` contains streaming or batch numerical transforms of admitted market observations. `market` contains richer price geometry, session/anchor policies and executed-volume evidence. The line is semantic: `mfi`, `obv`, `ad` use candle-level volumes; `cvd`, `volumeprofile` require explicit execution data. VWAP belongs with anchor/quantity policy. CandleShape stays in market rather than inventing a morphology family. `doubleturn` uses general `pivots` internally but adds market-close geometry and confirmation. Cross-family reuse is expected.
-- `evaluation` supersedes `risk`: drawdown, Sharpe, Sortino and ProfitFactor assess realized outcomes under explicit accounting assumptions, while WalkForward admits chronological issue/score cohorts and PairedLoss assesses matched matured forecasts. A forecast score is not realized performance. Keep this family independent of forecasting and trading decisions.
+- `evaluation` supersedes `risk`: drawdown, Sharpe, Sortino and ProfitFactor assess realized outcomes under explicit accounting assumptions, while WalkForward admits chronological issue/score cohorts and PairedLoss assesses matched absolute forecast errors; ForecastScore evaluates paired binary probability Brier and reliability. A forecast score is not realized performance. Keep this family independent of forecasting and trading decisions.
 
 ## Why the flat layout was replaced
 

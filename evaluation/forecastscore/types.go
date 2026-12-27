@@ -7,6 +7,11 @@ package forecastscore
 
 // MaxBins caps the number of equal-width bins in each independent report.
 // The inclusive bound limits the number of wide probability accumulators.
+// Inputs: ScoreBinary admits an explicit count in [1, MaxBins] for each side.
+// Errors: an out-of-range count returns ErrBins before payload inspection.
+// Complexity: O(b) bin descriptors and O(b*W) exact accumulator bits for b bins.
+// AI-Hints: choose a partition before evaluation; MaxBins is a resource ceiling,
+// not a recommendation about statistical resolution.
 const MaxBins = 1024
 
 // BinaryRow carries two frozen predictions of one already aligned binary event.
@@ -16,7 +21,7 @@ const MaxBins = 1024
 //   - Count independent masks and their intersections.
 //   - Accumulate scores only when all three flags are true.
 //
-// Behavior highlights: a zero Row has no available components.
+// Behavior highlights: a zero BinaryRow has no available components.
 // Inputs: finite probabilities in [0,1] when valid, binary outcome when valid.
 // Returns: a reference-free value; ScoreBinary borrows the enclosing slice.
 // Errors: ErrNaNInf and ErrProbability for available malformed probabilities.
@@ -97,6 +102,7 @@ type Report struct {
 	Brier float64
 	// ECE is the sum of exact absolute bin residuals divided by cohort size.
 	// Its value depends on the supplied bin partition, not just the probabilities.
+	// It is not generally additive across folds, even with identical partitions.
 	ECE float64
 	// Bins contains exactly the requested number of intervals, including empty ones.
 	// Its backing array belongs to the caller and is independent of the other report.

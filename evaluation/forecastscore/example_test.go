@@ -10,6 +10,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/lvlath/go/evaluation/forecastscore"
 )
@@ -135,6 +136,11 @@ func ExampleScoreBinary_rareEquipmentFailure() {
 		fmt.Println("stress:", err)
 		return
 	}
+	// Equal counts alone cannot prove that both comparators saw the same shifts.
+	if !slices.Equal(historical.Included, stress.Included) {
+		fmt.Println("review: comparator cohort changed")
+		return
+	}
 	fmt.Printf("shifts=%d events=%d predicted=%.4f observed=%.4f\n", historical.Paired, historical.Events, historical.Model.Mean, historical.Observed)
 	fmt.Printf("brier candidate=%.5f historical=%.5f zero=%.5f\n", historical.Model.Brier, historical.Baseline.Brier, stress.Baseline.Brier)
 	fmt.Printf("gain historical=%+.5f zero=%+.5f\n", historical.Gain, stress.Gain)
@@ -155,9 +161,10 @@ func ExampleScoreBinary_rareEquipmentFailure() {
 // Implementation:
 //   - Stage 1: Preserve authorization IDs and all independent availability flags.
 //   - Stage 2: Score the full scheduled grid, including missing rows with invalid placeholders.
-//   - Stage 3: Audit all mask intersections and show excluded source IDs, then apply the coverage gate.
+//   - Stage 3: Audit mask intersections and excluded source IDs, replay a zero reference
+//     without widening the common cohort, and apply the caller's coverage gate.
 //
-// Complexity: O(n+b) time; original-index Included costs O(n) output.
+// Complexity: two O(n+b) calls, O(n) stress input copy and O(n+b) output per call.
 // AI-Hints: do not fill missing model output with zero, or unresolved chargebacks with false labels.
 func ExampleScoreBinary_paymentReviewCoverage() {
 	// Adapt a fully available record to the explicit independent mask contract.
@@ -194,6 +201,24 @@ func ExampleScoreBinary_paymentReviewCoverage() {
 		}
 	}
 	fmt.Printf("excluded authorizations=%v\n", missing)
+	// A stress replay must retain the reference's original availability. Filling the
+	// missing baseline on authorization 73012 would otherwise admit another fraud label.
+	stressRows := append([]forecastscore.BinaryRow(nil), rows...)
+	for i := range stressRows {
+		if stressRows[i].BaselineValid {
+			stressRows[i].Baseline = 0
+		}
+	}
+	stress, err := forecastscore.ScoreBinary(context.Background(), stressRows, 5)
+	if err != nil {
+		fmt.Println("stress:", err)
+		return
+	}
+	if !slices.Equal(result.Included, stress.Included) {
+		fmt.Println("review: comparator cohort changed")
+		return
+	}
+	fmt.Printf("zero-stress paired=%d brier=%.4f gain=%+.4f\n", stress.Paired, stress.Baseline.Brier, stress.Gain)
 	// This example's explicit 75% gate uses integer counts, not rounded coverage.
 	if result.Paired*4 < result.Rows*3 {
 		fmt.Println("review=hold; common coverage below 75%")
@@ -203,6 +228,7 @@ func ExampleScoreBinary_paymentReviewCoverage() {
 	// model+mature=11 baseline+mature=11 paired=10 events=3
 	// gain=+0.0706 model-ece=0.2030 baseline-ece=0.2300
 	// excluded authorizations=[73011 73012 73013 73014 73015 73016]
+	// zero-stress paired=10 brier=0.3000 gain=+0.2421
 	// review=hold; common coverage below 75%
 }
 
@@ -303,11 +329,18 @@ func ExampleScoreBinary_frozenServiceReference() {
 	// Copy rows and alter only the explicitly supplied reference; leave candidate and masks intact.
 	zeroRows := append([]forecastscore.BinaryRow(nil), rows...)
 	for i := range zeroRows {
-		zeroRows[i].Baseline = 0
+		// Retain the availability flag even when substituting a known stress probability.
+		if zeroRows[i].BaselineValid {
+			zeroRows[i].Baseline = 0
+		}
 	}
 	stress, err := forecastscore.ScoreBinary(ctx, zeroRows, 5)
 	if err != nil {
 		fmt.Println("stress:", err)
+		return
+	}
+	if !slices.Equal(historical.Included, stress.Included) {
+		fmt.Println("review: comparator cohort changed")
 		return
 	}
 	fmt.Printf("prior=%d/%d frozen=%.3f holdout=%d/%d\n", priorBreaches, priorWindows, frozen, historical.Events, historical.Paired)
