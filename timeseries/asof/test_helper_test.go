@@ -14,10 +14,14 @@ import (
 	"github.com/lvlath/go/timeseries/asof"
 )
 
+// limits creates inclusive caps for bounded test fixtures, including empty slices.
+// It is a test-only convenience, not a production resource admission policy.
 func limits(age int64, n, q int) asof.Options {
 	return asof.Options{MaxAgeNS: age, MaxObservations: max(n, 1), MaxQueries: max(q, 1)}
 }
 
+// queriesAt maps test times to original query coordinates without reordering.
+// It preserves repeats and negative times for admission regression cases.
 func queriesAt(times ...int64) []asof.Query {
 	out := make([]asof.Query, len(times))
 	for i, v := range times {
@@ -26,14 +30,20 @@ func queriesAt(times ...int64) []asof.Query {
 	return out
 }
 
+// obs constructs one scalar observation exactly as supplied.
+// It deliberately does not normalize clocks or repair invalid test cases.
 func obs(event, available int64, revision uint64, valid bool) asof.Observation {
 	return asof.Observation{EventNS: event, AvailableNS: available, Revision: revision, Valid: valid}
 }
 
+// match constructs an independently specified expected scalar witness.
+// Its arguments are not derived from the production comparator.
 func match(index int, age int64, status asof.Status) asof.Match {
 	return asof.Match{Index: index, AgeNS: age, Status: status}
 }
 
+// mustErrorIs asserts the sentinel or context identity rather than error text.
+// Diagnostic text is checked separately only when its redaction matters.
 func mustErrorIs(t *testing.T, err, target error) {
 	t.Helper()
 	if !errors.Is(err, target) {
@@ -41,6 +51,8 @@ func mustErrorIs(t *testing.T, err, target error) {
 	}
 }
 
+// mustEqualInt compares integer counts and indices without reflection.
+// The operation label identifies the failed invariant.
 func mustEqualInt(t *testing.T, got, want int, op string) {
 	t.Helper()
 	if got != want {
@@ -48,6 +60,8 @@ func mustEqualInt(t *testing.T, got, want int, op string) {
 	}
 }
 
+// mustEqualBool compares exact boolean states without interpreting nil or readiness.
+// The operation label identifies the failed contract.
 func mustEqualBool(t *testing.T, got, want bool, op string) {
 	t.Helper()
 	if got != want {
@@ -55,6 +69,8 @@ func mustEqualBool(t *testing.T, got, want bool, op string) {
 	}
 }
 
+// mustEqualString compares exact diagnostic or executable-example text.
+// It must not be used to classify error categories.
 func mustEqualString(t *testing.T, got, want, op string) {
 	t.Helper()
 	if got != want {
@@ -62,14 +78,16 @@ func mustEqualString(t *testing.T, got, want, op string) {
 	}
 }
 
-// mustNilState uses the concrete pointer and not reflective nil discovery.
+// mustNilState checks the public nilability law on the typed result.
 func mustNilState(t *testing.T, r *asof.JoinResult, wantNil bool, op string) {
 	t.Helper()
-	mustEqualBool(t, r == nil, wantNil, op)
+	mustEqualBool(t, r.IsNil(), wantNil, op)
+	mustEqualBool(t, r == nil, wantNil, op+" pointer parity")
 }
 
-// nolint:revive
-func mustFail(t *testing.T, ctx context.Context, observations []asof.Observation, queries []asof.Query, opts asof.Options, want error, diagnostic string) {
+// mustFail asserts atomic failure, sentinel identity and optional redacted diagnostics.
+// A rejected call must never expose a partial result.
+func mustFail(ctx context.Context, t *testing.T, observations []asof.Observation, queries []asof.Query, opts asof.Options, want error, diagnostic string) {
 	t.Helper()
 	got, err := asof.Join(ctx, observations, queries, opts)
 	mustNilState(t, got, true, "failed result")
@@ -80,6 +98,8 @@ func mustFail(t *testing.T, ctx context.Context, observations []asof.Observation
 	}
 }
 
+// mustJoin invokes the canonical public facade with bounded fixture limits.
+// It requires one non-nil match slice cell per query, including empty success.
 func mustJoin(t *testing.T, observations []asof.Observation, queries []asof.Query, age int64) *asof.JoinResult {
 	t.Helper()
 	got, err := asof.Join(context.Background(), observations, queries, limits(age, len(observations), len(queries)))
@@ -92,6 +112,8 @@ func mustJoin(t *testing.T, observations []asof.Observation, queries []asof.Quer
 	return got
 }
 
+// mustMatches compares every scalar cell and the consumed delivery count.
+// It also checks At against direct indexing to protect positional semantics.
 func mustMatches(t *testing.T, got *asof.JoinResult, want []asof.Match, consumed int) {
 	t.Helper()
 	if got == nil || got.Matches == nil {
@@ -153,6 +175,8 @@ func slowMatch(observations []asof.Observation, decision, maxAge int64) (asof.Ma
 	return asof.Match{Index: index, AgeNS: age, Status: status}, consumed
 }
 
+// compareOracle checks the complete batch against independent per-query scans.
+// Consumed is independently counted at the final query and remains zero for empty input.
 func compareOracle(t *testing.T, observations []asof.Observation, queries []asof.Query, age int64) {
 	t.Helper()
 	got := mustJoin(t, observations, queries, age)
@@ -216,11 +240,15 @@ type pollContext struct {
 	at, calls int
 }
 
+// newPollContext creates an owned deterministic cancellation instrument.
+// The returned cancel function must be called by the test to release context resources.
 func newPollContext(at int, cause error) (*pollContext, context.CancelCauseFunc) {
 	ctx, cancel := context.WithCancelCause(context.Background())
 	return &pollContext{Context: ctx, cancel: cancel, cause: cause, at: at}, cancel
 }
 
+// Err counts logical polls and cancels exactly at the requested boundary.
+// Delegation retains the real context category, Done state, and Cause.
 func (p *pollContext) Err() error {
 	p.calls++
 	if p.calls == p.at {
@@ -254,6 +282,8 @@ func clockFixture(n, q int, revisions bool) ([]asof.Observation, []asof.Query) {
 	return observations, queries
 }
 
+// statusName renders the stable public classifications for example output.
+// Unknown statuses are reported explicitly rather than coerced to Missing.
 func statusName(status asof.Status) string {
 	switch status {
 	case asof.Missing:
@@ -267,4 +297,86 @@ func statusName(status asof.Status) string {
 	default:
 		return fmt.Sprintf("unclassified(%d)", status)
 	}
+}
+
+const (
+	secondNS                 int64 = 1_000_000_000 // Exact scale for the bounded engineered fixtures.
+	exampleObservationBudget       = 64            // Explicit per-call admission cap for these examples.
+	exampleQueryBudget             = 32            // Preserve all scheduled decisions within the example cap.
+)
+
+// secondsObservation scales readable fixture times to the common nanosecond clock.
+// The fixture domain is bounded to a few seconds, so both products are exact.
+func secondsObservation(event, available int64, revision uint64, valid bool) asof.Observation {
+	return obs(event*secondNS, available*secondNS, revision, valid)
+}
+
+// secondsQueries preserves decision order, including repeats, while scaling units.
+func secondsQueries(seconds ...int64) []asof.Query {
+	queries := make([]asof.Query, len(seconds))
+	for i, t := range seconds {
+		queries[i].DecisionNS = t * secondNS
+	}
+	return queries
+}
+
+// exampleJoin demonstrates explicit resource caps, never a budget derived from
+// untrusted input length. The age is an example-owned policy in seconds.
+func exampleJoin(observations []asof.Observation, queries []asof.Query, ageSeconds int64) (*asof.JoinResult, error) {
+	return asof.Join(context.Background(), observations, queries, asof.Options{
+		MaxAgeNS:        ageSeconds * secondNS,
+		MaxObservations: exampleObservationBudget,
+		MaxQueries:      exampleQueryBudget,
+	})
+}
+
+// reportEvidence prints original evidence coordinates for every decision and
+// evaluates the caller's policy only for Ready payloads. Shape and index checks
+// protect the adapter boundary; result existence alone does not authorize reads.
+// Time O(q), auxiliary space O(1), excluding stdout and policy formatting.
+func reportEvidence(result *asof.JoinResult, observations []asof.Observation, queries []asof.Query, payload []float64, unit string, readyAction func(float64) string) {
+	if result.IsNil() || len(result.Matches) != len(queries) || len(payload) != len(observations) {
+		fmt.Println("unexpected evidence or payload shape")
+		return
+	}
+	var ready, missing, invalid, stale int
+	for i, q := range queries {
+		// Read a scalar match, preserving the caller's scheduled decision coordinate.
+		m, ok := result.At(i)
+		if !ok {
+			fmt.Println("unexpected missing result position")
+			return
+		}
+		fmt.Printf("t=%ds index=%d age=%ds %s", q.DecisionNS/secondNS, m.Index, m.AgeNS/secondNS, statusName(m.Status))
+		if m.Status == asof.Missing {
+			// Missing has no observation to dereference, even for diagnostics.
+			missing++
+			fmt.Println(" evidence=none action=withhold")
+			continue
+		}
+		if m.Index < 0 || m.Index >= len(observations) {
+			fmt.Println(" unexpected evidence index")
+			return
+		}
+		// Non-Missing statuses carry source coordinates even when payload use is blocked.
+		o := observations[m.Index]
+		fmt.Printf(" event=%ds available=%ds rev=%d", o.EventNS/secondNS, o.AvailableNS/secondNS, o.Revision)
+		switch m.Status {
+		case asof.Ready:
+			ready++
+			value := payload[m.Index]
+			fmt.Printf(" value=%.2f%s action=%s\n", value, unit, readyAction(value))
+		case asof.Invalid:
+			invalid++
+			fmt.Println(" action=withhold")
+		case asof.Stale:
+			stale++
+			fmt.Println(" action=withhold")
+		default:
+			fmt.Println(" unexpected status")
+			return
+		}
+	}
+	// Report the full scheduled denominator, not a filtered count of ready rows.
+	fmt.Printf("consumed=%d ready=%d/%d missing=%d invalid=%d stale=%d\n", result.Consumed, ready, len(queries), missing, invalid, stale)
 }

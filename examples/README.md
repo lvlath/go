@@ -25,6 +25,7 @@ Use an IDE's Go file run configuration (for a companion, include both files), or
 | recurrent | `go run ./examples/masked_recurrent_monitor.go` | lstm, matrix, series, stats | Independent masked sensor sessions; train-only scaler and full/chunk state parity |
 | stress | `go run ./examples/stochastic_stress_ensemble.go` | bootstrap, gbm, jumpdiffusion, montecarlo, rng, stats | Independent path-indexed GBM/Merton scenarios, worker-count parity, historical block resampling |
 | fixtures | `go run ./examples/generated_topology_audit.go` | bfs, builder, core, matrix | Deterministic generated topology; weak component coverage and binary adjacency |
+| decision_clock | `go run ./examples/decision_clock.go` | acf, asof, series | Three asynchronous feeds, original readiness slots, contiguous returns, prefix replay and caller-side label maturity |
 
 ## Consolidated structural and forecast evidence
 

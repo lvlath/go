@@ -100,6 +100,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 **Time, features and alignment**
 
 - [13. Series FAQ](#faq-series-faq)
+  - [ASOF: decision-time evidence and revision FAQ](#faq-asof-decision-clock)
 - [14. ACF FAQ - estimators, scaled numerics and fixed windows](#faq-acf-faq---estimators-scaled-numerics-and-fixed-windows)
 - [15. PACF FAQ - covariance, recurrence and safe interpretation](#faq-pacf-faq---covariance-recurrence-and-safe-interpretation)
 - [16. PAA FAQ](#faq-paa-faq)
@@ -178,7 +179,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 55 packages to nine families. The [proposed physical layout](PACKAGE_LAYOUT.md) is a navigation target, not the current import tree. Keep using `github.com/lvlath/go/<package>` until the relocation release is published. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 56 packages to nine families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -1877,6 +1878,62 @@ those zero placeholders as genuine data. Likewise, a grid validated with
 For the full proofs, numeric examples, error tables, and tested workflows,
 read [`SERIES.md`](SERIES.md), [`series/doc.go`](../timeseries/series/doc.go), and
 [`series/example_test.go`](../timeseries/series/example_test.go).
+
+<a id="faq-asof-decision-clock"></a>
+
+### Q13.11. When should I use ASOF instead of series or DTW?
+
+Use [asof](ASOF.md) when the information set is governed by delivery times and
+revisions. It selects one original observation per decision when eligible
+evidence exists. Series validates or transforms already ordered values; DTW
+compares sequences under a warping cost. Neither replaces the availability
+filter. A single ASOF call is one source/session; normalize clocks and establish
+source/revision identity in the caller.
+
+### Q13.12. Why did a late correction lose, or an invalid revision block my price?
+
+Delivery order is (AvailableNS, EventNS, Revision). The winner maximizes
+(EventNS, Revision, AvailableNS) among eligible rows. A late older event loses
+even if its revision number is large. A higher invalid revision of the winning
+event wins and is classified Invalid, even when stale. Do not prefilter invalid
+rows or fall back to prior values. Identical event/revision retransmissions must
+have identical validity and payload; the adapter is responsible for that law.
+
+### Q13.13. Why is a freshly received row Stale? Can I disable freshness?
+
+Age is DecisionNS minus EventNS, never minus AvailableNS. A valid winner at
+exactly MaxAgeNS is Ready. MaxAgeNS=0 requires event, availability and decision
+times to coincide for Ready; MaxInt64 admits every representable age but still
+cannot make invalid or missing evidence usable. Use JoinExact for the zero-age
+policy and retain explicit positive count limits.
+
+### Q13.14. What is the difference between IsNil, At, and Ready?
+
+IsNil tests pointer absence, including typed nil inside core.Nilable. An
+allocated zero value and a successful empty result are not nil. At returns a
+copy and true for any existing query position, including Missing. Only
+Status==Ready admits payload access. Consumed counts all eligible deliveries
+at the last cutoff, not just ready rows or the full validated input length.
+
+### Q13.15. Can I skip future rows, sort the input, or call JoinAt for every decision?
+
+No. Join validates the complete input, including future suffixes and empty
+queries. Invalid order produces ErrOrder, not a sorted copy. For one cutoff
+JoinAt delegates to the canonical call; for many chronological decisions use
+Join once to retain O(n+q) time rather than O(nq) repeated admission.
+All facades return nil on errors or observed cancellation and preserve
+errors.Is identities, including a distinct context cause. See [ASOF](ASOF.md)
+for exact precedence, memory bounds and an independent scan oracle.
+
+### Q13.16. How do I compose readiness with returns and future labels?
+
+Retain original scheduled coordinates and the payload identity for each
+witness. Compute returns only on contiguous ready runs; never bridge a
+Missing, Invalid or Stale cell. A valid zero still needs domain admission before
+a division or logarithm. The latest required input and transformation
+availability determines feature release time. Label maturity is a distinct
+evaluation gate; ASOF alone does not establish it. See the [decision-clock
+scenario](../examples/decision_clock.go) and [tutorial](TUTORIAL.md#tutorial-asof-decision-clock).
 
 ---
 

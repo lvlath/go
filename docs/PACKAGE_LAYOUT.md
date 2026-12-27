@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2025-2026 katalvlaran -->
 # Package layout - nine domain families
 
-**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Verified inventory: 55 algorithm packages, one module and nine objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 56 algorithm packages, one module and nine objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -11,7 +11,7 @@ The classification is about discoverability and mathematical responsibility, not
 | --- | --- | --- |
 | `graph/` (10) | `core`, `builder`, `gridgraph`, `bfs`, `dfs`, `dijkstra`, `mst`, `flow`, `match`, `tsp` | Topology, traversal, path costs, spanning structures, flows, matching, tours. |
 | `numeric/` (2) | `matrix`, `stats` | Dense representations, factorization, solves, SVD, stable moments and fitted scaling. |
-| `timeseries/` (9) | `series`, `acf`, `pacf`, `paa`, `sax`, `dtw`, `tfsax`, `pivots`, `cusum` | Grid validation, causal transforms, dependence, representation, alignment, confirmed extrema and mean-shift alarms. |
+| `timeseries/` (10) | `series`, `asof`, `acf`, `pacf`, `paa`, `sax`, `dtw`, `tfsax`, `pivots`, `cusum` | Grid validation, causal transforms, dependence, representation, alignment, confirmed extrema and mean-shift alarms. |
 | `ml/` (4) | `ols`, `ridge`, `pca`, `lstm` | Fitted regression, PCA and frozen recurrent inference. |
 | `stochastic/` (5) | `rng`, `bootstrap`, `montecarlo`, `gbm`, `jumpdiffusion` | Reproducible random streams, index resampling, simulation drivers and process paths. |
 | `econometrics/` (3) | `hmm`, `arima`, `gjrgarch` | Hidden state, conditional mean/level forecasting and asymmetric conditional variance. |
@@ -43,9 +43,10 @@ lvlath/go/
 │   ├── matrix/                    # Dense algebra, graph adapters, pivoted solves and economy SVD
 │   └── stats/                     # Stable Welford/Chan moments and immutable fitted scaling
 │
-├── timeseries/     (9)            # Ordered data, dependence, representation and causal events
+├── timeseries/     (10)            # Ordered data, dependence, representation and causal events
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── series/                    # Exact timestamp grids, causal transforms and complete index windows
+│   ├── asof/                      # Causal event/availability alignment and revision precedence
 │   ├── acf/                       # Fixed-window sample autocorrelation with denominator and pair counts
 │   ├── pacf/                      # Durbin-Levinson partial autocorrelation and prediction variance
 │   ├── paa/                       # Fractional equal-duration aggregation with exact segment geometry

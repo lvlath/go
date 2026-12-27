@@ -31,7 +31,7 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 The nine-family physical layout is a [proposal](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
 
-The 55 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 56 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -51,9 +51,10 @@ The 55 packages in this map are grouped by objective. A family is not an import 
 - [matrix](https://pkg.go.dev/github.com/lvlath/go/numeric/matrix): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 - [stats](https://pkg.go.dev/github.com/lvlath/go/numeric/stats): Scalar moments and immutable fitted scaling.
 
-### Time, features and alignment (9)
+### Time, features and alignment (10)
 
 - [series](https://pkg.go.dev/github.com/lvlath/go/timeseries/series): Exact timestamp grids, causal returns/lags and window ranges.
+- [asof](https://pkg.go.dev/github.com/lvlath/go/timeseries/asof): Causal decision-time evidence with separate event and availability clocks, revision precedence and explicit status.
 - [acf](https://pkg.go.dev/github.com/lvlath/go/timeseries/acf): Fixed-window sample autocorrelation.
 - [pacf](https://pkg.go.dev/github.com/lvlath/go/timeseries/pacf): Common-n Durbin-Levinson partial correlations.
 - [paa](https://pkg.go.dev/github.com/lvlath/go/timeseries/paa): Fractional PAA using overlap-weighted segment means.
@@ -143,9 +144,10 @@ The 55 packages in this map are grouped by objective. A family is not an import 
 - [matrix contract](https://raw.githubusercontent.com/lvlath/go/main/matrix/doc.go): Preserve finite zero edges versus +Inf absence; metric closure is not topology. Directed incidence omits self-loops. Legacy QR reconstructs QᵀR; pivoted QR has its own contract. Check rank, residual, condition and convergence.
 - [stats contract](https://raw.githubusercontent.com/lvlath/go/main/stats/doc.go): DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout.
 
-### Time, features and alignment (9)
+### Time, features and alignment (10)
 
-- [series contract](https://raw.githubusercontent.com/lvlath/go/main/series/doc.go): No implicit interpolation or gap compression. Keep sample indices, masks, event availability and source revisions separate.
+- [series contract](https://raw.githubusercontent.com/lvlath/go/main/timeseries/series/doc.go): No implicit interpolation or gap compression. Keep sample indices, masks, event availability and source revisions separate.
+- [asof contract](https://raw.githubusercontent.com/lvlath/go/main/timeseries/asof/doc.go): Strict delivery order; winner maximizes event/revision/availability, Invalid before Stale, no fallback. Join, JoinAt and JoinExact share one kernel. IsNil is pointer presence; At is position existence; Ready is payload admission.
 - [acf contract](https://raw.githubusercontent.com/lvlath/go/main/acf/doc.go): Common-n versus lag-adjusted conventions differ; no automatic stationarity test, clipping or causal-prefix claim.
 - [pacf contract](https://raw.githubusercontent.com/lvlath/go/main/pacf/doc.go): Nonpositive prediction variance is not silently repaired. Does not fit or select an ARIMA model.
 - [paa contract](https://raw.githubusercontent.com/lvlath/go/main/paa/doc.go): Every observation contributes; no integer-bin tail loss, arbitrary padding or caller-hidden normalization.
@@ -238,9 +240,10 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [matrix](https://raw.githubusercontent.com/lvlath/go/main/matrix/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/MATRICES.md).
 - [stats](https://raw.githubusercontent.com/lvlath/go/main/stats/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/STATS.md).
 
-### Time, features and alignment (9)
+### Time, features and alignment (10)
 
-- [series](https://raw.githubusercontent.com/lvlath/go/main/series/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SERIES.md).
+- [series](https://raw.githubusercontent.com/lvlath/go/main/timeseries/series/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SERIES.md).
+- [asof](https://raw.githubusercontent.com/lvlath/go/main/timeseries/asof/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/ASOF.md).
 - [acf](https://raw.githubusercontent.com/lvlath/go/main/acf/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/ACF.md).
 - [pacf](https://raw.githubusercontent.com/lvlath/go/main/pacf/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PACF.md).
 - [paa](https://raw.githubusercontent.com/lvlath/go/main/paa/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PAA.md).
@@ -322,9 +325,10 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [matrix guide](https://github.com/lvlath/go/blob/main/docs/MATRICES.md): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 - [stats guide](https://github.com/lvlath/go/blob/main/docs/STATS.md): Scalar moments and immutable fitted scaling.
 
-### Time, features and alignment (9)
+### Time, features and alignment (10)
 
 - [series guide](https://github.com/lvlath/go/blob/main/docs/SERIES.md): Exact timestamp grids, causal returns/lags and window ranges.
+- [asof guide](https://github.com/lvlath/go/blob/main/docs/ASOF.md): Clock causality, exact age, revision and status precedence, limits, cancellation and detached evidence.
 - [acf guide](https://github.com/lvlath/go/blob/main/docs/ACF.md): Fixed-window sample autocorrelation.
 - [pacf guide](https://github.com/lvlath/go/blob/main/docs/PACF.md): Common-n Durbin-Levinson partial correlations.
 - [paa guide](https://github.com/lvlath/go/blob/main/docs/PAA.md): Fractional PAA using overlap-weighted segment means.
@@ -391,6 +395,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Graph: finite edge weights and original IDs; hop BFS requires an unweighted view; capacity and distance have different objectives. Directed loops have no incidence column. Metric closure is not an original edge set.
 - Numeric: matrix rows/columns, policy-aware absence, stable factors and diagnostics; stats fits training-only coordinates, never on holdout.
 - Time series: exact sample indices and grids, missing slots, aligned masks and explicit windows. PAA geometry, SAX encoder identity, DTW local cost and research recall are distinct.
+- Revisioned deliveries → asof.Join → original-index readiness mask → contiguous series returns. Preserve source/session identity, actual feature availability, and the scheduled denominator. Never call JoinAt repeatedly for a batch, backdate a correction, or infer label maturity from Ready.
 - Sequential change evidence: CUSUM Analyze returns Events and Final; Detect only projects Events. AnalyzeStandardized fixes Center=0/Scale=1; never infer defaults. Preserve both accumulator bits, canonical zeros, absolute cursor and source identity. No gap compression or provisional alarms from a rejected chunk.
 - ML: fitted OLS/ridge coefficients and PCA basis remain frozen. LSTM uses caller-packed IFGO tensors and model-identified states; no training head or hidden inference fit.
 - Stochastic: logical path identity, explicit elapsed-time units, independent sampler outcomes, ordered reduction, complete prefix and block-index provenance. Bootstrap is not a statistic; MC does not calibrate the model.
@@ -422,7 +427,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Use the owning package directory for executable examples, independent tests and benchmarks. Do not assume a particular filename, standalone executable or latest published version. Run `go test ./...`, `go test -race ./...`, `go vet ./...` and the configured lint gate on the required toolchain; measure selected workloads with `-benchmem`. Read the owning coverage gate if applicable. Frozen inputs and external replay/serialization costs must be described honestly.
 
 - [Composite scenario index](https://github.com/lvlath/go/blob/main/examples/README.md): flat standalone Go files; use explicit file lists and `go run ./examples/verify.go` on the matching checkout. A `// Output:` block states the expected default stdout. Large companion datasets may require local execution; do not invent Playground URLs.
-- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 55 owning directories, including package-local `example_test.go` where present.
+- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 56 owning directories, including package-local `example_test.go` where present.
 
 ## Optional
 

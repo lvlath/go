@@ -2,7 +2,7 @@
 File: docs/ASOF.md
 Package: github.com/lvlath/go/timeseries/asof
 Purpose: deterministic causal bitemporal evidence selection and integration guide.
-Contract status: TS-01 first batch API; no streaming or source-specific policy.
+Contract status: batch API with explicit policy facades and nilable result; no streaming.
 Scope: clocks, revision precedence, validity, freshness, admission, verification.
 SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
@@ -37,8 +37,8 @@ It does not infer UTC, exchange calendars, clock offsets or session identity.
 
 ## 2. ADR-TS-01-001 — owning package and boundary
 
-**Decision:** use a separate `timeseries/asof` package with a single batch
-facade. Retain `timeseries/series` unchanged. The baseline `series.Validate`
+**Decision:** use a separate `timeseries/asof` package with one canonical batch
+facade and narrow delegating conveniences. Retain `timeseries/series` unchanged. The baseline `series.Validate`
 accepts strictly increasing timestamps; `CadenceNS=0` disables grid checking,
 not delta checks. `Lag` shifts by sample positions, and `WindowRanges` describes
 complete index windows. None of these contracts models bitemporal revision
@@ -50,11 +50,12 @@ numerical algebra. Neither is needed for a scalar prefix maximum. No direct
 algorithm-package imports are required. `asof` keeps only two indices beyond
 its output, and does not depend on a matrix, map, sorted copy or queue.
 
-`JoinResult.At` supports nil and zero-value receivers. UES requires explicit
-nil behavior; the first slice does not adopt the optional `core.Nilable`
-method set. No `IsNil`, default policy, new sentinel, or streaming helper is
-added beyond the specified public surface. This is an additive package for the
-existing module; no existing import or type identity changes.
+`JoinResult.At` and `JoinResult.IsNil` support nil and zero-value receivers.
+`IsNil` structurally implements `graph/core.Nilable` without a direct graph
+import. `JoinAt` and `JoinExact` delegate to `Join` without introducing another
+kernel or inferred defaults. These additive entry points preserve all existing
+signatures, status values, error identities, resource gates, and type identities.
+No streaming state, implicit clock policy, or new sentinel is introduced.
 
 | Owner | Invariant or responsibility |
 |---|---|
@@ -228,8 +229,25 @@ just before publication. This is a logical-work bound, not a real-time bound.
 
 ```go
 func Join(ctx context.Context, observations []Observation, queries []Query, opts Options) (*JoinResult, error)
+func JoinAt(ctx context.Context, observations []Observation, decisionNS int64, opts Options) (*JoinResult, error)
+func JoinExact(ctx context.Context, observations []Observation, queries []Query, maxObservations, maxQueries int) (*JoinResult, error)
 func (r *JoinResult) At(i int) (Match, bool)
+func (r *JoinResult) IsNil() bool
 ```
+
+| Entry point | Choose it when | Preserved policy and cost |
+|---|---|---|
+| `Join` | Align a chronological decision schedule | Explicit age and count budgets; O(n+q) time, O(q) result |
+| `JoinAt` | Audit one isolated decision, including its consumed count | Exactly `Join` with one query; O(n) time and O(1) result |
+| `JoinExact` | Require zero event age at all decision times | Exactly `Join` with MaxAgeNS=0 and explicit positive limits; O(n+q) |
+
+`JoinAt` is not a per-row fast path: it validates the entire input, including
+future deliveries. Do not call it in a loop for a chronological schedule; the
+repeated admission would cost O(nq). `JoinExact` does not discard delayed
+records. A delayed invalid winner is Invalid; a delayed valid winner is Stale.
+Ready implies `EventNS == AvailableNS == DecisionNS` on the validated clock.
+Both wrappers publish the same complete artifact and preserve canonical
+cancellation checks, diagnostics, precedence, and ownership.
 
 | Carrier | Fields and law |
 |---|---|
@@ -241,7 +259,18 @@ func (r *JoinResult) At(i int) (Match, bool)
 
 `At` returns a scalar copy and true for every existing position, including
 Missing. Nil receiver, negative index and indices outside Matches return
-`Match{}, false`. Its boolean denotes a position, not readiness. `Consumed`
+`Match{}, false`. Its boolean denotes a position, not readiness. `IsNil`
+reports pointer absence (including a typed nil held in an interface), never
+validates fields. An allocated zero-value or successful empty result is not nil.
+
+| Result state | IsNil | At(0) |
+|---|---|---|
+| nil pointer | true | zero Match, false |
+| allocated zero value | false | zero Match, false |
+| successful empty result | false | zero Match, false |
+| successful result containing Missing | false | Missing match, true |
+
+`Consumed`
 counts all deliveries with `AvailableNS <= last DecisionNS`, including losing
 revisions, and equals zero for empty queries. It is not a validation count.
 
@@ -316,6 +345,24 @@ The five runnable package examples cover sensor correction, candle revision,
 quote outage, independent session reset, and immutable early replay. Each
 uses at least twelve engineered observation rows; no market data or secret
 configuration is embedded.
+
+### 6.1 Operational examples and interpretation
+
+Run `go test ./timeseries/asof -run '^ExampleJoin_' -v`. The five deterministic
+GoDoc programs use engineered measurements with documented units and policies:
+
+| Scenario | Actual use of the result | Protected failure |
+|---|---|---|
+| Motor-temperature gateway | Celsius maintenance-review classification, full scheduled denominator | Older correction, invalid calibration, age-bound recovery |
+| Confirmed market journal | Indicative fixed-position USD notional, separate withheld marks | Equal-delivery revisions, stale revision arrival, invalid retransmit |
+| Quote-feature outage | Basis-point width review, including valid zero | Reconnect backlog is not fresh evidence |
+| Vibration gateway restart | Two independent twelve-row sessions, JoinExact on the second | No cross-session evidence or delayed exact-time payload |
+| Water-treatment flow replay | Frozen evidence, isolated JoinAt audit and low-flow review | Future corrections cannot repair earlier published decisions |
+
+Each line includes original index, event and availability times, revision,
+actual age and status; only Ready rows read the corresponding payload. The
+engineering thresholds demonstrate caller-side interpretation, not approved
+industrial safety setpoints, executable prices, or historical market results.
 
 ## 7. Composition, evidence and adapter protocol
 
@@ -399,12 +446,15 @@ go run ./examples/verify.go -only decision_clock -repeat -race
 ```
 
 All package tests are external `asof_test` tests, with an independent full-scan
-oracle in `test_helpers_test.go`. The finite corpus contains all 583,569
+oracle in `test_helper_test.go`. The finite corpus contains all 583,569
 strictly ordered subsets of up to five of the 20 delivery keys on the grid
 0..3 with revisions 0..1 and both possible validity flags. Six age policies
 and six queries (including a repeated query and a late query) give 21,008,484
 match comparisons. Structurally valid combinations include adversarial
 inconsistent repeat-validity data, which the kernel cannot reject by design.
+The facade tests additionally compare JoinAt and JoinExact against the canonical
+call and independent scan, including nilability inside an interface, extreme clocks,
+error precedence, detached ownership, and identical cancellation polling.
 The tests also assert every context poll in a selected deterministic schedule,
 including an inner-loop cancellation, future-suffix validation, all sentinel
 classes, extreme signed clocks, extreme unsigned revisions, ownership,
@@ -438,6 +488,8 @@ before release.
 | Merge sessions or independently join chunks of one session | Keep session boundary explicit; batch API has no continuation |
 | Treat `Consumed` as the last validated row | It counts eligibility, not admission coverage |
 | Claim prefix invariance proves source release time | Verify release provenance in the caller |
+| Treat `IsNil()==false` as usable evidence | Check At and Status independently |
+| Run JoinAt once per decision in a large replay | Use one Join over the ordered schedule |
 | Claim `Ready` proves tradability or label maturity | Keep liquidity, execution and evaluation as separate contracts |
 
 License: AGPL-3.0-only. See the repository LICENSE.

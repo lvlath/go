@@ -49,8 +49,19 @@
 // The input slices are borrowed read-only until return; concurrent mutation
 // is unsupported. No input storage or context is retained. Each result owns
 // its scalar matches and permits parallel reads, not concurrent writes.
+// At returns a scalar copy; its boolean means a query cell exists, not Ready.
+// IsNil implements the core.Nilable method set structurally, with no graph
+// dependency. An allocated zero-value or empty success is not nil.
 // There is no shared mutable algorithm state or lock. On structurally valid
 // inputs, future-only changes leave all earlier matches unchanged.
+//
+// # Facades and non-goals
+//
+// Join is the canonical batch entry point with explicit Options. JoinAt
+// delegates one decision to Join and preserves the complete result, including
+// Consumed; use Join for many decisions to avoid repeated admission. JoinExact
+// delegates with MaxAgeNS=0 and explicit count limits. Neither wrapper changes
+// ordering, failure precedence, validation, cancellation, or ownership.
 //
 // # Non-goals and composition
 //

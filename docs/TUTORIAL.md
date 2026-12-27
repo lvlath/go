@@ -51,6 +51,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 **Time, features and alignment**
 
 - [11. Series Foundations: Exact Grids and Causal Features](#tutorial-series-foundations-exact-grids-and-causal-features)
+  - [Causal evidence before a grid transform: ASOF](#tutorial-asof-decision-clock)
 - [12. ACF Foundations: Fixed-Window Serial Dependence and Estimator Conventions](#tutorial-acf-foundations-fixed-window-serial-dependence-and-estimator-conventions)
 - [13. PACF Foundations: Partial Dependence and Prediction Variance](#tutorial-pacf-foundations-partial-dependence-and-prediction-variance)
 - [14. PAA Foundations: Fractional Dimensionality Reduction](#tutorial-paa-foundations-fractional-dimensionality-reduction)
@@ -132,7 +133,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 55 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 56 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -150,6 +151,7 @@ dense operator             *matrix.Dense               row-major numeric artifac
 warping alignment          *dtw.Result                 distance, reachability, path
 causal sample transform    *series.TransformResult     detached Values + Valid mask
 timestamp-grid inspection  *series.ValidationResult    exact cadence / missing slots
+causal available evidence  *asof.JoinResult             original index / status / exact event age
 dependent index ensembles  *bootstrap.Result           detached complete rows / RNG replay revision
 versioned stochastic path  rng.RNG                     mutable PCG-DXSM draw stream, owned by one goroutine
 independent path ensemble  *montecarlo.Result          ordered means/variance/SE, optional exact quantiles and detached samples
@@ -276,7 +278,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 
 - **Topology, paths, capacity and discrete optimization (`graph/` target):** [core](CORE.md), [builder](../builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
 - **Dense algebra and numerical statistics (`numeric/` target):** [matrix](MATRICES.md), [stats](STATS.md).
-- **Time, features and alignment (`timeseries/` target):** [series](SERIES.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](PIVOTS.md), [cusum](CUSUM.md).
+- **Time, features and alignment (`timeseries/`):** [series](SERIES.md), [asof](ASOF.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](PIVOTS.md), [cusum](CUSUM.md).
 - **Fitted models and recurrent inference (`ml/` target):** [ols](OLS.md), [ridge](RIDGE.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling (`stochastic/` target):** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
@@ -304,7 +306,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 55 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [proposed physical layout](PACKAGE_LAYOUT.md). Current imports remain at the module root. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 56 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -373,6 +375,7 @@ Seven composition views cover all 55 packages. Read the [canonical maps](PACKAGE
             ╠══► [tfsax: research gate] ──► retrieval diagnostics
     [dtw] ══╝    SAX ranking vs exact DTW truth
 
+    Revisioned deliveries ──► [asof] ──► caller readiness mask ──► [series]
     Masked scalar slots ──► [pivots] / [cusum] (map 6)
     Optional matrix feature or cost input ──► [dtw]
 ```
@@ -1939,6 +1942,103 @@ finite samples -----Lag/Difference/Returns-----> Values + Valid
 computes rolling statistics, or provides a streaming buffer. For proofs,
 error precedence, float64 stability, and ownership rules, continue to
 [`SERIES.md`](SERIES.md) and [`series/doc.go`](../timeseries/series/doc.go).
+
+<a id="tutorial-asof-decision-clock"></a>
+
+### Causal evidence before a grid transform: ASOF
+
+A delayed or revised event needs two times: when it happened and when that
+version first became usable. `series.Validate` does not model that distinction.
+Use [asof](ASOF.md) to select the original evidence before transforming values.
+For one source/session, delivery keys (AvailableNS, EventNS, Revision) must
+strictly increase; the winner maximizes (EventNS, Revision, AvailableNS) among
+deliveries with AvailableNS at or before the decision. Invalid winners block
+prior versions, and freshness is measured from the event rather than reception.
+
+The following engineered feed records a measurement at seconds 1 and 3, a
+late delivery of event 2, a withdrawal of event 3, and a later fresh event.
+Every scheduled decision remains present. Status values are 1 Missing,
+2 Invalid, 3 Stale, 4 Ready.
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+
+    "github.com/lvlath/go/timeseries/asof"
+)
+
+func main() {
+    const second = int64(1_000_000_000)
+    observations := []asof.Observation{
+        {EventNS: 1 * second, AvailableNS: 1 * second, Valid: true},
+        {EventNS: 3 * second, AvailableNS: 3 * second, Valid: true},
+        {EventNS: 2 * second, AvailableNS: 4 * second, Revision: 4, Valid: true},
+        {EventNS: 3 * second, AvailableNS: 5 * second, Revision: 1, Valid: false},
+        {EventNS: 6 * second, AvailableNS: 7 * second, Valid: true},
+    }
+    values := []float64{12, 0, 13, 0, 14}
+    queries := []asof.Query{
+        {DecisionNS: 0}, {DecisionNS: 3 * second},
+        {DecisionNS: 4 * second}, {DecisionNS: 5 * second},
+        {DecisionNS: 6 * second}, {DecisionNS: 7 * second},
+        {DecisionNS: 9 * second},
+    }
+    opts := asof.Options{MaxAgeNS: 2 * second, MaxObservations: 16, MaxQueries: 16}
+    result, err := asof.Join(context.Background(), observations, queries, opts)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    for i, q := range queries {
+        m, ok := result.At(i)
+        if !ok {
+            fmt.Println("unexpected result position")
+            return
+        }
+        fmt.Printf("t=%ds index=%d age=%ds status=%d", q.DecisionNS/second, m.Index, m.AgeNS/second, m.Status)
+        if m.Status == asof.Ready {
+            fmt.Printf(" value=%.0f\n", values[m.Index])
+        } else {
+            fmt.Println(" withheld")
+        }
+    }
+    fmt.Printf("consumed=%d\n", result.Consumed)
+}
+```
+
+```text
+t=0s index=-1 age=0s status=1 withheld
+t=3s index=1 age=0s status=4 value=0
+t=4s index=1 age=1s status=4 value=0
+t=5s index=3 age=2s status=2 withheld
+t=6s index=3 age=3s status=2 withheld
+t=7s index=4 age=1s status=4 value=14
+t=9s index=4 age=3s status=3 withheld
+consumed=5
+```
+
+Only Ready allows the payload read. The zero at seconds 3 and 4 is a genuine
+measurement. At second 5 the invalid winning revision overrides the earlier
+valid zero, even at the age boundary. At second 6 it remains Invalid, not
+Stale. The readiness mask is indexed by the original decision schedule.
+
+For one forensic cutoff use `JoinAt`; for zero age use `JoinExact` with
+positive explicit limits. Neither wrapper changes admission or error ordering.
+`IsNil` checks result presence only. Do not call JoinAt repeatedly over a
+schedule: the full batch Join takes O(n+q) time, O(1) workspace beyond output.
+
+When preparing regular-grid returns with `series.SimpleReturns`, retain all
+scheduled slots and partition into contiguous ready runs. Do not concatenate
+valid payloads across a blocked slot; also check the transform's denominator
+domain (a valid zero cannot serve as the prior denominator). Remap each run's
+mask and values to the original positions. Keep actual feature publication
+time and later label maturity separate from source availability. Run the
+[three-feed decision clock](../examples/decision_clock.go) for a complete
+composition with series and a descriptive ACF of readiness, and see the
+[five executable examples](../timeseries/asof/example_test.go).
 
 ---
 

@@ -17,13 +17,13 @@ an older release. Do not silently prefer one conflicting source.
 
 ## Package map
 
-See [the proposed physical layout](docs/PACKAGE_LAYOUT.md) and [composition maps](docs/PACKAGE_COMPOSITION.md). Do not introduce family import paths until the separate migration is approved and verified.
+See [the physical layout](docs/PACKAGE_LAYOUT.md) and [composition maps](docs/PACKAGE_COMPOSITION.md). Use the current family import paths; a relocation changes type identity.
 
 Use [the component catalog](docs/README.md) as the inventory. When an API or input contract changes, update the owning package guide and the routes that consume it. For a new component, count top-level importable algorithm packages, list its directory exactly once in its catalog family, and update any stated totals. Exclude the repository overview and example programs.
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 55 packages. The nine families are the approved navigation convention, not import layering. The current source directories remain at module root until a separate relocation release.
+The catalog contains 56 packages. The nine families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -45,9 +45,10 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`matrix`](matrix/doc.go): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 - [`stats`](stats/doc.go): Scalar moments and immutable fitted scaling.
 
-### Time, features and alignment (9)
+### Time, features and alignment (10)
 
-- [`series`](series/doc.go): Exact timestamp grids, causal returns/lags and window ranges.
+- [`series`](timeseries/series/doc.go): Exact timestamp grids, causal returns/lags and window ranges.
+- [`asof`](timeseries/asof/doc.go): Causal bitemporal evidence, strict delivery order, revision precedence and event age.
 - [`acf`](acf/doc.go): Fixed-window sample autocorrelation.
 - [`pacf`](pacf/doc.go): Common-n Durbin-Levinson partial correlations.
 - [`paa`](paa/doc.go): Fractional PAA using overlap-weighted segment means.
@@ -201,9 +202,10 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`matrix`:** Preserve finite zero edges versus +Inf absence; metric closure is not topology. Directed incidence omits self-loops. Legacy QR reconstructs QᵀR; pivoted QR has its own contract. Check rank, residual, condition and convergence. Read [matrix charter](matrix/doc.go).
 - **`stats`:** DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout. Read [stats charter](stats/doc.go).
 
-### Time, features and alignment (9)
+### Time, features and alignment (10)
 
 - **`series`:** No implicit interpolation or gap compression. Keep sample indices, masks, event availability and source revisions separate. Read [series charter](timeseries/series/doc.go).
+- **`asof`:** Validate every row before allocation. Use delivery order (AvailableNS, EventNS, Revision), but maximize (EventNS, Revision, AvailableNS) among eligible rows. Invalid winners mask earlier versions. Use Join for batches, JoinAt for one audit, JoinExact for zero age; all require explicit caps. Preserve source/session identity and original indices. IsNil is pointer presence; At is cell existence; Ready is payload admission. Read [asof charter](timeseries/asof/doc.go).
 - **`acf`:** Common-n versus lag-adjusted conventions differ; no automatic stationarity test, clipping or causal-prefix claim. Read [acf charter](timeseries/acf/doc.go).
 - **`pacf`:** Nonpositive prediction variance is not silently repaired. Does not fit or select an ARIMA model. Read [pacf charter](timeseries/pacf/doc.go).
 - **`paa`:** Every observation contributes; no integer-bin tail loss, arbitrary padding or caller-hidden normalization. Read [paa charter](timeseries/paa/doc.go).

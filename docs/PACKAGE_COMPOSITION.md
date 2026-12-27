@@ -3,7 +3,7 @@
 
 Architecture reviewed at [`d1eff6f5e73168c4c7d0e78811f6a7196977a906`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906).
 
-Seven data-flow views across all 55 packages. The [nine domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
+Seven data-flow views across all 56 packages. The [nine domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -72,9 +72,12 @@ Seven data-flow views across all 55 packages. The [nine domain directories](PACK
             ╠══► [tfsax: research gate] ──► retrieval diagnostics
     [dtw] ══╝    SAX ranking vs exact DTW truth
 
+    Revisioned deliveries ──► [asof] ──► caller readiness mask ──► [series]
     Masked scalar slots ──► [pivots] / [cusum] (map 6)
     Optional matrix feature or cost input ──► [dtw]
 ```
+
+`asof` selects evidence on the caller's decision clock, before grid transforms. The readiness mask preserves all scheduled coordinates, including gaps; neither an invalid winner nor late old data permits a fallback. See [ASOF](ASOF.md) and [decision-clock audit](../examples/decision_clock.go). These arrows represent caller-side data flow, not a Go import edge.
 
 `series` is optional caller-side preparation, not a mandatory importer or resampler. ACF and PACF independently analyze complete fixed windows; neither provides an automatically causal feature stream. ACF/PACF can inform caller-selected ARIMA order. SAX invokes fractional PAA internally; do not double-compress a raw sequence by passing the segment means as though they were the original samples. Euclidean MINDIST is not a certified DTW pruning bound. `tfsax` audits exact-DTW truth versus SAX ranking; it is not an admitted new encoder. A heuristic shortlist must not be described as an exact global nearest-neighbor result.
 

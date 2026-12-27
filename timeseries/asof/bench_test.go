@@ -14,6 +14,9 @@ import (
 	"github.com/lvlath/go/timeseries/asof"
 )
 
+// benchmarkJoin measures canonical admission, selection, and publication together.
+// It prepares the requested shape and independent witnesses outside the timer;
+// only complete successful calls are measured, with allocation and row metrics.
 func benchmarkJoin(b *testing.B, n, q int, revisions bool) {
 	observations, queries := clockFixture(n, q, revisions)
 	opts := limits(3, n, q)

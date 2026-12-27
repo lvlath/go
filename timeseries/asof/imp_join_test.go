@@ -18,6 +18,7 @@ import (
 	"github.com/lvlath/go/timeseries/asof"
 )
 
+// TestGoldenJoin anchors the canonical eight-decision witness and independent scan.
 func TestGoldenJoin(t *testing.T) {
 	observations := []asof.Observation{obs(3, 4, 0, true), obs(8, 8, 0, true), obs(5, 9, 3, true), obs(8, 10, 1, false), obs(8, 11, 2, true), obs(9, 14, 0, true)}
 	queries := queriesAt(2, 4, 7, 9, 10, 11, 12, 14)
@@ -26,22 +27,26 @@ func TestGoldenJoin(t *testing.T) {
 	compareOracle(t, observations, queries, 3)
 }
 
+// TestLateOlderPacket proves delivery recency cannot displace a newer event.
 func TestLateOlderPacket(t *testing.T) {
 	observations := []asof.Observation{obs(8, 8, 0, true), obs(5, 9, math.MaxUint64, true), obs(10, 15, 0, true)}
 	mustMatches(t, mustJoin(t, observations, queriesAt(7, 9, 12, 15), 4), []asof.Match{match(-1, 0, asof.Missing), match(0, 1, asof.Ready), match(0, 4, asof.Ready), match(2, 5, asof.Stale)}, 3)
 	mustMatches(t, mustJoin(t, observations, queriesAt(12), 4), []asof.Match{match(0, 4, asof.Ready)}, 2)
 }
 
+// TestInvalidRevisionMasksPrior keeps invalid winners in competition and forbids rollback.
 func TestInvalidRevisionMasksPrior(t *testing.T) {
 	observations := []asof.Observation{obs(8, 8, 0, true), obs(8, 9, 3, false), obs(8, 10, 2, true), obs(7, 11, 9, true), obs(8, 12, 3, false), obs(8, 13, math.MaxUint64, true), obs(8, 14, 0, true)}
 	mustMatches(t, mustJoin(t, observations, queriesAt(8, 9, 10, 11, 12, 13, 14), 2), []asof.Match{match(0, 0, asof.Ready), match(1, 1, asof.Invalid), match(1, 2, asof.Invalid), match(1, 3, asof.Invalid), match(4, 4, asof.Invalid), match(5, 5, asof.Stale), match(5, 6, asof.Stale)}, 7)
 }
 
+// TestEqualTimeWholeBatch requires complete equal-availability batches and repeatable decisions.
 func TestEqualTimeWholeBatch(t *testing.T) {
 	observations := []asof.Observation{obs(1, 2, 0, true), obs(2, 5, math.MaxUint64, true), obs(4, 5, 0, true), obs(4, 5, 1, false), obs(4, 6, 1, false), obs(4, 7, 2, true)}
 	mustMatches(t, mustJoin(t, observations, queriesAt(4, 5, 5, 6, 7), 3), []asof.Match{match(0, 3, asof.Ready), match(3, 1, asof.Invalid), match(3, 1, asof.Invalid), match(4, 2, asof.Invalid), match(5, 3, asof.Ready)}, 6)
 }
 
+// TestClockBeforeOrder pins per-row and cross-phase validation precedence and redaction.
 func TestClockBeforeOrder(t *testing.T) {
 	ctx := context.Background()
 	// Each case contains either a dual violation at one row or a later error
@@ -67,11 +72,12 @@ func TestClockBeforeOrder(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			mustFail(t, ctx, tc.observations, tc.queries, limits(3, len(tc.observations), len(tc.queries)), tc.want, tc.diagnostic)
+			mustFail(ctx, t, tc.observations, tc.queries, limits(3, len(tc.observations), len(tc.queries)), tc.want, tc.diagnostic)
 		})
 	}
 }
 
+// TestMaxIntAge exercises extreme clocks and exact subtraction without overflowing addition.
 func TestMaxIntAge(t *testing.T) {
 	const top = math.MaxInt64
 	mustMatches(t, mustJoin(t, []asof.Observation{obs(0, 0, 0, true)}, queriesAt(0, top), top), []asof.Match{match(0, 0, asof.Ready), match(0, top, asof.Ready)}, 1)
@@ -82,31 +88,33 @@ func TestMaxIntAge(t *testing.T) {
 	mustMatches(t, mustJoin(t, []asof.Observation{obs(0, 0, 0, true)}, queriesAt(top), top-1), []asof.Match{match(0, top, asof.Stale)}, 1)
 }
 
+// TestBudgetBeforeScan rejects over-budget work before inspecting invalid rows.
 func TestBudgetBeforeScan(t *testing.T) {
 	ctx := context.Background()
 	bad := []asof.Observation{obs(-99, 0, 0, true), obs(0, 0, 0, true)}
 	queries := queriesAt(-99, 0)
-	mustFail(t, ctx, bad, queries, asof.Options{MaxAgeNS: 0, MaxObservations: 1, MaxQueries: 1}, asof.ErrBudget, "asof: observations: asof: size budget")
-	mustFail(t, ctx, bad, queries, asof.Options{MaxAgeNS: 0, MaxObservations: 2, MaxQueries: 1}, asof.ErrBudget, "asof: queries: asof: size budget")
+	mustFail(ctx, t, bad, queries, asof.Options{MaxAgeNS: 0, MaxObservations: 1, MaxQueries: 1}, asof.ErrBudget, "asof: observations: asof: size budget")
+	mustFail(ctx, t, bad, queries, asof.Options{MaxAgeNS: 0, MaxObservations: 2, MaxQueries: 1}, asof.ErrBudget, "asof: queries: asof: size budget")
 	// Exact inclusive budgets succeed; a valid zero-age value is not absent.
 	mustMatches(t, mustJoin(t, []asof.Observation{obs(0, 0, 0, true)}, queriesAt(0, 1), 0), []asof.Match{match(0, 0, asof.Ready), match(0, 1, asof.Stale)}, 1)
 	// A deterministic poll count establishes that budget rejection precedes any row scan.
 	p, cancel := newPollContext(100, nil)
 	defer cancel(nil)
-	mustFail(t, p, bad, queries, asof.Options{MaxAgeNS: 0, MaxObservations: 1, MaxQueries: 1}, asof.ErrBudget, "")
+	mustFail(p, t, bad, queries, asof.Options{MaxAgeNS: 0, MaxObservations: 1, MaxQueries: 1}, asof.ErrBudget, "")
 	mustEqualInt(t, p.calls, 2, "polls before rejected budget")
 }
 
+// TestOptionsAndContextPrecedence anchors missing context, cancellation causes and option field order.
 func TestOptionsAndContextPrecedence(t *testing.T) {
 	bad := []asof.Observation{obs(-1, 0, 0, true)}
 	q := queriesAt(-1)
-	mustFail(t, nil, bad, q, asof.Options{}, asof.ErrNilContext, "")
+	mustFail(nil, t, bad, q, asof.Options{}, asof.ErrNilContext, "")
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	mustFail(t, ctx, bad, q, asof.Options{}, context.Canceled, "")
+	mustFail(ctx, t, bad, q, asof.Options{}, context.Canceled, "")
 	expired, stop := context.WithDeadline(context.Background(), time.Unix(0, 0))
 	defer stop()
-	mustFail(t, expired, bad, q, asof.Options{}, context.DeadlineExceeded, "")
+	mustFail(expired, t, bad, q, asof.Options{}, context.DeadlineExceeded, "")
 	cause := errors.New("upstream stopped")
 	withCause, stopCause := context.WithCancelCause(context.Background())
 	stopCause(cause)
@@ -125,10 +133,11 @@ func TestOptionsAndContextPrecedence(t *testing.T) {
 		{asof.Options{MaxObservations: 1, MaxQueries: -1}, "MaxQueries"},
 	}
 	for _, tc := range cases {
-		mustFail(t, context.Background(), bad, q, tc.opts, asof.ErrOptions, "asof: "+tc.field+": asof: invalid options")
+		mustFail(context.Background(), t, bad, q, tc.opts, asof.ErrOptions, "asof: "+tc.field+": asof: invalid options")
 	}
 }
 
+// TestQueryPrefix compares valid future suffix variants and rejects malformed unused rows.
 func TestQueryPrefix(t *testing.T) {
 	prefix := []asof.Observation{obs(0, 0, 0, true), obs(1, 2, 0, true), obs(1, 3, 1, false)}
 	a := append(slices.Clone(prefix), obs(3, 5, 0, true), obs(4, 6, 0, true))
@@ -146,12 +155,13 @@ func TestQueryPrefix(t *testing.T) {
 	mustEqualInt(t, rp.Consumed, 3, "prefix count")
 	for _, qs := range [][]asof.Query{nil, {}, q[:1]} {
 		bad := append(slices.Clone(prefix), obs(6, 5, 0, true))
-		mustFail(t, context.Background(), bad, qs, limits(3, len(bad), len(qs)), asof.ErrClock, "asof: observations[3].AvailableNS: asof: inconsistent clock")
+		mustFail(context.Background(), t, bad, qs, limits(3, len(bad), len(qs)), asof.ErrClock, "asof: observations[3].AvailableNS: asof: inconsistent clock")
 		duplicate := append(slices.Clone(prefix), prefix[len(prefix)-1])
-		mustFail(t, context.Background(), duplicate, qs, limits(3, len(duplicate), len(qs)), asof.ErrOrder, "asof: observations[3].Revision: asof: input order")
+		mustFail(context.Background(), t, duplicate, qs, limits(3, len(duplicate), len(qs)), asof.ErrOrder, "asof: observations[3].Revision: asof: input order")
 	}
 }
 
+// TestNilAt checks nil and extreme positional bounds without confusing Missing with absence.
 func TestNilAt(t *testing.T) {
 	var r *asof.JoinResult
 	for _, target := range []*asof.JoinResult{r, {}, mustJoin(t, nil, nil, 0)} {
@@ -172,6 +182,7 @@ func TestNilAt(t *testing.T) {
 	}
 }
 
+// TestEmptyInputsAndZeroPayload separates empty success, missing evidence and valid numeric zero.
 func TestEmptyInputsAndZeroPayload(t *testing.T) {
 	for _, observations := range [][]asof.Observation{nil, {}, {obs(0, 0, 0, true)}} {
 		for _, queries := range [][]asof.Query{nil, {}} {
@@ -196,6 +207,7 @@ func TestEmptyInputsAndZeroPayload(t *testing.T) {
 	mustMatches(t, mustJoin(t, []asof.Observation{obs(2, 2, 0, true)}, queriesAt(0, 2, 3), 0), []asof.Match{match(-1, 0, asof.Missing), match(0, 0, asof.Ready), match(0, 1, asof.Stale)}, 1)
 }
 
+// TestSessionRestart proves a new call cannot inherit evidence from another session.
 func TestSessionRestart(t *testing.T) {
 	old := mustJoin(t, []asof.Observation{obs(90, 91, 7, true)}, queriesAt(92), 100)
 	fresh := mustJoin(t, []asof.Observation{obs(1, 2, 0, true)}, queriesAt(0, 2), 100)
@@ -203,6 +215,7 @@ func TestSessionRestart(t *testing.T) {
 	mustMatches(t, fresh, []asof.Match{match(-1, 0, asof.Missing), match(0, 1, asof.Ready)}, 1)
 }
 
+// TestCancelDuringInnerScan cancels at a deterministic inner-loop boundary, without wall-clock sleeps.
 func TestCancelDuringInnerScan(t *testing.T) {
 	// For n=1025, q=1: 3 admission polls, 5 observation-validation polls,
 	// 1 phase gate, 1 query-validation poll, 1 phase gate, 1 outer scan poll,
@@ -218,6 +231,7 @@ func TestCancelDuringInnerScan(t *testing.T) {
 	mustEqualInt(t, p.calls, 14, "inner scan cancellation poll")
 }
 
+// TestCancelAtEveryPhaseAndLoopBoundary covers all polls in the selected multi-loop fixture.
 func TestCancelAtEveryPhaseAndLoopBoundary(t *testing.T) {
 	observations, queries := clockFixture(513, 513, true)
 	// Independently count the specified polling schedule for this fixture:
@@ -235,19 +249,21 @@ func TestCancelAtEveryPhaseAndLoopBoundary(t *testing.T) {
 		t.Run(fmt.Sprintf("poll-%02d", at), func(t *testing.T) {
 			p, cancel := newPollContext(at, nil)
 			defer cancel(nil)
-			mustFail(t, p, observations, queries, opts, context.Canceled, "")
+			mustFail(p, t, observations, queries, opts, context.Canceled, "")
 			mustEqualInt(t, p.calls, at, "stop at first canceled poll")
 		})
 	}
 }
 
+// TestCancelEmptyBeforePublication rejects an empty result if the final cancellation gate fails.
 func TestCancelEmptyBeforePublication(t *testing.T) {
 	// Empty input still passes all phase gates and the final publication gate.
 	p, cancel := newPollContext(6, nil)
 	defer cancel(nil)
-	mustFail(t, p, nil, nil, limits(0, 0, 0), context.Canceled, "")
+	mustFail(p, t, nil, nil, limits(0, 0, 0), context.Canceled, "")
 }
 
+// TestDetachedConcurrentReads checks parallel reads, independent calls and mutation after return.
 func TestDetachedConcurrentReads(t *testing.T) {
 	observations, queries := clockFixture(1024, 1024, true)
 	beforeO, beforeQ := slices.Clone(observations), slices.Clone(queries)
@@ -314,6 +330,7 @@ func TestDetachedConcurrentReads(t *testing.T) {
 	mustMatches(t, mustJoin(t, beforeO[:1], beforeQ[:1], 3), []asof.Match{match(0, 0, asof.Ready)}, 1)
 }
 
+// TestExhaustiveSmallOracle enumerates the bounded delivery-key domain against a full scan.
 func TestExhaustiveSmallOracle(t *testing.T) {
 	queries := queriesAt(0, 1, 2, 2, 3, 4)
 	const expectedCorpus = 583569 // Checked independently from sum C(20,k)*2^k, k=0..5.
@@ -326,6 +343,7 @@ func TestExhaustiveSmallOracle(t *testing.T) {
 	t.Logf("verified %d groups, %d calls, %d matches", count, count*6, count*6*len(queries))
 }
 
+// TestLargeSparseAndDenseOracleAnchors checks large-shape witnesses independently at selected cutoffs.
 func TestLargeSparseAndDenseOracleAnchors(t *testing.T) {
 	// Dense and sparse full-prefix runs at two sizes. The slow oracle is used
 	// only for selected anchor queries, not to turn the suite into O(n*q).
@@ -344,6 +362,7 @@ func TestLargeSparseAndDenseOracleAnchors(t *testing.T) {
 	}
 }
 
+// TestAllocationShape guards the full-call allocation count against accidental per-row storage.
 func TestAllocationShape(t *testing.T) {
 	for _, q := range []int{1, 256, 4096} {
 		observations, queries := clockFixture(4096, q, true)
@@ -361,6 +380,7 @@ func TestAllocationShape(t *testing.T) {
 	}
 }
 
+// FuzzJoin generates bounded legal streams and malformed order to defend the public contract.
 func FuzzJoin(f *testing.F) {
 	f.Add([]byte{0, 0, 1, 1, 2, 0, 3, 1, 4}, uint8(3))
 	f.Add([]byte{255, 0, 255, 1}, uint8(0))
@@ -381,7 +401,7 @@ func FuzzJoin(f *testing.F) {
 		if len(observations) > 1 {
 			swapped := slices.Clone(observations)
 			swapped[0], swapped[1] = swapped[1], swapped[0]
-			mustFail(t, context.Background(), swapped, queries, limits(int64(maxAge), len(swapped), len(queries)), asof.ErrOrder, "")
+			mustFail(context.Background(), t, swapped, queries, limits(int64(maxAge), len(swapped), len(queries)), asof.ErrOrder, "")
 		}
 	})
 }

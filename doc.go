@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 55 packages; nine navigation
+// foundational representations. The catalog contains 56 packages; nine navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -55,9 +55,10 @@
 //   - matrix: Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 //   - stats: Scalar moments and immutable fitted scaling.
 //
-// Time, features and alignment (9 packages)
+// Time, features and alignment (10 packages)
 //
 //   - series: Exact timestamp grids, causal returns/lags and window ranges.
+//   - asof: Causal event/availability alignment, revision precedence and exact evidence age.
 //   - acf: Fixed-window sample autocorrelation.
 //   - pacf: Common-n Durbin-Levinson partial correlations.
 //   - paa: Fractional PAA using overlap-weighted segment means.
@@ -162,6 +163,8 @@
 //
 //   - series: Linear validation/transforms and owning aligned outputs; number of explicit windows
 //     depends on stride/length.
+//   - asof: O(n+q) complete validation and prefix maximum; O(1) working space beyond
+//     detached O(q) matches. JoinAt is for one cutoff, not a repeated batch scan.
 //   - acf: O(n(m+1)) time and O(n+m) additional storage for maximum lag m.
 //   - pacf: Direct lag products O(n(m+1)) plus O(m^2) recursion; no FFT assumption.
 //   - paa: Overlap traversal rather than an all-pairs matrix; output size w, arithmetic cost
@@ -292,10 +295,13 @@
 //   - stats: DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled
 //     moments have separate numeric rules; no refit on holdout.
 //
-// Time, features and alignment (9 packages)
+// Time, features and alignment (10 packages)
 //
 //   - series: No implicit interpolation or gap compression. Keep sample indices, masks, event
 //     availability and source revisions separate.
+//   - asof: Strict delivery keys differ from winner keys; invalid winners block earlier
+//     versions. Preserve session and payload coordinates. IsNil tests pointer presence,
+//     At tests cell existence, and Ready controls payload admission.
 //   - acf: Common-n versus lag-adjusted conventions differ; no automatic stationarity test,
 //     clipping or causal-prefix claim.
 //   - pacf: Nonpositive prediction variance is not silently repaired. Does not fit or select an

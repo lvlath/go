@@ -13,6 +13,7 @@ This directory groups 9 public algorithm packages within one Go module. Import t
 | Package / contract | Responsibility | When to choose it | Guide |
 | --- | --- | --- | --- |
 | [`series`](series/doc.go) | Integer-nanosecond grid checks, length-preserving lag/difference/return transforms and complete index windows. | Validate time and retain masks before consuming ordered observations. | [Guide](../docs/SERIES.md) |
+| [`asof`](asof/doc.go) | Causal bitemporal alignment, revision precedence and exact event age. | Determine which original evidence was known; keep Missing, Invalid and Stale separate. | [Guide](../docs/ASOF.md) |
 | [`acf`](acf/doc.go) | Direct fixed-window sample autocorrelation with explicit denominator and pair counts. | Measure serial dependence at selected lags. | [Guide](../docs/ACF.md) |
 | [`pacf`](pacf/doc.go) | Common-n Durbin-Levinson partial autocorrelation and prediction-error variance. | Inspect conditional lag contributions; not an automatic ARIMA order selector. | [Guide](../docs/PACF.md) |
 | [`paa`](paa/doc.go) | Fractional equal-duration aggregation with exact segment geometry. | Compress a uniformly sampled window without dropping remainder contributions. | [Guide](../docs/PAA.md) |
@@ -25,6 +26,8 @@ This directory groups 9 public algorithm packages within one Go module. Import t
 ## How these packages compose
 
 ```text
+        Revisioned deliveries ──► asof ──► caller readiness mask
+
                   Ordered observations
                            │
                      series / validity
@@ -48,6 +51,7 @@ This directory groups 9 public algorithm packages within one Go module. Import t
 ## Contract boundaries
 
 - Preserve original slots and validity; do not collapse gaps or silently interpolate. Complete-window methods need their documented input policy.
+- Keep event time distinct from availability. An invalid winning revision must block prior versions. Use Join for batches, JoinAt for one cutoff, JoinExact for zero age; explicit resource caps apply to all.
 - Do not substitute a Euclidean SAX MINDIST for a certified DTW lower bound. A heuristic shortlist is not exact global top-K; see [DTW search](../docs/DTW_SEARCH.md).
 - An extremum's Index precedes its KnownAt; a CUSUM crossing is not the historical onset of a shift. Preserve actual availability and use an earlier frozen calibration.
 
@@ -56,6 +60,7 @@ This directory groups 9 public algorithm packages within one Go module. Import t
 - [Telemetry pattern retrieval](../examples/telemetry_pattern_retrieval.go) — Compare representations, exact alignment and research shortlist evidence.
 - [Alignment workflows](../examples/dtw_alignment_workflows.go) — Inspect cost and paths on multiple time-warped signals.
 - [Forecast quality monitor](../examples/forecast_quality_monitor.go) — Monitor matured loss with frozen calibration and original gaps.
+- [Decision-clock audit](../examples/decision_clock.go) — Align delayed feeds, retain gaps and inspect maturity.
 
 From the repository root, `go test ./timeseries/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

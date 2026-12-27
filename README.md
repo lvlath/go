@@ -7,7 +7,7 @@
   Purpose:
     This README is the public face of lvlath. It presents the library as a
     deterministic, contract-driven Go toolkit for graph algorithms, flow networks,
-    dense graph algebra, routing, exact timestamp grids, causal time-series primitives, correctly rounded CUSUM mean-shift monitoring, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact Bollinger Bands, composed Keltner channels, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, causal three-bar FVG events, confirmed pivots and double-turn crossings, correctly rounded closed-bar morphology, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
+    dense graph algebra, routing, exact timestamp grids, causal bitemporal alignment, causal time-series primitives, correctly rounded CUSUM mean-shift monitoring, exact affine EMA, exact True Range and Wilder ATR, causal Donchian ranges, exact Bollinger Bands, composed Keltner channels, exact anchored VWAP, previous completed session levels, sampled equity drawdown, exact excess-return Sharpe and target-relative Sortino with conditional annualization, causal three-bar FVG events, confirmed pivots and double-turn crossings, correctly rounded closed-bar morphology, Wilder RSI batch/stream filtering, SMA-seeded MACD, compensated MFI, compensated cumulative OBV, Chaikin A/D, fixed-window ACF and Durbin-Levinson PACF, fractional PAA,
     symbolic SAX encoding, research-only TFSAX exact-DTW/SAX retrieval audits, dependent-data block-index resampling, path-indexed parallel Monte Carlo simulation, exact-in-distribution GBM and Merton jump-diffusion paths, causal GJR-GARCH volatility, fixed-order conditional Gaussian ARIMA with anchored forecasts, frozen IFGO LSTM recurrent inference, alignment, and reproducible algorithm engineering. It should give a new reader immediate confidence in
     what lvlath can solve, how packages compose, where the formal contracts live,
     and why this repository is engineered beyond ad-hoc algorithm snippets.
@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 55 composable packages for graph topology, routing, combinatorial
+One module, 56 composable packages for graph topology, routing, combinatorial
 optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -131,7 +131,7 @@ Use the explicit `v1.0.0` version after publication; when reviewing the release 
 
 ## Repository structure
 
-The current repository contains **55 algorithm packages in nine domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **56 algorithm packages in nine domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -157,9 +157,10 @@ lvlath/go/
 │   ├── matrix/                    # Dense algebra, graph adapters, pivoted solves and economy SVD
 │   └── stats/                     # Stable Welford/Chan moments and immutable fitted scaling
 │
-├── timeseries/     (9)            # Ordered data, dependence, representation and causal events
+├── timeseries/     (10)            # Ordered data, dependence, representation and causal events
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── series/                    # Exact timestamp grids, causal transforms and complete index windows
+│   ├── asof/                      # Causal event/availability alignment and revision precedence
 │   ├── acf/                       # Fixed-window sample autocorrelation with denominator and pair counts
 │   ├── pacf/                      # Durbin-Levinson partial autocorrelation and prediction variance
 │   ├── paa/                       # Fractional equal-duration aggregation with exact segment geometry
@@ -226,6 +227,7 @@ lvlath/go/
 │   ├── AD.md                      # Chaikin A/D geometry, volume accumulation and checkpoint semantics
 │   ├── ARIMA.md                   # Conditional likelihood, order, stability and anchored forecast contracts
 │   ├── ascii_draw_helper.md       # Unicode box-drawing and diagram reference
+│   ├── ASOF.md                    # Decision-clock evidence, revisions, freshness and source ownership
 │   ├── ATR.md                     # True Range, Wilder smoothing, readiness and replay
 │   ├── BBANDS.md                  # Bollinger bands, dispersion, ratio rounding and undefined states
 │   ├── BFS.md                     # Hop traversal, path reconstruction, hooks and weak components
@@ -394,6 +396,7 @@ Use the family README to select an algorithm, then the owning package charter an
             ╠══► [tfsax: research gate] ──► retrieval diagnostics
     [dtw] ══╝    SAX ranking vs exact DTW truth
 
+    Revisioned deliveries ──► [asof] ──► caller readiness mask ──► [series]
     Masked scalar slots ──► [pivots] / [cusum] (map 6)
     Optional matrix feature or cost input ──► [dtw]
 ```
@@ -652,7 +655,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-55 packages, nine domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+56 packages, nine domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -676,11 +679,12 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`matrix`](numeric/matrix/doc.go)        | Dense graph algebra, scaled covariance/Pearson/L2, reusable pivoted LU/QR/Cholesky solves, and rectangular economy SVD.                        | True residuals, immutable factors, independent SVD column scales, honest nonconvergence and detached result modes.         | Graph features, calibration, RF measurements, sensor and return-matrix compression.                            |
 | [`stats`](numeric/stats/doc.go)         | Stable scalar mean/variance, mergeable Welford/Chan states, train-only fitted feature standardization.                                         | Exact binary-input mean and scaled second moments, detached fitted metadata, immutable inference without refit.            | Telemetry aggregation, distributed metrics, ML feature preparation, anomaly-score calibration.                 |
 
-### 3. Time, features and alignment (9)
+### 3. Time, features and alignment (10)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
 | [`series`](timeseries/series/doc.go)        | Exact signed-nanosecond grid checks, causal lag/difference/returns, and complete index windows.                                                | Detached validity masks, checked integer intervals, and explicit whole-slot gaps without interpolation.                    | Telemetry preparation, causal features, window scheduling, signal-quality gates.                               |
+| [`asof`](timeseries/asof/doc.go) | Causal selection of original evidence available at each decision. | Separate delivery and winner keys, invalid masking, exact age and O(n+q) batch alignment. | Delayed market frames and corrected telemetry; [guide](docs/ASOF.md). |
 | [`acf`](timeseries/acf/doc.go)           | Direct fixed-window sample autocorrelation with two explicit denominator conventions and raw/centered origins.                                 | Scaled compensated products, no lag-specific recentering or clipping; caller-owned lag counts.                             | Residual audits, compressor cycles, vibration periodicity, signal pitch.                                       |
 | [`pacf`](timeseries/pacf/doc.go)          | Finite-window partial autocorrelation and order-by-order prediction variance from biased common-n covariance.                                  | Stable centering, two coefficient rows, detached curves and conservative numeric refusal.                                  | Candidate AR-order screening, compressor residuals, sensor memory, order-flow diagnostics.                     |
 | [`paa`](timeseries/paa/doc.go)           | Fractional PAA with exact, unsimplified rational segment geometry and a correctly rounded final binary64 mean.                                 | Never discards remainder samples or fabricates zeros; results are detached.                                                | SAX preparation, telemetry compression, fixed-dimensional sequence features.                                   |
@@ -783,6 +787,7 @@ interactive university explorer and output-validation policy.
 | [recurrent](examples/masked_recurrent_monitor.go) | lstm, matrix, series, stats | Independent masked sensor sessions; train-only scaler and full/chunk state parity |
 | [stress](examples/stochastic_stress_ensemble.go) | bootstrap, gbm, jumpdiffusion, montecarlo, rng, stats | Independent path-indexed GBM/Merton scenarios, worker-count parity, historical block resampling |
 | [fixtures](examples/generated_topology_audit.go) | bfs, builder, core, matrix | Deterministic generated topology; weak component coverage and binary adjacency |
+| [decision_clock](examples/decision_clock.go) | acf, asof, series | Three delayed feeds, causal readiness, contiguous returns and caller-side label maturity. |
 
 ```sh
 go run ./examples/verify.go -list
@@ -853,6 +858,24 @@ at the last supplied index crosses that gap; whether to allow it is an
 application decision. Invalid warmup zeros are distinguished by `Valid`,
 not by a NaN sentinel. See [`docs/SERIES.md`](docs/SERIES.md) for exact error
 precedence, numerical stability, allocation bounds, and ownership guarantees.
+
+<a id="asof-causal-evidence"></a>
+
+### ASOF: what was known at a decision?
+
+Use `timeseries/asof` when events and their deliveries have different times or
+when a source publishes corrections. The delivery order is (AvailableNS,
+EventNS, Revision); the winning available record maximizes (EventNS, Revision,
+AvailableNS). A winning invalid revision blocks the earlier value. A fresh
+arrival can still be stale; a legitimate zero payload is not missing.
+
+Use `Join` with explicit age/count limits for a decision schedule, `JoinAt`
+for one isolated audit, or `JoinExact` for zero event age. Every facade checks
+the whole input, including future rows. `JoinResult.IsNil` tests pointer
+presence; `At` tests cell existence; only Ready admits the payload. Preserve
+source/session identity and never compress a gap before calculating returns.
+See [ASOF](docs/ASOF.md), [five executable examples](timeseries/asof/example_test.go)
+and `go run ./examples/decision_clock.go`.
 
 
 <a id="cusum-mean-shift"></a>
@@ -3605,6 +3628,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Symbolic SAX                        | [`docs/SAX.md`](docs/SAX.md)                     | Canonical words, Euclidean MINDIST proof, versioned identity, errors and false-DTW-pruning counterexample.                       |
 | TFSAX research gate                 | [`docs/TFSAX.md`](docs/TFSAX.md)                 | Exact DTW truth versus heuristic SAX shortlists, temporal provenance, empirical metrics and scientifically honest non-admission. |
 | Series primitives                   | [`docs/SERIES.md`](docs/SERIES.md)               | Exact integer grids, causal transforms, result masks, numeric safeguards, index windows.                                         |
+| Causal evidence alignment | [`docs/ASOF.md`](docs/ASOF.md) | Separate clocks, revision precedence, exact age, nilability and detached evidence. |
 | Deterministic RNG streams           | [`docs/RNG.md`](docs/RNG.md)                     | Pinned PCG-DXSM128/64, SHA-256 state mapping, strict uniform, Gaussian spare and replay.                                         |
 | Monte Carlo driver                  | [`docs/MONTECARLO.md`](docs/MONTECARLO.md)       | Path-keyed replay, bounded dispatch, vector moments, exact empirical quantiles, memory limits and prefix failures.               |
 | GBM exact lognormal paths           | [`docs/GBM.md`](docs/GBM.md)                     | Model equations, unit dimensions, input precedence, robust price publication and Monte Carlo bridge.                             |
