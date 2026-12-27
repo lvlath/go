@@ -40,6 +40,7 @@ var scenarios = []scenario{
 	{"execution", []string{"execution_tape_audit.go"}},
 	{"structure", []string{"market_structure_surveillance.go"}},
 	{"quality", []string{"forecast_quality_monitor.go"}},
+	{"causal_split", []string{"causal_split_audit.go"}},
 	{"channels", []string{"causal_channel_monitor.go"}},
 	{"volume", []string{"volume_feature_replay.go"}},
 	{"patterns", []string{"telemetry_pattern_retrieval.go"}},
