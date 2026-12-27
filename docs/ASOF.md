@@ -405,11 +405,9 @@ classification, policy version and publication time in the consumer's durable
 record. Never re-issue an earlier feature as if a later replay had been known
 at the original cutoff.
 
-The example demonstrates a local label-maturity predicate, retaining the
-exclusive horizon end, issue index and actual label availability; it does not
-implement fold splitting, purge, embargo, model fitting or evaluation. No
-`evaluation/walkforward` API exists at the baseline. Composition with that
-future package requires separate verification; there is no hypothetical import.
+The [decision-clock example](../examples/decision_clock.go) demonstrates a local label-maturity predicate, retaining the exclusive horizon end, issue index and actual label availability; that program does not implement fold splitting, purge, embargo, model fitting or evaluation.
+
+For chronological evaluation use the now implemented [evaluation/walkforward](WALKFORWARD.md) API. The caller maps Ready evidence and any additional transformation availability into FeaturesReady/FeaturesAt on the common clock, preserves the scheduled Issue/Key and fixes HorizonEnd before outcomes. Set absent timestamps to zero under false flags. `Split` supplies Role/CanIssue at issuance and, after independent target reconciliation, period-local CanScore. ASOF Ready alone never establishes label maturity. The [causal split audit](../examples/causal_split_audit.go) separately demonstrates `series`, `walkforward` and `pairedloss`; neither scenario implies a direct ASOF-to-WalkForward import or a completed application comparison.
 
 ### 7.1 First v23 comparison and rollback
 

@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 56 packages; nine navigation
+// foundational representations. The catalog contains 57 packages; nine navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -116,7 +116,7 @@
 //   - candleshape: Correctly rounded closed OHLC body/shadow proportions, exact direction,
 //     distinct presence/defined flags and row/column batch results.
 //
-// Evaluation: risk, realized performance and forecast quality (5 packages)
+// Evaluation: risk, realized performance and forecast quality (6 packages)
 //
 //   - drawdown: Sampled equity depth and one exact maximum episode.
 //   - sharpe: Matched-period excess-return mean divided by standard deviation.
@@ -124,6 +124,8 @@
 //   - profitfactor: Exact gross positive/net-negative trade totals and ratio.
 //   - pairedloss: Exact paired forecast losses and coverage, detached trace or bounded summary,
 //     transactional AddRows, exact Merge and PLL1 continuation.
+//   - walkforward: Chronological three-way admission, predetermined risk purge,
+//     embargo, independent issue and mature-target masks.
 //
 // # Performance and trade-offs (concise, per area)
 //
@@ -261,6 +263,8 @@
 //     exact integer accumulation, rational rounding and decimal formatting.
 //   - pairedloss: O(n*W) batch time, W=34 fixed limbs; O(n+W) trace space or O(W)
 //     summary/chunk space, fixed exact state and no retained rows.
+//   - walkforward: One O(n) validation pass and one O(n) classification pass;
+//     O(1) auxiliary space, 4n-byte detached Admission payload on supported gc targets.
 //
 // # Scope boundaries and known limitations
 //
@@ -395,7 +399,7 @@
 //     direction even when Body rounds to zero. Masked payload unread, flat valid but
 //     undefined; no warm-up, partial batch, threshold policy or trend inference.
 //
-// Evaluation: risk, realized performance and forecast quality (5 packages)
+// Evaluation: risk, realized performance and forecast quality (6 packages)
 //
 //   - drawdown: Positive initial equity, nonnegative later; exact ties, first peak/earliest
 //     trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only.
@@ -408,6 +412,9 @@
 //   - pairedloss: Both losses use the same three-way mask; Gain is not rounded MAE
 //     subtraction. Row range and summary range differ. One owner, disjoint folds,
 //     no automatic join, model training, inference or source authentication.
+//   - walkforward: Explicit nonempty signed-time periods, optional gaps and strict (Issue, Key)
+//     order; an early outcome or later embargo cannot extend the risk/maturity cutoff.
+//     No scheduling, feature/model fitting or source authentication; no partial output.
 //
 // # Choosing inputs for composition
 //
@@ -479,6 +486,10 @@
 // Join Event.Index at actual availability, not an inferred onset. Both sums
 // reset on false masks, so do not compact gaps. Independent alarms are not
 // proof of a reversal or forecast degradation cause.
+// WalkForward assigns chronological roles and admits issue independently of score.
+// Keep only Role/CanIssue on the issue path; fit and calibrate on their own matured
+// periods, then freeze Test forecasts. Attach final labels in a separate audit;
+// use Test/CanScore and independent forecast masks without compacting original slots.
 // PairedLoss compares both forecasts on identical matured targets with exact Gain.
 // Its RowDelta/Paired may feed caller-side block resampling or frozen CUSUM;
 // preserve original fold boundaries and gaps. A mean interval is not confidence

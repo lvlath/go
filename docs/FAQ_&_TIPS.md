@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -161,15 +161,16 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [53. Sortino FAQ: Full-Count Downside and Reporting](#faq-sortino-faq-full-count-downside-and-reporting)
 - [54. Profit Factor FAQ: Exact Money and Undefined States](#faq-profit-factor-faq-exact-money-and-undefined-states)
 - [55. PairedLoss FAQ: Matched Cohorts, Exact Gain and Checkpoints](#pairedloss-faq)
+- [56. WalkForward FAQ: Decision Evidence, Purge and Mature Targets](#walkforward-faq)
 
 **Engineering and recipes**
 
-- [56. Errors and diagnostics](#faq-errors-and-diagnostics)
-- [57. Determinism and concurrency](#faq-determinism-and-concurrency)
-- [58. Testing tips](#faq-testing-tips)
-- [59. Benchmark tips](#faq-benchmark-tips)
-- [60. Documentation tips](#faq-documentation-tips)
-- [61. Quick recipes](#faq-quick-recipes)
+- [57. Errors and diagnostics](#faq-errors-and-diagnostics)
+- [58. Determinism and concurrency](#faq-determinism-and-concurrency)
+- [59. Testing tips](#faq-testing-tips)
+- [60. Benchmark tips](#faq-benchmark-tips)
+- [61. Documentation tips](#faq-documentation-tips)
+- [62. Quick recipes](#faq-quick-recipes)
 
 ---
 
@@ -179,7 +180,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 56 packages to nine families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 57 packages to nine families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -225,6 +226,7 @@ Yes. Distinct trade sequences can share the same bar extrema and total volume. R
 
 #### Which outputs should a forecast-quality report use?
 
+For an explicitly scheduled chronological experiment, first use [WalkForward](WALKFORWARD.md) to establish issue-time and final-target masks; neither a fast outcome nor a long embargo extends its period cutoff.
 Compare a model and its baseline at exactly the same decision and target times. For example, score each forecast of next-close return by its absolute error once the target matures. Use [PairedLoss](PAIREDLOSS.md) to report independent counts, matched MAEs, exact Gain and coverage. Keep the original mask for downstream blocks. To monitor sustained deterioration, feed an aligned matured-loss grid into [CUSUM](CUSUM.md) with a frozen earlier baseline; an alarm is not a replacement for the paired evaluation. For a simulated portfolio, build equity, return and closed-trade series from its execution ledger, then select [drawdown](../evaluation/drawdown/doc.go), [Sharpe](../evaluation/sharpe/doc.go), [Sortino](../evaluation/sortino/doc.go) or [profit factor](../evaluation/profitfactor/doc.go) according to their input contract.
 
 ### Q1.1. I have a graph. Which package should I start with?
@@ -273,6 +275,7 @@ Start with the question, not the algorithm name.
 | "How do I detect a double top or bottom without premature alerts?" | `doubleturn.DetectResult` / `DetectTops` / `DetectBottoms` | Consecutive strict pivots, exact geometry, later strict neckline crossing and detached state. |
 | "How do I measure a closed candle's body and shadows across price scales?" | `candleshape.Describe` / `SeriesOHLC` / `AnalyzeOHLC` | Independent nearest-even ratios; exact direction, missing/flat distinction and no history. |
 | "How do I monitor sustained deviations in a scalar stream or matured forecast losses?" | `cusum.Analyze` / `Detect` / `Stream.PushBatch` | Frozen normalization, exact two-stage rounding, sparse crossing events and complete transactional continuation. |
+| "How do I prevent temporal leakage and early-stop selection bias?" | `walkforward.Split` | Independent Role/CanIssue and retrospective CanScore; predeclared risk and final label within the same cutoff. |
 | "How do I compare candidate and baseline forecasts after labels mature?" | `pairedloss.Score` / `Summarize` / `Accumulator.AddRows` | Exact common-pair loss, coverage and transactional replay. |
 | “How strong are smoothed up/down changes in an ordered positive price feed?” | `rsi.ComputePeriod` / `Stream.Push` | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence. |
 | “How do fast and slow price trends diverge and how does that separation change?” | `macd.ComputeDefault` / `NewDefault` | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream. |
@@ -332,6 +335,7 @@ confirmed price-gap intervals          -> fvg.Detect / DetectResult (closed H/L;
 confirmed double-turn breakouts        -> doubleturn.DetectResult / DetectTops / DetectBottoms (strict later crossing)
 closed OHLC body and shadows           -> candleshape.Describe / AnalyzeOHLC (exact ratio rounding, two flags)
 sequential mean-shift alarms           -> cusum.Analyze / Detect / Stream.PushBatch (frozen baseline, dual reset, absolute index)
+causal chronological cohort admission  -> walkforward.Split (fixed risk / issue and score masks)
 paired forecast evaluation             -> pairedloss.Score / Summarize / AddRows (same cohort; exact Gain)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
@@ -8726,17 +8730,111 @@ Classify sentinel errors via `errors.Is`. Compare exact bits and PLL1 bytes with
 
 ---
 
+<a id="walkforward-faq"></a>
+
+## 56. WalkForward FAQ: Decision Evidence, Purge and Mature Targets
+
+### Q56.1. Is chronological slicing enough for training and calibration?
+
+No. For an issued row in its period, require both the predeclared exclusive
+`HorizonEnd <= periodEnd` and a final ready `LabelAt <= periodEnd`, in addition
+to mandatory features available by Issue. `Issue < periodEnd` alone permits
+crossing risk; a label-only rule preferentially admits fast outcomes. This
+also applies to calibration, not only training. Use the explicit
+[WalkForward contract](WALKFORWARD.md) before fitting or scoring.
+
+### Q56.2. Can an early stop make a boundary-crossing row eligible?
+
+No. With Train `[0,10)`, `Issue=2`, `HorizonEnd=11`, `LabelAt=5` and timely
+features, the result is `Train/Overlap`, CanIssue true and CanScore false.
+Changing the risk horizon after the outcome is selection bias. At an exact
+cutoff, both `HorizonEnd == 10` and `LabelAt == 10` are allowed. A subsequent
+embargo never extends that cutoff. If ordering within a physical timestamp
+is uncertain, assign distinct logical ticks or choose a stricter caller cutoff.
+
+### Q56.3. Should I use CanScore when deciding whether to issue a prediction?
+
+Never. It can expose information about label maturity or future outcomes.
+Project only `Role` and `CanIssue` at issuance. Run `Split` on an issue-only
+snapshot (unavailable labels false/zero); store the prediction and its model
+identity; attach finalized target metadata later in a separate snapshot.
+Even if `Reason=Overlap` is precomputable, keep the complete diagnostic
+artifact out of the prediction interface. A separate issuance policy can
+restrict decisions near cutoffs only if fixed independently of outcomes.
+
+### Q56.4. How do I handle equal timestamps, missing samples and clock limits?
+
+Rows must strictly increase in `(Issue, Key)`; zero keys and the largest
+uint64 key are legal. All equal-Issue rows share a role, not necessarily
+admission. Use one signed int64 clock, preserve missing scheduled slots and
+verify availability provenance outside the kernel. A false readiness flag
+requires its timestamp to be exactly zero; a true flag may have real time
+zero. Do not compute a new endpoint by unchecked addition at MaxInt64.
+Index shifts are equivalent to time only under the proved regular-grid
+assumptions. The [regular-bar derivation](WALKFORWARD.md#7-regular-bar-bridge-and-irregular-arrival-counterexample)
+shows an equal-index counterexample after missing bars.
+
+### Q56.5. When do I use ASOF, WalkForward or PairedLoss?
+
+[ASOF](ASOF.md) chooses the event version actually available at a decision;
+[WalkForward](WALKFORWARD.md) assigns roles and independently gates maximum
+risk and final target availability; [PairedLoss](PAIREDLOSS.md) compares
+aligned forecasts on their common eligible targets. None establishes the
+other package's provenance, missing-value policy or model identity. Keep
+independent forecast validity, the original calendar, gap boundaries and
+scheduled denominator. PairedLoss Coverage counts pairs divided by admitted
+actuals; also report scheduled/issued/matured/paired counts. No automatic
+join or hidden resampling occurs.
+
+### Q56.6. Can I use an expanding or rolling schedule without a new API?
+
+Yes. Register each Window with explicit period endpoints and positive MaxRows,
+then call `Split` once for that window. Keep the start fixed for expanding
+history or move it for rolling history. There are no option shortcuts that
+weaken admission, no automatic cross-validation scheduler and no fit or
+calibration method inside the package. Freeze model and calibrator identities
+before Test; never choose the schedule based on those same Test outcomes.
+
+### Q56.7. Does a nil result, a rejected row or cancellation mean the same thing?
+
+No. A well-formed row can be rejected by its admission masks while Split
+succeeds. An error always returns `Result{}`; successful empty input returns
+a non-nil empty Rows slice and the supplied Window. `(*Result).IsNil()` is
+pointer identity only; `&Result{}` is not nil. Use `errors.Is` for sentinels
+and wrapped context errors. All rows are validated before allocation, even
+outside the periods. No partial masks are published upon cancellation.
+
+### Q56.8. What is the correct resource and verification policy?
+
+Use MaxRows to cap the full input. The representability check `maxInt/4`
+precedes row traversal and allocation; it is not an OOM promise. Split uses
+one validation and one classification pass, O(n) time, O(1) auxiliary space
+and O(n) detached output. At a successful empty input no rows are published.
+The external tests include an enumerated tick oracle, two-phase reconciliation,
+early-stop negative controls and cancellation at every logical checkpoint.
+Do not forge unsafe slices or export internals to cover an unreachable guard.
+Run ordinary/race tests, vet, pinned lint, per-file coverage and the
+[causal split audit](../examples/causal_split_audit.go) on the selected checkout;
+record actual gates rather than claiming that a synthetic example proves
+production skill. See [the tutorial](TUTORIAL.md#walkforward-foundations).
+
+---
+
 <a id="15-errors-and-diagnostics"></a>
 
 <a id="faq-errors-and-diagnostics"></a>
 
 <a id="51-errors-and-diagnostics"></a>
 
-## 56. Errors and diagnostics
+<a id="56-errors-and-diagnostics"></a>
+
+## 57. Errors and diagnostics
 
 <a id="q511-why-are-error-sentinels-so-important"></a>
 
-### Q56.1. Why are error sentinels so important?
+<a id="q561-why-are-error-sentinels-so-important"></a>
+
+### Q57.1. Why are error sentinels so important?
 
 They let callers branch safely while still preserving helpful context.
 
@@ -8750,7 +8848,9 @@ Error strings are for humans. They may change without changing the protocol.
 
 <a id="q512-how-should-wrapped-errors-behave"></a>
 
-### Q56.2. How should wrapped errors behave?
+<a id="q562-how-should-wrapped-errors-behave"></a>
+
+### Q57.2. How should wrapped errors behave?
 
 Wrapping should preserve sentinel identity.
 
@@ -8764,7 +8864,9 @@ If an adapter needs to expose both an algorithm-level error and an underlying ro
 
 <a id="q513-how-do-i-debug-a-failing-algorithm-call"></a>
 
-### Q56.3. How do I debug a failing algorithm call?
+<a id="q563-how-do-i-debug-a-failing-algorithm-call"></a>
+
+### Q57.3. How do I debug a failing algorithm call?
 
 Ask in this order:
 
@@ -8785,11 +8887,15 @@ Ask in this order:
 
 <a id="52-determinism-and-concurrency"></a>
 
-## 57. Determinism and concurrency
+<a id="57-determinism-and-concurrency"></a>
+
+## 58. Determinism and concurrency
 
 <a id="q521-what-does-deterministic-mean-in-lvlath"></a>
 
-### Q57.1. What does “deterministic” mean in lvlath?
+<a id="q571-what-does-deterministic-mean-in-lvlath"></a>
+
+### Q58.1. What does “deterministic” mean in lvlath?
 
 It means the observable result is stable for the same input state, options, and package version.
 
@@ -8803,31 +8909,41 @@ Examples:
 
 <a id="q522-does-determinism-mean-every-mathematically-valid-answer-is-identical-across-packages"></a>
 
-### Q57.2. Does determinism mean every mathematically valid answer is identical across packages?
+<a id="q572-does-determinism-mean-every-mathematically-valid-answer-is-identical-across-packages"></a>
+
+### Q58.2. Does determinism mean every mathematically valid answer is identical across packages?
 
 No. It means each package publishes its own deterministic choice among valid answers. For example, one shortest path may be selected as a witness, not all possible shortest paths.
 
 <a id="q523-is-coregraph-safe-for-concurrency"></a>
 
-### Q57.3. Is `core.Graph` safe for concurrency?
+<a id="q573-is-coregraph-safe-for-concurrency"></a>
+
+### Q58.3. Is `core.Graph` safe for concurrency?
 
 `core` is designed with internal locking for graph storage and controlled mutations. Algorithm reproducibility still requires stable topology while an algorithm runs unless the package explicitly documents snapshot isolation.
 
 <a id="q524-is-matrixdense-safe-for-concurrency"></a>
 
-### Q57.4. Is `matrix.Dense` safe for concurrency?
+<a id="q574-is-matrixdense-safe-for-concurrency"></a>
+
+### Q58.4. Is `matrix.Dense` safe for concurrency?
 
 Concurrent read-only access is safe when no goroutine mutates the matrix. Concurrent writes or read/write races require external synchronization. Views share storage with their base matrix.
 
 <a id="q525-is-statsstandardizer-safe-for-concurrent-inference"></a>
 
-### Q57.5. Is `stats.Standardizer` safe for concurrent inference?
+<a id="q575-is-statsstandardizer-safe-for-concurrent-inference"></a>
+
+### Q58.5. Is `stats.Standardizer` safe for concurrent inference?
 
 Yes, once successfully fitted. Its parameter slices are private and immutable, and each `Transform` or `InverseTransform` allocates a detached output. Input matrices must remain unchanged during the entire call, including both read passes. `stats.Moments` is **not** safe for simultaneous updates/merges without external synchronization.
 
 <a id="q526-can-multiple-goroutines-share-one-fitted-pca-model"></a>
 
-### Q57.6. Can multiple goroutines share one fitted PCA Model?
+<a id="q576-can-multiple-goroutines-share-one-fitted-pca-model"></a>
+
+### Q58.6. Can multiple goroutines share one fitted PCA Model?
 
 Yes. `pca.Model.Transform`, `InverseTransform`, and `Reconstruct` use immutable private training parameters and per-call output/workspace. Keep every caller-owned input matrix stable for each call, and do not infer that `matrix.Dense` itself permits concurrent mutation. `Components()` returns a detached copy, not writable access to the trained basis. The underlying `matrix.EigenSym` is a fit-time operation and has no mid-rotation cancellation hook.
 
@@ -8835,7 +8951,9 @@ Yes. `pca.Model.Transform`, `InverseTransform`, and `Reconstruct` use immutable 
 
 <a id="q527-is-the-montecarlo-worker-pool-deterministic-and-safe-with-a-shared-sampler"></a>
 
-### Q57.7. Is the `montecarlo` worker pool deterministic and safe with a shared Sampler?
+<a id="q577-is-the-montecarlo-worker-pool-deterministic-and-safe-with-a-shared-sampler"></a>
+
+### Q58.7. Is the `montecarlo` worker pool deterministic and safe with a shared Sampler?
 
 The *mathematical full-run result* is deterministic for a fixed platform/backend **only when the sampler is itself deterministic and concurrency-safe**. Streams are private to logical paths and the coordinator alone updates moments; neither property automatically makes an arbitrary shared model object safe. Do not mutate model parameters during a run or share one mutable RNG across paths. Partial-result length after cancellation is timing-dependent. See [Monte Carlo FAQ](#26-monte-carlo-faq-replay-scheduling-numerics-and-partial-results).
 
@@ -8847,11 +8965,15 @@ The *mathematical full-run result* is deterministic for a fixed platform/backend
 
 <a id="53-testing-tips"></a>
 
-## 58. Testing tips
+<a id="58-testing-tips"></a>
+
+## 59. Testing tips
 
 <a id="q531-what-should-a-good-package-test-suite-contain"></a>
 
-### Q58.1. What should a good package test suite contain?
+<a id="q581-what-should-a-good-package-test-suite-contain"></a>
+
+### Q59.1. What should a good package test suite contain?
 
 At minimum:
 
@@ -8875,13 +8997,17 @@ error tests:
 
 <a id="q532-should-tests-use-testify"></a>
 
-### Q58.2. Should tests use `testify`?
+<a id="q582-should-tests-use-testify"></a>
+
+### Q59.2. Should tests use `testify`?
 
 No. Use the standard library and package-specific helpers. This keeps failure messages precise and avoids dependency weight.
 
 <a id="q533-should-matrix-tests-use-reflection-or-reflectdeepequal"></a>
 
-### Q58.3. Should matrix tests use reflection or `reflect.DeepEqual`?
+<a id="q583-should-matrix-tests-use-reflection-or-reflectdeepequal"></a>
+
+### Q59.3. Should matrix tests use reflection or `reflect.DeepEqual`?
 
 No. The `matrix` codebase follows a zero-reflection policy, including external `matrix_test` tests and fixtures. Use explicit shape comparisons, `At`-based element checks, `math.Float64bits` for required bitwise symmetry/determinism, and magnitude-aware numerical oracles. Concrete `*Dense` fast paths use type assertions, not runtime reflection.
 
@@ -8889,7 +9015,9 @@ Other packages may have their own testing policy, but reflection is never requir
 
 <a id="q534-how-should-numeric-tests-compare-floats"></a>
 
-### Q58.4. How should numeric tests compare floats?
+<a id="q584-how-should-numeric-tests-compare-floats"></a>
+
+### Q59.4. How should numeric tests compare floats?
 
 Use tolerances for computations that can accumulate floating-point error.
 
@@ -8914,19 +9042,25 @@ Do not use epsilon to conceal a different seed or arithmetic order.
 
 <a id="q535-how-should-tests-handle-map-output"></a>
 
-### Q58.5. How should tests handle map output?
+<a id="q585-how-should-tests-handle-map-output"></a>
+
+### Q59.5. How should tests handle map output?
 
 Do not print or compare maps through unstable iteration. Extract keys, sort them, then compare or print stable output.
 
 <a id="q536-how-should-cancellation-be-tested"></a>
 
-### Q58.6. How should cancellation be tested?
+<a id="q586-how-should-cancellation-be-tested"></a>
+
+### Q59.6. How should cancellation be tested?
 
 Use deterministic hooks or contexts. Avoid timeouts as the primary mechanism in examples or unit tests.
 
 <a id="q537-what-is-a-regression-anchor"></a>
 
-### Q58.7. What is a regression anchor?
+<a id="q587-what-is-a-regression-anchor"></a>
+
+### Q59.7. What is a regression anchor?
 
 A regression anchor is a test named after the bug or contract it protects.
 
@@ -8948,11 +9082,15 @@ A bug fix without a regression test is incomplete unless there is a clear reason
 
 <a id="54-benchmark-tips"></a>
 
-## 59. Benchmark tips
+<a id="59-benchmark-tips"></a>
+
+## 60. Benchmark tips
 
 <a id="q541-what-should-be-inside-the-benchmark-loop"></a>
 
-### Q59.1. What should be inside the benchmark loop?
+<a id="q591-what-should-be-inside-the-benchmark-loop"></a>
+
+### Q60.1. What should be inside the benchmark loop?
 
 Only the measured operation.
 
@@ -8981,7 +9119,9 @@ for i := 0; i < b.N; i++ {
 
 <a id="q542-what-is-a-benchmark-regime"></a>
 
-### Q59.2. What is a benchmark regime?
+<a id="q592-what-is-a-benchmark-regime"></a>
+
+### Q60.2. What is a benchmark regime?
 
 A regime is the real shape or pressure you are measuring.
 
@@ -9001,7 +9141,9 @@ A benchmark name should reveal the regime.
 
 <a id="q543-why-must-setup-errors-be-checked-in-benchmarks"></a>
 
-### Q59.3. Why must setup errors be checked in benchmarks?
+<a id="q593-why-must-setup-errors-be-checked-in-benchmarks"></a>
+
+### Q60.3. Why must setup errors be checked in benchmarks?
 
 Because graph policy can reject edges. If setup silently fails, the benchmark may measure a smaller or different graph than intended.
 
@@ -9009,7 +9151,9 @@ This is one of the easiest ways to produce meaningless performance numbers.
 
 <a id="q544-should-benchmarks-use-random-data"></a>
 
-### Q59.4. Should benchmarks use random data?
+<a id="q594-should-benchmarks-use-random-data"></a>
+
+### Q60.4. Should benchmarks use random data?
 
 Only with fixed seed and documented shape. Randomness without reproducibility is not acceptable for regression-sensitive performance work.
 
@@ -9021,11 +9165,15 @@ Only with fixed seed and documented shape. Randomness without reproducibility is
 
 <a id="55-documentation-tips"></a>
 
-## 60. Documentation tips
+<a id="60-documentation-tips"></a>
+
+## 61. Documentation tips
 
 <a id="q551-which-file-should-explain-what"></a>
 
-### Q60.1. Which file should explain what?
+<a id="q601-which-file-should-explain-what"></a>
+
+### Q61.1. Which file should explain what?
 
 | File | Responsibility |
 | :--- | :--- |
@@ -9040,7 +9188,9 @@ Only with fixed seed and documented shape. Randomness without reproducibility is
 
 <a id="q552-what-is-documentation-drift"></a>
 
-### Q60.2. What is documentation drift?
+<a id="q602-what-is-documentation-drift"></a>
+
+### Q61.2. What is documentation drift?
 
 Documentation drift happens when docs, examples, tests, and code describe different behavior.
 
@@ -9056,7 +9206,9 @@ Fix drift immediately. Do not leave “almost correct” docs in place.
 
 <a id="q553-should-docs-include-formulas"></a>
 
-### Q60.3. Should docs include formulas?
+<a id="q603-should-docs-include-formulas"></a>
+
+### Q61.3. Should docs include formulas?
 
 Yes, when the formula explains real implemented semantics.
 
@@ -9074,7 +9226,9 @@ Bad formulas are decorative and should be removed.
 
 <a id="q554-should-docs-include-ascii-diagrams"></a>
 
-### Q60.4. Should docs include ASCII diagrams?
+<a id="q604-should-docs-include-ascii-diagrams"></a>
+
+### Q61.4. Should docs include ASCII diagrams?
 
 Yes, when they clarify topology, memory layout, residual flow, traversal order, or matrix encoding.
 
@@ -9088,7 +9242,9 @@ A good ASCII diagram should make the next paragraph easier to understand.
 
 <a id="56-quick-recipes"></a>
 
-## 61. Quick recipes
+<a id="61-quick-recipes"></a>
+
+## 62. Quick recipes
 
 ### Recipe A. Hop blast radius
 

@@ -10,7 +10,7 @@ Copyright (C) 2025-2026 katalvlaran
 
 # PairedLoss - exact paired forecast evaluation
 
-[GoDoc](https://pkg.go.dev/github.com/lvlath/go/evaluation/pairedloss) · [Charter](../pairedloss/doc.go) · [Examples](../pairedloss/example_test.go) · [Executable audit](../examples/forecast_quality_monitor.go) · [Tutorial](TUTORIAL.md#pairedloss-foundations) · [FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
+[GoDoc](https://pkg.go.dev/github.com/lvlath/go/evaluation/pairedloss) · [Charter](../evaluation/pairedloss/doc.go) · [Examples](../evaluation/pairedloss/example_test.go) · [Executable audit](../examples/forecast_quality_monitor.go) · [Tutorial](TUTORIAL.md#pairedloss-foundations) · [FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
 
 ## 1. What and why
 
@@ -21,6 +21,8 @@ A common mistake is to compare a model MAE from its own eligible observations wi
 ## 2. Admission and readiness
 
 The caller joins by `(profile, decision ID, horizon, target version)`, freezes forecasts at their decision cutoff, and admits a target only when its actual release/maturity time is known. The arrays describe the same scheduled index grid; no implicit join, sorting, interpolation, clock inference or gap compression occurs. No internal warmup: if a predictor is warming up or unavailable, its flag is false. A valid forecast of zero is not a missing forecast. A label revision requires replay from an appropriate source-bound checkpoint or full recomputation.
+
+For a registered chronological experiment, apply [WalkForward](WALKFORWARD.md) before scoring: freeze predictions using Role/CanIssue only, then admit `Test && CanScore` targets after reconciliation. CanScore requires the predeclared risk end and final label availability at or before that period end. Keep all scheduled Test slots; ActualValid describes admitted target availability and the two forecast flags come from their independent frozen ledger. Pair coverage is not scheduled coverage. PairedLoss itself does not enforce those cutoffs or authenticate releases. See the [pressure audit](../examples/causal_split_audit.go).
 
 ```text
 index          0  1  2  3  4  5

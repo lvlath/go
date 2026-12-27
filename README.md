@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 56 composable packages for graph topology, routing, combinatorial
+One module, 57 composable packages for graph topology, routing, combinatorial
 optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -64,7 +64,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | Calibration, feature reduction and recurrent inference | [Numeric + Machine Learning](#numeric--machine-learning) | Frozen coefficients, factors, residuals, masked states |
 | Model scenarios, conditional forecasts and dependent-data studies | [Stochastic + Econometrics](#stochastic--econometrics) | Paths, quantiles, forecasts, variance, resampled indices |
 | Causal market-feature and execution-data pipelines | [Indicators + Market](#indicators--market) | Index-aligned masks, candle morphology, confirmed events, classified volume, exact price intervals |
-| Forecast quality and degradation | [Evaluation](#evaluation-realized-outcomes-and-forecast-quality) | Matched MAEs, exact Gain, coverage and causal alarms |
+| Forecast quality and degradation | [Evaluation](#evaluation-realized-outcomes-and-forecast-quality) | Chronological admission, matched MAEs, exact Gain, coverage and causal alarms |
 | Portfolio or strategy reporting | [Risk](#risk-evaluation-of-outcomes) | Drawdown witness, excess-return ratios, exact monetary totals |
 
 **Start here:** [Install](#installation) · [Package catalog](#package-roles-and-strengths) ·
@@ -131,7 +131,7 @@ Use the explicit `v1.0.0` version after publication; when reviewing the release 
 
 ## Repository structure
 
-The current repository contains **56 algorithm packages in nine domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **57 algorithm packages in nine domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -214,13 +214,14 @@ lvlath/go/
 │   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
 │   └── doubleturn/                # Confirmed close-pivot geometry, strict later crossing and replay
 │
-├── evaluation/     (5)            # Risk, realized performance and matched forecast quality
+├── evaluation/     (6)            # Risk, chronological admission and matched forecast quality
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── drawdown/                  # Sampled equity depth, exact maximum witness and first recovery
 │   ├── sharpe/                    # Excess-return risk ratio, denominator and conditional annualization
 │   ├── sortino/                   # Target-relative full-count downside RMS and conditional scaling
 │   ├── profitfactor/              # Exact net closed-cycle PnL sums and defined ratio policy
-│   └── pairedloss/                # Matched matured losses, coverage, exact Gain, folds and PLL1
+│   ├── pairedloss/                # Matched matured losses, coverage, exact Gain, folds and PLL1
+│   └── walkforward/              # Causal three-way splits, fixed-risk purge and label maturity
 │
 ├── docs/                          # Mathematical guides, architecture, tutorials and engineering standard
 │   ├── ACF.md                     # Autocorrelation estimators, lag conventions and pair-count evidence
@@ -287,7 +288,8 @@ lvlath/go/
 │   ├── TSP.md                     # Tour objectives, exact search, Christofides and local improvement
 │   ├── TUTORIAL.md                # Step-by-step mathematical foundations and composite workflows
 │   ├── VOLUMEPROFILE.md           # Exact tick/lot bins, POC, value area and tie rules
-│   └── VWAP.md                    # Anchored weighted means, readiness, exact state and resets
+│   ├── VWAP.md                    # Anchored weighted means, readiness, exact state and resets
+│   └── WALKFORWARD.md             # Issue/score masks, purge, maturity and chronological evaluation
 │
 ├── examples/                      # Standalone composite scenarios, companion data and verifier
 ├── .github/                       # GitHub Actions workflows and repository automation
@@ -444,7 +446,7 @@ Use the family README to select an algorithm, then the owning package charter an
     [ols] / [ridge] ───────────► physical-unit predictions
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
-    Issued forecasts + matured targets ──► [pairedloss] (map 7)
+    Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
     Independent scalar samples ──────────► [stats] (moments)
 ```
 
@@ -604,7 +606,25 @@ Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is 
                     ║  Risk / realized performance report ║
                     ╚═════════════════════════════════════╝
 
-                  Issued candidate + baseline + matured labels
+                  Scheduled Issue + feature evidence + explicit Window
+                                       │
+                                       ▼
+                  ╔═════════════════════════════════════════╗
+                  ║               walkforward               ║
+                  ║       Role + CanIssue (issue view)      ║
+                  ╚═════════════════════════════════════════╝
+                                       │
+                    freeze model / calibrator / forecasts
+                                       │
+                          reconcile final target metadata
+                                       │
+                                       ▼
+                  ╔═════════════════════════════════════════╗
+                  ║               walkforward               ║
+                  ║  Test/CanScore + original-index reasons ║
+                  ╚═════════════════════════════════════════╝
+                                       │
+                  caller aligns target + frozen candidate + baseline
                                        │
                                        ▼
                   ╔═════════════════════════════════════════╗
@@ -632,6 +652,8 @@ Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is 
     No realized PnL or individual-forecast confidence follows from skill.
 ```
 
+For a chronological three-way experiment, `walkforward.Split` first separates issue eligibility from retrospective target admission: only Role/CanIssue reaches forecasting, while a later audit requires both the predetermined exclusive risk endpoint and final label availability to fit the same period cutoff. An early stop or embargo cannot extend that cutoff. Retain all scheduled Test positions and independent forecast masks. These are caller-owned artifact flows, not mandatory imports.
+
 The two reports are independent: forecast skill is not realized PnL. Risk measures require a cashflow policy, matched return/target fractions or settled closed cycles in a common monetary unit. `pairedloss` compares candidate and baseline on exactly the same three-way admitted cohort; Coverage has its own denominator and defined flag. Exact Gain is rounded independently of both MAEs and the trace. Summary-only and trace requests have different output-range obligations. Merge requires caller-proven disjoint identities and target revisions. PLL1 is a structural continuation frame, not authentication. Feed a finite requested RowDelta or another explicitly defined loss series to CUSUM only after target maturity and frozen calibration; do not confuse rounded trace resampling with exact Gain. Bootstrap blocks must not cross missing slots or independent fold boundaries unless the separately stated model explicitly permits it.
 
 ### Actual implementation versus application composition
@@ -655,7 +677,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-56 packages, nine domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+57 packages, nine domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -748,7 +770,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`fvg`](market/fvg/doc.go)           | Confirmed three-bar gap events with exact width decisions and original bounds.                                                                 | O(n) time, O(g+1) output; O(1) auxiliary state; directional projections retain all canonical events transiently.           | Versioned event archives, partitioned replay and separate crossing studies.                                    |
 | [`doubleturn`](market/doubleturn/doc.go) | Confirmed double-top/bottom events from consecutive pivots and strict later neckline crossings. | Exact represented-input thresholds, masked reset, full v1 stream checkpoint. | Causal structural event surveillance. |
 
-### 9. Evaluation: risk, realized performance and forecast quality (5)
+### 9. Evaluation: risk, realized performance and forecast quality (6)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
@@ -757,6 +779,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`sortino`](evaluation/sortino/doc.go)       | Exact-input mean excess over full-count downside RMS, explicit MAR and optional independently rounded scaling.                                 | O(n) bounded-width work, O(1) workspace; singleton losses valid, zero downside undefined.                                  | Downside-focused mandate comparison, inflation audits and options risk review.                                 |
 | [`profitfactor`](evaluation/profitfactor/doc.go)  | Exact integer closed-cycle profit/loss totals, counts, nearest-even ratio and explicit undefined reasons.                                      | O(n) time, O(1) bounded workspace on fixed Go architectures; no signed abs overflow.                                       | Realized ledger reconciliation, net-cost audits and comparable cohort reviews.                                 |
 | [`pairedloss`](evaluation/pairedloss/doc.go) | Paired absolute forecast losses, coverage and exact gain; optional row trace. | Independent masks, exact bounded accumulation, disjoint Merge and PLL1 continuation. | Matched candidate/baseline quality monitoring. |
+| [`walkforward`](evaluation/walkforward/doc.go) | Causal Train/Calibration/Test admission with independent issue and score masks. | Exact signed-time comparisons, explicit gaps, fixed-risk purge; O(n) time, O(1) auxiliary space, 4n-byte result payload. | Delayed telemetry, expanding/rolling model releases and early-stop-safe research; [guide](docs/WALKFORWARD.md). |
 
 ## Runnable composite scenarios
 
@@ -788,6 +811,7 @@ interactive university explorer and output-validation policy.
 | [stress](examples/stochastic_stress_ensemble.go) | bootstrap, gbm, jumpdiffusion, montecarlo, rng, stats | Independent path-indexed GBM/Merton scenarios, worker-count parity, historical block resampling |
 | [fixtures](examples/generated_topology_audit.go) | bfs, builder, core, matrix | Deterministic generated topology; weak component coverage and binary adjacency |
 | [decision_clock](examples/decision_clock.go) | acf, asof, series | Three delayed feeds, causal readiness, contiguous returns and caller-side label maturity. |
+| [causal_split](examples/causal_split_audit.go) | series, walkforward, pairedloss | Industrial pressure forecasts: original grid, frozen issue-only forecasts, final target admission, matched losses and gap-safe block candidates. |
 
 ```sh
 go run ./examples/verify.go -list
@@ -2258,6 +2282,19 @@ $$
 Both MAEs are rounded independently from their exact sums divided by $n$. Coverage is $n/\mathrm{ActualCount}$, defined only when ActualCount is nonzero; losses are defined only when $n>0$. Never derive Gain from rounded MAEs or RowDelta. `Score` publishes a trace; `Summarize` requests summary only. A row delta may be unrepresentable even when a summary is finite. A failed trace must not silently become a summary.
 
 The zero-ready `Accumulator` holds exact bounded sums and independent counts; `AddRows` commits atomically. Merge only disjoint folds of the same evaluation identity. PLL1 is a 586-byte structural checkpoint, not source authentication. Recompute Gain from pooled exact state rather than averaging fold gains. Keep original masks when passing a scalar trace to CUSUM or drawing contiguous blocks with bootstrap. Neither better MAE nor an alarm establishes realized profitability. See [the guide](docs/PAIREDLOSS.md) and [forecast quality monitor](examples/forecast_quality_monitor.go).
+\n<a id="walkforward-causal-admission"></a>
+
+### WalkForward: issue eligibility and mature-target admission
+
+Import [`evaluation/walkforward`](evaluation/walkforward/doc.go) for one explicit ordered train/calibration/test triple. The caller precommits the half-open issue periods and the two optional embargo gaps. `Split(ctx, rows, window)` returns one original-index `Admission` per observation. For a row assigned to a period ending at $E$, let $I$ be the issue mask, $H$ its predetermined exclusive risk end, $L$ final label readiness and $A$ its final availability:
+
+$$
+S=I\,\mathbf{1}_{\{H\le E\}}\,L\,\mathbf{1}_{\{A\le E\}}.
+$$
+
+Outside/embargo rows have both masks false. In Train `[0,10)`, a timely issue at 2 with risk end 11 and early label 5 is issuable but `Overlap`, never scorable. Equality of risk and label end at 10 is legal under the declared event order. Embargo never extends an earlier period's cutoff. Only Role and CanIssue belong to the forecast path; preserve label metadata, CanScore and retrospective reasons separately.
+
+One validation pass precedes allocation and one classification pass fills a detached result (4n payload bytes on gc/386, amd64, arm64). Use explicit MaxRows, check errors with `errors.Is`, preserve original keys and masks, and never derive a time horizon from a compacted array. A failed call returns `Result{}`; a successful empty call has non-nil empty Rows. `(*Result).IsNil` checks pointer identity only. Call Split again with a new Window for rolling or expanding releases. Read [WALKFORWARD.md](docs/WALKFORWARD.md), [Tutorial](docs/TUTORIAL.md#walkforward-foundations), [FAQ](docs/FAQ_%26_TIPS.md#walkforward-faq) and run `go run ./examples/causal_split_audit.go`.
 
 ### VolumeProfile: exact fixed-grid executed volume and value area
 
@@ -3660,6 +3697,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Closed OHLC morphology | [`docs/CANDLESHAPE.md`](docs/CANDLESHAPE.md) | Independent nearest-even ratios, exact direction, masks, nilable results, column admission and causal composition. |
 | Causal mean-shift alarms | [`docs/CUSUM.md`](docs/CUSUM.md) | Exact two-stage rounding, fixed baseline, dual reset, event-only/structured batch, transactional chunk and v1 continuation. |
 | Matched forecast evaluation | [`docs/PAIREDLOSS.md`](docs/PAIREDLOSS.md) | Common cohort, independent coverage, exact Gain, transactional folds and PLL1. |
+| Causal chronological admission | [`docs/WALKFORWARD.md`](docs/WALKFORWARD.md) | Three explicit periods, independent masks, fixed-risk purge, maturity cutoffs, validation and frozen-forecast evaluation. |
 | Wilder RSI                          | [`docs/RSI.md`](docs/RSI.md)                     | Stable ratio math, exact seed/warmup, batch/stream equivalence, sentinels and checkpoint ABI.                                    |
 | SMA-seeded MACD                     | [`docs/MACD.md`](docs/MACD.md)                   | Appel EMA seed/recurrence, signed values, aligned masks, batch/stream parity, checkpoint safety.                                 |
 | Compensated MFI                     | [`docs/MFI.md`](docs/MFI.md)                     | Typical-price OHLCV flow, transition windows, Neumaier rebase, warmup masks and versioned state.                                 |

@@ -219,3 +219,87 @@ func FuzzSplitShortGrid(f *testing.F) {
 		mustAdmission(t, got.Rows[0], tickOracle(row, w), 0)
 	})
 }
+
+// TestSplitIssueProjectionAcrossReconciliation verifies the two-phase public workflow.
+// The original feature evidence and role cannot change when the target registry is opened.
+// A missing or late label and an early outcome with overlapping risk remain distinct.
+func TestSplitIssueProjectionAcrossReconciliation(t *testing.T) {
+	w := standardWindow()
+	final := []walkforward.Observation{
+		readyRow(2, 0, 10, 10), readyRow(2, 1, 11, 5),
+		readyRow(5, 0, 8, 11), readyRow(10, 0, 11, 11),
+		readyRow(12, 0, 13, 13), readyRow(19, 0, 20, 20),
+		readyRow(20, 0, 21, 21), readyRow(21, 0, 30, 29),
+		readyRow(22, 0, 24, 24), readyRow(30, 0, 31, 31),
+	}
+	final[5].LabelReady, final[5].LabelAt = false, 0
+	final[8].FeaturesAt = 23
+	// The issue snapshot cannot encode any future label or hidden timestamp.
+	issue := slices.Clone(final)
+	for i := range issue {
+		issue[i].LabelReady, issue[i].LabelAt = false, 0
+	}
+	before := mustSplit(t, issue, w)
+	after := mustSplit(t, final, w)
+	for i, a := range before.Rows {
+		if a.CanScore || a.Role != after.Rows[i].Role || a.CanIssue != after.Rows[i].CanIssue {
+			t.Fatalf("row %d: issue=%+v reconciled=%+v", i, a, after.Rows[i])
+		}
+	}
+	// Retrospective eligibility changes only on rows admitted by both maturity gates.
+	for _, i := range []int{0, 4, 7} {
+		if before.Rows[i].Reason != walkforward.MissingLabel || after.Rows[i].Reason != walkforward.Accepted {
+			t.Fatalf("row %d did not mature as expected", i)
+		}
+	}
+	if after.Rows[1].Reason != walkforward.Overlap || after.Rows[2].Reason != walkforward.LateLabel || after.Rows[5].Reason != walkforward.MissingLabel {
+		t.Fatal("reconciliation conflated independent rejection reasons")
+	}
+}
+
+// TestSplitRegularIndexBridge anchors the historical fixed-bar upper bound and its limit.
+// Small engineered integer coordinates make all fixture additions representable.
+// A compacted array index cannot recover physical elapsed time after missing bars.
+func TestSplitRegularIndexBridge(t *testing.T) {
+	const minutesPerBar = 5
+	for _, h := range []int64{5, 15, 30, 60} {
+		q := h / minutesPerBar
+		for end := int64(20); end <= 40; end++ {
+			w := walkforward.Window{Start: 0, TrainEnd: end, CalibrationStart: end, CalibrationEnd: end + 1, TestStart: end + 1, TestEnd: end + 2, MaxRows: int(end)}
+			rows := make([]walkforward.Observation, int(end))
+			for i := range rows {
+				// An issue at the next bar boundary has a fixed exclusive maximum-risk end.
+				index := int64(i)
+				horizon := index + 4 + q
+				rows[i] = readyRow(index+1, 0, horizon, horizon)
+			}
+			got := mustSplit(t, rows, w)
+			for i, a := range got.Rows {
+				legacy := int64(i) < end-3-q
+				if (a.Role == walkforward.Train && a.CanScore) != legacy {
+					t.Fatalf("h=%d end=%d i=%d: legacy=%t admission=%+v", h, end, i, legacy, a)
+				}
+			}
+		}
+	}
+	// Same compacted index and row count, but different physical timestamps.
+	w := standardWindow()
+	regular := []int64{0, 1, 2, 3, 4, 5}
+	gapped := []int64{0, 1, 2, 6, 7, 8}
+	for _, tc := range []struct {
+		times []int64
+		want  walkforward.Reason
+	}{
+		{regular, walkforward.Accepted}, {gapped, walkforward.Overlap},
+	} {
+		rows := make([]walkforward.Observation, len(tc.times))
+		for i, tick := range tc.times {
+			// For h=5, the fixed real risk ends at tick+5, not array index+5.
+			rows[i] = readyRow(tick+1, 0, tick+5, tick+2)
+		}
+		got := mustSplit(t, rows, w)
+		if a := got.Rows[3]; a.Role != walkforward.Train || !a.CanIssue || a.Reason != tc.want {
+			t.Fatalf("times=%v: row 3 admission=%+v, want reason=%d", tc.times, a, tc.want)
+		}
+	}
+}

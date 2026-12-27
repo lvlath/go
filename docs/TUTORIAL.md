@@ -3,9 +3,9 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
-  Scope: graph, matrix, factorization, statistical and temporal workflows, including exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
+  Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
 
   Purpose:
@@ -112,12 +112,13 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [51. Sortino Foundations: Target-Relative Downside Risk](#tutorial-sortino-foundations-target-relative-downside-risk)
 - [52. Profit Factor Foundations: Exact Realized Trade Performance](#tutorial-profit-factor-foundations-exact-realized-trade-performance)
 - [53. PairedLoss Foundations: Matched Targets, Exact Gain and Replay](#pairedloss-foundations)
+- [54. WalkForward Foundations: Causal Admission, Purge and Label Maturity](#walkforward-foundations)
 
 **Engineering and recipes**
 
-- [54. Algorithm Selection Guide](#tutorial-algorithm-selection-guide)
-- [55. Professional Best Practices](#tutorial-professional-best-practices)
-- [56. Where To Go Next](#tutorial-where-to-go-next)
+- [55. Algorithm Selection Guide](#tutorial-algorithm-selection-guide)
+- [56. Professional Best Practices](#tutorial-professional-best-practices)
+- [57. Where To Go Next](#tutorial-where-to-go-next)
 
 ---
 
@@ -133,7 +134,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 56 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 57 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -181,6 +182,7 @@ confirmed double turns     *doubleturn.Result          Candidate / GeometryKnown
 closed OHLC morphology     *candleshape.Result         aligned Shapes / Body, Upper, Lower / exact Direction / Valid, Defined
 mean-shift alarms          *cusum.Result               absolute sparse Events / complete v1 Final state
 paired forecast evaluation pairedloss.Result           exact-pair Summary / original-index RowDelta and Paired
+chronological admission    walkforward.Result          original-index Role / Reason / CanIssue / CanScore
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -284,7 +286,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
-- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md).
+- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md).
 
 The exact-search guide [DTW_SEARCH.md](DTW_SEARCH.md) extends DTW. The [UES](lvlath_UES.md) specifies engineering discipline; the [FAQ](FAQ_%26_TIPS.md) diagnoses failures.
 
@@ -306,7 +308,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 56 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 57 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -423,7 +425,7 @@ Seven composition views cover all 56 packages. Read the [canonical maps](PACKAGE
     [ols] / [ridge] ───────────► physical-unit predictions
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
-    Issued forecasts + matured targets ──► [pairedloss] (map 7)
+    Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
     Independent scalar samples ──────────► [stats] (moments)
 ```
 
@@ -579,7 +581,25 @@ Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is 
                     ║  Risk / realized performance report ║
                     ╚═════════════════════════════════════╝
 
-                  Issued candidate + baseline + matured labels
+                  Scheduled Issue + feature evidence + explicit Window
+                                       │
+                                       ▼
+                  ╔═════════════════════════════════════════╗
+                  ║               walkforward               ║
+                  ║       Role + CanIssue (issue view)      ║
+                  ╚═════════════════════════════════════════╝
+                                       │
+                    freeze model / calibrator / forecasts
+                                       │
+                          reconcile final target metadata
+                                       │
+                                       ▼
+                  ╔═════════════════════════════════════════╗
+                  ║               walkforward               ║
+                  ║  Test/CanScore + original-index reasons ║
+                  ╚═════════════════════════════════════════╝
+                                       │
+                  caller aligns target + frozen candidate + baseline
                                        │
                                        ▼
                   ╔═════════════════════════════════════════╗
@@ -606,6 +626,8 @@ Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is 
 
     No realized PnL or individual-forecast confidence follows from skill.
 ```
+
+For a chronological three-way experiment, `walkforward.Split` first separates issue eligibility from retrospective target admission: only Role/CanIssue reaches forecasting, while a later audit requires both the predetermined exclusive risk endpoint and final label availability to fit the same period cutoff. An early stop or embargo cannot extend that cutoff. Retain all scheduled Test positions and independent forecast masks. These are caller-owned artifact flows, not mandatory imports.
 
 The two reports are independent: forecast skill is not realized PnL. Risk measures require a cashflow policy, matched return/target fractions or settled closed cycles in a common monetary unit. `pairedloss` compares candidate and baseline on exactly the same three-way admitted cohort; Coverage has its own denominator and defined flag. Exact Gain is rounded independently of both MAEs and the trace. Summary-only and trace requests have different output-range obligations. Merge requires caller-proven disjoint identities and target revisions. PLL1 is a structural continuation frame, not authentication. Feed a finite requested RowDelta or another explicitly defined loss series to CUSUM only after target maturity and frozen calibration; do not confuse rounded trace resampling with exact Gain. Bootstrap blocks must not cross missing slots or independent fold boundaries unless the separately stated model explicitly permits it.
 
@@ -8267,13 +8289,157 @@ Read [PAIREDLOSS.md](PAIREDLOSS.md), [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss
 
 ---
 
+<a id="walkforward-foundations"></a>
+
+## 54. WalkForward Foundations: Causal Admission, Purge and Label Maturity
+
+A timestamp split answers where a forecast belongs, not whether its target can
+be used to fit or evaluate a model. WalkForward distinguishes these questions
+for the original scheduled rows. It is a chronological admission operation,
+not a fit, a loss metric or an optimizer of fold boundaries.
+
+### 54.1. Precommit the information boundary
+
+Suppose the three half-open issue periods are `[0,10)`, `[12,20)` and `[21,30)`.
+The gaps reserve deployment time. Two forecasts issued at tick 2 can share a
+training role even if their maximum risks differ:
+
+| Key | Exclusive risk end | Final label availability | Role | Reason | Issue / Score |
+| ---: | ---: | ---: | --- | --- | --- |
+| 0 | 10 | 10 | Train | Accepted | true / true |
+| 1 | 11 | 5 | Train | Overlap | true / false |
+
+In the second row, the early label does not justify admission of a risk window
+that crosses TrainEnd. If one instead retained only rapidly resolved outcomes,
+the training cohort would become dependent on future outcomes. A label
+finalized at 11 also cannot borrow time from the embargo ending at 12.
+
+### 54.2. Build and inspect a chronological audit
+
+This complete, small engineered program runs the real public API twice. It
+first establishes an issue projection without labels and then opens a separate
+retrospective snapshot. This is an offline replay, not proof of historical
+source authenticity. The larger executable examples cover model fitting and
+calibration as well as the independent reason gates.
+
+<!-- executable: tutorial-walkforward-admission -->
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/lvlath/go/evaluation/walkforward"
+)
+
+func main() {
+    w := walkforward.Window{Start: 0, TrainEnd: 10,
+        CalibrationStart: 12, CalibrationEnd: 20,
+        TestStart: 21, TestEnd: 30, MaxRows: 5}
+    rows := []walkforward.Observation{
+        {Issue: 2, Key: 0, HorizonEnd: 10, FeaturesReady: true, FeaturesAt: 2},
+        {Issue: 2, Key: 1, HorizonEnd: 11, FeaturesReady: true, FeaturesAt: 2},
+        {Issue: 10, HorizonEnd: 11, FeaturesReady: true, FeaturesAt: 10},
+        {Issue: 12, HorizonEnd: 13, FeaturesReady: true, FeaturesAt: 12},
+        {Issue: 21, HorizonEnd: 30, FeaturesReady: true, FeaturesAt: 21},
+    }
+    ctx := context.Background()
+    issued, err := walkforward.Split(ctx, rows, w)
+    if err != nil {
+        fmt.Fprintln(os.Stderr, err)
+        os.Exit(1)
+    }
+    // In an actual application issue-time decisions and forecasts are persisted
+    // before any outcomes. Here we preserve the issue-only artifact for replay.
+    final := append([]walkforward.Observation(nil), rows...)
+    for i, at := range []int64{10, 5, 11, 13, 29} {
+        final[i].LabelReady, final[i].LabelAt = true, at
+    }
+    audited, err := walkforward.Split(ctx, final, w)
+    if err != nil {
+        fmt.Fprintln(os.Stderr, err)
+        os.Exit(1)
+    }
+    for i, a := range audited.Rows {
+        if a.Role != issued.Rows[i].Role || a.CanIssue != issued.Rows[i].CanIssue {
+            fmt.Fprintln(os.Stderr, "outcome changed issuance")
+            os.Exit(1)
+        }
+        fmt.Printf("%d/%d role=%d issue=%t score=%t reason=%d\n",
+            rows[i].Issue, rows[i].Key, a.Role, a.CanIssue, a.CanScore, a.Reason)
+    }
+}
+```
+
+Expected stdout:
+
+```text
+2/0 role=1 issue=true score=true reason=1
+2/1 role=1 issue=true score=false reason=6
+10/0 role=0 issue=false score=false reason=3
+12/0 role=2 issue=true score=true reason=1
+21/0 role=3 issue=true score=true reason=1
+```
+
+Notice that issue eligibility does not imply score eligibility. Do not feed
+`CanScore` or retrospective `Reason` into feature construction. Use only
+Role and CanIssue in the original decision path.
+
+### 54.3. Fit, calibrate and evaluate in distinct phases
+
+Fit supervised transformations and model parameters only on Train/CanScore
+at TrainEnd. Freeze predictions in Calibration; at CalibrationEnd fit the
+calibrator on Calibration/CanScore and the matching frozen predictions.
+Test uses those frozen artifacts. The fixed calendar and separate label
+registry must predate any Test inspection; no tuning using Test labels.
+
+For expanding or rolling releases, call `Split` with the next registered
+Window. A new fold may include formerly held-out history as training, but
+creates a new model identity and never rewrites prior forecasts. Do not treat
+overlapping targets or repeated folds as independent observations.
+
+### 54.4. Compose with evidence and matched losses
+
+An adapter can combine `asof` decision-time evidence and `series` grid checks
+with `walkforward` admission. Preserve the latest actual feature availability,
+predeclared risk end, final target version and original scheduled indices.
+Pass Test/CanScore targets with independently valid model and baseline
+forecasts to `pairedloss`; retain every scheduled Test position, including
+invalid ones. Distinguish pair coverage among admitted targets from coverage
+of all scheduled decisions. No package certifies execution or investment
+outcomes; no direct import between these independent admission/loss packages
+is required.
+
+The engineered [pressure audit](../examples/causal_split_audit.go) retains 10
+Test slots, seven issue opportunities and four matched mature targets. It
+checks candidate MAE 1.25 kPa, baseline MAE 2.75 kPa and Gain 1.50 kPa, with one
+eligible two-slot block starting at minute 18. It does not compact gaps or
+claim a confidence interval from these four pairs.
+
+```sh
+go test -run '^ExampleSplit_' -v ./evaluation/walkforward
+go run ./examples/causal_split_audit.go
+go run ./examples/verify.go -only causal_split -repeat -race
+```
+
+Read the [full mathematical guide](WALKFORWARD.md), [package charter](../evaluation/walkforward/doc.go),
+[examples](../evaluation/walkforward/example_test.go) and [FAQ](FAQ_%26_TIPS.md#walkforward-faq).
+The package accepts signed logical ticks, uses two linear passes, and returns
+one detached four-byte admission per source row on supported gc targets.
+
+---
+
 <a id="12-algorithm-selection-guide"></a>
 
 <a id="tutorial-algorithm-selection-guide"></a>
 
 <a id="48-algorithm-selection-guide"></a>
 
-## 54. Algorithm Selection Guide
+<a id="54-algorithm-selection-guide"></a>
+
+## 55. Algorithm Selection Guide
 
 ### If the input is a graph
 
@@ -8341,6 +8507,7 @@ Read [PAIREDLOSS.md](PAIREDLOSS.md), [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss
 | Closed OHLC body/shadow morphology | `candleshape.Describe` / `SeriesOHLC` / `AnalyzeOHLC` | Independent exact-input ratios, original direction, separate Valid and Defined, no warm-up. |
 | Causal two-sided mean-shift evidence | `cusum.Analyze` / `Detect` / `Stream.PushBatch` | Frozen baseline, exact rounding, absolute events, dual reset and transactional continuation. |
 | Matched forecast loss and coverage | `pairedloss.Score` / `Summarize` / `Accumulator.AddRows` | Exact common-pair Gain, trace or fixed state, atomic replay. |
+| Causal chronological admission | `walkforward.Split` | Explicit Train/Calibration/Test periods; fixed-risk purge, separate issuance and final-label masks. |
 | Causal Wilder price-strength oscillator | `rsi.ComputePeriod` / `rsi.NewPeriod` | Aligned Values+Valid or single-owner zero-allocation stream with explicit Reset. |
 | SMA-seeded MACD and trend separation | `macd.ComputeDefault` / `macd.NewDefault` | Three aligned signed outputs; independently gated Line and Signal/Histogram; zero-allocation Push. |
 | Volume-weighted OHLCV price direction and rolling MFI | `mfi.ComputeDefault` / `mfi.NewDefault` | Finite `[0,100]` feature, one Valid mask, compensated ring and versioned snapshots. |
@@ -8384,11 +8551,15 @@ Read [PAIREDLOSS.md](PAIREDLOSS.md), [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss
 
 <a id="49-professional-best-practices"></a>
 
-## 55. Professional Best Practices
+<a id="55-professional-best-practices"></a>
+
+## 56. Professional Best Practices
 
 <a id="491-start-from-the-objective-not-the-function-name"></a>
 
-### 55.1. Start from the objective, not the function name
+<a id="551-start-from-the-objective-not-the-function-name"></a>
+
+### 56.1. Start from the objective, not the function name
 
 ```text
 min hops                                  -> bfs
@@ -8414,6 +8585,7 @@ confirmed three-bar intervals             -> fvg.Detect / DetectResult (closed H
 strict swings and confirmed double turns  -> pivots.DetectResult / doubleturn.DetectResult (KnownAt vs BreakAt)
 closed OHLC geometry                      -> candleshape.Describe / AnalyzeOHLC (Valid and Defined; independent ratios)
 sequential mean-shift monitoring          -> cusum.Analyze / Detect / Stream.PushBatch (frozen baseline; no backdating)
+admit chronological forecast cohorts     -> walkforward.Split (fixed risk, separate issue and score masks)
 compare matched matured forecasts         -> pairedloss.Score / Summarize / AddRows (exact common-pair losses)
 dense topology/covariance                 -> matrix
 streaming mean/variance                   -> stats.Moments / stats.Summarize
@@ -8434,26 +8606,34 @@ closed tour cost                          -> tsp
 
 <a id="492-model-graph-capabilities-honestly"></a>
 
-### 55.2. Model graph capabilities honestly
+<a id="552-model-graph-capabilities-honestly"></a>
+
+### 56.2. Model graph capabilities honestly
 
 Do not enable options “just in case.” A directed weighted multi-edge graph is not more correct than a simple graph; it is a different domain model.
 
 <a id="493-keep-topology-stable-while-algorithms-run"></a>
 
-### 55.3. Keep topology stable while algorithms run
+<a id="553-keep-topology-stable-while-algorithms-run"></a>
+
+### 56.3. Keep topology stable while algorithms run
 
 `core` protects storage. Algorithm meaning still assumes the topology is not being changed underneath the run. Clone, freeze, or synchronize if reproducibility matters.
 
 <a id="494-prefer-policy-over-destructive-graph-edits"></a>
 
-### 55.4. Prefer policy over destructive graph edits
+<a id="554-prefer-policy-over-destructive-graph-edits"></a>
+
+### 56.4. Prefer policy over destructive graph edits
 
 * Use filters, wall thresholds, max-distance cutoffs, forest mode, metric closure, matrix options, DTW windows, and TSP time limits instead of rewriting input data to simulate one run.
 * Use Dijkstra finite wall thresholds for degraded links; do not encode a failed link as a `+Inf` graph-edge weight.
 
 <a id="495-preserve-result-meaning"></a>
 
-### 55.5. Preserve result meaning
+<a id="555-preserve-result-meaning"></a>
+
+### 56.5. Preserve result meaning
 
 Do not collapse rich result artifacts into anonymous tuples. Inspect the fields that matter:
 
@@ -8471,7 +8651,9 @@ Do not collapse rich result artifacts into anonymous tuples. Inspect the fields 
 
 <a id="496-separate-numeric-domains-explicitly"></a>
 
-### 55.6. Separate numeric domains explicitly
+<a id="556-separate-numeric-domains-explicitly"></a>
+
+### 56.6. Separate numeric domains explicitly
 
 The same `float64` value can have different meanings in different package domains.
 
@@ -8487,19 +8669,25 @@ Never transfer a sentinel from one domain into another implicitly.
 
 <a id="497-sanitize-before-statistics-and-spectral-workflows"></a>
 
-### 55.7. Sanitize before statistics and spectral workflows
+<a id="557-sanitize-before-statistics-and-spectral-workflows"></a>
+
+### 56.7. Sanitize before statistics and spectral workflows
 
 Raw telemetry can contain `NaN`, `Inf`, spikes, and unit-scale drift. Clean or reject them at a deliberate input-policy boundary. Use `stats.FitStandardizer` **only on training data** when fitted feature coordinates must be reused for heldout analysis or multivariate DTW; distinguish this from matrix-specific one-batch normalization and covariance/correlation.
 
 <a id="498-preserve-zero-weight-edges-deliberately"></a>
 
-### 55.8. Preserve zero-weight edges deliberately
+<a id="558-preserve-zero-weight-edges-deliberately"></a>
+
+### 56.8. Preserve zero-weight edges deliberately
 
 A zero-cost replication or transfer edge is real topology. Use zero-preserving matrix policy when absence must be distinguishable from finite zero.
 
 <a id="499-be-honest-about-exactness-and-guarantees"></a>
 
-### 55.9. Be honest about exactness and guarantees
+<a id="559-be-honest-about-exactness-and-guarantees"></a>
+
+### 56.9. Be honest about exactness and guarantees
 
 * Prim/Kruskal MST is exact for its full-vertex finite-weight domain.
 * KMB graph Steiner is a polynomial-time approximation for finite nonnegative edges, not an exact optimality certificate.
@@ -8516,7 +8704,9 @@ A zero-cost replication or transfer edge is real topology. Use zero-preserving m
 
 <a id="4910-make-examples-deterministic-and-inspectable"></a>
 
-### 55.10. Make examples deterministic and inspectable
+<a id="5510-make-examples-deterministic-and-inspectable"></a>
+
+### 56.10. Make examples deterministic and inspectable
 
 Avoid unstable map printing, time-flaky cancellation, hidden random seeds, and helper-heavy examples that obscure public calls. A good example shows:
 
@@ -8526,26 +8716,34 @@ build input -> choose policy -> run algorithm -> inspect result fields
 
 <a id="4911-benchmark-the-shape-you-claim"></a>
 
-### 55.11. Benchmark the shape you claim
+<a id="5511-benchmark-the-shape-you-claim"></a>
+
+### 56.11. Benchmark the shape you claim
 
 Sparse graph traversal, dense matrix kernels, flow residual pressure, DTW full-matrix mode, TSP exact search, and local search are different regimes. Benchmark them separately and name the regime clearly.
 
 
 <a id="4912-reproduce-a-full-stochastic-experiment-not-merely-its-seed"></a>
 
-### 55.12. Reproduce a full stochastic experiment, not merely its seed
+<a id="5512-reproduce-a-full-stochastic-experiment-not-merely-its-seed"></a>
+
+### 56.12. Reproduce a full stochastic experiment, not merely its seed
 
 For Monte Carlo, pin the model revision, model parameter values and units, base seed, and the returned RNG revision. Keep path IDs independent of worker IDs and require complete success before treating quantiles as an ensemble summary. Remember that sampling standard error is **not** model uncertainty and that a quantiles-only run still materializes raw observations internally. See [`MONTECARLO.md`](MONTECARLO.md).
 
 <a id="4913-preserve-gbm-physical-dimensions-and-completion-semantics"></a>
 
-### 55.13. Preserve GBM physical dimensions and completion semantics
+<a id="5513-preserve-gbm-physical-dimensions-and-completion-semantics"></a>
+
+### 56.13. Preserve GBM physical dimensions and completion semantics
 
 Use an explicit identical `TimeUnit` in `gbm.Parameters` and `gbm.TimeGrid`, rebasing timestamps to elapsed time starting at zero. On any time-unit conversion, change both `mu` (in inverse time) and `sigma` (in inverse square-root time) in caller code. Keep one `rng.RNG` per logical scenario; never treat a non-nil incomplete `*gbm.Result` as a valid maturity payoff. The exact-distribution endpoint law is not a guarantee of market-model accuracy or continuous-barrier monitoring. See [`GBM.md`](GBM.md) and [GBM FAQ](FAQ_%26_TIPS.md#13o-gbm-faq-exact-lognormal-steps-units-overflow-and-complete-paths).
 
 <a id="4914-separate-jump-model-assumptions-poisson-entropy-and-calibration"></a>
 
-### 55.14. Separate jump-model assumptions, Poisson entropy, and calibration
+<a id="5514-separate-jump-model-assumptions-poisson-entropy-and-calibration"></a>
+
+### 56.14. Separate jump-model assumptions, Poisson entropy, and calibration
 
 A Merton jump-diffusion step preserves its *mathematical* mean through the
 explicit `lambda*expm1(m+s^2/2)` drift compensator, not by adjusting
@@ -8561,7 +8759,9 @@ See [`JUMPDIFFUSION.md`](JUMPDIFFUSION.md) and its
 
 <a id="4915-never-confuse-causal-return-variance-with-a-validated-risk-quantile"></a>
 
-### 55.15. Never confuse causal return variance with a validated risk quantile
+<a id="5515-never-confuse-causal-return-variance-with-a-validated-risk-quantile"></a>
+
+### 56.15. Never confuse causal return variance with a validated risk quantile
 
 A GJR model assigns each conditional variance using only an earlier innovation.
 For a first held-out observation, continue from the **last training** `State`,
@@ -8574,7 +8774,9 @@ VaR/ES or margin requirements. See [`GJRGARCH.md`](GJRGARCH.md).
 
 <a id="4916-keep-conditional-arima-fitting-integration-and-evaluation-separate"></a>
 
-### 55.16. Keep conditional ARIMA fitting, integration and evaluation separate
+<a id="5516-keep-conditional-arima-fitting-integration-and-evaluation-separate"></a>
+
+### 56.16. Keep conditional ARIMA fitting, integration and evaluation separate
 
 Choose `(p,d,q)` and the drift interpretation explicitly. Check the
 conditional burn-in and strict Schur stability in the fitted model, preserve
@@ -8586,7 +8788,9 @@ controls. See [`ARIMA.md`](ARIMA.md) and the [ARIMA FAQ](FAQ_%26_TIPS.md#13r-ari
 
 <a id="4917-preserve-lstm-weight-abi-masks-and-model-provenance"></a>
 
-### 55.17. Preserve LSTM weight ABI, masks, and model provenance
+<a id="5517-preserve-lstm-weight-abi-masks-and-model-provenance"></a>
+
+### 56.17. Preserve LSTM weight ABI, masks, and model provenance
 
 For a live LSTM feature pipeline, record the trained architecture and IFGO
 weight mapping, feature order and training-only scaling, explicit input
@@ -8602,7 +8806,9 @@ For examples and the exact error law, read [`LSTM.md`](LSTM.md) and the
 
 <a id="4918-keep-weighted-price-origin-and-checkpoint-provenance-separate"></a>
 
-### 55.18. Keep weighted-price origin and checkpoint provenance separate
+<a id="5518-keep-weighted-price-origin-and-checkpoint-provenance-separate"></a>
+
+### 56.18. Keep weighted-price origin and checkpoint provenance separate
 
 For VWAP, the first reset is part of the input law; positive cumulative volume
 controls readiness, not the observation count. Publish a reset only after its row
@@ -8613,7 +8819,9 @@ a structurally valid snapshot does not authenticate trades. See
 
 <a id="4919-keep-previous-session-finality-and-availability-separate"></a>
 
-### 55.19. Keep previous-session finality and availability separate
+<a id="5519-keep-previous-session-finality-and-availability-separate"></a>
+
+### 56.19. Keep previous-session finality and availability separate
 
 Do not infer completeness from array length or mark a left-truncated predecessor
 complete. Admit calendar coverage and as-of data before computing, use each
@@ -8683,7 +8891,9 @@ or publish a rejected chunk. See [CUSUM foundations](#cusum-foundations).
 
 <a id="50-where-to-go-next"></a>
 
-## 56. Where To Go Next
+<a id="56-where-to-go-next"></a>
+
+## 57. Where To Go Next
 
 Use this tutorial as the entry point, then move into package-specific material:
 
@@ -8691,6 +8901,7 @@ Use this tutorial as the entry point, then move into package-specific material:
 >
 >   [`CUSUM.md`](CUSUM.md) → [`cusum/example_test.go`](../timeseries/cusum/example_test.go) → [CUSUM FAQ](FAQ_%26_TIPS.md#cusum-faq)
 >   [`PAIREDLOSS.md`](PAIREDLOSS.md) → [`pairedloss/example_test.go`](../evaluation/pairedloss/example_test.go) → [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
+>   [`WALKFORWARD.md`](WALKFORWARD.md) → [`walkforward/example_test.go`](../evaluation/walkforward/example_test.go) → [WalkForward FAQ](FAQ_%26_TIPS.md#walkforward-faq)
 
 > For sampled capital risk and exact recovery evidence:
 >

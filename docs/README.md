@@ -22,6 +22,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Closed OHLC morphology                 | [candleshape](../market/candleshape/doc.go) → caller-side join with [pivots](../timeseries/pivots/doc.go), [doubleturn](../market/doubleturn/doc.go); complete feature windows → [dtw](../timeseries/dtw/doc.go) | Preserve masks, original indices and actual availability; geometry is not confirmation. |
 | Sequential change monitoring | [series](../timeseries/series/doc.go) returns or matched matured forecast losses → [cusum](../timeseries/cusum/doc.go) with a frozen [stats](../numeric/stats/doc.go) baseline | Keep every masked slot, actual availability, calibration identity and the committed event cursor. |
 | Model and reproducible randomness       | [rng](../stochastic/rng/doc.go), [bootstrap](../stochastic/bootstrap/doc.go) and [montecarlo](../stochastic/montecarlo/doc.go)                                              | Record configuration and sampling unit.                                                |
+| Scheduled forecasting and maturity | [walkforward](../evaluation/walkforward/doc.go) | Three explicit periods, fixed-risk purge and independent issue/score masks before fitting or scoring. |
 | Matured forecast targets | [pairedloss](../evaluation/pairedloss/doc.go), [cusum](../timeseries/cusum/doc.go) and [bootstrap](../stochastic/bootstrap/doc.go) | Common target identity, frozen baseline, masks, gap-safe blocks and disjoint folds. |
 | Marked equity, returns or closed trades | [drawdown](../evaluation/drawdown/doc.go), [sharpe](../evaluation/sharpe/doc.go), [sortino](../evaluation/sortino/doc.go), [profitfactor](../evaluation/profitfactor/doc.go)           | Match the measure to its input and accounting rule.                                    |
 
@@ -35,11 +36,11 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 | [4. Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Regimes, conditional forecasts, model paths, RNG and scenario reduction. |
 | [5. Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finalized bar features, quantities, anchor/session policy and execution data. |
 | [6. Structural events + change monitoring](PACKAGE_COMPOSITION.md#6-structural-events--sequential-change-monitoring) | Geometry, confirmed extrema, crossings, gap evidence and calibrated alarms. |
-| [7. Evaluation](PACKAGE_COMPOSITION.md#7-evaluation-realized-outcomes-and-forecast-quality) | Realized outcome accounting, matched forecasts and disjoint evaluation state. |
+| [7. Evaluation](PACKAGE_COMPOSITION.md#7-evaluation-realized-outcomes-and-forecast-quality) | Realized outcome accounting, chronological admission, matched forecasts and disjoint evaluation state. |
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 56 packages grouped into nine directions by mathematical objective, not
+The following map contains 57 packages grouped into nine directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -157,7 +158,7 @@ Domain directory: [`market/`](../market/README.md).
 | `fvg`           | [FVG.md](FVG.md)                     | [doc.go](../market/fvg/doc.go)           | Causal three-bar gap events, exact represented-width thresholds, original boundaries and confirmation indices; batch-only.                  |
 | `doubleturn` | [DOUBLETURN.md](DOUBLETURN.md) | [doc.go](../market/doubleturn/doc.go) | Exact consecutive-pivot geometry, strict later neckline crossing and replayable masked close stream. |
 
-## Evaluation: risk, realized performance and forecast quality (5)
+## Evaluation: risk, realized performance and forecast quality (6)
 
 Domain directory: [`evaluation/`](../evaluation/README.md).
 
@@ -168,4 +169,5 @@ Domain directory: [`evaluation/`](../evaluation/README.md).
 | `sortino`       | [SORTINO.md](SORTINO.md)             | [doc.go](../evaluation/sortino/doc.go)       | Exact target-relative full-count downside RMS ratio, independently rounded conditional annualization; batch-only.                           |
 | `profitfactor`  | [PROFITFACTOR.md](PROFITFACTOR.md)   | [doc.go](../evaluation/profitfactor/doc.go)  | Exact closed-cycle net PnL aggregation, correctly rounded ratio and explicit undefined reasons; batch-only.                                 |
 | `pairedloss` | [PAIREDLOSS.md](PAIREDLOSS.md) | [doc.go](../evaluation/pairedloss/doc.go) | Exact matched forecast losses and independent coverage; trace or bounded summary, disjoint fold Merge and PLL1. |
+| `walkforward` | [WALKFORWARD.md](WALKFORWARD.md) | [doc.go](../evaluation/walkforward/doc.go) | Causal train/calibration/test admission, predetermined risk purge, embargo, independent masks and label maturity. |
 

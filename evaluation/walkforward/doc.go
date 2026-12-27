@@ -37,6 +37,26 @@
 // This package does not certify source availability or independence of samples,
 // optimize schedules, fit models, or infer missing observations.
 //
+// # Composition and model lifecycle
+//
+// A caller can run Split on an issue-only snapshot with absent labels, freeze
+// Role/CanIssue and the forecasts, then attach final target metadata in a new
+// snapshot and run Split again. Only retrospective consumers read CanScore.
+// Fit supervised parameters and transformations on Train/CanScore at TrainEnd;
+// fit a calibrator on frozen Calibration forecasts with Calibration/CanScore at
+// CalibrationEnd. At TestStart freeze both artifacts. Evaluate frozen Test
+// forecasts using Test/CanScore and independent candidate and baseline masks.
+// A later fold may train on an earlier test period only under a precommitted
+// schedule and a new model identity; it must not rewrite old forecasts or pool
+// duplicate target identities as independent evidence.
+//
+// The caller may obtain feature availability from timeseries/asof and validate
+// a source grid with timeseries/series. These are separate data contracts, not
+// imports. When evaluating with evaluation/pairedloss, retain all scheduled Test
+// positions; make ActualValid depend on target admission and preserve independent
+// forecast validity. Report issued, matured and paired counts against the original
+// schedule. The paired-loss coverage denominator is not the schedule denominator.
+//
 // # Errors, resources and ownership
 //
 // Split rejects a nil context interface, existing cancellation, invalid interval

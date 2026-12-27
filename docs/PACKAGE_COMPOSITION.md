@@ -3,7 +3,7 @@
 
 Architecture reviewed at [`d1eff6f5e73168c4c7d0e78811f6a7196977a906`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906).
 
-Seven data-flow views across all 56 packages. The [nine domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
+Seven data-flow views across all 57 packages. The [nine domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -122,7 +122,7 @@ Seven data-flow views across all 56 packages. The [nine domain directories](PACK
     [ols] / [ridge] ───────────► physical-unit predictions
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
-    Issued forecasts + matured targets ──► [pairedloss] (map 7)
+    Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
     Independent scalar samples ──────────► [stats] (moments)
 ```
 
@@ -278,7 +278,25 @@ Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is 
                     ║  Risk / realized performance report ║
                     ╚═════════════════════════════════════╝
 
-                  Issued candidate + baseline + matured labels
+                  Scheduled Issue + feature evidence + explicit Window
+                                       │
+                                       ▼
+                  ╔═════════════════════════════════════════╗
+                  ║               walkforward               ║
+                  ║       Role + CanIssue (issue view)      ║
+                  ╚═════════════════════════════════════════╝
+                                       │
+                    freeze model / calibrator / forecasts
+                                       │
+                          reconcile final target metadata
+                                       │
+                                       ▼
+                  ╔═════════════════════════════════════════╗
+                  ║               walkforward               ║
+                  ║  Test/CanScore + original-index reasons ║
+                  ╚═════════════════════════════════════════╝
+                                       │
+                  caller aligns target + frozen candidate + baseline
                                        │
                                        ▼
                   ╔═════════════════════════════════════════╗
@@ -305,6 +323,8 @@ Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is 
 
     No realized PnL or individual-forecast confidence follows from skill.
 ```
+
+For a chronological three-way experiment, `walkforward.Split` first separates issue eligibility from retrospective target admission: only Role/CanIssue reaches forecasting, while a later audit requires both the predetermined exclusive risk endpoint and final label availability to fit the same period cutoff. An early stop or embargo cannot extend that cutoff. Retain all scheduled Test positions and independent forecast masks. These are caller-owned artifact flows, not mandatory imports.
 
 The two reports are independent: forecast skill is not realized PnL. Risk measures require a cashflow policy, matched return/target fractions or settled closed cycles in a common monetary unit. `pairedloss` compares candidate and baseline on exactly the same three-way admitted cohort; Coverage has its own denominator and defined flag. Exact Gain is rounded independently of both MAEs and the trace. Summary-only and trace requests have different output-range obligations. Merge requires caller-proven disjoint identities and target revisions. PLL1 is a structural continuation frame, not authentication. Feed a finite requested RowDelta or another explicitly defined loss series to CUSUM only after target maturity and frozen calibration; do not confuse rounded trace resampling with exact Gain. Bootstrap blocks must not cross missing slots or independent fold boundaries unless the separately stated model explicitly permits it.
 

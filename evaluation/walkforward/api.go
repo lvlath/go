@@ -51,6 +51,12 @@ import "context"
 //   - Each call owns a new output buffer; independent calls on stable input may run concurrently.
 //   - MaxRows limits the complete input; byte representability cannot guarantee heap availability.
 //   - For expanding or rolling windows call Split again with the next explicit schedule.
+//   - For issue-only replay, supply LabelReady=false and LabelAt=0 for unresolved rows.
+//     When final metadata arrives, call Split on a new snapshot; a previously fixed
+//     Role/CanIssue projection is unchanged if the window and feature evidence are unchanged.
+//   - Fit on Train/CanScore at TrainEnd, calibrate frozen forecasts on Calibration/CanScore
+//     at CalibrationEnd, and evaluate only frozen Test forecasts with admitted targets.
+//     Split does not fit a model, freeze forecasts, verify their origin, or register folds.
 //
 // AI-Hints:
 //   - At issuance project only Role and CanIssue; never expose label metadata, CanScore or

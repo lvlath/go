@@ -1,12 +1,12 @@
 # Risk, realized performance & forecast evaluation
 
-**Comparable outcomes, risk-adjusted measures and matched model evidence.**
+**Causal admission, comparable outcomes, risk-adjusted measures and matched model evidence.**
 
-This family evaluates already defined outcomes. It separates the observed path of equity, return-relative ratios, settled trade-cycle performance and matched forecast quality. The packages compute evidence under explicit accounting and comparison policies; they do not simulate executions, train predictors or choose an investment strategy.
+This family admits chronological forecast cohorts and evaluates already defined outcomes. It separates the observed path of equity, return-relative ratios, settled trade-cycle performance and matched forecast quality. The packages compute evidence under explicit accounting and comparison policies; they do not simulate executions, train predictors or choose an investment strategy.
 
-Start with the input object: sampled equity, compatible return/target rows, completed net PnL cycles or matured actual/model/baseline predictions. A favorable forecast score and realized profitability answer distinct questions and must be reported independently.
+Start with the input object: sampled equity, compatible return/target rows, completed net PnL cycles, explicit issue/risk/availability metadata, or matured actual/model/baseline predictions. A favorable forecast score and realized profitability answer distinct questions and must be reported independently.
 
-This directory groups 5 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/evaluation/<package>`; the family itself is a navigation directory, not an aggregate API.
+This directory groups 6 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/evaluation/<package>`; the family itself is a navigation directory, not an aggregate API.
 
 ## Choose a package
 
@@ -17,13 +17,14 @@ This directory groups 5 public algorithm packages within one Go module. Import t
 | [`sortino`](sortino/doc.go) | Target-relative mean excess over full-count downside RMS, explicit MAR and scaling; batch-only. | Evaluate downside relative to a declared target, not the standard deviation of losing rows only. | [Guide](../docs/SORTINO.md) |
 | [`profitfactor`](profitfactor/doc.go) | Exact net closed-cycle PnL aggregation, correctly rounded ratio and explicit undefined reasons; batch-only. | Evaluate gross positive versus gross negative net realized cycles in a common monetary unit. | [Guide](../docs/PROFITFACTOR.md) |
 | [`pairedloss`](pairedloss/doc.go) | Matched model/baseline absolute losses, independent coverage, exact Gain, disjoint accumulator merges and PLL1. | Compare the same matured target cohort and keep missing predictions visible. | [Guide](../docs/PAIREDLOSS.md) |
+| [`walkforward`](walkforward/doc.go) | Causal three-way chronological roles, separate issue/score masks, predetermined risk purge and label maturity. | Establish train/calibration/test admission before fitting, calibrating or scoring a forecast. | [Guide](../docs/WALKFORWARD.md) |
 
 ## How these packages compose
 
 ```text
- Strategy / portfolio ledger            Issued forecasts + matured actuals
+ Strategy / portfolio ledger            Frozen forecasts + reconciled actuals
               │                                       │
-      ┌───────┼────────┐                         matched target join
+      ┌───────┼────────┐                  walkforward + target join
       ▼       ▼        ▼                              │
     equity  returns  closed cycles                    ▼
       │       │        │                          pairedloss
@@ -35,11 +36,15 @@ This directory groups 5 public algorithm packages within one Go module. Import t
       realized risk report                 coverage    cusum / bootstrap
                                                         (caller policy)
 ```
+
+Before the forecast branch, `walkforward.Split` on issue-time evidence assigns Role/CanIssue. Fit on admitted Train labels, calibrate frozen predictions on admitted Calibration labels and freeze the Test forecasts. At reconciliation, a second Split supplies Test/CanScore; pair only the matching target/horizon/version with independent forecasts. Preserve all original scheduled Test slots. This is caller data flow, not a package import chain.
+
 `cusum` and `bootstrap` live in [`timeseries`](../timeseries/README.md) and [`stochastic`](../stochastic/README.md). They can consume appropriately aligned evaluation evidence; the two reports remain independent.
 
 ## Contract boundaries
 
 - Choose cashflow/NAV policy, return units and periodicity before computing ratios; undefined denominators are not valid zero scores. Keep annualization assumptions explicit.
+- Precommit explicit period boundaries and maximum risk. Never use an early label or embargo as a purge exemption; never expose CanScore or outcome-dependent reasons at issuance.
 - Compare model and baseline on the same admitted target/horizon/unit cohort, including independent masks. Exact Gain is rounded independently of both MAEs and the trace.
 - Only merge caller-proven disjoint cohorts. Bind checkpoint and source identity externally. Preserve missing slots for downstream block resampling and frozen sequential calibration.
 
@@ -47,6 +52,7 @@ This directory groups 5 public algorithm packages within one Go module. Import t
 
 - [Portfolio risk audit](../examples/portfolio_risk_audit.go) — Reconcile sampled equity, matched returns and closed-cycle results under one accounting policy.
 - [Forecast quality monitor](../examples/forecast_quality_monitor.go) — Score common matured targets, verify exact folds and monitor sustained loss changes.
+- [Causal split audit](../examples/causal_split_audit.go) — Validate an industrial pressure grid, freeze issue-only forecasts, admit final targets and independently verify the last pair and eligible contiguous blocks.
 
 From the repository root, `go test ./evaluation/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

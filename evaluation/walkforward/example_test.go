@@ -8,26 +8,35 @@ package walkforward_test
 import (
 	"context"
 	"fmt"
+	"math"
 
 	"github.com/lvlath/go/evaluation/walkforward"
 )
 
-// ExampleSplit_expandingDemandForecast demonstrates successive electricity demand fits.
+// ExampleSplit_expandingDemandForecast demonstrates successive load-forecast releases.
+// A utility forecasts reconciled two-hour demand in MW; a meter may finalize late.
 // Scenario:
-//   - A grid operator schedules two-hour-ahead demand estimates, in MW, every two hours.
-//   - A meter reconciliation delay can make a completed interval unfit for retraining.
-//   - The first model is fitted at hour 8; the next model is fitted at hour 16, using
-//     an expanding history. Calibration and test retain separate fixed cutoffs.
+//   - Fit a constant baseline at hour 8, then refit at hour 16 with expanding history.
+//   - Fit an additive bias correction on frozen calibration forecasts only.
+//   - Evaluate both frozen alternatives on the identical mature Test cohort.
 //
-// Process:
-//   - Prepare sixteen original issue records with independently finalized meter targets.
-//   - Fit a transparent constant-demand baseline on Train/CanScore at each origin.
-//   - Report held-out issue and score counts without selecting forecasts by their outcomes.
+// Implementation:
+//   - Stage 1: Prepare the explicit issue schedule and separate target registry.
+//   - Stage 2: At each training cutoff fit on Train/CanScore; at each calibration
+//     cutoff estimate the mean residual against that frozen training baseline.
+//   - Stage 3: Freeze both estimates for Test before attaching its target metadata;
+//     compare both absolute errors on Test/CanScore and report independent counts.
 //
-// Complexity: O(n) per split and per baseline fit; O(n) detached admissions.
-// AI-Hints: a new origin creates a new model version, never a revision of old forecasts.
+// Behavior highlights: a correction may hurt on one fold and help on another.
+// Inputs: sixteen engineered two-hour issue records, target MW and finalization hours.
+// Returns: standard output with cohort counts, fitted values and held-out MAEs.
+// Errors: any Split error aborts the example; empty fit or score cohorts are not divided.
+// Determinism: two predeclared windows and original issue order; no random fitting.
+// Complexity: O(n) time per fold and O(n) detached admissions and snapshots.
+// Notes: this constant model is an illustrative forecast, not a utility dispatch policy.
+// AI-Hints: freeze the schedule and model identity; do not select the correction by Test MAE.
 func ExampleSplit_expandingDemandForecast() {
-	// Values are synthetic reconciled demand observations. Label times are in hours.
+	// The synthetic registry contains final target values and release times in hours.
 	data := []struct {
 		issue, horizon, label int64
 		mw                    int
@@ -37,49 +46,130 @@ func ExampleSplit_expandingDemandForecast() {
 		{16, 18, 19, 530}, {18, 20, 20, 490}, {20, 22, 25, 470}, {22, 24, 24, 450},
 		{24, 26, 26, 430}, {26, 28, 28, 440}, {28, 30, 30, 480}, {30, 32, 32, 520},
 	}
+	// Materialize only issue-time evidence; outcome flags and times remain zero.
 	rows := make([]walkforward.Observation, len(data))
-	// Preserve the original schedule and keep the actual meter readings outside Split.
 	for i, d := range data {
-		rows[i] = walkforward.Observation{Issue: d.issue, HorizonEnd: d.horizon, FeaturesReady: true, FeaturesAt: d.issue, LabelReady: true, LabelAt: d.label}
+		rows[i] = walkforward.Observation{Issue: d.issue, HorizonEnd: d.horizon, FeaturesReady: true, FeaturesAt: d.issue}
 	}
+	// Precommit both folds; gaps reserve deployment time, not extra maturity time.
 	windows := []walkforward.Window{
 		{Start: 0, TrainEnd: 8, CalibrationStart: 10, CalibrationEnd: 16, TestStart: 18, TestEnd: 24, MaxRows: len(rows)},
 		{Start: 0, TrainEnd: 16, CalibrationStart: 18, CalibrationEnd: 24, TestStart: 26, TestEnd: 32, MaxRows: len(rows)},
 	}
+	ctx := context.Background()
 	for version, w := range windows {
-		result, err := walkforward.Split(context.Background(), rows, w)
+		// First establish the issue projection with no outcome information.
+		issueView, err := walkforward.Split(ctx, rows, w)
 		if err != nil {
-			fmt.Println("error:", err)
+			fmt.Println("issue admission:", err)
 			return
 		}
-		// Fit the baseline only at the training cutoff using the admitted target values.
-		var trainCount, trainSum, testIssued, testScored, lateTrain int
-		for i, a := range result.Rows {
+		// At TrainEnd only finalized labels can become visible to the fit.
+		snapshot := append([]walkforward.Observation(nil), rows...)
+		for i, d := range data {
+			if d.label <= w.TrainEnd {
+				snapshot[i].LabelReady, snapshot[i].LabelAt = true, d.label
+			}
+		}
+		train, err := walkforward.Split(ctx, snapshot, w)
+		if err != nil {
+			fmt.Println("training admission:", err)
+			return
+		}
+		var trainCount, trainSum int
+		for i, a := range train.Rows {
+			// Only admissible training labels enter the fitted constant.
 			if a.Role == walkforward.Train && a.CanScore {
 				trainCount++
 				trainSum += data[i].mw
-			}
-			if a.Role == walkforward.Train && a.Reason == walkforward.LateLabel {
-				lateTrain++
-			}
-			if a.Role == walkforward.Test && a.CanIssue {
-				testIssued++
-			}
-			if a.Role == walkforward.Test && a.CanScore {
-				testScored++
 			}
 		}
 		if trainCount == 0 {
 			fmt.Println("no training targets")
 			return
 		}
-		// Freeze the forecast baseline independently for this version; do not fit on Test.
 		baseline := float64(trainSum) / float64(trainCount)
-		fmt.Printf("version=%d train-end=%d train=%d late=%d baseline=%.2f MW test-issued=%d test-scored=%d\n", version+1, w.TrainEnd, trainCount, lateTrain, baseline, testIssued, testScored)
+		// Freeze calibration forecasts from the baseline before opening their labels.
+		calibrationForecasts := make([]float64, len(rows))
+		for i, a := range issueView.Rows {
+			if a.Role == walkforward.Calibration && a.CanIssue {
+				calibrationForecasts[i] = baseline
+			}
+		}
+		// Reconcile the snapshot at CalibrationEnd without altering its Train cutoff.
+		for i, d := range data {
+			if d.label <= w.CalibrationEnd {
+				snapshot[i].LabelReady, snapshot[i].LabelAt = true, d.label
+			}
+		}
+		calibration, err := walkforward.Split(ctx, snapshot, w)
+		if err != nil {
+			fmt.Println("calibration admission:", err)
+			return
+		}
+		var calCount int
+		var residualSum float64
+		for i, a := range calibration.Rows {
+			// Calibrate only on previously issuable, now mature calibration rows.
+			if a.Role == walkforward.Calibration && a.CanScore {
+				calCount++
+				residualSum += float64(data[i].mw) - calibrationForecasts[i]
+			}
+		}
+		if calCount == 0 {
+			fmt.Println("no calibration targets")
+			return
+		}
+		corrected := baseline + residualSum/float64(calCount)
+		// At TestStart freeze both model values; the issue projection is outcome-free.
+		var testIssued int
+		model, base := make([]float64, len(rows)), make([]float64, len(rows))
+		for i, a := range issueView.Rows {
+			if a.Role == walkforward.Test && a.CanIssue {
+				testIssued++
+				model[i], base[i] = corrected, baseline
+			}
+		}
+		// Retrospective reconciliation includes late labels for a complete reason audit.
+		// These labels cannot alter the original period cutoffs or frozen predictions.
+		for i, d := range data {
+			snapshot[i].LabelReady, snapshot[i].LabelAt = true, d.label
+		}
+		audit, err := walkforward.Split(ctx, snapshot, w)
+		if err != nil {
+			fmt.Println("score admission:", err)
+			return
+		}
+		var testScored, lateTrain int
+		var modelLoss, baseLoss float64
+		for i, a := range audit.Rows {
+			// An explicit check protects the frozen projection from outcome-dependent selection.
+			if a.Role != issueView.Rows[i].Role || a.CanIssue != issueView.Rows[i].CanIssue {
+				fmt.Println("issuance changed")
+				return
+			}
+			if a.Role == walkforward.Train && a.Reason == walkforward.LateLabel {
+				lateTrain++
+			}
+			if a.Role == walkforward.Test && a.CanScore {
+				testScored++
+				modelLoss += math.Abs(float64(data[i].mw) - model[i])
+				baseLoss += math.Abs(float64(data[i].mw) - base[i])
+			}
+		}
+		if testScored == 0 {
+			fmt.Println("no test targets")
+			return
+		}
+		// Publish both alternatives; no winner selection or refit uses Test outcomes.
+		fmt.Printf("version=%d train-end=%d train=%d late=%d calibration=%d test=%d/%d\n", version+1, w.TrainEnd, trainCount, lateTrain, calCount, testScored, testIssued)
+		fmt.Printf("baseline=%.2f corrected=%.2f MW test MAE baseline=%.2f corrected=%.2f MW\n", baseline, corrected, baseLoss/float64(testScored), modelLoss/float64(testScored))
 	}
 	// Output:
-	// version=1 train-end=8 train=3 late=1 baseline=473.33 MW test-issued=3 test-scored=2
-	// version=2 train-end=16 train=8 late=0 baseline=537.50 MW test-issued=3 test-scored=3
+	// version=1 train-end=8 train=3 late=1 calibration=3 test=2/3
+	// baseline=473.33 corrected=600.00 MW test MAE baseline=20.00 corrected=130.00 MW
+	// version=2 train-end=16 train=8 late=0 calibration=2 test=3/3
+	// baseline=537.50 corrected=470.00 MW test MAE baseline=57.50 corrected=30.00 MW
 }
 
 // ExampleSplit_rollingColdChain demonstrates a fixed-length refrigeration history.
@@ -219,7 +309,9 @@ func ExampleSplit_groupedMarketHorizons() {
 // differ from missing or late incident confirmations. Forecasts remain scheduled even
 // when the postmortem target cannot be scored by its period's cutoff.
 // Process: preserve all fifteen scheduled records, count dispatch eligibility using
-// only the issue-time projection, then inspect retrospective reason counts per role.
+// only the issue-time projection, then inspect retrospective reason counts per role after reconciliation.
+// The two calls deliberately use different label snapshots; no issue-time prediction
+// is cancelled based on an incident that has not yet been confirmed.
 // Complexity: O(n) time and O(n) output; fixed-size counters are O(1).
 // AI-Hints: never cancel a forecast because an incident label will arrive late.
 func ExampleSplit_delayedTelemetry() {
@@ -238,20 +330,38 @@ func ExampleSplit_delayedTelemetry() {
 	for i, d := range data {
 		// One-minute target horizon is predeclared; unavailable times stay zero.
 		issue := int64(i)
-		rows[i] = walkforward.Observation{Issue: issue, HorizonEnd: issue + 1, FeaturesReady: d.featuresReady, FeaturesAt: d.featuresAt, LabelReady: d.labelReady, LabelAt: d.labelAt}
+		rows[i] = walkforward.Observation{Issue: issue, HorizonEnd: issue + 1, FeaturesReady: d.featuresReady, FeaturesAt: d.featuresAt}
 	}
 	w := walkforward.Window{Start: 0, TrainEnd: 5, CalibrationStart: 5, CalibrationEnd: 10, TestStart: 10, TestEnd: 15, MaxRows: len(rows)}
-	result, err := walkforward.Split(context.Background(), rows, w)
+	// Collect scheduled dispatch eligibility before attaching any final incident metadata.
+	ctx := context.Background()
+	issueView, err := walkforward.Split(ctx, rows, w)
 	if err != nil {
-		fmt.Println("error:", err)
+		fmt.Println("issue admission:", err)
 		return
 	}
-	var issued, scored [4]int
-	var reasons [9]int
-	for _, a := range result.Rows {
-		// Issue-time dispatch would inspect only Role and CanIssue.
+	var issued, scored [walkforward.Test + 1]int
+	for _, a := range issueView.Rows {
 		if a.CanIssue {
 			issued[a.Role]++
+		}
+	}
+	// Reconcile a detached snapshot so the issue-time metadata remains unchanged.
+	auditRows := append([]walkforward.Observation(nil), rows...)
+	for i, d := range data {
+		auditRows[i].LabelReady, auditRows[i].LabelAt = d.labelReady, d.labelAt
+	}
+	result, err := walkforward.Split(ctx, auditRows, w)
+	if err != nil {
+		fmt.Println("retrospective admission:", err)
+		return
+	}
+	var reasons [walkforward.LateLabel + 1]int
+	for i, a := range result.Rows {
+		// A missing or delayed incident label must not change a past dispatch opportunity.
+		if a.Role != issueView.Rows[i].Role || a.CanIssue != issueView.Rows[i].CanIssue {
+			fmt.Println("issuance changed")
+			return
 		}
 		// These counters belong exclusively to the later audit process.
 		if a.CanScore {
