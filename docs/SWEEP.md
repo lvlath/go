@@ -315,7 +315,7 @@ validated L1/L2 cut --> orderbook --> sweep --> modeled parts and exact cost
                                              |
                                              v
                                caller scenario / reconciliation ledger
-confirmed exchange executions ----------------> future impact consumer
+confirmed exchange executions ----------------> impact.Measure (independent ledger)
 ```
 
 Only sweep imports orderbook; the arrows otherwise describe caller-side data
@@ -329,9 +329,9 @@ preserve the original quote externally when comparing legacy deterioration.
 Never apply the participation rate twice or report the synthetic book as an
 actual venue observation. Fees, latency, minimum exit residuals, order lifecycle,
 source readiness, price impact, and money-to-signal policy belong to the caller.
-The combined `examples/book_execution.go` and its `examples/verify.go` entry are
-deferred until package 07 (`market/impact`) exists; no nonexistent scenario is
-registered.
+The [book execution audit](../examples/book_execution.go) is registered in
+`examples/verify.go` as `book_execution`; it independently pairs synthetic confirmed
+fills with horizon quotes and preserves the modeled witness separately.
 
 ## Verification
 

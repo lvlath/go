@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2025-2026 katalvlaran -->
 # Package layout - ten domain families
 
-**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 61 algorithm packages, one module and ten objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 62 algorithm packages, one module and ten objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -16,7 +16,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `stochastic/` (5) | `rng`, `bootstrap`, `montecarlo`, `gbm`, `jumpdiffusion` | Reproducible random streams, index resampling, simulation drivers and process paths. |
 | `econometrics/` (3) | `hmm`, `arima`, `gjrgarch` | Hidden state, conditional mean/level forecasting and asymmetric conditional variance. |
 | `indicators/` (10) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad` | Causal price, range, momentum and candle-volume transforms. |
-| `market/` (8) | `vwap`, `cvd`, `volumeprofile`, `orderbook`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume, displayed order books and confirmed market-structure events. |
+| `market/` (9) | `vwap`, `cvd`, `volumeprofile`, `orderbook`, `impact`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume, displayed order books, confirmed execution attribution and confirmed market-structure events. |
 | `evaluation/` (8) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore`, `firstpassage` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss, binary probability scoring and sampled competing-event labeling. |
 | `execution/` (1) | `sweep` | Static visible-depth quantity and cost feasibility on an admitted immutable order book, with exact witnesses. |
 
@@ -97,6 +97,7 @@ lvlath/go/
 │   ├── cvd/                       # Exact classified-flow prefixes, unknown volume and provenance
 │   ├── volumeprofile/             # Fixed tick/lot histogram, POC and contiguous value area
 │   ├── orderbook/                 # Complete admitted snapshots, exact features and rank reads
+│   ├── impact/                    # Filled price cost, horizon move and markout
 │   ├── sessionlevels/             # Previous completed session high, low and final close
 │   ├── candleshape/               # Closed OHLC morphology, independent ratios and validity flags
 │   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
@@ -145,6 +146,7 @@ Retain every package directory as a unit: implementation, exported names, error 
 - `stochastic` owns path sampling, model dynamics and RNG/reduction. `econometrics` owns fitted sequence/regime/conditional-distribution models. HMM has applications outside economics; it sits here with temporal probabilistic models, not because its domain is restricted to prices. Do not force a stochastic dependency on ARIMA or HMM.
 - `indicators` contains streaming or batch numerical transforms of admitted market observations. `market` contains richer price geometry, session/anchor policies and executed-volume evidence. The line is semantic: `mfi`, `obv`, `ad` use candle-level volumes; `cvd`, `volumeprofile` require explicit execution data. VWAP belongs with anchor/quantity policy. CandleShape stays in market rather than inventing a morphology family. `doubleturn` uses general `pivots` internally but adds market-close geometry and confirmation. Cross-family reuse is expected.
 - `orderbook` owns aggregated displayed levels and a detached snapshot, not executed trades or bar proxies; venue sequence and grid admission are caller responsibilities. It imports neither `core` nor `matrix`.
+- `impact` owns exact attribution on confirmed fills and explicitly paired horizon quotes. It imports only the standard library; caller-side orderbook/asof/sweep composition does not create package dependencies.
 - `evaluation` supersedes `risk`: drawdown, Sharpe, Sortino and ProfitFactor assess realized outcomes under explicit accounting assumptions, while WalkForward admits chronological issue/score cohorts and PairedLoss assesses matched absolute forecast errors; ForecastScore evaluates paired binary probability Brier and reliability. FirstPassage labels sampled competing events and their maturity without inventing missing evidence or execution. A forecast score is not realized performance. Keep this family independent of forecasting and trading decisions.
 - `execution` owns mathematical feasibility on explicit execution inputs, not brokerage, order lifetime or risk policy. `sweep` imports `market/orderbook` (actual dependency), reads full matching ranks, and returns modeled parts, exact nominal and rational price diagnostics. No root facade, nested module, `core` or `matrix` dependency.
 

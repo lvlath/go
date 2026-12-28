@@ -21,6 +21,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Market observations                     | [donchian](../indicators/donchian/doc.go), [sessionlevels](../market/sessionlevels/doc.go), [cvd](../market/cvd/doc.go) or [volumeprofile](../market/volumeprofile/doc.go) | Supply the correct window, session boundaries and source fields.                       |
 | Displayed quote depth | [orderbook](../market/orderbook/doc.go) → caller readiness/feature ledger | Certify one L1/L2 cut and grid; keep full ranks, explicit K and missing observations. |
 | Static execution feasibility | [orderbook](../market/orderbook/doc.go) → [sweep](../execution/sweep/doc.go) | Explicit request, tick/lot units, prior-consumption ledger; distinguish modeled parts and actual fills. |
+| Confirmed execution attribution | [asof](../timeseries/asof/doc.go) → caller pairing → [impact](../market/impact/doc.go) | Fixed decision reference, independent confirmed fills, inclusive horizon witnesses; report matched/filled lot coverage. |
 | Closed OHLC morphology                 | [candleshape](../market/candleshape/doc.go) → caller-side join with [pivots](../timeseries/pivots/doc.go), [doubleturn](../market/doubleturn/doc.go); complete feature windows → [dtw](../timeseries/dtw/doc.go) | Preserve masks, original indices and actual availability; geometry is not confirmation. |
 | Sequential change monitoring | [series](../timeseries/series/doc.go) returns or matched matured forecast losses → [cusum](../timeseries/cusum/doc.go) with a frozen [stats](../numeric/stats/doc.go) baseline | Keep every masked slot, actual availability, calibration identity and the committed event cursor. |
 | Model and reproducible randomness       | [rng](../stochastic/rng/doc.go), [bootstrap](../stochastic/bootstrap/doc.go) and [montecarlo](../stochastic/montecarlo/doc.go)                                              | Record configuration and sampling unit.                                                |
@@ -44,7 +45,7 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 61 packages grouped into ten directions by mathematical objective, not
+The following map contains 62 packages grouped into ten directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -158,6 +159,7 @@ Domain directory: [`market/`](../market/README.md).
 | `cvd`           | [CVD.md](CVD.md)                     | [doc.go](../market/cvd/doc.go)           | Exact preclassified signed deltas and reset prefixes, independent unknown volume and completeness, four explicit method labels; batch-only. |
 | `volumeprofile` | [VOLUMEPROFILE.md](VOLUMEPROFILE.md) | [doc.go](../market/volumeprofile/doc.go) | Exact fixed-grid executed-volume histogram, lowest-index POC and contiguous left-tie value area; batch-only.                                |
 | `orderbook` | [ORDERBOOK.md](ORDERBOOK.md) | [doc.go](../market/orderbook/doc.go) | Full validated immutable L1/L2 sides, exact best-price metrics and prefix imbalance; allocation-free rank access. |
+| `impact` | [IMPACT.md](IMPACT.md) | [doc.go](../market/impact/doc.go) | Exact filled price cost and jointly observed horizon move/markout, explicit maturity and independently owned rows. |
 | `sessionlevels` | [SESSIONLEVELS.md](SESSIONLEVELS.md) | [doc.go](../market/sessionlevels/doc.go) | Exact previous completed session high, low and final close over explicit partitions, with shared readiness.                                 |
 | `candleshape` | [CANDLESHAPE.md](CANDLESHAPE.md) | [doc.go](../market/candleshape/doc.go) | Independently rounded closed OHLC body/shadow proportions, exact direction, separate presence and defined flags, row/column batches and detached results. |
 | `fvg`           | [FVG.md](FVG.md)                     | [doc.go](../market/fvg/doc.go)           | Causal three-bar gap events, exact represented-width thresholds, original boundaries and confirmation indices; batch-only.                  |

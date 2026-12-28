@@ -17,4 +17,4 @@ are not cumulative fills.
 
 See the [package index](../docs/README.md), [composition maps](../docs/PACKAGE_COMPOSITION.md)
 and [executable examples](sweep/example_test.go). The multi-package
-`book_execution.go` scenario is deferred until its impact dependency is present.
+[book_execution.go](../examples/book_execution.go) scenario keeps modeled parts separate from engineered confirmations and checks exact impact attribution across three horizons.

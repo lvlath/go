@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 61 composable packages for graph topology, routing, combinatorial
+One module, 62 composable packages for graph topology, routing, combinatorial
 optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -65,6 +65,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | Model scenarios, conditional forecasts and dependent-data studies | [Stochastic + Econometrics](#stochastic--econometrics) | Paths, quantiles, forecasts, variance, resampled indices |
 | Causal market-feature and execution-data pipelines | [Indicators + Market](#indicators--market) | Index-aligned masks, candle morphology, confirmed events, classified volume, exact price intervals |
 | Visible-depth feasibility and nominal budget audits | [Sweep](docs/SWEEP.md) · [OrderBook](docs/ORDERBOOK.md) | Exact modeled lots, tick-lot nominal, rational VWAP and residual |
+| Confirmed execution quality at a fixed knowledge cut | [Impact](docs/IMPACT.md) | Exact filled cost, matched move/markout, lot coverage and independent row evidence |
 | Forecast quality and degradation | [Evaluation](#evaluation-realized-outcomes-and-forecast-quality) | Chronological admission, matched MAEs, exact Gain, coverage and causal alarms |
 | Portfolio or strategy reporting | [Risk](#risk-evaluation-of-outcomes) | Drawdown witness, excess-return ratios, exact monetary totals |
 
@@ -128,13 +129,13 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 Use the explicit `v1.0.0` version after publication; when reviewing the release candidate before the tag exists, use the exact candidate commit instead. Migrating from the flat v0 layout? Read the [migration guide](docs/MIGRATION_V1.md), [changelog](CHANGELOG.md), and [release compatibility policy](docs/RELEASE.md).
 
-The `v1.0.0` tag predates WalkForward, ForecastScore and FirstPassage. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
+The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage and Impact. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
 
 ---
 
 ## Repository structure
 
-The current repository contains **61 algorithm packages in ten domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **62 algorithm packages in ten domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -213,6 +214,7 @@ lvlath/go/
 │   ├── cvd/                       # Exact classified-flow prefixes, unknown volume and provenance
 │   ├── volumeprofile/             # Fixed tick/lot histogram, POC and contiguous value area
 │   ├── orderbook/                 # Complete L1/L2 snapshots, exact quote metrics and rank access
+│   ├── impact/                    # Filled price cost, horizon move and markout
 │   ├── sessionlevels/             # Previous completed session high, low and final close
 │   ├── candleshape/               # Closed OHLC morphology, independent ratios and validity flags
 │   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
@@ -259,6 +261,7 @@ lvlath/go/
 │   ├── FLOW.md                    # Maximum-flow algorithms, residual invariants and min-cut evidence
 │   ├── FORECASTSCORE.md           # Paired probability scores, exact Gain and calibration diagnostics
 │   ├── FIRSTPASSAGE.md            # Sampled competing predicates, uncertainty and causal availability
+│   ├── IMPACT.md                  # Exact execution attribution and temporal coverage
 │   ├── FVG.md                     # Three-bar gap geometry, exact thresholds and original coordinates
 │   ├── GBM.md                     # Lognormal endpoint dynamics, time units and complete paths
 │   ├── GJRGARCH.md                # Asymmetric volatility recursion, stationarity, QMLE and forecasting
@@ -571,6 +574,8 @@ For displayed quotes rather than executions, use [OrderBook](docs/ORDERBOOK.md):
 
 For a static execution feasibility audit, pass the immutable `orderbook.SnapshotResult` to [Sweep](docs/SWEEP.md) with explicit side, whole lots, participation in basis points and optional inclusive price/nominal gates. Sweep reads the full matching side, not K; floors each rank independently; publishes an exact nominal of up to 127 bits, rational VWAP and adverse cost from original best, plus remaining lots and stop. This is an actual `execution/sweep` import of `market/orderbook`, not an execution ledger. Repeated scenarios are alternatives; fees, prior consumption and confirmed fills remain external.
 
+For confirmed executions, [Impact](docs/IMPACT.md) uses a separate ledger and a fixed decision reference. `Measure` validates both clocks before exact double-tick arithmetic. `CostAll` weights all fills; the three matched means share only MatchedLots. Pending and Missing retain Cost but not horizon values. Pair quote witnesses in the caller with `asof`, never promote a `sweep.Part` to a confirmed fill. See the [book execution audit](examples/book_execution.go).
+
 ### Structural events + sequential change monitoring
 
 ```text
@@ -703,7 +708,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-61 packages, ten domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+62 packages, ten domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -784,7 +789,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`obv`](indicators/obv/doc.go)           | Cumulative On-Balance Volume based on successive closing prices.                                                                               | First-bar zero, compensated signed volumes, transactional zero-allocation Push and deterministic snapshots.                | Feed-health audits, volume divergence monitoring and replayable multi-instrument screening.                    |
 | [`ad`](indicators/ad/doc.go)            | Chaikin close-location-weighted accumulation of current-candle base volume.                                                                    | First-bar contribution, stable bounded multiplier, Neumaier cancellation, error-atomic streaming and two-float snapshots.  | Intraday volume-pressure review, vendor OHLC quality gates, multi-asset research features and failover replay. |
 
-### 8. Market structure and execution evidence (8)
+### 8. Market structure and execution evidence (9)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
@@ -792,6 +797,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`cvd`](market/cvd/doc.go)           | Exact classified per-record deltas, reset-anchored signed prefixes and unknown quantity.                                                       | O(n) time, O(n) detached output, O(1) auxiliary state; checked signed/unsigned domains.                                    | Order-flow research, session reconciliation and independent feed-quality gates.                                |
 | [`volumeprofile`](market/volumeprofile/doc.go) | Exact executed-volume bins, lowest-index POC, contiguous VA, half-open tick endpoints.                                                         | O(n+B) time, O(B) memory; B<=65536, checked uint64 lots.                                                                   | Session distribution, auction review, source reconciliation and compatible composite profiles.                 |
 | [`orderbook`](market/orderbook/doc.go) | Validated owning L1/L2 snapshots; exact spread, Mid, WeightedMid and prefix Imbalance. | Full-tail admission, O(1) allocation-free Counts/Bid/Ask, fresh exact rational metrics. | Quote-quality gates, depth-feature comparison and displayed-liquidity research. |
+| [`impact`](market/impact/doc.go) | Exact filled implementation shortfall, midpoint move and markout at a fixed horizon. | O(n) time, O(n) detached output; exact wide integers, separate lot cohorts, nil-aware row access. | Confirmed execution review, delayed confirmations, feed coverage and fixed-cut replay; [guide](docs/IMPACT.md). |
 | [`sessionlevels`](market/sessionlevels/doc.go) | PreviousHigh/PreviousLow/PreviousClose and shared Valid; batch-only.                                                                           | Explicit half-open partitions; earliest equal extrema, exact final close, O(n+s) time/O(1) auxiliary state.                | Opening-risk references, holiday-week levels, causal replay and signed spreads.                                |
 | [`candleshape`](market/candleshape/doc.go) | Independent dimensionless body and shadow ratios of final OHLC bars. | Correct nearest-even rounding, exact direction, Valid distinct from Defined. | Candle morphology, complete feature windows and event context. |
 | [`fvg`](market/fvg/doc.go)           | Confirmed three-bar gap events with exact width decisions and original bounds.                                                                 | O(n) time, O(g+1) output; O(1) auxiliary state; directional projections retain all canonical events transiently.           | Versioned event archives, partitioned replay and separate crossing studies.                                    |
@@ -849,6 +855,7 @@ interactive university explorer and output-validation policy.
 | [causal_split](examples/causal_split_audit.go) | series, walkforward, pairedloss | Industrial pressure forecasts: original grid, frozen issue-only forecasts, final target admission, matched losses and gap-safe block candidates. |
 | [binary_forecast](examples/binary_forecast_audit.go) | walkforward, forecastscore, pairedloss | Frozen historical and zero stress references, identical mature binary cohorts, exact Brier/MAE and reliability audit. |
 | [sampled_event](examples/sampled_event_audit.go) | firstpassage, walkforward, forecastscore | Six outcome counts, unknown-outcome bounds, late-label and fixed-risk overlap rejection, common Brier cohort. |
+| [book_execution](examples/book_execution.go) | orderbook, sweep, asof, impact | Independent modeled and confirmed ledgers, 1/15/60-second horizons, exact attribution and closed-cut replay. |
 
 ```sh
 go run ./examples/verify.go -list
@@ -3779,6 +3786,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Causal chronological admission | [`docs/WALKFORWARD.md`](docs/WALKFORWARD.md) | Three explicit periods, independent masks, fixed-risk purge, maturity cutoffs, validation and frozen-forecast evaluation. |
 | Binary probability evaluation | [`docs/FORECASTSCORE.md`](docs/FORECASTSCORE.md) | Common masks, exact Brier/Gain, represented-value binning, ECE and rare-event references. |
 | Sampled competing-event labeling | [`docs/FIRSTPASSAGE.md`](docs/FIRSTPASSAGE.md) | Six outcomes, signed-grid proof, prefix maturity, masks and temporal composition. |
+| Confirmed execution attribution | [`docs/IMPACT.md`](docs/IMPACT.md) | Exact double-tick cost, matched move/markout, inclusive clock boundaries and lot coverage. |
 | Wilder RSI                          | [`docs/RSI.md`](docs/RSI.md)                     | Stable ratio math, exact seed/warmup, batch/stream equivalence, sentinels and checkpoint ABI.                                    |
 | SMA-seeded MACD                     | [`docs/MACD.md`](docs/MACD.md)                   | Appel EMA seed/recurrence, signed values, aligned masks, batch/stream parity, checkpoint safety.                                 |
 | Compensated MFI                     | [`docs/MFI.md`](docs/MFI.md)                     | Typical-price OHLCV flow, transition windows, Neumaier rebase, warmup masks and versioned state.                                 |

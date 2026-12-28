@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: impact, firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -81,6 +81,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [1. Choosing the right package](#faq-choosing-the-right-package)
   - [OrderBook FAQ: snapshot admission and depth features](#orderbook-faq)
   - [Sweep FAQ: exact visible-depth feasibility](#sweep-faq)
+  - [Impact FAQ: confirmed fills and horizon attribution](#impact-faq)
 
 **Graph**
 
@@ -184,7 +185,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 61 packages to ten families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 62 packages to ten families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -269,6 +270,20 @@ Use [ForecastScore](FORECASTSCORE.md) instead for paired probabilities of a bina
 
 **Can I reuse the same snapshot for successive simulated orders?** Independent alternatives are safe; sequential consumption is not automatic. Track used capacity with source identity and preserve remaining inventory and money in the caller. Never post a modeled Part to the confirmed-fill ledger. The [guide](SWEEP.md) and [tutorial](TUTORIAL.md#sweep-visible-depth-workflow) explain the exact witness and unit conversion.
 
+<a id="impact-faq"></a>
+
+### Impact FAQ: confirmed fills and horizon attribution
+
+**Does positive Cost mean a bad execution?** It means the execution price is adverse relative to the decision midpoint for that side, in ticks per lot. It is a price component, not total implementation shortfall or a judgment of route quality. Positive Markout favors the executing side, not its counterparty.
+
+**Why does CostAll differ from CostMatched?** All confirmed lots contribute to CostAll; only MatchedLots contribute to CostMatched, MoveMatched and MarkoutMatched. The exact identity uses the matched denominator. Report coverage separately; do not delete Missing or Pending or replace nil horizon values by zero.
+
+**Can a late confirmation use a later quote?** No. The confirmation must be known by CutNS; the quote must be known by DueNS. Quote age is measured from its event, with equality admitted. `MeasureExact` requires zero age; `MeasureAt` does not filter future fills or clear premature marks. Rebuild the input snapshot before a new cut or horizon.
+
+**What happens on malformed or absent data?** Nil ledger returns ErrNilInput; explicit empty ledger succeeds with full residual and nil averages. A present stale/future quote fails with ErrClock, invalid prices or mark presence with ErrQuote; no partial report escapes. `At` returns fresh rationals, but direct writes to public Rows are caller mutation. `IsNil` only tests pointer identity.
+
+**Can Sweep output substitute for confirmations?** No. Keep venue fill IDs, clocks, grid, revision, fees and attempt denominator in the application. A cumulative order update cannot reconstruct per-fill prices and times. Use [the guide](IMPACT.md), [tutorial](TUTORIAL.md#impact-confirmed-execution-workflow) and [book execution audit](../examples/book_execution.go) for an explicitly synthetic comparison.
+
 ### Q1.1. I have a graph. Which package should I start with?
 
 Start with the question, not the algorithm name.
@@ -311,6 +326,7 @@ Start with the question, not the algorithm name.
 | "Where did recorded execution volume trade?" | `volumeprofile.Compute` | Exact fixed-grid lots, deterministic POC/VA and explicit undefined state. |
 | "How do I admit a two-sided displayed quote and compute depth features?" | `orderbook.Analyze` / `AnalyzeL1` / `Counts` / `Metrics` | Full validated ranks, explicit K, exact rationals; source availability external. |
 | "How much of a request fits one admitted visible book?" | `sweep.Compute` / `ComputeBuyBudget` / `ComputeSellLimit` | Exact modeled parts, original-best deterioration, remaining lots and stop; no order placement or liquidity reservation. |
+| "How costly were confirmed fills relative to the decision and horizon?" | `impact.Measure` / `MeasureAt` / `MeasureExact` | Separate all-filled and matched means, exact temporal witnesses and coverage. |
 | "How do I audit classified buy/sell flow over explicit periods?" | `cvd.Compute` / `ComputeStrict` / `ComputeTracked` | Exact signed prefixes, independent unknown volume and provenance; no classifier. |
 | "How do I archive a three-bar gap without future-fill leakage?" | `fvg.Detect` / `DetectResult` | Exact threshold, original endpoints, closed-bar confirmation and stable event ledger. |
 | "How do I obtain strict swings on a masked scalar series?" | `pivots.DetectResult` / `New` | Separate Index and KnownAt; strict window and v1 replay. |
@@ -383,6 +399,7 @@ causal chronological cohort admission  -> walkforward.Split (fixed risk / issue 
 paired forecast evaluation             -> pairedloss.Score / Summarize / AddRows (same cohort; exact Gain)
 paired binary probability evaluation   -> forecastscore.ScoreBinary (Brier / Gain / ECE)
 sampled competing event labeling       -> firstpassage.Evaluate / EvaluateAt (Outcome / KnownAt)
+confirmed execution attribution        -> impact.Measure (CostAll / matched move and markout)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push

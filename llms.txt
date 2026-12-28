@@ -31,7 +31,7 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 The ten-family physical layout is [documented](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
 
-The 61 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 62 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -104,6 +104,7 @@ The 61 packages in this map are grouped by objective. A family is not an import 
 - [cvd](https://pkg.go.dev/github.com/lvlath/go/market/cvd): Exact signed/unknown volume prefixes of preclassified trades.
 - [volumeprofile](https://pkg.go.dev/github.com/lvlath/go/market/volumeprofile): Exact execution histogram on signed price ticks and unsigned lots.
 - [orderbook](https://pkg.go.dev/github.com/lvlath/go/market/orderbook): Complete immutable L1/L2 snapshot admission, exact spread/Mid/WeightedMid/I(K), O(1) full-rank access.
+- [impact](https://pkg.go.dev/github.com/lvlath/go/market/impact): Exact filled cost and matched horizon move/markout, explicit maturity and owning rational evidence.
 - [sessionlevels](https://pkg.go.dev/github.com/lvlath/go/market/sessionlevels): Previous completed session High/Low/final Close.
 - [candleshape](https://pkg.go.dev/github.com/lvlath/go/market/candleshape): Closed OHLC body/shadow fractions rounded independently; exact direction, distinct Valid/Defined, row/column batches and detached Result.
 - [fvg](https://pkg.go.dev/github.com/lvlath/go/market/fvg): Causal three-bar geometric price gaps.
@@ -205,6 +206,7 @@ The 61 packages in this map are grouped by objective. A family is not an import 
 - [cvd contract](https://raw.githubusercontent.com/lvlath/go/main/cvd/doc.go): Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot.
 - [volumeprofile contract](https://raw.githubusercontent.com/lvlath/go/main/volumeprofile/doc.go): Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills.
 - [orderbook contract](https://raw.githubusercontent.com/lvlath/go/main/market/orderbook/doc.go): Positive ordered levels, complete tail admission before prefix sums, explicit K, independent uint64 side sums, fresh exact rationals and nil-safe access. AnalyzeL1 admits actual L1 only; Counts is independent of K; WeightedMid is not learned micro-price. Source, grid and availability are external.
+- [impact contract](https://raw.githubusercontent.com/lvlath/go/main/market/impact/doc.go): Measure is canonical; MeasureAt changes only CutNS; MeasureExact sets age zero. Full validation before allocation, original Sequence/delivery order, both quote clocks and age <= applicable Decision/Due boundary. Wide double-tick integers before arithmetic; four distinct numerators, matched denominator shared by three means. Missing/Pending retain Cost only; nil ledger fails, explicit empty succeeds. At deep-copies rational words; IsNil checks pointer identity. No inferred execution, causal impact or P&L.
 - [sessionlevels contract](https://raw.githubusercontent.com/lvlath/go/main/sessionlevels/doc.go): Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready.
 - [candleshape contract](https://raw.githubusercontent.com/lvlath/go/main/candleshape/doc.go): Finite signed OHLC; strict geometry; masked payload unread; flat valid but undefined. Certified direct differences or exact fixed-width ratios; +0 ratios do not erase Direction. Context/mask/column admission, 256-slot polls and atomic batch failure. No warm-up, Stream, snapshot, options or pattern prediction.
 - [fvg contract](https://raw.githubusercontent.com/lvlath/go/main/fvg/doc.go): Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap.
@@ -309,6 +311,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [cvd](https://raw.githubusercontent.com/lvlath/go/main/cvd/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CVD.md).
 - [volumeprofile](https://raw.githubusercontent.com/lvlath/go/main/volumeprofile/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/VOLUMEPROFILE.md).
 - [orderbook](https://raw.githubusercontent.com/lvlath/go/main/market/orderbook/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/ORDERBOOK.md); [API](https://github.com/lvlath/go/blob/main/market/orderbook/api.go); [examples](https://github.com/lvlath/go/blob/main/market/orderbook/example_test.go).
+- [impact](https://raw.githubusercontent.com/lvlath/go/main/market/impact/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/IMPACT.md); [API](https://github.com/lvlath/go/blob/main/market/impact/api.go); [examples](https://github.com/lvlath/go/blob/main/market/impact/example_test.go).
 - [sessionlevels](https://raw.githubusercontent.com/lvlath/go/main/sessionlevels/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SESSIONLEVELS.md).
 - [candleshape](https://raw.githubusercontent.com/lvlath/go/main/candleshape/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CANDLESHAPE.md); [API](https://github.com/lvlath/go/blob/main/candleshape/api.go); [result types](https://github.com/lvlath/go/blob/main/candleshape/types.go).
 - [fvg](https://raw.githubusercontent.com/lvlath/go/main/fvg/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/FVG.md).
@@ -402,6 +405,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [cvd guide](https://github.com/lvlath/go/blob/main/docs/CVD.md): Exact signed/unknown volume prefixes of preclassified trades.
 - [volumeprofile guide](https://github.com/lvlath/go/blob/main/docs/VOLUMEPROFILE.md): Exact execution histogram on signed price ticks and unsigned lots.
 - [orderbook guide](https://github.com/lvlath/go/blob/main/docs/ORDERBOOK.md): Exact tick/lot arithmetic, full-side validation, error precedence, detached snapshot, L1/L2 readiness and rank consumer boundaries.
+- [impact guide](https://github.com/lvlath/go/blob/main/docs/IMPACT.md): exact width proof, separate filled/matched populations, bitemporal admission, nil-aware access and multi-horizon replay.
 - [sessionlevels guide](https://github.com/lvlath/go/blob/main/docs/SESSIONLEVELS.md): Previous completed session High/Low/final Close.
 - [candleshape guide](https://github.com/lvlath/go/blob/main/docs/CANDLESHAPE.md): API selection, independent nearest-even ratios and capacity proof, masks, Result nilability, admission, no-overlap replay, causal joins and matched-cohort evaluation.
 - [fvg guide](https://github.com/lvlath/go/blob/main/docs/FVG.md): Causal three-bar geometric price gaps.
@@ -453,6 +457,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Cashflow-adjusted equity → drawdown; matched simple returns and funding/MAR → Sharpe/Sortino; settled fixed-unit closed cycles → Profit Factor. Keep exact witnesses, validity reasons and external annualization policy. Do not average cohort ratios or use open marks as settled outcomes.
 
 - Caller-certified displayed L1/L2 -> orderbook.Analyze -> sweep.Compute (actual Go dependency on orderbook) -> exact modeled witness. Preserve original rank, grid, source cut and explicit request. Never double-count displayed capacity in sequential scenarios; confirmed fills and actual fees enter the caller's reconciliation ledger separately.
+- Confirmed fills + decision reference + separately joined horizon witnesses -> impact.Measure. Sort due queries, restore delivery indices, retain all status lots; model and confirmation sources remain separate. Observe actual availability at Due, not Cut.
 
 ## Examples and verification
 
@@ -461,13 +466,14 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [Causal split audit](https://github.com/lvlath/go/blob/main/examples/causal_split_audit.go): verified original pressure grid, two-phase issue/score admission, frozen candidate/baseline, exact paired loss witness and gap-safe contiguous blocks.
 - [Binary forecast audit](https://github.com/lvlath/go/blob/main/examples/binary_forecast_audit.go): real walkforward, forecastscore and pairedloss; frozen prior, future-label isolation, identical Brier/MAE cohort and zero stress.
 - [Sampled event audit](https://github.com/lvlath/go/blob/main/examples/sampled_event_audit.go): firstpassage, walkforward and forecastscore; explicit uncertainty, late proof, fixed-risk overlap and common-cohort Brier.
+- [Book execution audit](https://github.com/lvlath/go/blob/main/examples/book_execution.go): orderbook, sweep, asof, impact; independent modeled/confirmed branches, explicit 1/15/60-second policies, exact attribution and fixed-cut replay.
 
 - [Runnable examples](https://github.com/lvlath/go/tree/main/examples): cross-package programs.
 - [CI](https://github.com/lvlath/go/actions) and [coverage](https://codecov.io/github/lvlath/go): actual verification status; not a claim that a local change passed.
 - Use the owning package directory for executable examples, independent tests and benchmarks. Do not assume a particular filename, standalone executable or latest published version. Run `go test ./...`, `go test -race ./...`, `go vet ./...` and the configured lint gate on the required toolchain; measure selected workloads with `-benchmem`. Read the owning coverage gate if applicable. Frozen inputs and external replay/serialization costs must be described honestly.
 
 - [Composite scenario index](https://github.com/lvlath/go/blob/main/examples/README.md): flat standalone Go files; use explicit file lists and `go run ./examples/verify.go` on the matching checkout. A `// Output:` block states the expected default stdout. Large companion datasets may require local execution; do not invent Playground URLs.
-- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 61 owning directories, including package-local `example_test.go` where present.
+- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 62 owning directories, including package-local `example_test.go` where present.
 
 ## Optional
 
