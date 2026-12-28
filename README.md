@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 60 composable packages for graph topology, routing, combinatorial
+One module, 61 composable packages for graph topology, routing, combinatorial
 optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -128,13 +128,13 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 Use the explicit `v1.0.0` version after publication; when reviewing the release candidate before the tag exists, use the exact candidate commit instead. Migrating from the flat v0 layout? Read the [migration guide](docs/MIGRATION_V1.md), [changelog](CHANGELOG.md), and [release compatibility policy](docs/RELEASE.md).
 
-The `v1.0.0` tag predates WalkForward and ForecastScore. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
+The `v1.0.0` tag predates WalkForward, ForecastScore and FirstPassage. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
 
 ---
 
 ## Repository structure
 
-The current repository contains **60 algorithm packages in ten domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **61 algorithm packages in ten domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -218,15 +218,16 @@ lvlath/go/
 │   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
 │   └── doubleturn/                # Confirmed close-pivot geometry, strict later crossing and replay
 │
-├── evaluation/     (7)            # Risk, chronological admission and matched forecast quality
+├── evaluation/     (8)            # Risk, chronological admission and matched forecast quality
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── drawdown/                  # Sampled equity depth, exact maximum witness and first recovery
 │   ├── sharpe/                    # Excess-return risk ratio, denominator and conditional annualization
 │   ├── sortino/                   # Target-relative full-count downside RMS and conditional scaling
 │   ├── profitfactor/              # Exact net closed-cycle PnL sums and defined ratio policy
 │   ├── pairedloss/                # Matched matured losses, coverage, exact Gain, folds and PLL1
-│   ├── walkforward/              # Causal three-way splits, fixed-risk purge and label maturity
-│   └── forecastscore/             # Paired binary Brier, exact Gain and reliability bins
+│   ├── walkforward/               # Causal three-way splits, fixed-risk purge and label maturity
+│   ├── forecastscore/             # Paired binary Brier, exact Gain and reliability bins
+│   └── firstpassage/              # First confirmed competing event and proof availability
 │
 ├── execution/      (1)            # Deterministic execution feasibility and witnesses
 │   ├── README.md                  # Scope and application boundaries
@@ -257,6 +258,7 @@ lvlath/go/
 │   ├── FAQ_&_TIPS.md              # Package selection, error diagnosis, pitfalls and practical recipes
 │   ├── FLOW.md                    # Maximum-flow algorithms, residual invariants and min-cut evidence
 │   ├── FORECASTSCORE.md           # Paired probability scores, exact Gain and calibration diagnostics
+│   ├── FIRSTPASSAGE.md            # Sampled competing predicates, uncertainty and causal availability
 │   ├── FVG.md                     # Three-bar gap geometry, exact thresholds and original coordinates
 │   ├── GBM.md                     # Lognormal endpoint dynamics, time units and complete paths
 │   ├── GJRGARCH.md                # Asymmetric volatility recursion, stationarity, QMLE and forecasting
@@ -666,6 +668,7 @@ For a static execution feasibility audit, pass the immutable `orderbook.Snapshot
                                      ├──► Merge ──► pooled Summary
     State B (disjoint observations) ─┘
 
+    Sampled predicates ──► [firstpassage] ──► caller label / maturity / fixed risk
     Binary probabilities + reconciled labels ──► [forecastscore] (Brier / Gain / ECE)
 
     No realized PnL or individual-forecast confidence follows from skill.
@@ -676,6 +679,8 @@ For a chronological three-way experiment, `walkforward.Split` first separates is
 The two reports are independent: forecast skill is not realized PnL. Risk measures require a cashflow policy, matched return/target fractions or settled closed cycles in a common monetary unit. `pairedloss` compares candidate and baseline on exactly the same three-way admitted cohort; Coverage has its own denominator and defined flag. Exact Gain is rounded independently of both MAEs and the trace. Summary-only and trace requests have different output-range obligations. Merge requires caller-proven disjoint identities and target revisions. PLL1 is a structural continuation frame, not authentication. Feed a finite requested RowDelta or another explicitly defined loss series to CUSUM only after target maturity and frozen calibration; do not confuse rounded trace resampling with exact Gain. Bootstrap blocks must not cross missing slots or independent fold boundaries unless the separately stated model explicitly permits it.
 
 For two frozen probabilities of the same binary event, `forecastscore.ScoreBinary` is an independent caller-selected branch from the same aligned records. It reports the original-index common cohort, exact paired Brier Gain, two independent reliability histograms and ECE. Its output is not a PairedLoss trace or checkpoint. Keep the historical and zero stress comparators on the same mask, and replay disjoint original rows for pooled Brier/ECE.
+
+`firstpassage.Evaluate` supplies a sampled competing-event label and maximum prefix availability. Preserve Pending, Censored and Ambiguous separately; adapt inclusive End to checked exclusive End+1 before WalkForward. Never replace a fixed risk endpoint by the early event time.
 
 ### Actual implementation versus application composition
 
@@ -698,7 +703,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-60 packages, ten domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+61 packages, ten domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -792,7 +797,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`fvg`](market/fvg/doc.go)           | Confirmed three-bar gap events with exact width decisions and original bounds.                                                                 | O(n) time, O(g+1) output; O(1) auxiliary state; directional projections retain all canonical events transiently.           | Versioned event archives, partitioned replay and separate crossing studies.                                    |
 | [`doubleturn`](market/doubleturn/doc.go) | Confirmed double-top/bottom events from consecutive pivots and strict later neckline crossings. | Exact represented-input thresholds, masked reset, full v1 stream checkpoint. | Causal structural event surveillance. |
 
-### 9. Evaluation: risk, realized performance and forecast quality (7)
+### 9. Evaluation: risk, realized performance and forecast quality (8)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
@@ -803,6 +808,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`pairedloss`](evaluation/pairedloss/doc.go) | Paired absolute forecast losses, coverage and exact gain; optional row trace. | Independent masks, exact bounded accumulation, disjoint Merge and PLL1 continuation. | Matched candidate/baseline quality monitoring. |
 | [`walkforward`](evaluation/walkforward/doc.go) | Causal Train/Calibration/Test admission with independent issue and score masks. | Exact signed-time comparisons, explicit gaps, fixed-risk purge; O(n) time, O(1) auxiliary space, 4n-byte result payload. | Delayed telemetry, expanding/rolling model releases and early-stop-safe research; [guide](docs/WALKFORWARD.md). |
 | [`forecastscore`](evaluation/forecastscore/doc.go) | Exact paired binary Brier, signed Gain, original-index coverage and two reliability histograms. | Exact represented binary64 binning, independent nearest-even ratios, O(n+b) fixed-width time. | Defect, incident and failure-risk audits; [guide](docs/FORECASTSCORE.md). |
+| [`firstpassage`](evaluation/firstpassage/doc.go) | First confirmed competing event, explicit gap/loss/ambiguity and earliest proof availability. | Exact signed grid, full suffix validation, O(n+1) time and O(1) workspace. | Maintenance, deployment and barrier-label audits; [guide](docs/FIRSTPASSAGE.md). |
 
 ### 10. Execution: deterministic feasibility and witnesses (1)
 
@@ -842,6 +848,7 @@ interactive university explorer and output-validation policy.
 | [decision_clock](examples/decision_clock.go) | acf, asof, series | Three delayed feeds, causal readiness, contiguous returns and caller-side label maturity. |
 | [causal_split](examples/causal_split_audit.go) | series, walkforward, pairedloss | Industrial pressure forecasts: original grid, frozen issue-only forecasts, final target admission, matched losses and gap-safe block candidates. |
 | [binary_forecast](examples/binary_forecast_audit.go) | walkforward, forecastscore, pairedloss | Frozen historical and zero stress references, identical mature binary cohorts, exact Brier/MAE and reliability audit. |
+| [sampled_event](examples/sampled_event_audit.go) | firstpassage, walkforward, forecastscore | Six outcome counts, unknown-outcome bounds, late-label and fixed-risk overlap rejection, common Brier cohort. |
 
 ```sh
 go run ./examples/verify.go -list
@@ -2358,6 +2365,16 @@ admission, Brier/ECE and MAE evidence; run it from the root:
 go run ./examples/verify.go -only binary_forecast -repeat -race
 ```
 
+<a id="firstpassage-sampled-event-audit"></a>
+
+### FirstPassage: competing events and causal proof availability
+
+Use [`evaluation/firstpassage`](evaluation/firstpassage/doc.go) on one fixed sampled episode. `Evaluate(ctx, observations, window)` validates all rows before selecting the uninterrupted evidence prefix. `EvaluateAt` replaces only the knowledge cut; the caller supplies the available snapshot. `Result.BinaryLabel()` projects the valid binary event together with KnownAt; `IsNil()` checks pointer identity only.
+
+Only TargetFirst, StopFirst and Timeout define the target-first-by-deadline label. Ambiguous double hits, Censored final losses and Pending absent ticks remain distinct. KnownAt is the maximum necessary availability, not the last row or the event time. Keep all six outcome counts and the original denominator.
+
+See [FIRSTPASSAGE.md](docs/FIRSTPASSAGE.md), [Tutorial](docs/TUTORIAL.md#firstpassage-foundations), [FAQ](docs/FAQ_%26_TIPS.md#firstpassage-faq) and [five examples](evaluation/firstpassage/example_test.go). Run `go run ./examples/verify.go -only sampled_event -repeat -race`.
+
 ### VolumeProfile: exact fixed-grid executed volume and value area
 
 Import `github.com/lvlath/go/market/volumeprofile` for recorded executions in integer ticks and lots. Retain the venue, instrument, tick and lot units, admitted time range, coverage evidence and availability cutoff outside the package.
@@ -3761,6 +3778,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Matched forecast evaluation | [`docs/PAIREDLOSS.md`](docs/PAIREDLOSS.md) | Common cohort, independent coverage, exact Gain, transactional folds and PLL1. |
 | Causal chronological admission | [`docs/WALKFORWARD.md`](docs/WALKFORWARD.md) | Three explicit periods, independent masks, fixed-risk purge, maturity cutoffs, validation and frozen-forecast evaluation. |
 | Binary probability evaluation | [`docs/FORECASTSCORE.md`](docs/FORECASTSCORE.md) | Common masks, exact Brier/Gain, represented-value binning, ECE and rare-event references. |
+| Sampled competing-event labeling | [`docs/FIRSTPASSAGE.md`](docs/FIRSTPASSAGE.md) | Six outcomes, signed-grid proof, prefix maturity, masks and temporal composition. |
 | Wilder RSI                          | [`docs/RSI.md`](docs/RSI.md)                     | Stable ratio math, exact seed/warmup, batch/stream equivalence, sentinels and checkpoint ABI.                                    |
 | SMA-seeded MACD                     | [`docs/MACD.md`](docs/MACD.md)                   | Appel EMA seed/recurrence, signed values, aligned masks, batch/stream parity, checkpoint safety.                                 |
 | Compensated MFI                     | [`docs/MFI.md`](docs/MFI.md)                     | Typical-price OHLCV flow, transition windows, Neumaier rebase, warmup masks and versioned state.                                 |

@@ -1,12 +1,12 @@
 # Risk, realized performance & forecast evaluation
 
-**Causal admission, comparable outcomes, risk-adjusted measures and matched model evidence.**
+**Sampled event evidence, causal admission, comparable outcomes, risk-adjusted measures and matched model evidence.**
 
-This family admits chronological forecast cohorts and evaluates already defined outcomes. It separates the observed path of equity, return-relative ratios, settled trade-cycle performance and matched forecast quality. The packages compute evidence under explicit accounting and comparison policies; they do not simulate executions, train predictors or choose an investment strategy.
+This family labels sampled competing events, admits chronological forecast cohorts and evaluates defined outcomes. It separates the observed path of equity, return-relative ratios, settled trade-cycle performance and matched forecast quality. The packages compute evidence under explicit accounting and comparison policies; they do not simulate executions, train predictors or choose an investment strategy.
 
 Start with the input object: sampled equity, compatible return/target rows, completed net PnL cycles, explicit issue/risk/availability metadata, or matured actual/model/baseline predictions. A favorable forecast score and realized profitability answer distinct questions and must be reported independently.
 
-This directory groups 7 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/evaluation/<package>`; the family itself is a navigation directory, not an aggregate API.
+This directory groups 8 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/evaluation/<package>`; the family itself is a navigation directory, not an aggregate API.
 
 ## Choose a package
 
@@ -19,6 +19,7 @@ This directory groups 7 public algorithm packages within one Go module. Import t
 | [`pairedloss`](pairedloss/doc.go) | Matched model/baseline absolute losses, independent coverage, exact Gain, disjoint accumulator merges and PLL1. | Compare the same matured target cohort and keep missing predictions visible. | [Guide](../docs/PAIREDLOSS.md) |
 | [`walkforward`](walkforward/doc.go) | Causal three-way chronological roles, separate issue/score masks, predetermined risk purge and label maturity. | Establish train/calibration/test admission before fitting, calibrating or scoring a forecast. | [Guide](../docs/WALKFORWARD.md) |
 | [`forecastscore`](forecastscore/doc.go) | Exact paired Brier, signed Gain, independent reliability bins and ECE. | Audit frozen binary probabilities on an identical matured cohort; report coverage and calibration separately. | [Guide](../docs/FORECASTSCORE.md) |
+| [`firstpassage`](firstpassage/doc.go) | First confirmed competing event, proof availability and explicit uncertainty; batch-only. | Label one episode on a fixed sampled grid without filling gaps or guessing order. | [Guide](../docs/FIRSTPASSAGE.md) |
 
 ## How these packages compose
 
@@ -44,6 +45,8 @@ Before the forecast branch, `walkforward.Split` on issue-time evidence assigns R
 
 For two frozen probabilities of the same binary event, `forecastscore.ScoreBinary` is an independent caller-selected branch from the same aligned records. It reports the original-index common cohort, exact paired Brier Gain, two independent reliability histograms and ECE. Its output is not a PairedLoss trace or checkpoint. Keep the historical and zero stress comparators on the same mask, and replay disjoint original rows for pooled Brier/ECE.
 
+`firstpassage.Evaluate` supplies a caller-owned binary target and prefix maturity; preserve all six outcome counts. Adapt the fixed inclusive risk End with checked End+1 before WalkForward; never substitute the early event time.
+
 `cusum` and `bootstrap` live in [`timeseries`](../timeseries/README.md) and [`stochastic`](../stochastic/README.md). They can consume appropriately aligned evaluation evidence; the two reports remain independent.
 
 ## Contract boundaries
@@ -60,6 +63,7 @@ For two frozen probabilities of the same binary event, `forecastscore.ScoreBinar
 - [Forecast quality monitor](../examples/forecast_quality_monitor.go) — Score common matured targets, verify exact folds and monitor sustained loss changes.
 - [Causal split audit](../examples/causal_split_audit.go) — Validate an industrial pressure grid, freeze issue-only forecasts, admit final targets and independently verify the last pair and eligible contiguous blocks.
 - [Binary forecast audit](../examples/binary_forecast_audit.go) — Freeze a prior before test, audit separate Brier/MAE evidence, preserve independent masks and compare zero stress on the same cohort.
+- [Sampled event audit](../examples/sampled_event_audit.go) — Reconcile six outcomes, unknown bounds, delayed proof, fixed-risk overlap and common Brier cohort.
 
 From the repository root, `go test ./evaluation/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

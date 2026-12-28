@@ -23,7 +23,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 60 packages. The ten families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
+The catalog contains 61 packages. The ten families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -103,7 +103,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`fvg`](fvg/doc.go): Causal three-bar geometric price gaps.
 - [`doubleturn`](doubleturn/doc.go): Exact consecutive-pivot geometry, strict post-confirmation neckline events and replayable masked state.
 
-### Evaluation: risk, realized performance and forecast quality (7)
+### Evaluation: risk, realized performance and forecast quality (8)
 
 - [`drawdown`](drawdown/doc.go): Sampled equity depth and one exact maximum episode.
 - [`sharpe`](sharpe/doc.go): Matched-period excess-return mean divided by standard deviation.
@@ -112,6 +112,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`pairedloss`](evaluation/pairedloss/doc.go): Exact paired absolute forecast errors; independent coverage, detached trace, fixed-state summary/chunk, exact Merge and PLL1.
 - [`walkforward`](evaluation/walkforward/doc.go): Causal three-way admission, fixed-risk purge, embargo and independent issue/score masks.
 - [`forecastscore`](evaluation/forecastscore/doc.go): Exact paired binary probability scoring, independent masks, Brier Gain and reliability diagnostics.
+- [`firstpassage`](evaluation/firstpassage/doc.go): Sampled competing-event labeling with distinct uncertainty outcomes and causal proof availability.
 
 ### Execution: deterministic feasibility and witnesses (1)
 
@@ -268,7 +269,7 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`fvg`:** Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap. Read [fvg charter](fvg/doc.go).
 - **`doubleturn`:** Positive finite finalized closes; nil mask or exact shape, false resets both layers without shifting indices. Strict consecutive FIFO (including repeated kinds), exact represented-value geometry, inclusive wait from C.KnownAt and strict current-close crossing. Check the old candidate before registering a new one; directional wrappers project the full ledger. Join at BreakAt, restore full v1 state with matching options, authenticate the source/cursor externally. Read [doubleturn charter](doubleturn/doc.go) and [guide](docs/DOUBLETURN.md).
 
-### Evaluation: risk, realized performance and forecast quality (7)
+### Evaluation: risk, realized performance and forecast quality (8)
 
 - **`drawdown`:** Positive initial equity, nonnegative later; exact ties, first peak/earliest trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only. Read [drawdown charter](evaluation/drawdown/doc.go).
 - **`sharpe`:** DDOF explicit; fewer than two pairs or zero variance undefined (status, no error). Conditional sqrt(K) annualization assumes IID scaling, no implicit funding or calendars. Read [sharpe charter](evaluation/sharpe/doc.go).
@@ -277,6 +278,7 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`pairedloss`:** Score/ScoreRows/ScoreZeroBaseline publish trace and summary; Summarize/SummarizeRows omit trace. AddRows is atomic, Add and Merge retain exact state even if a row or summary cannot be published. Validate actual/model/baseline in order and count capacity before commit. PLL1 is 586 bytes, big-endian, structurally checked but not authenticated. Use errors.Is, independent rational/integer oracles, original-index masks and disjoint folds. Read [charter](evaluation/pairedloss/doc.go) and [guide](docs/PAIREDLOSS.md).
 - **`walkforward`:** Split is the single canonical computation, with explicit Window and positive MaxRows. Validate all input before allocation in context/window/limit/size and per-row order/mask/time precedence. Comparisons only on signed ticks; fixed reason priority; non-nil empty success, Result{} on error, pointer-only IsNil. Two linear passes, O(1) auxiliary and 4n-byte payload on supported gc targets. No options that weaken purge, no test-only exports or implicit schedule. Read [charter](evaluation/walkforward/doc.go), [guide](docs/WALKFORWARD.md) and run [causal_split](examples/causal_split_audit.go).
 - **`forecastscore`:** ScoreBinary is canonical; explicit reference and bins [1, MaxBins]. Check context, size and every available Model then Baseline field before accumulation, including unpaired rows. Masked values are not read. Exact grid 2^-1074, squared scale 2^-2148; never copy populated big.Int values, round bin products, subtract rounded Brier or rebuild ECE from rounded means. Independent nearest-even ratios, positive zero, original-index Included and separate Bins. No partial result, auto baseline, ranking, calibration fit or continuation. Preserve cohort identity under stress replay and pool original rows; external big.Rat oracle, exact bits, UES §28 per-file gates. Read [charter](evaluation/forecastscore/doc.go), [guide](docs/FORECASTSCORE.md) and run [binary_forecast](examples/binary_forecast_audit.go).
+- **`firstpassage`:** Evaluate is canonical; EvaluateAt only replaces AsOf, never filters future rows. Validate all supplied rows in order before scanning; do not skip a malformed suffix after a decision. Exact signed grid without overflowing subtraction, End+Step or calendar allocation. Stop and target on the same tick are Ambiguous; missing tick is Pending, explicit loss is Censored. KnownAt is the maximum necessary prefix availability. BinaryLabel carries a valid label with its proof time, not an inferred loss. IsNil checks pointer identity. Preserve the six counts and fixed inclusive End; checked End+1 belongs to the caller for WalkForward. Read [charter](evaluation/firstpassage/doc.go), [guide](docs/FIRSTPASSAGE.md) and [sampled audit](examples/sampled_event_audit.go).
 
 ### Execution: deterministic feasibility and witnesses (1)
 

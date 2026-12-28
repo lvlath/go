@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 60 packages; ten navigation
+// foundational representations. The catalog contains 61 packages; ten navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -117,7 +117,7 @@
 //   - candleshape: Correctly rounded closed OHLC body/shadow proportions, exact direction,
 //     distinct presence/defined flags and row/column batch results.
 //
-// Evaluation: risk, realized performance and forecast quality (7 packages)
+// Evaluation: risk, realized performance and forecast quality (8 packages)
 //
 //   - drawdown: Sampled equity depth and one exact maximum episode.
 //   - sharpe: Matched-period excess-return mean divided by standard deviation.
@@ -129,6 +129,8 @@
 //     embargo, independent issue and mature-target masks.
 //   - forecastscore: Exact paired binary Brier and signed Gain, independent
 //     reliability histograms and ECE on the original-index common cohort.
+//   - firstpassage: First proven competing predicate on a sampled grid, six distinct
+//     outcomes, original witness index and maximum prefix availability.
 //
 // Execution: deterministic feasibility and witnesses (1 package)
 //
@@ -277,6 +279,7 @@
 //     O(1) auxiliary space, 4n-byte detached Admission payload on supported gc targets.
 //   - forecastscore: O(n+b) fixed-width work, O(b*W) private exact bits and
 //     O(n+b) detached output; rational publication costs grow with occupied bins.
+//   - firstpassage: O(n+1) time and O(1) auxiliary/output space; no dense calendar.
 //
 // Execution: deterministic feasibility and witnesses
 //
@@ -420,7 +423,7 @@
 //     direction even when Body rounds to zero. Masked payload unread, flat valid but
 //     undefined; no warm-up, partial batch, threshold policy or trend inference.
 //
-// Evaluation: risk, realized performance and forecast quality (7 packages)
+// Evaluation: risk, realized performance and forecast quality (8 packages)
 //
 //   - drawdown: Positive initial equity, nonnegative later; exact ties, first peak/earliest
 //     trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only.
@@ -439,6 +442,8 @@
 //   - forecastscore: All available probabilities validated independently; exact
 //     represented-value bin assignment, Gain and ECE before rounding, positive
 //     zero publication. No fitting, ranking, implicit reference or merge state.
+//   - firstpassage: Full validation before prefix scanning; gaps, final loss and
+//     simultaneous events are distinct; no stop priority, signed overflow or filling.
 //
 // Execution: deterministic feasibility and witnesses (1 package)
 //
@@ -530,6 +535,9 @@
 // cohort. Keep an earlier-period reference and a zero stress comparator on
 // identical Included masks. ECE is partition-dependent; replay original rows
 // for pooled evidence rather than averaging rounded reports.
+// FirstPassage supplies a binary label and its proof availability only when valid.
+// Adapt inclusive End to checked End+1 for WalkForward; retain the fixed risk
+// horizon and all six outcome counts. Never train on the earlier event time.
 // A completed close is not an execution price. A snapshot does not authenticate
 // the caller's feed.
 //

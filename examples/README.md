@@ -28,6 +28,7 @@ Use an IDE's Go file run configuration (for a companion, include both files), or
 | decision_clock | `go run ./examples/decision_clock.go` | acf, asof, series | Three asynchronous feeds, original readiness slots, contiguous returns, prefix replay and caller-side label maturity |
 | causal_split | `go run ./examples/causal_split_audit.go` | series, walkforward, pairedloss | Original pressure grid, two-phase causal admission, frozen predictions, matched mature loss, manual final pair and gap-safe block eligibility |
 | binary_forecast | `go run ./examples/binary_forecast_audit.go` | walkforward, forecastscore, pairedloss | Frozen prior and zero stress on the same 11 pairs, future-label isolation, exact squared/absolute loss and reliability checks |
+| sampled_event | `go run ./examples/sampled_event_audit.go` | firstpassage, walkforward, forecastscore | Six-outcome reconciliation, causal label maturity, fixed-risk overlap and independently checked common Brier cohort |
 
 ## Consolidated structural and forecast evidence
 

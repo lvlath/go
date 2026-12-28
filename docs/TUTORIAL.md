@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -116,12 +116,13 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [53. PairedLoss Foundations: Matched Targets, Exact Gain and Replay](#pairedloss-foundations)
 - [54. WalkForward Foundations: Causal Admission, Purge and Label Maturity](#walkforward-foundations)
 - [55. ForecastScore Foundations: Paired Binary Probabilities and Reliability](#forecastscore-foundations)
+- [56. FirstPassage Foundations: Sampled Competing Events and Causal Evidence](#firstpassage-foundations)
 
 **Engineering and recipes**
 
-- [56. Algorithm Selection Guide](#tutorial-algorithm-selection-guide)
-- [57. Professional Best Practices](#tutorial-professional-best-practices)
-- [58. Where To Go Next](#tutorial-where-to-go-next)
+- [57. Algorithm Selection Guide](#tutorial-algorithm-selection-guide)
+- [58. Professional Best Practices](#tutorial-professional-best-practices)
+- [59. Where To Go Next](#tutorial-where-to-go-next)
 
 ---
 
@@ -137,7 +138,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 60 packages grouped into ten directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 61 packages grouped into ten directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -189,6 +190,7 @@ mean-shift alarms          *cusum.Result               absolute sparse Events / 
 paired forecast evaluation pairedloss.Result           exact-pair Summary / original-index RowDelta and Paired
 chronological admission    walkforward.Result          original-index Role / Reason / CanIssue / CanScore
 binary probability audit   forecastscore.Result        common Included / Brier, Gain, independent bins and ECE
+sampled competing events   firstpassage.Result         Outcome / At / KnownAt / binary label validity
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -292,7 +294,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [orderbook](ORDERBOOK.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
-- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md).
+- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md), [firstpassage](FIRSTPASSAGE.md).
 - **Execution feasibility and witnesses (`execution/`):** [sweep](SWEEP.md) — one admitted snapshot, explicit request, independently rounded capacity and exact price-lot witness.
 
 The exact-search guide [DTW_SEARCH.md](DTW_SEARCH.md) extends DTW. The [UES](lvlath_UES.md) specifies engineering discipline; the [FAQ](FAQ_%26_TIPS.md) diagnoses failures.
@@ -315,7 +317,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 60 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 61 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -658,6 +660,7 @@ The [five package scenarios](../execution/sweep/example_test.go) demonstrate an 
                                      ├──► Merge ──► pooled Summary
     State B (disjoint observations) ─┘
 
+    Sampled predicates ──► [firstpassage] ──► caller label / maturity / fixed risk
     Binary probabilities + reconciled labels ──► [forecastscore] (Brier / Gain / ECE)
 
     No realized PnL or individual-forecast confidence follows from skill.
@@ -668,6 +671,8 @@ For a chronological three-way experiment, `walkforward.Split` first separates is
 The two reports are independent: forecast skill is not realized PnL. Risk measures require a cashflow policy, matched return/target fractions or settled closed cycles in a common monetary unit. `pairedloss` compares candidate and baseline on exactly the same three-way admitted cohort; Coverage has its own denominator and defined flag. Exact Gain is rounded independently of both MAEs and the trace. Summary-only and trace requests have different output-range obligations. Merge requires caller-proven disjoint identities and target revisions. PLL1 is a structural continuation frame, not authentication. Feed a finite requested RowDelta or another explicitly defined loss series to CUSUM only after target maturity and frozen calibration; do not confuse rounded trace resampling with exact Gain. Bootstrap blocks must not cross missing slots or independent fold boundaries unless the separately stated model explicitly permits it.
 
 For two frozen probabilities of the same binary event, `forecastscore.ScoreBinary` is an independent caller-selected branch from the same aligned records. It reports the original-index common cohort, exact paired Brier Gain, two independent reliability histograms and ECE. Its output is not a PairedLoss trace or checkpoint. Keep the historical and zero stress comparators on the same mask, and replay disjoint original rows for pooled Brier/ECE.
+
+FirstPassage supplies a causal sampled label and prefix proof availability; the caller preserves uncertainty counts and converts the fixed inclusive risk end before WalkForward admission.
 
 ### Actual implementation versus application composition
 
@@ -8563,6 +8568,32 @@ separately for block evaluation. See [FORECASTSCORE.md](FORECASTSCORE.md), the
 
 ---
 
+<a id="firstpassage-foundations"></a>
+
+## 56. FirstPassage Foundations: Sampled Competing Events and Causal Evidence
+
+Use [FirstPassage](FIRSTPASSAGE.md) when a target event and a stop event compete on a fixed, sampled episode. This is a labeler, not a price simulator or survival estimator. Choose the predicates, cadence, units and inclusive risk End before observing the outcome.
+
+Suppose a deployment is sampled at ticks 110 and 120. Tick 110 establishes no event but its proof arrives at 145. Tick 120 establishes a target and its proof arrives at 120. At cutoff 144, omit the unavailable earlier row: the episode is Pending. At cutoff 145, both rows are admissible and the target has At=120, KnownAt=145. The earlier evidence is needed to prove the target was first.
+
+```go
+// ctx is the caller's context; rows145 is the supplied snapshot at cutoff 145.
+r, err := firstpassage.EvaluateAt(ctx, rows145, window, 145)
+if err != nil {
+    return err
+}
+won, knownAt, valid := r.BinaryLabel()
+// Carry won and knownAt only when valid; retain r.Outcome for the audit.
+```
+
+Do not give the 144 evaluation the full 145 snapshot: future rows are rejected, not silently filtered. A missing grid tick is Pending; a supplied invalid observation is Censored; target and stop together are Ambiguous. None is a negative label. StopFirst and a fully observed event-free Timeout are valid negatives.
+
+For a WalkForward record, use the original episode start as Issue and convert inclusive End to exclusive HorizonEnd with a checked End+1. Do not use the early event tick as the risk end. Use `knownAt` as LabelAt only if the projection is valid, then apply WalkForward's own temporal and risk checks before a common-cohort ForecastScore audit. Report six outcome counts and bounds on the unresolved population separately from admitted Brier scores.
+
+Run the five package-local examples in `evaluation/firstpassage/example_test.go`, or the standalone [sampled event audit](../examples/sampled_event_audit.go) with `go run ./examples/sampled_event_audit.go` from the repository root. See the [guide](FIRSTPASSAGE.md) and [FAQ](FAQ_%26_TIPS.md#firstpassage-faq) for signed-grid arithmetic and error precedence.
+
+---
+
 <a id="12-algorithm-selection-guide"></a>
 
 <a id="tutorial-algorithm-selection-guide"></a>
@@ -8573,7 +8604,9 @@ separately for block evaluation. See [FORECASTSCORE.md](FORECASTSCORE.md), the
 
 <a id="55-algorithm-selection-guide"></a>
 
-## 56. Algorithm Selection Guide
+<a id="56-algorithm-selection-guide"></a>
+
+## 57. Algorithm Selection Guide
 
 ### If the input is a graph
 
@@ -8692,7 +8725,9 @@ separately for block evaluation. See [FORECASTSCORE.md](FORECASTSCORE.md), the
 
 <a id="56-professional-best-practices"></a>
 
-## 57. Professional Best Practices
+<a id="57-professional-best-practices"></a>
+
+## 58. Professional Best Practices
 
 <a id="491-start-from-the-objective-not-the-function-name"></a>
 
@@ -9073,7 +9108,9 @@ or publish a rejected chunk. See [CUSUM foundations](#cusum-foundations).
 
 <a id="57-where-to-go-next"></a>
 
-## 58. Where To Go Next
+<a id="58-where-to-go-next"></a>
+
+## 59. Where To Go Next
 
 Use this tutorial as the entry point, then move into package-specific material:
 
@@ -9083,6 +9120,7 @@ Use this tutorial as the entry point, then move into package-specific material:
 >   [`PAIREDLOSS.md`](PAIREDLOSS.md) → [`pairedloss/example_test.go`](../evaluation/pairedloss/example_test.go) → [PairedLoss FAQ](FAQ_%26_TIPS.md#pairedloss-faq)
 >   [`WALKFORWARD.md`](WALKFORWARD.md) → [`walkforward/example_test.go`](../evaluation/walkforward/example_test.go) → [WalkForward FAQ](FAQ_%26_TIPS.md#walkforward-faq)
 >   [`FORECASTSCORE.md`](FORECASTSCORE.md) → [`forecastscore/example_test.go`](../evaluation/forecastscore/example_test.go) → [ForecastScore FAQ](FAQ_%26_TIPS.md#forecastscore-faq)
+>   [`FIRSTPASSAGE.md`](FIRSTPASSAGE.md) → [`firstpassage/example_test.go`](../evaluation/firstpassage/example_test.go) → [FirstPassage FAQ](FAQ_%26_TIPS.md#firstpassage-faq)
 
 > For sampled capital risk and exact recovery evidence:
 >

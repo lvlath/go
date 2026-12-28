@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -165,15 +165,16 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [55. PairedLoss FAQ: Matched Cohorts, Exact Gain and Checkpoints](#pairedloss-faq)
 - [56. WalkForward FAQ: Decision Evidence, Purge and Mature Targets](#walkforward-faq)
 - [57. ForecastScore FAQ: Exact Gain, Reliability and Common Coverage](#forecastscore-faq)
+- [58. FirstPassage FAQ: Competing Events, Missing Evidence and Label Maturity](#firstpassage-faq)
 
 **Engineering and recipes**
 
-- [58. Errors and diagnostics](#faq-errors-and-diagnostics)
-- [59. Determinism and concurrency](#faq-determinism-and-concurrency)
-- [60. Testing tips](#faq-testing-tips)
-- [61. Benchmark tips](#faq-benchmark-tips)
-- [62. Documentation tips](#faq-documentation-tips)
-- [63. Quick recipes](#faq-quick-recipes)
+- [59. Errors and diagnostics](#faq-errors-and-diagnostics)
+- [60. Determinism and concurrency](#faq-determinism-and-concurrency)
+- [61. Testing tips](#faq-testing-tips)
+- [62. Benchmark tips](#faq-benchmark-tips)
+- [63. Documentation tips](#faq-documentation-tips)
+- [64. Quick recipes](#faq-quick-recipes)
 
 ---
 
@@ -183,7 +184,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 60 packages to ten families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 61 packages to ten families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -319,6 +320,7 @@ Start with the question, not the algorithm name.
 | "How do I prevent temporal leakage and early-stop selection bias?" | `walkforward.Split` | Independent Role/CanIssue and retrospective CanScore; predeclared risk and final label within the same cutoff. |
 | "How do I compare candidate and baseline forecasts after labels mature?" | `pairedloss.Score` / `Summarize` / `Accumulator.AddRows` | Exact common-pair loss, coverage and transactional replay. |
 | "How do I compare binary probability forecasts and audit calibration?" | `forecastscore.ScoreBinary` | Exact paired Brier Gain, independent reliability bins and ECE, explicit coverage. |
+| "Which sampled event came first, and when was the label provable?" | `firstpassage.Evaluate` / `EvaluateAt` | Six outcomes, explicit unresolved evidence, exact signed grid and prefix maturity. |
 | “How strong are smoothed up/down changes in an ordered positive price feed?” | `rsi.ComputePeriod` / `Stream.Push` | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence. |
 | “How do fast and slow price trends diverge and how does that separation change?” | `macd.ComputeDefault` / `NewDefault` | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream. |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?” | `mfi.ComputeDefault` / `NewDefault` | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint. |
@@ -380,6 +382,7 @@ sequential mean-shift alarms           -> cusum.Analyze / Detect / Stream.PushBa
 causal chronological cohort admission  -> walkforward.Split (fixed risk / issue and score masks)
 paired forecast evaluation             -> pairedloss.Score / Summarize / AddRows (same cohort; exact Gain)
 paired binary probability evaluation   -> forecastscore.ScoreBinary (Brier / Gain / ECE)
+sampled competing event labeling       -> firstpassage.Evaluate / EvaluateAt (Outcome / KnownAt)
 compute causal Wilder price strength   -> RSI ComputePeriod / Stream.Push
 compute signed trend-separation factor -> MACD ComputeDefault / Stream.Push
 compute volume-weighted OHLCV flow     -> MFI ComputeDefault / Stream.Push
@@ -8926,6 +8929,26 @@ UES §28 per instrumented file, not a rounded package-only percentage. Run the
 
 ---
 
+<a id="firstpassage-faq"></a>
+
+## 58. FirstPassage FAQ: Competing Events, Missing Evidence and Label Maturity
+
+**Why are there six outcomes instead of a boolean?** TargetFirst, StopFirst and Timeout establish a binary label. Ambiguous denotes two simultaneous sampled predicates without an observable order. Censored denotes an explicitly invalid observation; Pending denotes a missing required tick. Unknown is not false. Keep every outcome count and project a label only through `BinaryLabel` or `LabelValid`.
+
+**Why does KnownAt differ from At?** At is the event, gap or terminal tick. KnownAt is the maximum evidence availability needed to prove the returned outcome. An earlier no-event row that arrives at 145 can delay proof of a target observed at 120. Pending's KnownAt describes the observed prefix; it is not a mature binary label.
+
+**May I pass later rows to EvaluateAt?** No. EvaluateAt changes only AsOf. Prepare the available snapshot outside the package and keep its chronological order. A future or malformed row is an error even after an otherwise decisive prefix; no partial Result is published. Replay with a revised snapshot rather than treating the previous result as a continuation.
+
+**Does IsNil tell me whether an event was decided?** No. It tests pointer identity only, including a typed nil in an interface. A non-nil zero Result is not a valid label. BinaryLabel safely returns false, 0, false for nil or an invalid label; a valid label with KnownAt=0 is possible and must retain its true validity flag.
+
+**What happens at integer limits?** Origin, End and At are signed int64 coordinates; Step is positive. Exact modular subtraction after signed ordering supports the entire domain, even distances larger than MaxInt64. The scan advances only from a proven nonfinal grid tick and does not allocate a dense calendar. Never compute End+Step. To build an exclusive WalkForward horizon, reject End=MaxInt64 before End+1; never saturate or use an early event tick instead.
+
+**Can I estimate performance by treating unresolved episodes as losses?** Not as an observed event rate. With T targets, U unresolved outcomes and N total episodes, report the identification interval [T/N, (T+U)/N] for N>0. State this is not a confidence interval. A complete-case forecast score refers only to the mature, risk-admitted common cohort and does not estimate the unresolved population.
+
+See [FirstPassage](FIRSTPASSAGE.md), the [tutorial](TUTORIAL.md#firstpassage-foundations), the [package examples](../evaluation/firstpassage/example_test.go), and the [sampled event audit](../examples/sampled_event_audit.go).
+
+---
+
 <a id="15-errors-and-diagnostics"></a>
 
 <a id="faq-errors-and-diagnostics"></a>
@@ -8936,7 +8959,9 @@ UES §28 per instrumented file, not a rounded package-only percentage. Run the
 
 <a id="57-errors-and-diagnostics"></a>
 
-## 58. Errors and diagnostics
+<a id="58-errors-and-diagnostics"></a>
+
+## 59. Errors and diagnostics
 
 <a id="q511-why-are-error-sentinels-so-important"></a>
 
@@ -9005,7 +9030,9 @@ Ask in this order:
 
 <a id="58-determinism-and-concurrency"></a>
 
-## 59. Determinism and concurrency
+<a id="59-determinism-and-concurrency"></a>
+
+## 60. Determinism and concurrency
 
 <a id="q521-what-does-deterministic-mean-in-lvlath"></a>
 
@@ -9099,7 +9126,9 @@ The *mathematical full-run result* is deterministic for a fixed platform/backend
 
 <a id="59-testing-tips"></a>
 
-## 60. Testing tips
+<a id="60-testing-tips"></a>
+
+## 61. Testing tips
 
 <a id="q531-what-should-a-good-package-test-suite-contain"></a>
 
@@ -9232,7 +9261,9 @@ A bug fix without a regression test is incomplete unless there is a clear reason
 
 <a id="60-benchmark-tips"></a>
 
-## 61. Benchmark tips
+<a id="61-benchmark-tips"></a>
+
+## 62. Benchmark tips
 
 <a id="q541-what-should-be-inside-the-benchmark-loop"></a>
 
@@ -9325,7 +9356,9 @@ Only with fixed seed and documented shape. Randomness without reproducibility is
 
 <a id="61-documentation-tips"></a>
 
-## 62. Documentation tips
+<a id="62-documentation-tips"></a>
+
+## 63. Documentation tips
 
 <a id="q551-which-file-should-explain-what"></a>
 
@@ -9412,7 +9445,9 @@ A good ASCII diagram should make the next paragraph easier to understand.
 
 <a id="62-quick-recipes"></a>
 
-## 63. Quick recipes
+<a id="63-quick-recipes"></a>
+
+## 64. Quick recipes
 
 ### Recipe A. Hop blast radius
 
