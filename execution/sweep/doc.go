@@ -16,6 +16,10 @@
 // price limit is positive and inclusive. A nominal budget is available only for
 // Buy; an enabled zero budget is distinct from a disabled budget. Disabled fields
 // must be zero. There is no implicit participation rate or currency conversion.
+// Compute is canonical. ComputeBuy, ComputeSell, ComputeBuyLimit,
+// ComputeSellLimit, ComputeBuyBudget and ComputeBuyBudgetLimit construct only
+// explicit Request values and return the complete Result unchanged. Result is
+// the owning type;
 //
 // # Mathematics and determinism
 //
@@ -23,6 +27,8 @@
 // where B is ParticipationBPS. Quotient-remainder decomposition prevents uint64
 // overflow. Fractional participation is discarded independently at each rank.
 // For each examined rank, Checked increases before testing price and then budget.
+// An explicit positive-tick range guard at rank access protects the signed-to-
+// unsigned arithmetic boundary and preserves orderbook.ErrPrice if violated.
 // If admitted, take the minimum of available lots, remaining requested lots, and
 // floor(remaining budget/price) when enabled. Only positive consumption generates
 // a Part; its Rank remains the original book coordinate. Filled takes precedence
@@ -48,7 +54,8 @@
 // ranks in both walks, and before publication. Observed cancellation or any other
 // error returns nil, error; a successful unmet request is not an error. Part
 // diagnoses nil receivers and invalid positions without indexing invalid storage.
-// A zero Result has no parts. Typed-nil context implementations are unsupported.
+// IsNil checks pointer identity only; a non-nil zero Result has no parts and is
+// not a published witness. Typed-nil context implementations are unsupported.
 //
 // # Ownership, concurrency and resources
 //

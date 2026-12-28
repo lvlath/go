@@ -5,7 +5,7 @@
   Package reference: github.com/lvlath/go (all mapped packages)
   Purpose: package guide and source charter discovery.
   Contract status: navigation; the selected revision's source defines the API.
-  Scope: nine objective-based package families, tutorials and engineering rules.
+  Scope: ten objective-based package families, tutorials and engineering rules.
   License: lvlath is licensed under AGPL-3.0-only. See ../LICENSE.
 -->
 # lvlath documentation index
@@ -20,6 +20,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Features and target                     | [pca](../ml/pca/doc.go), [ols](../ml/ols/doc.go) or [ridge](../ml/ridge/doc.go)                                                                     | Fit preprocessing and models on eligible training rows. Keep the target maturity time. |
 | Market observations                     | [donchian](../indicators/donchian/doc.go), [sessionlevels](../market/sessionlevels/doc.go), [cvd](../market/cvd/doc.go) or [volumeprofile](../market/volumeprofile/doc.go) | Supply the correct window, session boundaries and source fields.                       |
 | Displayed quote depth | [orderbook](../market/orderbook/doc.go) → caller readiness/feature ledger | Certify one L1/L2 cut and grid; keep full ranks, explicit K and missing observations. |
+| Static execution feasibility | [orderbook](../market/orderbook/doc.go) → [sweep](../execution/sweep/doc.go) | Explicit request, tick/lot units, prior-consumption ledger; distinguish modeled parts and actual fills. |
 | Closed OHLC morphology                 | [candleshape](../market/candleshape/doc.go) → caller-side join with [pivots](../timeseries/pivots/doc.go), [doubleturn](../market/doubleturn/doc.go); complete feature windows → [dtw](../timeseries/dtw/doc.go) | Preserve masks, original indices and actual availability; geometry is not confirmation. |
 | Sequential change monitoring | [series](../timeseries/series/doc.go) returns or matched matured forecast losses → [cusum](../timeseries/cusum/doc.go) with a frozen [stats](../numeric/stats/doc.go) baseline | Keep every masked slot, actual availability, calibration identity and the committed event cursor. |
 | Model and reproducible randomness       | [rng](../stochastic/rng/doc.go), [bootstrap](../stochastic/bootstrap/doc.go) and [montecarlo](../stochastic/montecarlo/doc.go)                                              | Record configuration and sampling unit.                                                |
@@ -28,7 +29,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Matured binary probability forecasts | [forecastscore](../evaluation/forecastscore/doc.go) | Explicit shared cohort, exact Brier Gain, independent reliability bins and ECE. |
 | Marked equity, returns or closed trades | [drawdown](../evaluation/drawdown/doc.go), [sharpe](../evaluation/sharpe/doc.go), [sortino](../evaluation/sortino/doc.go), [profitfactor](../evaluation/profitfactor/doc.go)           | Match the measure to its input and accounting rule.                                    |
 
-Rows give example routes, not import chains. See [the seven composition maps](PACKAGE_COMPOSITION.md) and [the physical layout](PACKAGE_LAYOUT.md). The nine family tables below list each package once; the linked domain directories are the current source layout, not a Go dependency hierarchy.
+Rows give example routes, not import chains. See [the seven composition maps](PACKAGE_COMPOSITION.md) and [the physical layout](PACKAGE_LAYOUT.md). The ten family tables below list each package once; the linked domain directories are the current source layout, not a Go dependency hierarchy.
 
 | Composition view | When to use it |
 | --- | --- |
@@ -42,7 +43,7 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 59 packages grouped into nine directions by mathematical objective, not
+The following map contains 60 packages grouped into ten directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -174,4 +175,12 @@ Domain directory: [`evaluation/`](../evaluation/README.md).
 | `pairedloss` | [PAIREDLOSS.md](PAIREDLOSS.md) | [doc.go](../evaluation/pairedloss/doc.go) | Exact matched forecast losses and independent coverage; trace or bounded summary, disjoint fold Merge and PLL1. |
 | `walkforward` | [WALKFORWARD.md](WALKFORWARD.md) | [doc.go](../evaluation/walkforward/doc.go) | Causal train/calibration/test admission, predetermined risk purge, embargo, independent masks and label maturity. |
 | `forecastscore` | [FORECASTSCORE.md](FORECASTSCORE.md) | [doc.go](../evaluation/forecastscore/doc.go) | Exact paired binary Brier and Gain, original-index coverage, represented-value reliability bins and ECE. |
+
+## Execution: deterministic feasibility and witnesses (1)
+
+Domain directory: [`execution/`](../execution/README.md).
+
+| Package | Guide | Source charter | Objective |
+| --- | --- | --- | --- |
+| `sweep` | [SWEEP.md](SWEEP.md) | [doc.go](../execution/sweep/doc.go) | Exact full-side modeled consumption with independent participation, inclusive price and buy budget; original-rank witness, rational prices and explicit remaining quantity. |
 

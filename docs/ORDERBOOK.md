@@ -234,7 +234,7 @@ Venue events / snapshots
 
 Arrows are caller-side data flow, not Go dependencies. Preserve `Method`, K, grid and source identity in each feature record. Compare I(1) and I(K) only on matched observations with known common availability; keep the original denominator and per-reason refusals. A valid zero imbalance remains a ready value. Never infer depth K>1 from historical L1 or OHLCV. No trained or forecast model is included here. If a subsequent model requires binary64 features, explicitly define the rational conversion and retain the exact source values for diagnostics; do not round inputs before admitting the book.
 
-The proposed `execution/sweep` consumer can read full immutable sides directly; it needs its own quantity, cost and limit checks and separate modeled versus confirmed fills. The planned `examples/book_execution.go` (orderbook, sweep, impact) is not an executable scenario at this revision: those downstream packages are not yet present. No `examples/verify.go` entry is created for a missing scenario.
+The [execution/sweep](SWEEP.md) consumer reads full immutable sides directly. It owns its own request, independent per-rank participation, inclusive price and buy-budget gates, exact nominal and rational price diagnostics. Modeled parts remain distinct from confirmed fills. The planned `examples/book_execution.go` (orderbook, sweep, impact) is deferred because `market/impact` is not yet present. No `examples/verify.go` entry is created for a missing scenario.
 
 ## 9. Complexity, resources and verification
 

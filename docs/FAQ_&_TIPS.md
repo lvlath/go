@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -80,6 +80,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 - [1. Choosing the right package](#faq-choosing-the-right-package)
   - [OrderBook FAQ: snapshot admission and depth features](#orderbook-faq)
+  - [Sweep FAQ: exact visible-depth feasibility](#sweep-faq)
 
 **Graph**
 
@@ -182,7 +183,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 59 packages to nine families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 60 packages to ten families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -249,6 +250,24 @@ Use [ForecastScore](FORECASTSCORE.md) instead for paired probabilities of a bina
 
 **Does a valid snapshot guarantee enough liquidity for execution?** No. The prefix sum guarantee covers only K, not arbitrary full-side sums or notional products. Use checked arithmetic and separately identify displayed, simulated and confirmed quantities. Keep source completeness, event/availability clocks and missing observations in the caller. See [the guide](ORDERBOOK.md) and [the tutorial](TUTORIAL.md#orderbook-snapshot-workflow).
 
+<a id="sweep-faq"></a>
+
+### Sweep FAQ: exact visible-depth feasibility
+
+**Why can a K=1 snapshot yield several parts?** K is the orderbook feature aggregation prefix, not a truncation. `sweep.Compute` reads full matching-side ranks from the admitted immutable snapshot. A buy uses ascending asks; a sell uses descending bids.
+
+**Why do 99 and 199 lots at 1% produce one available lot, not two?** The law floors each rank independently: floor(99/100)=0 and floor(199/100)=1. Aggregating first changes the economic model. A finer lot grid changes the integer quantity; 1% of 199 whole XRP gives 1 XRP, while 1% of 1990 tenth-XRP lots gives 1.9 XRP.
+
+**Why does zero budget not mean unlimited, and why can the stop be PriceLimit?** `UseBudget=true` activates affordability even when BudgetTickLots=0. At an inspected rank, the price limit is tested first, then the whole-lot affordability gate, then participation. If a full last rank exactly spends the budget and the request is still unmet, EndOfBook wins because there is no next rank. Filled wins immediately when the target is met.
+
+**Why not use the first emitted part as the reference price?** A better original quote may round to zero available lots. CostFromBest measures adverse average price relative to original rank zero; it is VWAP-bestAsk for Buy and bestBid-VWAP for Sell. Do not add the spread again. Notional is exact up to 127 bits, so do not narrow it to uint64 without an explicit bound, such as an enabled purchase budget.
+
+**Does IsNil mean I can safely use VWAP?** No. It tests pointer identity only. After a successful Compute, Taken=0 implies nil VWAP and CostFromBest, nil Parts and a non-nil zero Notional. A non-nil zero Result is not a successful witness. For positive parts, `Part(i)` takes a slice position; its Rank is the original book index. Copying Result by value shares its slice and exact-number pointers.
+
+**Which facade should I use?** All facades accept positive whole lots and explicit participation. `ComputeBuy`/`ComputeSell` set direction only, `ComputeBuyLimit`/`ComputeSellLimit` enable inclusive price bounds, `ComputeBuyBudget` enables a buy budget, and `ComputeBuyBudgetLimit` enables both gates. Persist or decode a full Request with Compute; all errors and stop semantics are identical. A sell's minimum total proceeds is a caller-side result criterion, not a budget.
+
+**Can I reuse the same snapshot for successive simulated orders?** Independent alternatives are safe; sequential consumption is not automatic. Track used capacity with source identity and preserve remaining inventory and money in the caller. Never post a modeled Part to the confirmed-fill ledger. The [guide](SWEEP.md) and [tutorial](TUTORIAL.md#sweep-visible-depth-workflow) explain the exact witness and unit conversion.
+
 ### Q1.1. I have a graph. Which package should I start with?
 
 Start with the question, not the algorithm name.
@@ -290,6 +309,7 @@ Start with the question, not the algorithm name.
 | "How do I compare realized winning and losing monetary outcomes?" | `profitfactor.Compute` | Exact closed-cycle net PnL totals and ratio with explicit undefined reasons. |
 | "Where did recorded execution volume trade?" | `volumeprofile.Compute` | Exact fixed-grid lots, deterministic POC/VA and explicit undefined state. |
 | "How do I admit a two-sided displayed quote and compute depth features?" | `orderbook.Analyze` / `AnalyzeL1` / `Counts` / `Metrics` | Full validated ranks, explicit K, exact rationals; source availability external. |
+| "How much of a request fits one admitted visible book?" | `sweep.Compute` / `ComputeBuyBudget` / `ComputeSellLimit` | Exact modeled parts, original-best deterioration, remaining lots and stop; no order placement or liquidity reservation. |
 | "How do I audit classified buy/sell flow over explicit periods?" | `cvd.Compute` / `ComputeStrict` / `ComputeTracked` | Exact signed prefixes, independent unknown volume and provenance; no classifier. |
 | "How do I archive a three-bar gap without future-fill leakage?" | `fvg.Detect` / `DetectResult` | Exact threshold, original endpoints, closed-bar confirmation and stable event ledger. |
 | "How do I obtain strict swings on a masked scalar series?" | `pivots.DetectResult` / `New` | Separate Index and KnownAt; strict window and v1 replay. |

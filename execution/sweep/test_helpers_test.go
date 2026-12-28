@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"math/big"
+	"slices"
 	"testing"
 
 	"github.com/lvlath/go/execution/sweep"
@@ -40,6 +41,7 @@ func compute(t testing.TB, b *orderbook.SnapshotResult, q sweep.Request) *sweep.
 	return r
 }
 
+// mustErrorIs checks the protocol category, never the diagnostic message.
 func mustErrorIs(t *testing.T, got, want error) {
 	t.Helper()
 	if !errors.Is(got, want) {
@@ -54,9 +56,9 @@ func isNilLike(value any) bool {
 	case nil:
 		return true
 	case *sweep.Result:
-		return v == nil
+		return v.IsNil()
 	case *orderbook.SnapshotResult:
-		return v == nil
+		return v.IsNil()
 	case *big.Int:
 		return v == nil
 	case *big.Rat:
@@ -68,11 +70,13 @@ func isNilLike(value any) bool {
 	}
 }
 
+// mustNilState distinguishes typed nil, defined zero and populated outputs.
 func mustNilState(t testing.TB, value any, wantNil bool, op string) {
 	t.Helper()
 	mustEqualBool(t, isNilLike(value), wantNil, op+" nil state")
 }
 
+// mustEqualBool reports the named contract predicate and both values.
 func mustEqualBool(t testing.TB, got, want bool, op string) {
 	t.Helper()
 	if got != want {
@@ -80,6 +84,7 @@ func mustEqualBool(t testing.TB, got, want bool, op string) {
 	}
 }
 
+// mustEqualInt compares exact rank/count metadata without tolerance.
 func mustEqualInt(t testing.TB, got, want int, op string) {
 	t.Helper()
 	if got != want {
@@ -87,6 +92,7 @@ func mustEqualInt(t testing.TB, got, want int, op string) {
 	}
 }
 
+// mustEqualString compares canonical text only for numbers or stable identifiers.
 func mustEqualString(t testing.TB, got, want, op string) {
 	t.Helper()
 	if got != want {
@@ -227,4 +233,79 @@ func checkOracle(t *testing.T, b *orderbook.SnapshotResult, q sweep.Request, lev
 		pos++
 	}
 	mustEqualInt(t, len(r.Parts), pos, "oracle part count")
+	// The optimal vector determines the first binding boundary independently.
+	stop, checked := oracleBoundary(q, levels, want)
+	if r.Stop != stop || r.Checked != checked {
+		t.Fatalf("boundary mismatch: request=%+v levels=%+v got stop=%d checked=%d want stop=%d checked=%d", q, levels, r.Stop, r.Checked, stop, checked)
+	}
+}
+
+// oracleBoundary reconstructs the first binding rank from an already optimal
+// allocation. It never chooses a quantity or calls the production traversal.
+// The small-book oracle bounds every product and prefix below uint64 capacity.
+// A fully satisfied target fixes the final checked rank independently of any
+// tail; otherwise identify the earliest infeasible price or next whole lot.
+func oracleBoundary(q sweep.Request, levels []orderbook.Level, optimal oracleResult) (sweep.Stop, int) {
+	// Full completion ends exactly at the final strictly positive allocation.
+	if optimal.taken == q.Lots {
+		for rank := len(optimal.perRank) - 1; rank >= 0; rank-- {
+			if optimal.perRank[rank] != 0 {
+				return sweep.Filled, rank + 1
+			}
+		}
+	}
+	// Prefix cost comes from the independently optimized vector, not from min().
+	var spent uint64
+	for rank, l := range levels {
+		checked := rank + 1
+		// A strict price violation binds even on a zero-capacity level.
+		if q.UseLimit && ((q.Side == sweep.Buy && l.PriceTick > q.LimitTick) || (q.Side == sweep.Sell && l.PriceTick < q.LimitTick)) {
+			return sweep.PriceLimit, checked
+		}
+		price := uint64(l.PriceTick)
+		// Test the first whole-lot affordability before adding this rank's allocation.
+		if q.UseBudget && spent+price > q.BudgetTickLots {
+			return sweep.BudgetLimit, checked
+		}
+		allocated := optimal.perRank[rank]
+		spent += allocated * price
+		// Only an unfinished positive allocation can terminate within the rank.
+		capacity := l.VolumeLots * uint64(q.ParticipationBPS) / 10000
+		if q.UseBudget && allocated > 0 && allocated < capacity && spent+price > q.BudgetTickLots {
+			return sweep.BudgetLimit, checked
+		}
+	}
+	// There is no imaginary rank after the last observed level.
+	return sweep.EndOfBook, len(levels)
+}
+
+// sameWitness compares all public result facts without pointer identity or reflection.
+func sameWitness(t *testing.T, a, b *sweep.Result) {
+	t.Helper()
+	if a.Requested != b.Requested || a.Taken != b.Taken || a.Remaining != b.Remaining || a.Stop != b.Stop || a.Checked != b.Checked || a.Notional.Cmp(b.Notional) != 0 || !slices.Equal(a.Parts, b.Parts) || (a.Parts == nil) != (b.Parts == nil) {
+		t.Fatalf("witness mismatch: %+v vs %+v", a, b)
+	}
+	if (a.VWAP == nil) != (b.VWAP == nil) || (a.CostFromBest == nil) != (b.CostFromBest == nil) {
+		t.Fatal("price presence mismatch")
+	}
+	if a.VWAP != nil && (a.VWAP.Cmp(b.VWAP) != 0 || a.CostFromBest.Cmp(b.CostFromBest) != 0) {
+		t.Fatal("exact price mismatch")
+	}
+}
+
+// pollingContext makes cancellation deterministic without time or scheduling.
+type pollingContext struct {
+	context.Context
+	calls, at int
+	cancel    context.CancelFunc
+}
+
+// Err triggers cancellation at a deterministic logical poll on this single caller.
+// The embedded real context preserves sticky cancellation and Done semantics.
+func (c *pollingContext) Err() error {
+	c.calls++
+	if c.calls == c.at {
+		c.cancel()
+	}
+	return c.Context.Err()
 }

@@ -29,9 +29,9 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 ## Package-selection guide
 
-The nine-family physical layout is a [proposal](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
+The ten-family physical layout is [documented](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
 
-The 59 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 60 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -118,6 +118,10 @@ The 59 packages in this map are grouped by objective. A family is not an import 
 - [pairedloss](https://pkg.go.dev/github.com/lvlath/go/evaluation/pairedloss): Exact matched forecast MAEs/Gain, independent coverage, detached trace, bounded summary and PLL1 replay.
 - [walkforward](https://pkg.go.dev/github.com/lvlath/go/evaluation/walkforward): Explicit chronological train/calibration/test admission, fixed-risk purge, embargo and independent issue/score masks.
 - [forecastscore](https://pkg.go.dev/github.com/lvlath/go/evaluation/forecastscore): Exact paired binary Brier and signed Gain, independent availability, reliability histograms and ECE.
+
+### Execution: deterministic feasibility and witnesses (1)
+
+- [sweep](https://pkg.go.dev/github.com/lvlath/go/execution/sweep): Static full-rank feasibility with explicit BPS, inclusive limit and optional buy budget; exact nominal, rational VWAP, adverse cost and stop.
 
 ## Critical semantic boundaries
 
@@ -214,6 +218,10 @@ The 59 packages in this map are grouped by objective. A family is not an import 
 - [pairedloss contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/pairedloss/doc.go): Common three-way mask, validate each available component; exact Gain never derived from rounded outputs. Score may fail on a row delta while Summarize succeeds; AddRows rolls back entire chunk; exact disjoint Merge, PLL1 586 bytes, source/cursor authentication external.
 - [walkforward contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/walkforward/doc.go): Signed tick comparisons; strict (Issue, Key); full validation before allocation. Role/CanIssue are issue-time only. CanScore additionally needs fixed HorizonEnd and ready LabelAt <= own period end; no early-stop or embargo extension. Result{} on failure, non-nil empty Rows on success, IsNil pointer identity; O(n) time, O(1) auxiliary, 4n-byte payload on supported gc targets.
 - [forecastscore contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/forecastscore/doc.go): ScoreBinary requires explicit bins [1,1024] and three independent masks. Validate all available probabilities in row/Model/Baseline order. Exact represented binary64 bin assignment (0.3 -> bin 2 of ten); exact squared sums and ECE residuals before independent nearest-even publication; all zeros positive. No partial output; Defined iff Paired>0; detached Included and independent bins. No fitted comparator, ranking, merge or checkpoint. Replay disjoint original rows, not weighted fold ECE.
+
+### Execution: deterministic feasibility and witnesses (1)
+
+- [sweep contract](https://raw.githubusercontent.com/lvlath/go/main/execution/sweep/doc.go): Compute is canonical; explicit facades preserve all errors and results. Full side, not K; independently floor participation before taking, never carry remainders. Price gate precedes affordability even for zero capacity; exact last-rank exhaustion with remainder is EndOfBook. Nominal below 2^127, nil rationals and Parts on zero taken, original-best baseline, no extra spread. IsNil checks pointer identity. No modeled Part is a confirmed Fill.
 
 ## Canonical project resources
 
@@ -314,6 +322,10 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [walkforward](https://raw.githubusercontent.com/lvlath/go/main/evaluation/walkforward/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/WALKFORWARD.md); [API](https://github.com/lvlath/go/blob/main/evaluation/walkforward/api.go); [types](https://github.com/lvlath/go/blob/main/evaluation/walkforward/types.go).
 - [forecastscore](https://raw.githubusercontent.com/lvlath/go/main/evaluation/forecastscore/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/FORECASTSCORE.md); [API](https://github.com/lvlath/go/blob/main/evaluation/forecastscore/api.go); [types](https://github.com/lvlath/go/blob/main/evaluation/forecastscore/types.go).
 
+### Execution: deterministic feasibility and witnesses (1)
+
+- [sweep](https://raw.githubusercontent.com/lvlath/go/main/execution/sweep/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SWEEP.md); [API](https://github.com/lvlath/go/blob/main/execution/sweep/api.go); [types](https://github.com/lvlath/go/blob/main/execution/sweep/types.go); [examples](https://github.com/lvlath/go/blob/main/execution/sweep/example_test.go).
+
 ## Detailed guides
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
@@ -402,6 +414,10 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [walkforward guide](https://github.com/lvlath/go/blob/main/docs/WALKFORWARD.md): exact chronological law, reason/error precedence, signed boundaries, expanding/rolling releases, regular-grid proof and two-phase composition.
 - [forecastscore guide](https://github.com/lvlath/go/blob/main/docs/FORECASTSCORE.md): dyadic width proof, exact binning, tiny Gain/ECE witnesses, zero-stress and historical cohorts, independent Brier/MAE, nonadditive ECE and archive reconciliation.
 
+### Execution: deterministic feasibility and witnesses (1)
+
+- [sweep guide](https://github.com/lvlath/go/blob/main/docs/SWEEP.md): tick/lot granularity, exact width proof, stop matrix, API and nilability, resource admission, independent scenario gates and legacy residual-capacity boundary.
+
 ## Numerical representations and alignment
 
 - Graph: finite edge weights and original IDs; hop BFS requires an unweighted view; capacity and distance have different objectives. Directed loops have no incidence column. Metric closure is not an original edge set.
@@ -431,6 +447,8 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Logical seed/path ID → RNG → GBM or Merton sampler → ordered Monte Carlo reduction. Bootstrap returns dependent-data index rows. Do not relabel incomplete samples as terminal scenarios, or empirical quantiles as calibrated real-world probabilities.
 - Cashflow-adjusted equity → drawdown; matched simple returns and funding/MAR → Sharpe/Sortino; settled fixed-unit closed cycles → Profit Factor. Keep exact witnesses, validity reasons and external annualization policy. Do not average cohort ratios or use open marks as settled outcomes.
 
+- Caller-certified displayed L1/L2 -> orderbook.Analyze -> sweep.Compute (actual Go dependency on orderbook) -> exact modeled witness. Preserve original rank, grid, source cut and explicit request. Never double-count displayed capacity in sequential scenarios; confirmed fills and actual fees enter the caller's reconciliation ledger separately.
+
 ## Examples and verification
 
 - [Market structure surveillance](https://github.com/lvlath/go/blob/main/examples/market_structure_surveillance.go): finalized OHLC and masked scalar events, independent oracles and replay.
@@ -443,7 +461,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Use the owning package directory for executable examples, independent tests and benchmarks. Do not assume a particular filename, standalone executable or latest published version. Run `go test ./...`, `go test -race ./...`, `go vet ./...` and the configured lint gate on the required toolchain; measure selected workloads with `-benchmem`. Read the owning coverage gate if applicable. Frozen inputs and external replay/serialization costs must be described honestly.
 
 - [Composite scenario index](https://github.com/lvlath/go/blob/main/examples/README.md): flat standalone Go files; use explicit file lists and `go run ./examples/verify.go` on the matching checkout. A `// Output:` block states the expected default stdout. Large companion datasets may require local execution; do not invent Playground URLs.
-- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 59 owning directories, including package-local `example_test.go` where present.
+- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 60 owning directories, including package-local `example_test.go` where present.
 
 ## Optional
 

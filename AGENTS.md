@@ -23,7 +23,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 59 packages. The nine families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
+The catalog contains 60 packages. The ten families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -112,6 +112,10 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`pairedloss`](evaluation/pairedloss/doc.go): Exact paired absolute forecast errors; independent coverage, detached trace, fixed-state summary/chunk, exact Merge and PLL1.
 - [`walkforward`](evaluation/walkforward/doc.go): Causal three-way admission, fixed-risk purge, embargo and independent issue/score masks.
 - [`forecastscore`](evaluation/forecastscore/doc.go): Exact paired binary probability scoring, independent masks, Brier Gain and reliability diagnostics.
+
+### Execution: deterministic feasibility and witnesses (1)
+
+- [`sweep`](execution/sweep/doc.go): Static full-side visible-depth witness, exact nominal, rational VWAP/adverse price and remaining lots with explicit stop.
 
 ## Repository-wide laws
 
@@ -273,6 +277,10 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`pairedloss`:** Score/ScoreRows/ScoreZeroBaseline publish trace and summary; Summarize/SummarizeRows omit trace. AddRows is atomic, Add and Merge retain exact state even if a row or summary cannot be published. Validate actual/model/baseline in order and count capacity before commit. PLL1 is 586 bytes, big-endian, structurally checked but not authenticated. Use errors.Is, independent rational/integer oracles, original-index masks and disjoint folds. Read [charter](evaluation/pairedloss/doc.go) and [guide](docs/PAIREDLOSS.md).
 - **`walkforward`:** Split is the single canonical computation, with explicit Window and positive MaxRows. Validate all input before allocation in context/window/limit/size and per-row order/mask/time precedence. Comparisons only on signed ticks; fixed reason priority; non-nil empty success, Result{} on error, pointer-only IsNil. Two linear passes, O(1) auxiliary and 4n-byte payload on supported gc targets. No options that weaken purge, no test-only exports or implicit schedule. Read [charter](evaluation/walkforward/doc.go), [guide](docs/WALKFORWARD.md) and run [causal_split](examples/causal_split_audit.go).
 - **`forecastscore`:** ScoreBinary is canonical; explicit reference and bins [1, MaxBins]. Check context, size and every available Model then Baseline field before accumulation, including unpaired rows. Masked values are not read. Exact grid 2^-1074, squared scale 2^-2148; never copy populated big.Int values, round bin products, subtract rounded Brier or rebuild ECE from rounded means. Independent nearest-even ratios, positive zero, original-index Included and separate Bins. No partial result, auto baseline, ranking, calibration fit or continuation. Preserve cohort identity under stress replay and pool original rows; external big.Rat oracle, exact bits, UES §28 per-file gates. Read [charter](evaluation/forecastscore/doc.go), [guide](docs/FORECASTSCORE.md) and run [binary_forecast](examples/binary_forecast_audit.go).
+
+### Execution: deterministic feasibility and witnesses (1)
+
+- **`sweep`:** Canonical Compute and explicit side/limit/budget facades; no default participation. Use full side counts from Metrics, never K; guard positive signed tick before unsigned conversion. Independently floor q*B/10000 via quotient/remainder, no carry across ranks; wide product and sum below 2^127. Check price before budget even for zero capacity, Filled immediately, EndOfBook on exact final-rank exhaustion with remainder. Original best anchors CostFromBest, no extra spread; zero-taken has nil prices/Parts and non-nil zero nominal. Result is detached; IsNil is pointer-only, shallow copies alias. Preserve both error classes, bounded cancellation and two-pass consistency. Do not add test-only exports or treat Part as confirmed Fill. Read [charter](execution/sweep/doc.go) and [guide](docs/SWEEP.md).
 
 ## Documentation parity and AI-generated changes
 

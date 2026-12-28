@@ -15,13 +15,33 @@ import (
 	"github.com/lvlath/go/market/orderbook"
 )
 
-// ExampleCompute_budgetedPurchase models a 100 USDT XRP acquisition envelope.
-// The grid is 0.0001 USDT per tick and 0.1 XRP per lot. A tick-lot is 0.00001
-// USDT; 100 USDT therefore becomes 10,000,000 tick-lots before fees.
-// The desired 150 XRP is a quantity target, while budget is a separate ceiling.
-// Process: admit a complete L2 snapshot, sweep beyond K=1, then inspect the
-// final partial rank and convert the exact nominal back into quote currency.
-// This is an engineered fixture; it is not an order placement or a live quote.
+// ExampleCompute_budgetedPurchase audits a quote-currency acquisition envelope
+// before a treasury or inventory-rebalancing request is admitted for review.
+//
+// Scenario:
+//   - An XRP/USDT-like market exposes uneven aggregated quantities at 12 ranks
+//     on both sides. A 150 XRP target competes with a strict 100 USDT cash cap.
+//   - A research policy requires at least 125 XRP of modeled accessible size.
+//     First measure the gross ceiling; then reserve 0.10 USDT for external fees
+//     and limit the price to 0.7702 USDT/XRP. No exchange order is sent.
+//
+// Grid and data:
+//   - 0.0001 USDT/XRP per tick, 0.1 XRP per lot, 0.00001 USDT per tick-lot.
+//   - Engineered L2 observation, not a current quote or a confirmed trade.
+//
+// Process:
+//   - Admit the full book with feature K=1; do not discard the deeper ranks.
+//   - Apply the explicit budget facade, inspect the binding partial rank and
+//     reconcile exact tick-lots with the caller's quote-currency ceiling.
+//   - Re-evaluate with the reserved-fee envelope and inclusive price ceiling.
+//     Decide only whether the scenario meets the modeled minimum size.
+//
+// Complexity:
+//   - Each independent Compute call takes O(d) time and O(k) result space.
+//
+// AI-Hints:
+//   - The reserved fee is a caller allowance, not a fee computed by sweep.
+//   - Do not resubmit the unspent cash as a new signal or treat the two scenarios as fills.
 func ExampleCompute_budgetedPurchase() {
 	ctx := context.Background()
 	bids := []orderbook.Level{
@@ -60,7 +80,7 @@ func ExampleCompute_budgetedPurchase() {
 	}
 	req := sweep.Request{Side: sweep.Buy, Lots: 1500, ParticipationBPS: sweep.FullBPS,
 		UseBudget: true, BudgetTickLots: 10_000_000}
-	result, err := sweep.Compute(ctx, snapshot, req)
+	result, err := sweep.ComputeBuyBudget(ctx, snapshot, req.Lots, req.ParticipationBPS, req.BudgetTickLots)
 	if err != nil {
 		fmt.Println("sweep:", err)
 		return
@@ -78,18 +98,49 @@ func ExampleCompute_budgetedPurchase() {
 	fmt.Printf("nominal=%s spent_USDT=%s unspent_tick_lots=%d\n", result.Notional, spentUSDT.FloatString(5), unspent)
 	fmt.Printf("last rank=%d price=%d available=%d taken=%d\n", last.Rank, last.PriceTick, last.AvailableLots, last.TakenLots)
 	fmt.Printf("VWAP_ticks=%s cost_from_best_ticks=%s\n", result.VWAP.RatString(), result.CostFromBest.RatString())
+	// Reserve an explicit 0.10 USDT in the caller's cash envelope before the
+	// alternative sweep. This is not a commission calculation or a second fill.
+	const feeReserveTickLots uint64 = 10_000
+	const minimumLots uint64 = 1250
+	const ceilingTick int64 = 7702
+	candidate, err := sweep.ComputeBuyBudgetLimit(ctx, snapshot, req.Lots, req.ParticipationBPS, ceilingTick, req.BudgetTickLots-feeReserveTickLots)
+	if err != nil {
+		fmt.Println("reserved scenario:", err)
+		return
+	}
+	// The result's bounded nominal and the reserve together must fit total cash.
+	cashUsed := candidate.Notional.Uint64() + feeReserveTickLots
+	admitted := candidate.Taken >= minimumLots && cashUsed <= req.BudgetTickLots
+	fmt.Printf("reserved_model_lots=%d gross_tick_lots=%s reserved_cash_tick_lots=%d minimum_size_met=%t\n", candidate.Taken, candidate.Notional, cashUsed, admitted)
 	// Output:
 	// buy requested=1500 taken=1298 remaining=202 checked=3 stop=3
 	// nominal=9995876 spent_USDT=99.95876 unspent_tick_lots=4124
 	// last rank=2 price=7702 available=700 taken=378
 	// VWAP_ticks=454358/59 cost_from_best_ticks=58/59
+	// reserved_model_lots=1297 gross_tick_lots=9988174 reserved_cash_tick_lots=9998174 minimum_size_met=true
 }
 
-// ExampleCompute_inventoryExitFloor models an inventory reduction with a hard
-// minimum acceptable bid. Prices are XRP/USDT-like ticks and lots are 0.1 XRP.
-// The limit is inclusive: liquidity exactly at 7695 is admitted, but the next
-// lower quote must not be used. The unmet position remains the application's
-// responsibility. The modeled nominal is gross revenue, before fees.
+// ExampleCompute_inventoryExitFloor evaluates the feasible visible portion of
+// a 100 XRP inventory reduction under a minimum acceptable sale price.
+//
+// Scenario:
+//   - An inventory controller needs to assess how much can be reduced without
+//     selling below 0.7695 USDT/XRP. A sparse band around the floor may leave
+//     inventory unclosed even when many worse-priced bids remain visible.
+//   - The risk report must retain the remaining position rather than treating a
+//     successful calculation as a completed disposal.
+//
+// Grid and data:
+//   - Engineered 12-by-12 XRP/USDT-like book, 0.0001 USDT/XRP tick, 0.1 XRP lot.
+//
+// Process:
+//   - Apply the explicit sell floor, including equality; read the last accepted Part.
+//   - Convert gross proceeds, residual inventory and modeled adverse quote amount
+//     independently into the caller's units, then flag the remaining inventory.
+//
+// AI-Hints:
+//   - The remaining position has no modeled execution price. The caller must
+//     reconcile actual fills and fees before changing its holdings.
 func ExampleCompute_inventoryExitFloor() {
 	ctx := context.Background()
 	bids := []orderbook.Level{
@@ -128,7 +179,7 @@ func ExampleCompute_inventoryExitFloor() {
 	}
 	req := sweep.Request{Side: sweep.Sell, Lots: 1000, ParticipationBPS: sweep.FullBPS,
 		UseLimit: true, LimitTick: 7695}
-	result, err := sweep.Compute(ctx, snapshot, req)
+	result, err := sweep.ComputeSellLimit(ctx, snapshot, req.Lots, req.ParticipationBPS, req.LimitTick)
 	if err != nil {
 		fmt.Println("sweep:", err)
 		return
@@ -142,17 +193,46 @@ func ExampleCompute_inventoryExitFloor() {
 		result.Taken, result.Remaining, result.Checked, result.Stop == sweep.PriceLimit)
 	fmt.Printf("last_admitted_tick=%d floor=%d gross_tick_lots=%s\n", last.PriceTick, req.LimitTick, result.Notional)
 	fmt.Printf("VWAP_ticks=%s adverse_ticks=%s\n", result.VWAP.RatString(), result.CostFromBest.RatString())
+	// Convert modeled gross proceeds and the unmodeled inventory separately.
+	const lotsPerXRP = 10
+	const tickLotsPerUSDT = 100_000
+	gross := new(big.Rat).SetFrac(result.Notional, big.NewInt(tickLotsPerUSDT))
+	open := new(big.Rat).SetFrac(new(big.Int).SetUint64(result.Remaining), big.NewInt(lotsPerXRP))
+	// Deterioration per lot times the selected quantity gives a quote-side
+	// shortfall relative to original best bid, without another spread charge.
+	adverse := new(big.Rat).Mul(result.CostFromBest, new(big.Rat).SetInt(new(big.Int).SetUint64(result.Taken)))
+	adverse.Quo(adverse, big.NewRat(tickLotsPerUSDT, 1))
+	fmt.Printf("gross_USDT=%s adverse_USDT=%s open_XRP=%s residual_review=%t\n", gross.FloatString(5), adverse.FloatString(5), open.FloatString(1), result.Remaining > 0)
 	// Output:
 	// sell taken=850 open_lots=150 checked=4 price_stop=true
 	// last_admitted_tick=7695 floor=7695 gross_tick_lots=6542710
 	// VWAP_ticks=654271/85 adverse_ticks=144/85
+	// gross_USDT=65.42710 adverse_USDT=0.01440 open_XRP=15.0 residual_review=true
 }
 
-// ExampleCompute_participationRounding models a small-capacity probe at 1%
-// of each displayed rank. Thin quotes at ranks zero and three cannot provide
-// one whole lot; their fractional allowances are discarded independently.
-// The diagnostic still uses the original best ask at 7700, not the first fill.
-// This is useful when comparing coarse and fine quantity grids before replay.
+// ExampleCompute_participationRounding audits a legacy capacity policy against
+// a finer instrument quantity grid without changing any displayed price.
+//
+// Scenario:
+//   - An execution-research replay allows one percent of each displayed level
+//     and targets 8 XRP. Legacy quantities were rounded to whole XRP, whereas
+//     a new adapter stores tenth-XRP lots. This changes accessible liquidity.
+//   - Thin quotes at ranks zero and three cannot fund one whole XRP lot, but
+//     are not necessarily empty on the finer grid. Both policies must retain
+//     the original best quote and discard each rank's fractional allowance.
+//
+// Grid and data:
+//   - Engineered 12-by-12 book with a 0.0001 USDT/XRP tick; first use 1 XRP/lot.
+//   - Refine the same physical quantities to 0.1 XRP/lot by an exact factor of ten.
+//
+// Process:
+//   - Record the original ranks of the coarse positive parts and their exact cost.
+//   - Admit the refined book and compare the same physical target, without
+//     combining or consuming the two modeled witnesses.
+//
+// AI-Hints:
+//   - Grid refinement changes the economic hypothesis, not merely formatting.
+//   - Never carry fractional capacity to the next rank to simulate refinement.
 func ExampleCompute_participationRounding() {
 	ctx := context.Background()
 	bids := []orderbook.Level{
@@ -190,7 +270,7 @@ func ExampleCompute_participationRounding() {
 		return
 	}
 	req := sweep.Request{Side: sweep.Buy, Lots: 8, ParticipationBPS: 100}
-	result, err := sweep.Compute(ctx, snapshot, req)
+	result, err := sweep.ComputeBuy(ctx, snapshot, req.Lots, req.ParticipationBPS)
 	if err != nil {
 		fmt.Println("sweep:", err)
 		return
@@ -203,19 +283,64 @@ func ExampleCompute_participationRounding() {
 	}
 	fmt.Printf("best_tick=%d nominal=%s VWAP_ticks=%s adverse_ticks=%s\n",
 		asks[0].PriceTick, result.Notional, result.VWAP.RatString(), result.CostFromBest.RatString())
+	// The admitted snapshot owns its inputs; refining these fixture buffers
+	// cannot change the coarse observation. Each fixture volume is below 4001,
+	// so multiplying by ten is exact in uint64. A real adapter must prove that
+	// bound for its own source values before conversion.
+	const refinement uint64 = 10
+	for i := range bids {
+		bids[i].VolumeLots *= refinement
+	}
+	for i := range asks {
+		asks[i].VolumeLots *= refinement
+	}
+	fineBook, err := orderbook.Analyze(ctx, bids, asks, 1)
+	if err != nil {
+		fmt.Println("refined snapshot:", err)
+		return
+	}
+	fine, err := sweep.ComputeBuy(ctx, fineBook, req.Lots*refinement, req.ParticipationBPS)
+	if err != nil {
+		fmt.Println("refined sweep:", err)
+		return
+	}
+	first, err := fine.Part(0)
+	if err != nil {
+		fmt.Println("refined part:", err)
+		return
+	}
+	// Convert the modeled fine-grid lots to the coarse physical unit exactly.
+	fineXRP := new(big.Rat).SetFrac(new(big.Int).SetUint64(fine.Taken), new(big.Int).SetUint64(refinement))
+	fmt.Printf("refined_XRP=%s first_rank=%d first_available_lots=%d adverse_ticks=%s\n", fineXRP.FloatString(1), first.Rank, first.AvailableLots, fine.CostFromBest.RatString())
 	// Output:
 	// participation_bps=100 checked=5 parts=3 filled=true
 	// rank=1 tick=7701 available=1 taken=1
 	// rank=2 tick=7702 available=2 taken=2
 	// rank=4 tick=7705 available=5 taken=5
 	// best_tick=7700 nominal=61630 VWAP_ticks=30815/4 adverse_ticks=15/4
+	// refined_XRP=8.0 first_rank=0 first_available_lots=9 adverse_ticks=101/40
 }
 
-// ExampleCompute_thinDepth models a BTC/USDT-like acquisition during a thin
-// displayed-liquidity episode, on a 0.1 USDT tick and 0.0001 BTC lot grid.
-// The operator asks for 0.01 BTC but permits only half of each visible rank.
-// All 12 ask ranks are exhausted before the target is met. Report the unmet
-// inventory requirement explicitly; do not price it at the last visible quote.
+// ExampleCompute_thinDepth evaluates whether a liquidity-sensitive acquisition
+// can meet a minimum size during an engineered BTC/USDT depth-stress episode.
+//
+// Scenario:
+//   - A research replay targets 0.01 BTC but limits modeled participation to
+//     half of each displayed level. A caller gate requires at least 0.009 BTC.
+//   - The full visible book cannot supply that quantity under the stated policy;
+//     treating the last price as executable for the residual would hide risk.
+//
+// Grid and data:
+//   - Engineered 12-by-12 book, 0.1 USDT/BTC per tick, 0.0001 BTC per lot.
+//
+// Process:
+//   - Sweep every ask rank independently of K, with the explicit capacity cap.
+//   - Report exact modeled cost, fulfilled and unmet BTC, and the admission flag.
+//     Preserve the uncovered requirement rather than inferring unseen depth.
+//
+// AI-Hints:
+//   - A successful EndOfBook result is evidence of modeled shortfall, not an error
+//     or an exchange rejection. Keep stale/missing source data separate.
 func ExampleCompute_thinDepth() {
 	ctx := context.Background()
 	bids := []orderbook.Level{
@@ -253,7 +378,7 @@ func ExampleCompute_thinDepth() {
 		return
 	}
 	req := sweep.Request{Side: sweep.Buy, Lots: 100, ParticipationBPS: 5000}
-	result, err := sweep.Compute(ctx, snapshot, req)
+	result, err := sweep.ComputeBuy(ctx, snapshot, req.Lots, req.ParticipationBPS)
 	if err != nil {
 		fmt.Println("sweep:", err)
 		return
@@ -262,22 +387,42 @@ func ExampleCompute_thinDepth() {
 		result.Requested, result.Taken, result.Remaining, result.Checked, len(result.Parts), result.Stop == sweep.EndOfBook)
 	fmt.Printf("gross_tick_lots=%s VWAP_ticks=%s cost_from_best_ticks=%s\n",
 		result.Notional, result.VWAP.RatString(), result.CostFromBest.RatString())
-	// This converts only taken lots. The remaining exposure has no execution price.
-	modeledBTC := new(big.Rat).SetFrac(new(big.Int).SetUint64(result.Taken), big.NewInt(10000))
-	fmt.Printf("modeled_BTC=%s\n", modeledBTC.FloatString(4))
+	// Convert quantity and quote-currency amounts on their respective grids.
+	const lotsPerBTC = 10_000
+	const tickLotsPerUSDT = 100_000
+	const minimumLots = 90
+	modeledBTC := new(big.Rat).SetFrac(new(big.Int).SetUint64(result.Taken), big.NewInt(lotsPerBTC))
+	unmetBTC := new(big.Rat).SetFrac(new(big.Int).SetUint64(result.Remaining), big.NewInt(lotsPerBTC))
+	gross := new(big.Rat).SetFrac(result.Notional, big.NewInt(tickLotsPerUSDT))
+	fmt.Printf("modeled_BTC=%s unmet_BTC=%s gross_USDT=%s minimum_size_met=%t\n", modeledBTC.FloatString(4), unmetBTC.FloatString(4), gross.FloatString(5), result.Taken >= minimumLots)
 	// Output:
 	// thin_depth requested=100 modeled=76 unmet=24 checked=12 parts=12 end_of_book=true
 	// gross_tick_lots=76305945 VWAP_ticks=76305945/76 cost_from_best_ticks=1945/76
-	// modeled_BTC=0.0076
+	// modeled_BTC=0.0076 unmet_BTC=0.0024 gross_USDT=763.05945 minimum_size_met=false
 }
 
-// ExampleCompute_independentScenarios compares three alternative ETH/USDT-like
-// acquisition policies on one immutable observation. The grid is 0.01 USDT
-// per tick and 0.001 ETH per lot. All three requests target 1.8 ETH.
-// The first consumes full displayed depth; the second caps each rank and uses
-// a price limit; the third imposes a nominal ceiling. They are alternatives,
-// not sequential orders: external accounting is required before reusing depth.
-// Mutating one caller-owned witness cannot change the observation or a replay.
+// ExampleCompute_independentScenarios compares alternative inventory acquisition
+// policies on the same immutable ETH/USDT-like observation before shadow review.
+//
+// Scenario:
+//   - Three proposed policies target 1.8 ETH: full displayed participation,
+//     quarter participation with a price ceiling, and a smaller cash envelope.
+//   - A separate review criterion requires the full target, no more than five
+//     adverse ticks, and a gross quote ceiling of 6300.30 USDT. Do not rank
+//     a smaller incomplete request as superior merely because it spends less.
+//
+// Grid and data:
+//   - Engineered 12-by-12 book, 0.01 USDT/ETH per tick and 0.001 ETH per lot.
+//
+// Process:
+//   - Compute three independent witnesses; evaluate exact amount and rational
+//     deterioration against one common review criterion.
+//   - Keep the candidate name, then deliberately mutate a local diagnostic
+//     witness and verify the same snapshot reproduces its original result.
+//
+// AI-Hints:
+//   - These are alternative hypotheses, never three cumulative executions.
+//   - A modeled qualifying candidate does not authorize an order or prove a fill.
 func ExampleCompute_independentScenarios() {
 	ctx := context.Background()
 	bids := []orderbook.Level{
@@ -322,6 +467,11 @@ func ExampleCompute_independentScenarios() {
 		{"capped", sweep.Request{Side: sweep.Buy, Lots: 1800, ParticipationBPS: 2500, UseLimit: true, LimitTick: 350020}},
 		{"budgeted", sweep.Request{Side: sweep.Buy, Lots: 1800, ParticipationBPS: sweep.FullBPS, UseBudget: true, BudgetTickLots: 400_000_000}},
 	}
+	// Review gates are application policy, not hidden defaults inside Compute.
+	const reviewCashTickLots = 630_030_000
+	maxAdverseTicks := big.NewRat(5, 1)
+	maxGross := big.NewInt(reviewCashTickLots)
+	selected := "none"
 	var firstNominal string
 	for i, scenario := range scenarios {
 		result, err := sweep.Compute(ctx, snapshot, scenario.request)
@@ -329,8 +479,15 @@ func ExampleCompute_independentScenarios() {
 			fmt.Println("sweep:", err)
 			return
 		}
-		fmt.Printf("%s taken=%d remaining=%d checked=%d stop=%d nominal=%s\n",
-			scenario.name, result.Taken, result.Remaining, result.Checked, result.Stop, result.Notional)
+		// Compare exact rationals and wide nominal without floating conversion.
+		eligible := result.Stop == sweep.Filled && result.CostFromBest != nil &&
+			result.CostFromBest.Cmp(maxAdverseTicks) <= 0 && result.Notional.Cmp(maxGross) <= 0
+		if eligible && selected == "none" {
+			// Select the first eligible policy in the caller's explicitly fixed order.
+			selected = scenario.name
+		}
+		fmt.Printf("%s taken=%d remaining=%d checked=%d stop=%d nominal=%s eligible=%t\n",
+			scenario.name, result.Taken, result.Remaining, result.Checked, result.Stop, result.Notional, eligible)
 		if i == 0 {
 			firstNominal = result.Notional.String()
 			// Deliberately invalidate only the local diagnostic copy, never the book.
@@ -348,10 +505,10 @@ func ExampleCompute_independentScenarios() {
 		fmt.Println("best ask:", err)
 		return
 	}
-	fmt.Printf("replay_nominal_unchanged=%t snapshot_best_lots=%d\n", replay.Notional.String() == firstNominal, best.VolumeLots)
+	fmt.Printf("selected_for_review=%s replay_nominal_unchanged=%t snapshot_best_lots=%d\n", selected, replay.Notional.String() == firstNominal, best.VolumeLots)
 	// Output:
-	// full taken=1800 remaining=0 checked=2 stop=1 nominal=630026000
-	// capped taken=750 remaining=1050 checked=3 stop=2 nominal=262512500
-	// budgeted taken=1142 remaining=658 checked=2 stop=3 nominal=399712840
-	// replay_nominal_unchanged=true snapshot_best_lots=1000
+	// full taken=1800 remaining=0 checked=2 stop=1 nominal=630026000 eligible=true
+	// capped taken=750 remaining=1050 checked=3 stop=2 nominal=262512500 eligible=false
+	// budgeted taken=1142 remaining=658 checked=2 stop=3 nominal=399712840 eligible=false
+	// selected_for_review=full replay_nominal_unchanged=true snapshot_best_lots=1000
 }

@@ -17,11 +17,37 @@ const (
 	notionalHighBits = 63
 )
 
-// available divides before multiplying; both terms sum to at most q.
-// Inputs: q in the full uint64 domain, bps already admitted in [1,FullBPS].
-// Returns: exact floor(q*bps/FullBPS), independently for this rank.
-// Complexity: O(1) word arithmetic; no allocation or remainder state.
-// AI-Hints: multiplying q*bps directly can overflow even at 1% participation.
+// available computes the independently rounded capacity of one displayed level.
+// Splitting the quantity before multiplication preserves the full uint64 domain.
+//
+// Implementation:
+//   - Stage 1: interpret the admitted basis-point rate as an unsigned integer.
+//   - Stage 2: write q=FullBPS*u+v, with 0<=v<FullBPS.
+//   - Stage 3: return u*bps+floor(v*bps/FullBPS); no cross-level state.
+//
+// Behavior highlights:
+//   - FullBPS returns q exactly; smaller rates never exceed q.
+//   - The quotient product is at most q and the remainder product is below 1e8.
+//
+// Inputs:
+//   - q: displayed whole lots, including MaxUint64.
+//   - bps: already validated integer participation in [1, FullBPS].
+//
+// Returns:
+//   - uint64: exact floor(q*bps/FullBPS), potentially zero.
+//
+// Errors:
+//   - None after request admission; neither product nor the sum can overflow.
+//
+// Determinism:
+//   - Pure integer arithmetic for each independent rank.
+//
+// Complexity:
+//   - Time O(1), Space O(1); no allocation or remainder state.
+//
+// AI-Hints:
+//   - Multiplying q*bps directly can overflow even at 1% participation.
+//   - Discard the fractional allowance locally; aggregating before flooring changes the model.
 func available(q uint64, bps uint16) uint64 {
 	// Split q into its quotient and bounded remainder in the BPS radix.
 	base, rate := uint64(FullBPS), uint64(bps)
@@ -32,13 +58,45 @@ func available(q uint64, bps uint16) uint64 {
 
 // amount stores an unsigned exact nominal in two machine-independent words.
 // For admitted sweeps its high word never needs the 64th significant bit.
-type amount struct{ hi, lo uint64 }
+type amount struct {
+	// hi is the most significant word; its top bit remains zero on admitted input.
+	hi uint64
+	// lo contains the low 64 bits, including any exact low-word wrap and carry.
+	lo uint64
+}
 
-// add widens the product and checks both carry and the 127-bit bound.
-// Inputs: positive price and selected lots; cumulative lots do not exceed uint64.
-// Returns: ErrResource if a defensive invariant check fails; no truncated commit.
-// Complexity: O(1) arithmetic, no allocation in the walk.
-// AI-Hints: the low word alone does not represent the cost of a large fill.
+// add accumulates one positive selected price-lot product without narrowing.
+// The two-word sum is committed only after both carry and width checks succeed.
+//
+// Implementation:
+//   - Stage 1: form price*lots with bits.Mul64, retaining high and low words.
+//   - Stage 2: add the low word and propagate exactly one carry to the high word.
+//   - Stage 3: reject a carry beyond 128 bits or a high word requiring bit 127.
+//
+// Behavior highlights:
+//   - The admitted maximum is (2^63-1)*(2^64-1), strictly below 2^127.
+//   - Any intermediate wrap of the low word is captured by its carry.
+//
+// Inputs:
+//   - a: local accumulator, initialized to zero for each walk.
+//   - price: positive tick proven <= MaxInt64 before conversion.
+//   - lots: positive selected quantity; cumulative taken lots fit uint64.
+//
+// Returns:
+//   - error: nil after an exact commit; ErrResource leaves a unchanged.
+//
+// Errors:
+//   - ErrResource: defensive carry or width failure, unreachable on admitted inputs.
+//
+// Determinism:
+//   - Exact unsigned two-word arithmetic in original rank order.
+//
+// Complexity:
+//   - Time O(1), Space O(1); no allocation in the walk.
+//
+// AI-Hints:
+//   - The low word alone is not the cost of a large modeled consumption.
+//   - Never use a float64 price accumulator or discard the carry on a wide product.
 func (a *amount) add(price, lots uint64) error {
 	// Form the exact 128-bit product before adding either word to the accumulator.
 	hi, lo := bits.Mul64(price, lots)
@@ -54,12 +112,43 @@ func (a *amount) add(price, lots uint64) error {
 	return nil
 }
 
-// publishAmounts creates independent exact values, with no price for zero lots.
-// Inputs: a new result, exact nominal, original best tick and admitted direction.
-// Returns: updates only the new result's three exact-number fields.
-// Complexity: O(1) in book length with bounded-width math/big operations.
-// Notes: SetFrac copies operands; no mutable reference is retained across calls.
-// AI-Hints: use original rank zero, not the first emitted part, as the baseline.
+// publishAmounts finalizes the three independently owned exact-number fields.
+// It preserves the distinction between a defined zero nominal and absent prices.
+//
+// Implementation:
+//   - Stage 1: reconstruct high*2^64+low as a nonnegative big.Int.
+//   - Stage 2: when Taken>0, construct the exact rational Notional/Taken.
+//   - Stage 3: subtract the original best ask for Buy, or subtract VWAP from best bid.
+//
+// Behavior highlights:
+//   - Zero consumption produces a non-nil zero integer and nil price rationals.
+//   - CostFromBest uses the source's original rank zero, even when it yielded no part.
+//
+// Inputs:
+//   - r: newly allocated, unpublished Result with admitted Taken and nil number fields.
+//   - a: exact nominal of the completed walk, at most 127 significant bits.
+//   - best: original positive best tick of the matching side.
+//   - side: admitted Buy or Sell direction.
+//
+// Returns:
+//   - Updates only r.Notional, r.VWAP and r.CostFromBest; no retained source storage.
+//
+// Errors:
+//   - None on admitted inputs; the positive denominator is proven by Taken>0.
+//
+// Determinism:
+//   - Canonical reduced rational values; no rounded intermediate prices.
+//
+// Complexity:
+//   - Time O(1), Space O(1) relative to book length, with bounded-width math/big objects.
+//
+// Notes:
+//   - SetFrac copies operands into the rational representation. Reusing local
+//     integers is safe; copying a populated big.Int or big.Rat by value is not.
+//
+// AI-Hints:
+//   - Do not derive the cost baseline from the first emitted part or add the spread.
+//   - Never convert Notional through uint64 unless an explicit bound proves it fits.
 func publishAmounts(r *Result, a amount, best int64, side Side) {
 	// Reconstruct the unsigned integer as high*2^64+low, with no narrowing.
 	var low big.Int

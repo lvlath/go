@@ -7,6 +7,7 @@ package sweep_test
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"testing"
 	"time"
@@ -162,20 +163,6 @@ func TestValidation(t *testing.T) {
 	check(ctx, b, x, sweep.ErrBudget)
 }
 
-// pollingContext makes cancellation deterministic without time or scheduling.
-type pollingContext struct {
-	context.Context
-	calls, at int
-	cancel    context.CancelFunc
-}
-
-func (c *pollingContext) Err() error {
-	c.calls++
-	if c.calls == c.at {
-		c.cancel()
-	}
-	return c.Context.Err()
-}
 func TestCancellationPhases(t *testing.T) {
 	asks := make([]orderbook.Level, 600)
 	for i := range asks {
@@ -276,5 +263,140 @@ func TestMaximumParts(t *testing.T) {
 	witness(t, r, q, asks)
 	if r.Stop != sweep.EndOfBook || r.Taken != 0 || r.Checked != len(asks) {
 		t.Fatalf("maximum depth zero capacity: %+v", r)
+	}
+}
+
+// TestFacadeEquivalence guards every convenience entry point against policy drift.
+// It compares all exact fields and classifications with a separately constructed
+// canonical Request, including explicit zero budget and invalid limit/participation.
+func TestFacadeEquivalence(t *testing.T) {
+	type facade func(context.Context, *orderbook.SnapshotResult, sweep.Request) (*sweep.Result, error)
+	ctx := context.Background()
+	asks := []orderbook.Level{level(101, 3), level(103, 5), level(108, 19)}
+	bids := []orderbook.Level{level(99, 4), level(97, 6)}
+	b := book(t, bids, asks)
+	// The adapters pass exactly the fields offered by each public signature.
+	cases := []struct {
+		name string
+		req  sweep.Request
+		call facade
+	}{
+		{"Buy", sweep.Request{Side: sweep.Buy}, func(c context.Context, b *orderbook.SnapshotResult, q sweep.Request) (*sweep.Result, error) {
+			return sweep.ComputeBuy(c, b, q.Lots, q.ParticipationBPS)
+		}},
+		{"Sell", sweep.Request{Side: sweep.Sell}, func(c context.Context, b *orderbook.SnapshotResult, q sweep.Request) (*sweep.Result, error) {
+			return sweep.ComputeSell(c, b, q.Lots, q.ParticipationBPS)
+		}},
+		{"BuyLimit", sweep.Request{Side: sweep.Buy, UseLimit: true, LimitTick: 103}, func(c context.Context, b *orderbook.SnapshotResult, q sweep.Request) (*sweep.Result, error) {
+			return sweep.ComputeBuyLimit(c, b, q.Lots, q.ParticipationBPS, q.LimitTick)
+		}},
+		{"SellLimit", sweep.Request{Side: sweep.Sell, UseLimit: true, LimitTick: 97}, func(c context.Context, b *orderbook.SnapshotResult, q sweep.Request) (*sweep.Result, error) {
+			return sweep.ComputeSellLimit(c, b, q.Lots, q.ParticipationBPS, q.LimitTick)
+		}},
+		{"BuyBudget", sweep.Request{Side: sweep.Buy, UseBudget: true, BudgetTickLots: 508}, func(c context.Context, b *orderbook.SnapshotResult, q sweep.Request) (*sweep.Result, error) {
+			return sweep.ComputeBuyBudget(c, b, q.Lots, q.ParticipationBPS, q.BudgetTickLots)
+		}},
+		{"BuyBudgetLimit", sweep.Request{Side: sweep.Buy, UseLimit: true, LimitTick: 101, UseBudget: true, BudgetTickLots: 303}, func(c context.Context, b *orderbook.SnapshotResult, q sweep.Request) (*sweep.Result, error) {
+			return sweep.ComputeBuyBudgetLimit(c, b, q.Lots, q.ParticipationBPS, q.LimitTick, q.BudgetTickLots)
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			q := tc.req
+			q.Lots, q.ParticipationBPS = 6, sweep.FullBPS
+			levels := asks
+			if q.Side == sweep.Sell {
+				levels = bids
+			}
+			// Both successful witnesses must be exact and independently owned.
+			for _, rate := range []uint16{1, 5000, sweep.FullBPS} {
+				q.ParticipationBPS = rate
+				got, err := tc.call(ctx, b, q)
+				if err != nil || got.IsNil() {
+					t.Fatalf("facade: %v, %v", got, err)
+				}
+				want := compute(t, b, q)
+				witness(t, got, q, levels)
+				sameWitness(t, got, want)
+				if got.Notional == want.Notional {
+					t.Fatal("aliased facade result")
+				}
+			}
+			// Compare categories, not strings or the addresses of wrapped errors.
+			check := func(c context.Context, snapshot *orderbook.SnapshotResult, q sweep.Request, targets ...error) {
+				t.Helper()
+				got, err := tc.call(c, snapshot, q)
+				canonical, original := sweep.Compute(c, snapshot, q)
+				if !got.IsNil() || !canonical.IsNil() || err == nil || original == nil {
+					t.Fatalf("failure publication: %v %v / %v %v", got, err, canonical, original)
+				}
+				for _, target := range targets {
+					mustErrorIs(t, err, target)
+					mustErrorIs(t, original, target)
+				}
+			}
+			check(nil, nil, q, sweep.ErrNilContext)
+			c, cancel := context.WithCancel(ctx)
+			cancel()
+			check(c, nil, q, context.Canceled)
+			check(ctx, nil, q, sweep.ErrSnapshot, orderbook.ErrNilResult)
+			check(ctx, &orderbook.SnapshotResult{}, q, sweep.ErrSnapshot, orderbook.ErrUninitialized)
+			invalid := q
+			invalid.Lots = 0
+			invalid.ParticipationBPS = 0
+			check(ctx, b, invalid, sweep.ErrQuantity)
+			invalid.Lots = q.Lots
+			check(ctx, b, invalid, sweep.ErrParticipation)
+			invalid.ParticipationBPS = sweep.FullBPS + 1
+			check(ctx, b, invalid, sweep.ErrParticipation)
+			if q.UseLimit {
+				invalid = q
+				invalid.LimitTick = 0
+				check(ctx, b, invalid, sweep.ErrLimit)
+				invalid.LimitTick = -1
+				check(ctx, b, invalid, sweep.ErrLimit)
+			}
+			if q.UseBudget {
+				q.BudgetTickLots = 0
+				got, err := tc.call(ctx, b, q)
+				if err != nil || got.IsNil() || got.Taken != 0 || got.Stop != sweep.BudgetLimit {
+					t.Fatalf("zero budget: %v %v", got, err)
+				}
+				sameWitness(t, got, compute(t, b, q))
+			}
+		})
+	}
+}
+
+// TestResultNilability keeps identity, readiness and zero consumption distinct.
+// This local structural interface is identical to core.Nilable's method set,
+// without introducing graph/core as a dependency of sweep or its tests.
+func TestResultNilability(t *testing.T) {
+	type nilable interface{ IsNil() bool }
+	var absent *sweep.Result
+	var boxed nilable = absent
+	if boxed == nil || !boxed.IsNil() {
+		t.Fatal("typed nil identity lost")
+	}
+	var zero sweep.Result
+	if zero.IsNil() {
+		t.Fatal("zero object is not a nil pointer")
+	}
+	p, err := absent.Part(0)
+	if p != (sweep.Part{}) || !errors.Is(err, sweep.ErrNilResult) {
+		t.Fatalf("nil Part: %+v %v", p, err)
+	}
+	p, err = zero.Part(0)
+	if p != (sweep.Part{}) || !errors.Is(err, sweep.ErrIndex) {
+		t.Fatalf("zero Part: %+v %v", p, err)
+	}
+	b := book(t, []orderbook.Level{level(1, 1)}, []orderbook.Level{level(2, 1)})
+	r, err := sweep.ComputeBuyBudget(context.Background(), b, 1, sweep.FullBPS, 0)
+	if err != nil || r.IsNil() || r.Stop != sweep.BudgetLimit || r.Notional == nil || r.Notional.Sign() != 0 || r.VWAP != nil || r.CostFromBest != nil || r.Parts != nil {
+		t.Fatalf("zero-taken success: %+v %v", r, err)
+	}
+	p, err = r.Part(0)
+	if p != (sweep.Part{}) || !errors.Is(err, sweep.ErrIndex) {
+		t.Fatalf("no-part witness: %+v %v", p, err)
 	}
 }

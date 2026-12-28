@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2025-2026 katalvlaran -->
-# Package layout - nine domain families
+# Package layout - ten domain families
 
-**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 59 algorithm packages, one module and nine objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 60 algorithm packages, one module and ten objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -18,6 +18,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `indicators/` (10) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad` | Causal price, range, momentum and candle-volume transforms. |
 | `market/` (8) | `vwap`, `cvd`, `volumeprofile`, `orderbook`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume, displayed order books and confirmed market-structure events. |
 | `evaluation/` (7) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss and binary probability scoring. |
+| `execution/` (1) | `sweep` | Static visible-depth quantity and cost feasibility on an admitted immutable order book, with exact witnesses. |
 
 ## Current physical tree
 
@@ -111,6 +112,10 @@ lvlath/go/
 │   ├── walkforward/               # Causal three-way splits, fixed-risk purge and label maturity
 │   └── forecastscore/             # Paired binary Brier, exact Gain and reliability bins
 │
+├── execution/      (1)            # Deterministic execution feasibility and witnesses
+│   ├── README.md                  # Scope and application boundaries
+│   └── sweep/                     # Full-side sweep, exact nominal and rational prices
+│
 ├── examples/                      # flat programs; optional companion dataset
 ├── docs/                          # existing guides, index, UES and maps
 ├── .github/                       # workflows and repository metadata
@@ -140,13 +145,14 @@ Retain every package directory as a unit: implementation, exported names, error 
 - `indicators` contains streaming or batch numerical transforms of admitted market observations. `market` contains richer price geometry, session/anchor policies and executed-volume evidence. The line is semantic: `mfi`, `obv`, `ad` use candle-level volumes; `cvd`, `volumeprofile` require explicit execution data. VWAP belongs with anchor/quantity policy. CandleShape stays in market rather than inventing a morphology family. `doubleturn` uses general `pivots` internally but adds market-close geometry and confirmation. Cross-family reuse is expected.
 - `orderbook` owns aggregated displayed levels and a detached snapshot, not executed trades or bar proxies; venue sequence and grid admission are caller responsibilities. It imports neither `core` nor `matrix`.
 - `evaluation` supersedes `risk`: drawdown, Sharpe, Sortino and ProfitFactor assess realized outcomes under explicit accounting assumptions, while WalkForward admits chronological issue/score cohorts and PairedLoss assesses matched absolute forecast errors; ForecastScore evaluates paired binary probability Brier and reliability. A forecast score is not realized performance. Keep this family independent of forecasting and trading decisions.
+- `execution` owns mathematical feasibility on explicit execution inputs, not brokerage, order lifetime or risk policy. `sweep` imports `market/orderbook` (actual dependency), reads full matching ranks, and returns modeled parts, exact nominal and rational price diagnostics. No root facade, nested module, `core` or `matrix` dependency.
 
 ## Why the flat layout was replaced
 
 | Concern | Former flat layout | Current family layout |
 | --- | --- | --- |
 | Import spelling | Shorter paths | One semantic segment longer |
-| Discoverability | 55 peers in root; index essential | 9 entry points, each with 2-10 algorithm packages |
+| Discoverability | 55 peers in root; index essential | 10 entry points, each with 1-10 algorithm packages |
 | Mathematical kernel or memory cost | Unchanged | Unchanged if relocation is mechanical |
 | Source compatibility | Existing clients continue | Import paths and named type identities change |
 | Dependency design | Cross-package imports | Same graph, with renamed paths; no layer rule |

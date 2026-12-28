@@ -9,13 +9,13 @@ import (
 	"context"
 	"math"
 	"math/big"
-	"slices"
 	"testing"
 
 	"github.com/lvlath/go/execution/sweep"
 	"github.com/lvlath/go/market/orderbook"
 )
 
+// TestWideAmounts anchors the exact signed-price/unsigned-volume product bound.
 func TestWideAmounts(t *testing.T) {
 	asks := []orderbook.Level{level(math.MaxInt64, math.MaxUint64)}
 	b := book(t, []orderbook.Level{level(1, 1)}, asks)
@@ -36,6 +36,8 @@ func TestWideAmounts(t *testing.T) {
 	q := sweep.Request{Side: sweep.Buy, Lots: math.MaxUint64, ParticipationBPS: sweep.FullBPS}
 	witness(t, compute(t, b, q), q, asks)
 }
+
+// TestRoundingAndAccess separates original rank, compact position and nil access.
 func TestRoundingAndAccess(t *testing.T) {
 	asks := []orderbook.Level{level(101, 99), level(102, 199)}
 	b := book(t, []orderbook.Level{level(99, 1)}, asks)
@@ -78,6 +80,8 @@ func TestRoundingAndAccess(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+// TestMetamorphic checks limit relaxation, irrelevant tail and requested-size effects.
 func TestMetamorphic(t *testing.T) {
 	bids := []orderbook.Level{level(99, 1)}
 	asks := []orderbook.Level{level(101, 3), level(103, 5)}
@@ -100,20 +104,6 @@ func TestMetamorphic(t *testing.T) {
 	r = compute(t, b, q)
 	if r.VWAP.Cmp(a.VWAP) < 0 {
 		t.Fatal("request monotonicity")
-	}
-}
-
-// sameWitness compares all public result facts without pointer identity or reflection.
-func sameWitness(t *testing.T, a, b *sweep.Result) {
-	t.Helper()
-	if a.Requested != b.Requested || a.Taken != b.Taken || a.Remaining != b.Remaining || a.Stop != b.Stop || a.Checked != b.Checked || a.Notional.Cmp(b.Notional) != 0 || !slices.Equal(a.Parts, b.Parts) || (a.Parts == nil) != (b.Parts == nil) {
-		t.Fatalf("witness mismatch: %+v vs %+v", a, b)
-	}
-	if (a.VWAP == nil) != (b.VWAP == nil) || (a.CostFromBest == nil) != (b.CostFromBest == nil) {
-		t.Fatal("price presence mismatch")
-	}
-	if a.VWAP != nil && (a.VWAP.Cmp(b.VWAP) != 0 || a.CostFromBest.Cmp(b.CostFromBest) != 0) {
-		t.Fatal("exact price mismatch")
 	}
 }
 
@@ -192,4 +182,78 @@ func TestDetachedFields(t *testing.T) {
 	if shallow.Notional != expected.Notional || shallow.VWAP != expected.VWAP || shallow.CostFromBest != expected.CostFromBest || &shallow.Parts[0] != &expected.Parts[0] {
 		t.Fatal("unexpected shallow-copy contract")
 	}
+}
+
+// TestEveryParticipationAtUint64Limit exhausts the finite participation domain
+// on the largest unsigned volume. The exact oracle does not use quotient splitting.
+// This catches direct-product overflow, off-by-one rates and rounding drift.
+func TestEveryParticipationAtUint64Limit(t *testing.T) {
+	asks := []orderbook.Level{level(math.MaxInt64, math.MaxUint64)}
+	b := book(t, []orderbook.Level{level(1, 1)}, asks)
+	var previous uint64
+	for rate := uint16(1); rate <= sweep.FullBPS; rate++ {
+		q := sweep.Request{Side: sweep.Buy, Lots: math.MaxUint64, ParticipationBPS: rate}
+		r := compute(t, b, q)
+		witness(t, r, q, asks)
+		want := new(big.Int).SetUint64(math.MaxUint64)
+		want.Mul(want, new(big.Int).SetUint64(uint64(rate)))
+		want.Quo(want, big.NewInt(10000))
+		if r.Taken != want.Uint64() || r.Taken < previous || len(r.Parts) != 1 || r.Parts[0].AvailableLots != want.Uint64() || r.Checked != 1 {
+			t.Fatalf("rate=%d result=%+v want=%s", rate, r, want)
+		}
+		previous = r.Taken
+	}
+}
+
+// FuzzWideParticipation checks full-width prices/volumes and exact availability
+// on a one-level book. The positive price and quantity mapping cannot wrap.
+func FuzzWideParticipation(f *testing.F) {
+	f.Add(uint64(math.MaxUint64), uint64(math.MaxUint64), uint64(math.MaxInt64), uint16(9999), uint64(0), false)
+	f.Add(uint64(199), uint64(8), uint64(7700), uint16(100), uint64(10000000), true)
+	f.Add(uint64(1), uint64(1), uint64(2), uint16(1), uint64(math.MaxUint64), true)
+	f.Fuzz(func(t *testing.T, volume, lots, rawPrice uint64, rate uint16, budget uint64, useBudget bool) {
+		// Admit positive levels without reducing a legitimate MaxUint64 volume.
+		if volume == 0 {
+			volume = 1
+		}
+		if lots == 0 {
+			lots = 1
+		}
+		// Preserve every already valid coordinate, including MaxInt64.
+		if rawPrice < 2 || rawPrice > uint64(math.MaxInt64) {
+			rawPrice = 2 + rawPrice%uint64(math.MaxInt64-1)
+		}
+		price := int64(rawPrice)
+		// Normalize only out-of-domain fuzz values; never underflow a zero rate.
+		if rate == 0 || rate > sweep.FullBPS {
+			rate = 1 + rate%sweep.FullBPS
+		}
+		if !useBudget {
+			budget = 0
+		}
+		asks := []orderbook.Level{level(price, volume)}
+		b := book(t, []orderbook.Level{level(1, 1)}, asks)
+		q := sweep.Request{Side: sweep.Buy, Lots: lots, ParticipationBPS: rate, UseBudget: useBudget, BudgetTickLots: budget}
+		r := compute(t, b, q)
+		witness(t, r, q, asks)
+		// Independently form the exact capacity and quantity bound using big.Int.
+		a := new(big.Int).SetUint64(volume)
+		a.Mul(a, new(big.Int).SetUint64(uint64(rate)))
+		a.Quo(a, big.NewInt(10000))
+		want := min(a.Uint64(), lots)
+		if useBudget {
+			want = min(want, budget/uint64(price))
+		}
+		stop := sweep.EndOfBook
+		if useBudget && budget < uint64(price) {
+			stop = sweep.BudgetLimit
+		} else if want == lots {
+			stop = sweep.Filled
+		} else if useBudget && want < a.Uint64() {
+			stop = sweep.BudgetLimit
+		}
+		if r.Taken != want || r.Checked != 1 || r.Stop != stop {
+			t.Fatalf("wide mismatch: q=%+v result=%+v want=%d stop=%d", q, r, want, stop)
+		}
+	})
 }

@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -101,6 +101,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [43. CVD Foundations: Classified Flow and Completeness](#tutorial-cvd-foundations-classified-flow-and-completeness)
 - [44. VolumeProfile Foundations: Exact Executed Volume and Value Area](#tutorial-volumeprofile-foundations-exact-executed-volume-and-value-area)
   - [Displayed order book admission and depth features](#orderbook-snapshot-workflow)
+  - [Static execution feasibility from a displayed book](#sweep-visible-depth-workflow)
 - [45. SessionLevels Foundations: Previous Completed Session Levels](#tutorial-sessionlevels-foundations-previous-completed-session-levels)
 - [46. FVG Foundations: Causal Events and Exact Width](#tutorial-fvg-foundations-causal-events-and-exact-width)
 - [47. DoubleTurn Foundations: Geometry, Crossing and Replay](#doubleturn-foundations)
@@ -136,7 +137,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 59 packages grouped into nine directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 60 packages grouped into ten directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -178,6 +179,7 @@ target-relative downside   *sortino.Result             Value / Annualized / inde
 closed-cycle profit factor *profitfactor.Result        Value / Valid / Reason / exact decimal sums / Wins / Losses / Flat
 fixed-grid traded volume   *volumeprofile.Result       BinVolumes / TotalVolume / POC / VAL / VAH / Valid / Reason
 displayed L1/L2 book       *orderbook.SnapshotResult   Counts / Bid / Ask / exact detached Metrics
+static visible-depth sweep *sweep.Result               Parts / exact Notional / rational VWAP and CostFromBest / Remaining / Stop
 classified-volume flow     *cvd.Result                 Delta / Cumulative / UnknownVolume / Valid / Complete / Method
 confirmed price-gap events []fvg.Gap / *fvg.Result     original boundaries / ConfirmedAt / optional BarCount and Options
 confirmed strict extrema   *pivots.Result              sparse Index / KnownAt ledger
@@ -280,7 +282,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 
 ## 2. Documentation Map
 
-Start with the [complete guide index](README.md), then the owning `doc.go`, per-symbol GoDoc, and [composite examples](../examples/README.md). The nine [target families](PACKAGE_LAYOUT.md) below classify mathematical objectives; current import paths are still flat. Each family has one learning route:
+Start with the [complete guide index](README.md), then the owning `doc.go`, per-symbol GoDoc, and [composite examples](../examples/README.md). The ten [domain families](PACKAGE_LAYOUT.md) below classify mathematical objectives; import each package under its current family directory. Each family has one learning route:
 
 - **Topology, paths, capacity and discrete optimization (`graph/` target):** [core](CORE.md), [builder](../builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
 - **Dense algebra and numerical statistics (`numeric/` target):** [matrix](MATRICES.md), [stats](STATS.md).
@@ -291,6 +293,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [orderbook](ORDERBOOK.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
 - **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md).
+- **Execution feasibility and witnesses (`execution/`):** [sweep](SWEEP.md) — one admitted snapshot, explicit request, independently rounded capacity and exact price-lot witness.
 
 The exact-search guide [DTW_SEARCH.md](DTW_SEARCH.md) extends DTW. The [UES](lvlath_UES.md) specifies engineering discipline; the [FAQ](FAQ_%26_TIPS.md) diagnoses failures.
 
@@ -312,7 +315,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 59 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 60 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -545,6 +548,20 @@ For the small book bids `(100,8),(99,2)` and asks `(102,2),(104,18)`, K=1 gives 
 Store Method, K, grid revision, event and available-at times, source identity and readiness with each accepted feature. Retain every rejected or missing scheduled observation in the denominator. Compare L1 and L2 on the common admitted cohort; a valid zero imbalance is not missing. Full validation catches malformed tails even at K=1. `Counts()` and `Bid`/`Ask` read all retained ranks without allocating rational metrics; the consumer owns its own arbitrary-depth quantity and notional bounds.
 
 Run the [six executable scenarios](../market/orderbook/example_test.go), including depth reversal, visible-band audit, quarantine and L1 coverage: `go test ./market/orderbook -run '^Example' -count=1`. Read [ORDERBOOK.md](ORDERBOOK.md) for the complete API, rational range proof and ownership/cancellation rules. WeightedMid is static, not Stoikov's learned Markov micro-price; no admitted book guarantees a fill.
+
+<a id="sweep-visible-depth-workflow"></a>
+
+### Sweep: audit a cash envelope without assuming a fill
+
+The immutable `orderbook.SnapshotResult` is the producer. `execution/sweep` is the consumer and imports `market/orderbook` directly. Choose the instrument grid before admission: for XRP at 0.0001 USDT/XRP per tick and 0.1 XRP per lot, one tick-lot is 0.00001 USDT. A 100 USDT gross budget is 10,000,000 tick-lots; reserve any fee allowance in the caller before computing.
+
+For asks `(101,3),(103,5)`, `K=1` and an admitted bid at tick 100, use `sweep.ComputeBuyBudget(ctx, snapshot, 6, sweep.FullBPS, 508)` (imports and snapshot preparation in the [complete runnable program](SWEEP.md#a-complete-budget-audit)). The first part consumes three lots at 101; the second consumes one at 103. Exact nominal is 406, VWAP=203/2 ticks, CostFromBest=1/2 tick, Remaining=2, Checked=2 and Stop=BudgetLimit. The unspent 102 tick-lots cannot buy the next lot at 103. The algorithm uses all ranks, not K.
+
+Set `ParticipationBPS` explicitly. At 100 bps, displayed quantities 99 and 199 yield independent capacities 0 and 1; do not floor their combined sum. Price gates precede affordability even on the zero-capacity rank. A budget exactly spent at the end of the last available rank is EndOfBook if quantity remains, not BudgetLimit.
+
+After checking the error, keep three distinct concepts: a nil result (failure), a non-nil zero-taken success (Notional=0, nil prices/Parts), and a positive-taken result that may still have Remaining>0. `IsNil` tests pointer identity; it does not assert readiness or completion. Inspect Stop and Remaining, then use Part(i).Rank to join the positive witness to original snapshot ranks. Exact rational comparison is preferable to float conversion for a review gate.
+
+The [five package scenarios](../execution/sweep/example_test.go) demonstrate an external fee reserve, a hard sale floor with open inventory, coarse/fine quantity grids, exhausted visible depth and independent policy replay. Run `go test ./execution/sweep -run '^Example' -count=1 -v`. All are engineered, reproducible observations; none constitutes a venue confirmation. Retain the snapshot/grid/request identity, prior consumed capacity and actual fill ledger outside the package. The full 05/06/07 scenario remains deferred until impact exists.
 
 ### Structural events + sequential change monitoring
 
@@ -8618,6 +8635,7 @@ separately for block evaluation. See [FORECASTSCORE.md](FORECASTSCORE.md), the
 | Realized completed-cycle profit versus absolute loss | `profitfactor.Compute` | Exact decimal sums, nearest-even ratio, counts and explicit undefined reasons. |
 | Fixed-grid executed-volume distribution | `volumeprofile.Compute` / `Compute70Percent` / `ComputeFullVolume` | Exact integer bins and contiguous VA; source coverage and cutoff external. |
 | Admitted displayed quote depth | `orderbook.Analyze` / `AnalyzeL1` / `Counts` / `Metrics` | Full immutable sides, explicit K, exact rational features; external L1/L2 availability and sequence. |
+| Static visible-depth feasibility | `sweep.Compute` / `ComputeBuyBudget` / `ComputeSellLimit` | Full ranks; independent integer participation, exact nominal and rational prices; explicit shortfall and stop, not actual fills. |
 | Classified signed execution-flow prefixes | `cvd.Compute` / `ComputeStrict` / `ComputeTracked` | Exact anchored CVD, separate unknown volume and completeness; explicit Method. |
 | Confirmed three-bar price intervals | `fvg.Detect` / `DetectResult` / `DetectBullish` / `DetectBearish` | Sparse causal events, original boundaries, exact width threshold; no lifecycle tracking. |
 | Strict local extrema on an original grid | `pivots.DetectResult` / `New` | Strict complete windows, Index and KnownAt, masked continuation. |

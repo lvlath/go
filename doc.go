@@ -3,11 +3,11 @@
 
 // Package main documents lvlath, a deterministic pure-Go algorithm library for
 // graph optimization, dense numerical algebra, time series, fitted models,
-// stochastic computation, econometrics, indicators, sequential change detection, market structure, paired forecast evaluation and risk.
+// stochastic computation, econometrics, indicators, sequential change detection, market structure, static execution feasibility, paired forecast evaluation and risk.
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 59 packages; nine navigation
+// foundational representations. The catalog contains 60 packages; ten navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -129,6 +129,11 @@
 //     embargo, independent issue and mature-target masks.
 //   - forecastscore: Exact paired binary Brier and signed Gain, independent
 //     reliability histograms and ECE on the original-index common cohort.
+//
+// Execution: deterministic feasibility and witnesses (1 package)
+//
+//   - sweep: Full-side static order book evaluation, exact integer nominal,
+//     rational VWAP and adverse cost, original-rank parts and explicit stop.
 //
 // # Performance and trade-offs (concise, per area)
 //
@@ -272,6 +277,12 @@
 //     O(1) auxiliary space, 4n-byte detached Admission payload on supported gc targets.
 //   - forecastscore: O(n+b) fixed-width work, O(b*W) private exact bits and
 //     O(n+b) detached output; rational publication costs grow with occupied bins.
+//
+// Execution: deterministic feasibility and witnesses
+//
+//   - sweep: O(d) time for d checked ranks, O(k) owning positive parts;
+//     two passes use one walk, O(1) bounded arithmetic state, at most 2 MiB
+//     part payload on amd64, no slice allocation for zero parts.
 //
 // # Scope boundaries and known limitations
 //
@@ -428,6 +439,14 @@
 //   - forecastscore: All available probabilities validated independently; exact
 //     represented-value bin assignment, Gain and ECE before rounding, positive
 //     zero publication. No fitting, ranking, implicit reference or merge state.
+//
+// Execution: deterministic feasibility and witnesses (1 package)
+//
+//   - sweep: Buy asks ascending, Sell bids descending, full ranks beyond K.
+//     Explicit BPS floor independently per rank, price before affordability;
+//     Filled before partial-level budget stop, exact final-level exhaustion is
+//     EndOfBook with a remainder. Exact 127-bit nominal; nil prices for zero taken.
+//     IsNil tests identity only; modeled parts are not confirmed fills.
 //
 // # Choosing inputs for composition
 //

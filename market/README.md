@@ -41,6 +41,8 @@ This directory groups 8 public algorithm packages within one Go module. Import t
 
 A separate caller-certified displayed snapshot flows through `orderbook` into exact features or full-rank reads, then into the caller's availability ledger. This does not require trade records or import another market package.
 
+For static modeled execution feasibility, pass that admitted snapshot to [`execution/sweep`](../execution/sweep/doc.go). It is a separate mathematical owner: explicit participation, price and budget constraints, exact nominal and a remaining-quantity witness. This cross-family dependency goes from sweep to orderbook; the application still owns consumed capacity and confirmed fills.
+
 ## Contract boundaries
 
 - Use a consistent instrument, venue, clock, quantity unit and explicit price grid. A bar proxy is not an observed trade; identical OHLCV can hide different aggressor flow and price distributions.

@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 59 composable packages for graph topology, routing, combinatorial
+One module, 60 composable packages for graph topology, routing, combinatorial
 optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -64,6 +64,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | Calibration, feature reduction and recurrent inference | [Numeric + Machine Learning](#numeric--machine-learning) | Frozen coefficients, factors, residuals, masked states |
 | Model scenarios, conditional forecasts and dependent-data studies | [Stochastic + Econometrics](#stochastic--econometrics) | Paths, quantiles, forecasts, variance, resampled indices |
 | Causal market-feature and execution-data pipelines | [Indicators + Market](#indicators--market) | Index-aligned masks, candle morphology, confirmed events, classified volume, exact price intervals |
+| Visible-depth feasibility and nominal budget audits | [Sweep](docs/SWEEP.md) · [OrderBook](docs/ORDERBOOK.md) | Exact modeled lots, tick-lot nominal, rational VWAP and residual |
 | Forecast quality and degradation | [Evaluation](#evaluation-realized-outcomes-and-forecast-quality) | Chronological admission, matched MAEs, exact Gain, coverage and causal alarms |
 | Portfolio or strategy reporting | [Risk](#risk-evaluation-of-outcomes) | Drawdown witness, excess-return ratios, exact monetary totals |
 
@@ -133,7 +134,7 @@ The `v1.0.0` tag predates WalkForward and ForecastScore. To use these packages, 
 
 ## Repository structure
 
-The current repository contains **59 algorithm packages in nine domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **60 algorithm packages in ten domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -227,6 +228,10 @@ lvlath/go/
 │   ├── walkforward/              # Causal three-way splits, fixed-risk purge and label maturity
 │   └── forecastscore/             # Paired binary Brier, exact Gain and reliability bins
 │
+├── execution/      (1)            # Deterministic execution feasibility and witnesses
+│   ├── README.md                  # Scope and application boundaries
+│   └── sweep/                     # Full-side sweep, exact nominal, rational price diagnostics
+│
 ├── docs/                          # Mathematical guides, architecture, tutorials and engineering standard
 │   ├── ACF.md                     # Autocorrelation estimators, lag conventions and pair-count evidence
 │   ├── AD.md                      # Chaikin A/D geometry, volume accumulation and checkpoint semantics
@@ -290,6 +295,7 @@ lvlath/go/
 │   ├── SHARPE.md                  # Excess-return score, variance convention, scaling and undefined states
 │   ├── SORTINO.md                 # Target-relative downside deviation, MAR and annualization policy
 │   ├── STATS.md                   # Stable moments, deterministic merges and fitted scaling contracts
+│   ├── SWEEP.md                   # Exact visible-depth quantity, budget, rank and stop witness
 │   ├── TFSAX.md                   # Research admission, exact-DTW/SAX comparison and reproducible evidence
 │   ├── TSP.md                     # Tour objectives, exact search, Christofides and local improvement
 │   ├── TUTORIAL.md                # Step-by-step mathematical foundations and composite workflows
@@ -561,6 +567,8 @@ Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is 
 
 For displayed quotes rather than executions, use [OrderBook](docs/ORDERBOOK.md): caller-certified L1/L2 → complete admission → immutable snapshot → exact features or full-rank reads. `AnalyzeL1` admits a real quote pair, `Analyze` requires an explicit K, and `Counts` is independent of K. WeightedMid uses best lots only and is not a learned micro-price. Keep source availability and rejected observations outside the book; displayed liquidity does not establish fills.
 
+For a static execution feasibility audit, pass the immutable `orderbook.SnapshotResult` to [Sweep](docs/SWEEP.md) with explicit side, whole lots, participation in basis points and optional inclusive price/nominal gates. Sweep reads the full matching side, not K; floors each rank independently; publishes an exact nominal of up to 127 bits, rational VWAP and adverse cost from original best, plus remaining lots and stop. This is an actual `execution/sweep` import of `market/orderbook`, not an execution ledger. Repeated scenarios are alternatives; fees, prior consumption and confirmed fills remain external.
+
 ### Structural events + sequential change monitoring
 
 ```text
@@ -690,7 +698,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-59 packages, nine domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+60 packages, ten domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -795,6 +803,12 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`pairedloss`](evaluation/pairedloss/doc.go) | Paired absolute forecast losses, coverage and exact gain; optional row trace. | Independent masks, exact bounded accumulation, disjoint Merge and PLL1 continuation. | Matched candidate/baseline quality monitoring. |
 | [`walkforward`](evaluation/walkforward/doc.go) | Causal Train/Calibration/Test admission with independent issue and score masks. | Exact signed-time comparisons, explicit gaps, fixed-risk purge; O(n) time, O(1) auxiliary space, 4n-byte result payload. | Delayed telemetry, expanding/rolling model releases and early-stop-safe research; [guide](docs/WALKFORWARD.md). |
 | [`forecastscore`](evaluation/forecastscore/doc.go) | Exact paired binary Brier, signed Gain, original-index coverage and two reliability histograms. | Exact represented binary64 binning, independent nearest-even ratios, O(n+b) fixed-width time. | Defect, incident and failure-risk audits; [guide](docs/FORECASTSCORE.md). |
+
+### 10. Execution: deterministic feasibility and witnesses (1)
+
+| Package | What it gives you | Concrete strength | Typical scenario |
+| --- | --- | --- | --- |
+| [`sweep`](execution/sweep/doc.go) | Static modeled quantity, original-rank parts, exact tick-lot nominal, rational VWAP and CostFromBest, remaining lots and Stop. | O(d) time, O(k) owning positive parts; independent BPS floor, exact 127-bit arithmetic, inclusive price and buy budget. | Cash envelope, inventory-exit floor, visible-depth stress and independent policy replay; [guide](docs/SWEEP.md). |
 
 ## Runnable composite scenarios
 

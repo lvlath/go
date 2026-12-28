@@ -18,12 +18,35 @@ const (
 	partByteSize = 32
 )
 
-// validateRequest preserves the observable request-error precedence.
-// Implementation: side -> positive lots -> bps -> limit -> budget.
-// Inputs: an explicit value request after successful snapshot admission.
-// Returns: nil only for a completely admitted policy; no defaults are applied.
-// Complexity: O(1) time and space, no allocation.
-// AI-Hints: disabled fields must be zero; enabled zero budget is valid.
+// validateRequest admits the explicit policy after context and snapshot access.
+// It preserves the observable error precedence even for multiple invalid fields.
+//
+// Implementation:
+//   - Stage 1: check direction, then mandatory positive requested lots.
+//   - Stage 2: admit basis points in [1, FullBPS] before any capacity arithmetic.
+//   - Stage 3: check enabled/disabled limit consistency and then budget consistency.
+//
+// Behavior highlights:
+//   - There is no default participation, inferred direction or normalization.
+//   - Zero enabled budget is valid for Buy, but zero requested lots never are.
+//
+// Inputs:
+//   - req: explicit Request by value, after successful snapshot admission.
+//
+// Returns:
+//   - error: nil only when every field is admitted; req remains unchanged.
+//
+// Errors:
+//   - ErrSide, ErrQuantity, ErrParticipation, ErrLimit, ErrBudget, in that order.
+//
+// Determinism:
+//   - First failing field in the fixed sequence; no rank access or amount computation.
+//
+// Complexity:
+//   - Time O(1), Space O(1); no allocation.
+//
+// AI-Hints:
+//   - Disabled fields must be zero; an enabled zero budget must not be normalized away.
 func validateRequest(req Request) error {
 	// Select the matching-side law before evaluating direction-dependent options.
 	if req.Side != Buy && req.Side != Sell {
@@ -48,11 +71,38 @@ func validateRequest(req Request) error {
 	return nil
 }
 
-// admitParts proves count and byte representability before allocation.
-// Inputs: exact positive-part count from the first canonical walk.
-// Returns: ErrResource for negative, oversized or unrepresentable output extent.
-// Complexity: O(1) time and space; no multiplication before proving its range.
-// Notes: valid orderbook input cannot exceed MaxLevels; this is a defensive boundary.
+// admitParts proves exact-length witness allocation fits the declared resource domain.
+// It bounds both the count and conservative byte payload before any allocation.
+//
+// Implementation:
+//   - Stage 1: reject negative counts or counts above the owner's MaxLevels.
+//   - Stage 2: compare against MaxInt/partByteSize instead of multiplying first.
+//   - Stage 3: admit the count unchanged, including zero.
+//
+// Behavior highlights:
+//   - At most 65536*32 bytes of positive-part payload on amd64; zero allocates no slice.
+//
+// Inputs:
+//   - n: exact count from the first canonical walk, not the supplied side length.
+//
+// Returns:
+//   - error: nil for a representable extent, ErrResource otherwise.
+//
+// Errors:
+//   - ErrResource: negative, oversized or unrepresentable count/byte extent.
+//
+// Determinism:
+//   - Pure size admission without allocation, clamping or changes to the witness.
+//
+// Complexity:
+//   - Time O(1), Space O(1); no multiplication before proving its range.
+//
+// Notes:
+//   - Valid immutable orderbook input cannot exceed MaxLevels; this guard is defensive.
+//   - Runtime allocation failure is not a recoverable resource sentinel.
+//
+// AI-Hints:
+//   - Do not allocate a full-side array when only a few positive parts are required.
 func admitParts(n int) error {
 	// Bound the count and prove n*partByteSize fits int without multiplying.
 	if n < 0 || n > orderbook.MaxLevels || n > math.MaxInt/partByteSize {
