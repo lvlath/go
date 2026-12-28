@@ -181,6 +181,10 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 - [65. LBFGS FAQ: Gradient, Search, Budgets and Ownership](#lbfgs-faq)
 
+**Binary probability modeling**
+
+- [66. Logistic FAQ: Prior, Stable Gradients and Frozen Probabilities](#logistic-faq)
+
 ---
 
 <a id="faq-choosing-the-right-package"></a>
@@ -189,13 +193,14 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 63 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 64 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
 | Hops, weighted paths, flows, connecting or touring sites? | [Graph + Numeric](PACKAGE_COMPOSITION.md#1-graph--numeric-topology-and-optimization) | Topology, weight vs capacity, missing arc policy, desired witness. |
 | Dependence, compression or alignment of observations? | [Time series](PACKAGE_COMPOSITION.md#2-time-series-observations-to-representation-and-retrieval) | Original grid, masks, window, representation, distance/cost. |
 | Fit or use a model? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) | Training/holdout split, frozen coordinates, target and units. |
+| Predict one binary event? | [Logistic](LOGISTIC.md) | Mature labels, explicit prior and L2, stable logit and common held-out probability cohort. |
 | Minimize a fixed smooth scalar loss? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) · [LBFGS](LBFGS.md) | Same point for value/gradient, explicit Plan, coordinate scaling and independent holdout. |
 | Regime, conditional variance or scenario distribution? | [Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Causal vs retrospective inference, model parameters, time units and logical RNG streams. |
 | Price/range channels or measured execution quantities? | [Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finality, readiness, anchor, session and source/classification policy. |
@@ -315,6 +320,7 @@ Start with the question, not the algorithm name.
 | “How do I normalize heldout features without refit?” | `stats` | Immutable fitted model over matrix columns. |
 | “How do I estimate linear factor coefficients and reuse them?” | `ols` | Full-rank QR, original-unit beta/intercept, immutable prediction. |
 | “How do I fit correlated or wide linear factors with explicit L2 shrinkage?” | `ridge` | Augmented QR, positive Lambda, unpenalized intercept and frozen physical predictions. |
+| How do I estimate one binary event probability? | `logistic.Fit` / `FitL2` | Explicit prior, slope-only L2 and verified finite logit; evaluate a later matured cohort. |
 | “How do I minimize a general smooth loss with a known analytic gradient?” | `lbfgs` | Explicit Plan, strong Wolfe, no partial result; not a statistical model or constrained solver. |
 | “What serial dependence or cycle repeats at a fixed sample-index lag?” | `acf` | One full-window mean, explicit denominator, exact pair counts. |
 | “Which autoregressive lag adds linear dependence after shorter lags are removed?” | `pacf.ComputeCentered` | Durbin-Levinson common-n PACF with order-wise prediction variances. |
@@ -9895,6 +9901,54 @@ Yes, when the model is legitimately reparameterized as an unconstrained smooth p
 ### Q65.12. How do I budget memory and prove correctness across runs?
 
 The vector payload is bounded by `8*((2*m+8)*d+2*m)` bytes; caller data, exact scratch, runtime overhead and accessor copies are separate. No dense inverse matrix is allocated. Use the same fixed objective and plan for deterministic replay in the same environment. Validate directions with a dense inverse-BFGS oracle after ring wrap, accepted Wolfe inequalities from callback logs, extreme numeric and cancellation cases, and weighted statement coverage of each file. The [regression scenario](../examples/optimizer_regression.go) independently compares same-objective LBFGS/Ridge solutions; a lower training loss or fewer iterations alone is insufficient evidence for model deployment.
+
+<a id="logistic-faq"></a>
+
+## 66. Logistic FAQ: Prior, Stable Gradients and Frozen Probabilities
+
+### Q66.1. When should I use Logistic rather than OLS, Ridge or LBFGS directly?
+
+Use logistic for a single binary event and its Bernoulli probability. OLS and Ridge fit continuous responses with different objectives; they do not turn a fitted value into a calibrated probability. LBFGS is the numerical optimizer, not the statistical model. `logistic.Fit` owns the binary objective, initialization, fixed solver policy and verification. There is no implicit feature preprocessing or model selection.
+
+### Q66.2. Why does a week with no positive events fail without a prior?
+
+An unpenalized intercept can approach infinite magnitude to improve the likelihood with only one observed class. Slope L2 cannot anchor it. `FitL2` returns `ErrSingleClass`; with explicit positive `BalancedPriorMass`, the balanced zero-feature prior anchors a finite intercept and the result records `SingleClass=true`. For four all-zero rows with zero slopes and `a=1`, probability is 0.1, not 0.5. Do not treat this prior as evidence of an observed success or silently select it after a failed fit.
+
+### Q66.3. Why is the denominator n rather than n+a?
+
+Lambda is defined relative to the mean over real observations. Dividing the real and prior loss by `n+a` instead changes the effective slope penalty to `lambda*(1+a/n)` in the intended mean-loss units. The denominator `n+a` is correct in the initial intercept probability only. The intercept is never L2-penalized. See the [objective](LOGISTIC.md#2-statistical-contract).
+
+### Q66.4. My probability is exactly zero or one. Is the model broken?
+
+Not necessarily. A finite large logit may produce a rounded endpoint. Retain `PredictionResult.Logit`; do not recover it from `log(p/(1-p))`, clip the logit, or subtract one from a rounded sigmoid when forming a positive-label derivative. The loss of an incorrect prediction at `abs(z)=1000` is 1000 nats. `ErrNumeric` is reserved for unrepresentable required arithmetic or a failed numerical verification; an endpoint alone is valid.
+
+### Q66.5. Why can Fit return ErrSolver for valid finite input?
+
+Strict convexity in real arithmetic does not guarantee that a finite-step binary64 search meets an absolute `1e-8` coordinate-gradient tolerance. Check `errors.Is(err, logistic.ErrSolver)` and the joined LBFGS/context/callback cause. Large feature scales may produce poorly conditioned directions, range failures or search-budget exhaustion. Use a separately justified fit-only feature transform and keep the same transformed inference coordinates. No partial model or fallback probability is published.
+
+### Q66.6. Can I add a constant column, use a zero Plan, or set my own solver?
+
+Do not add the intercept column: it is implicit and unpenalized, whereas supplied feature columns are slopes. The zero Plan is invalid because positive L2 is mandatory. Use `FitL2` only for an explicit no-prior fit or `Fit` for complete policy. The solver profile is fixed; no custom solver, hidden defaults, or arbitrary-coefficient constructor is exposed. Resource admission precedes slice length access; malformed labels and features precede the single-class check.
+
+### Q66.7. How do I share the model safely, and is IsNil a readiness check?
+
+`(*Model)(nil).IsNil()` is true; `(&Model{}).IsNil()` is false, but both reject coefficient access and inference with `ErrNilModel` (after context admission for inference). A fitted model retains neither X nor Y, and `Coefficients()` returns a fresh copy. Read-only inference is safe across goroutines, with caller-owned rows not mutated during calls. Public result fields are snapshots; concurrent writes require synchronization. `PredictProbability` returns zero with the original error on failure, so check the error before consuming it.
+
+### Q66.8. Does StrictlySeparatedAtFit mean the model is a good classifier?
+
+No. It means both classes are present and every signed training margin is strictly positive at the returned point. It is false for any zero margin or single-class sample. It does not prove held-out accuracy or calibration, and false does not rule out a different separating hyperplane. `GradientInf`, `Objective`, `Iterations` and `Evaluations` describe the verified numerical fit, not future performance.
+
+### Q66.9. Can I replace my legacy scaling or V23 Newton implementation immediately?
+
+Not without a controlled comparison. A legacy zero-column policy at population scale `<=1e-12` differs from `stats.UnitScaleConstant`, which maps a novel value to `x-trainingMean`. Keep the prior and external post-fit mixture separate. When the old objective equals `n*J`, compare gradient norms in matched units, identical admitted rows, frozen transforms, probability deltas and threshold crossings at 0.5 and 0.6. Do not overwrite historical pins or substitute synthetic Newton evidence for application reproduction. Preserve the existing small-matrix Newton if migration offers no verified benefit.
+
+### Q66.10. How do I assess probability quality without leakage?
+
+Admit only matured training labels. Save frozen probabilities before later labels become known, and use a baseline derived from training. Compare paired Brier/reliability on the same later score cohort with `forecastscore.ScoreBinary`; inspect `Defined`, `Paired` and `Included`. A calibration mapping, when available, needs its own later disjoint window before final evaluation. The [matured execution example](TUTORIAL.md#logistic-foundations) demonstrates a raw-probability audit without inventing a missing calibration API. A financial or execution decision requires separate evidence.
+
+### Q66.11. What should I measure for a change to this package?
+
+Run the six [package examples](../ml/logistic/example_test.go), independent Newton and bisection tests, extreme-logit regressions, ordered validation, cancellation, and race checks. The fixed-profile ordinary fit uses linear-in-feature workspace, not a dense Hessian. Measure `evaluations/op`, gradient ranges, B/op and allocs/op on the same design. Rare rational replay costs extra variable-precision work. See [verification commands](LOGISTIC.md#10-verification-and-performance-workflow) and enforce weighted statement coverage per executable file.
 
 ---
 

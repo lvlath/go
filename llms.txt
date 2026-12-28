@@ -31,7 +31,7 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 The eleven-family physical layout is [documented](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
 
-The 63 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 64 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -64,10 +64,11 @@ The 63 packages in this map are grouped by objective. A family is not an import 
 - [pivots](https://pkg.go.dev/github.com/lvlath/go/timeseries/pivots): Strict local extrema with separate Index/KnownAt and restartable masked stream.
 - [cusum](https://pkg.go.dev/github.com/lvlath/go/timeseries/cusum): Correctly rounded two-sided scalar mean-shift alarms, frozen baseline, gap reset and transactional scalar/batch/chunk continuation.
 
-### Fitted models and recurrent inference (4)
+### Fitted models and recurrent inference (5)
 
 - [ols](https://pkg.go.dev/github.com/lvlath/go/ml/ols): Full-rank linear least squares through pivoted QR.
 - [ridge](https://pkg.go.dev/github.com/lvlath/go/ml/ridge): Positive-lambda regression via augmented QR.
+- [logistic](https://pkg.go.dev/github.com/lvlath/go/ml/logistic): Regularized binary event probabilities with an explicit balanced intercept prior.
 - [pca](https://pkg.go.dev/github.com/lvlath/go/ml/pca): Fitted covariance-eigen projection and reconstruction.
 - [lstm](https://pkg.go.dev/github.com/lvlath/go/ml/lstm): Frozen single-layer IFGO recurrent inference.
 
@@ -170,10 +171,11 @@ The 63 packages in this map are grouped by objective. A family is not an import 
 - [pivots contract](https://raw.githubusercontent.com/lvlath/go/main/pivots/doc.go): Full valid window, strict inequality, KnownAt=Index+Right; no flush or backdating. State v1 stores the detached valid suffix.
 - [cusum contract](https://raw.githubusercontent.com/lvlath/go/main/cusum/doc.go): Round the exact quotient once, then each full ternary accumulator independently from rounded z; reject infinite rounded z or nonnegative candidate before crossing. Up-first >=h; reset both on event or false mask. Preserve absolute Index/Next and v1 state; no partial batch, one stream owner, NewFromState does not verify independent baseline identity. No onset estimate, posterior or execution.
 
-### Fitted models and recurrent inference (4)
+### Fitted models and recurrent inference (5)
 
 - [ols contract](https://raw.githubusercontent.com/lvlath/go/main/ml/ols/doc.go): Explicit intercept/origin, no normal-equation inverse or hidden pseudoinverse. Prediction uses frozen parameters.
 - [ridge contract](https://raw.githubusercontent.com/lvlath/go/main/ml/ridge/doc.go): Penalty acts in declared optimization coordinates, not intercept. No silent lambda-zero fallback.
+- [logistic contract](https://raw.githubusercontent.com/lvlath/go/main/ml/logistic/doc.go): Real-row normalization, unpenalized intercept, stable positive-label residual, explicit single-class refusal/anchoring, independent final objective and gradient verification. Keep the feature basis frozen.
 - [pca contract](https://raw.githubusercontent.com/lvlath/go/main/ml/pca/doc.go): Freeze basis/center/scale; compare repeated-eigenvalue subspaces. Do not advertise ThinSVD without an implemented contract.
 - [lstm contract](https://raw.githubusercontent.com/lvlath/go/main/ml/lstm/doc.go): No training or prediction head; preserve gate order, mask behavior and compatible Hidden/Cell state.
 
@@ -279,10 +281,11 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [pivots](https://raw.githubusercontent.com/lvlath/go/main/pivots/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PIVOTS.md).
 - [cusum](https://raw.githubusercontent.com/lvlath/go/main/cusum/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CUSUM.md); [API](https://github.com/lvlath/go/blob/main/cusum/api.go); [types](https://github.com/lvlath/go/blob/main/cusum/types.go).
 
-### Fitted models and recurrent inference (4)
+### Fitted models and recurrent inference (5)
 
 - [ols](https://raw.githubusercontent.com/lvlath/go/main/ml/ols/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/OLS.md).
 - [ridge](https://raw.githubusercontent.com/lvlath/go/main/ml/ridge/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/RIDGE.md).
+- [logistic](https://raw.githubusercontent.com/lvlath/go/main/ml/logistic/doc.go): public contract; [API](https://raw.githubusercontent.com/lvlath/go/main/ml/logistic/api.go); [guide](https://github.com/lvlath/go/blob/main/docs/LOGISTIC.md); [examples](https://github.com/lvlath/go/blob/main/ml/logistic/example_test.go).
 - [pca](https://raw.githubusercontent.com/lvlath/go/main/ml/pca/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PCA.md).
 - [lstm](https://raw.githubusercontent.com/lvlath/go/main/ml/lstm/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/LSTM.md).
 
@@ -377,10 +380,11 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [pivots guide](https://github.com/lvlath/go/blob/main/docs/PIVOTS.md): Confirmation indices, strict ties, masked gaps and continuation.
 - [cusum guide](https://github.com/lvlath/go/blob/main/docs/CUSUM.md): exact binary64 proof, frozen calibration, event/structured/chunk API, v1 checkpoint and atomic retry; matured-loss example, gap isolation and validation metrics.
 
-### Fitted models and recurrent inference (4)
+### Fitted models and recurrent inference (5)
 
 - [ols guide](https://github.com/lvlath/go/blob/main/docs/OLS.md): Full-rank linear least squares through pivoted QR.
 - [ridge guide](https://github.com/lvlath/go/blob/main/docs/RIDGE.md): Positive-lambda regression via augmented QR.
+- [logistic guide](https://github.com/lvlath/go/blob/main/docs/LOGISTIC.md): Explicit Plan, row-major features, stable logit and gradient, prior units, fixed L-BFGS, immutable inference and matured holdout. No implicit scaling, threshold or post-fit calibration.
 - [pca guide](https://github.com/lvlath/go/blob/main/docs/PCA.md): Fitted covariance-eigen projection and reconstruction.
 - [lstm guide](https://github.com/lvlath/go/blob/main/docs/LSTM.md): Frozen single-layer IFGO recurrent inference.
 
@@ -490,7 +494,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Use the owning package directory for executable examples, independent tests and benchmarks. Do not assume a particular filename, standalone executable or latest published version. Run `go test ./...`, `go test -race ./...`, `go vet ./...` and the configured lint gate on the required toolchain; measure selected workloads with `-benchmem`. Read the owning coverage gate if applicable. Frozen inputs and external replay/serialization costs must be described honestly.
 
 - [Composite scenario index](https://github.com/lvlath/go/blob/main/examples/README.md): flat standalone Go files; use explicit file lists and `go run ./examples/verify.go` on the matching checkout. A `// Output:` block states the expected default stdout. Large companion datasets may require local execution; do not invent Playground URLs.
-- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 63 owning directories, including package-local `example_test.go` where present.
+- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 64 owning directories, including package-local `example_test.go` where present.
 
 ## Optional
 

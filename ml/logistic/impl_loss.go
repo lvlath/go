@@ -32,6 +32,8 @@ func (a *accumulator) add(x float64) {
 	}
 	// Force a binary64 boundary before computing the rounding correction.
 	t := float64(a.s + x)
+	// Neumaier selects the larger magnitude first; Kahan alone does not cover
+	// the case where a newly arriving term exceeds the accumulated magnitude.
 	if math.Abs(a.s) >= math.Abs(x) {
 		a.c = float64(a.c + float64(float64(a.s-t)+x))
 	} else {
@@ -108,6 +110,7 @@ func logit(ctx context.Context, w, x []float64) (float64, error) {
 // Endpoints zero and one are valid rounded probabilities, not clipped logits.
 // Complexity: O(1) time and space.
 func sigmoid(z float64) float64 {
+	// This branch negates a nonnegative logit, so the exponential cannot overflow.
 	if z >= 0 {
 		return 1 / (1 + math.Exp(-z))
 	}
@@ -121,6 +124,7 @@ func sigmoid(z float64) float64 {
 // Inputs: finite z and admitted binary y; returns nonnegative loss in nats.
 // Complexity: O(1) time and space.
 func loss(z float64, y uint8) float64 {
+	// Reverse the margin for a positive target before evaluating softplus.
 	if y == 1 {
 		z = -z
 	}
@@ -132,6 +136,7 @@ func loss(z float64, y uint8) float64 {
 // Complexity: O(1) time and space.
 // AI-Hints: never replace -sigmoid(-z) by sigmoid(z)-1; z=40 is a counterexample.
 func residual(z float64, y uint8) float64 {
+	// Evaluate the complementary sigmoid directly, preserving its representable tail.
 	if y == 1 {
 		return -sigmoid(-z)
 	}

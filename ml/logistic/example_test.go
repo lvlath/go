@@ -355,3 +355,124 @@ func ExampleModel_Predict_parallelServiceRegions() {
 	// west breach_probability=0.173 escalate=false
 	// regions=4 training_rows=16 weights_unchanged=true
 }
+
+// ExampleFit_maturedExecutionHoldout audits a three-second displayed-liquidity target.
+// It contrasts a frozen logistic ranking with a training-frequency baseline on the
+// same later, fully observed episodes, without treating modeled fills as executions.
+//
+// Scenario:
+//   - An execution research team studies whether a fixed 100-unit quote notional can
+//     be collected within three seconds under one fixed observation policy.
+//   - The training cutoff is 100 logical seconds; twenty probes have mature outcomes,
+//     while two recent probes have no admissible label at that cutoff.
+//   - Features are visible depth / requested notional - 1 and spread in ticks / 4.
+//     These transformations are fixed in advance; the label is not an input feature.
+//   - Eight subsequent probes form a separate evaluation cohort. These are engineered
+//     research observations, not exchange logs or confirmed order executions.
+//
+// Process:
+//   - Admit training labels by availability and exclude immature episodes completely.
+//   - Fit with a=1 and L2=0.05; preserve the training frequency as a baseline.
+//   - Freeze probabilities before reading the later labels; compare paired Brier losses.
+//   - Count decisions at a predeclared 0.60 threshold and verify model ownership.
+//
+// Use case: a shadow-mode ranking audit before a separate calibration experiment.
+// Neither a lower Brier loss nor a threshold crossing authorizes sending an order.
+// Complexity: O(E*n*d+I*m*d+n*d) ordinary fitting plus O(h*d) holdout inference.
+// AI-Hints: never turn an unknown fill into label zero, use the holdout frequency as
+// a forecasting baseline, or refit the model on the evaluation window.
+func ExampleFit_maturedExecutionHoldout() {
+	// Availability is distinct from the decision time; the three-second horizon is fixed.
+	type episode struct {
+		decision, known int
+		depth, spread   float64 // Observed notional and spread in ticks at decision time.
+		filled          uint8   // Observed success; ignored until known <= the cutoff.
+	}
+	const fitCut, scoreCut = 100, 160
+	const notional, spreadUnit, threshold = 100.0, 4.0, 0.60
+	training := []episode{
+		{1, 4, 62, 5, 0}, {5, 8, 88, 3, 0}, {9, 12, 110, 2, 1}, {13, 16, 146, 1, 1},
+		{17, 20, 76, 6, 0}, {21, 24, 120, 4, 0}, {25, 28, 160, 2, 1}, {29, 32, 94, 5, 0},
+		{33, 36, 112, 1, 1}, {37, 40, 137, 3, 1}, {41, 44, 58, 4, 0}, {45, 48, 85, 2, 1},
+		{49, 52, 171, 2, 1}, {53, 56, 104, 6, 0}, {57, 60, 92, 4, 0}, {61, 64, 149, 1, 1},
+		{65, 68, 69, 3, 0}, {69, 72, 131, 2, 1}, {73, 76, 118, 5, 0}, {77, 80, 156, 3, 1},
+		{97, 103, 180, 1, 1}, {99, 105, 55, 6, 0},
+	}
+	holdout := []episode{
+		{110, 113, 70, 5, 0}, {115, 118, 143, 2, 1}, {120, 123, 99, 4, 0}, {125, 128, 163, 1, 1},
+		{130, 133, 117, 3, 1}, {135, 138, 84, 6, 0}, {140, 143, 152, 4, 0}, {145, 148, 132, 2, 1},
+	}
+	// Keep the feature order and physical units identical in both windows.
+	features := func(e episode) [2]float64 {
+		return [2]float64{e.depth/notional - 1, e.spread / spreadUnit}
+	}
+	x := make([]float64, 0, 2*len(training))
+	y := make([]uint8, 0, len(training))
+	positives := 0
+	for _, e := range training {
+		// Availability, not decision time alone, determines label admission.
+		if e.decision >= fitCut || e.known > fitCut {
+			continue
+		}
+		row := features(e)
+		x = append(x, row[:]...)
+		y = append(y, e.filled)
+		positives += int(e.filled)
+	}
+	ctx := context.Background()
+	fit, err := logistic.Fit(ctx, logistic.Data{Rows: len(y), Cols: 2, X: x, Y: y}, logistic.Plan{L2: 0.05, BalancedPriorMass: 1})
+	if err != nil {
+		fmt.Println("fit:", err)
+		return
+	}
+	before, err := fit.Model.Coefficients()
+	if err != nil {
+		fmt.Println("coefficients:", err)
+		return
+	}
+	baseline := float64(positives) / float64(len(y))
+	// Publish the complete forecast vector without consulting any held-out outcomes.
+	probabilities := make([]float64, len(holdout))
+	for i, e := range holdout {
+		row := features(e)
+		probabilities[i], err = fit.Model.PredictProbability(ctx, row[:])
+		if err != nil {
+			fmt.Println("predict:", err)
+			return
+		}
+	}
+	// A later scoring pass uses exactly the same admitted rows for both forecasts.
+	var modelLoss, baselineLoss float64
+	var scored, selected, hits int
+	for i, e := range holdout {
+		if e.decision < fitCut || e.known > scoreCut {
+			continue
+		}
+		p := probabilities[i]
+		target := float64(e.filled)
+		modelLoss += (p - target) * (p - target)
+		baselineLoss += (baseline - target) * (baseline - target)
+		scored++
+		if p >= threshold {
+			selected++
+			hits += int(e.filled)
+		}
+	}
+	// All held-out episodes are mature in this fixture; refuse an empty or incomplete audit.
+	if scored != len(holdout) || scored == 0 {
+		fmt.Println("incomplete score cohort")
+		return
+	}
+	after, err := fit.Model.Coefficients()
+	if err != nil {
+		fmt.Println("coefficients:", err)
+		return
+	}
+	fmt.Printf("train=%d/%d pending=%d baseline=%.3f single_class=%t\n", fit.Positives, fit.Rows, len(training)-fit.Rows, baseline, fit.SingleClass)
+	fmt.Printf("holdout=%d brier_model=%.6f brier_baseline=%.6f\n", scored, modelLoss/float64(scored), baselineLoss/float64(scored))
+	fmt.Printf("threshold=%.2f selected=%d observed_hits=%d weights_unchanged=%t\n", threshold, selected, hits, slices.Equal(before, after))
+	// Output:
+	// train=10/20 pending=2 baseline=0.500 single_class=false
+	// holdout=8 brier_model=0.121667 brier_baseline=0.250000
+	// threshold=0.60 selected=3 observed_hits=3 weights_unchanged=true
+}

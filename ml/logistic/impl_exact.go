@@ -109,6 +109,7 @@ func (ev *evaluator) replay(ctx context.Context, w, g []float64, f float64, need
 		}
 	}
 	// Round each completed derivative independently in original coordinate order.
+	// The rational sums contain original factors, not partially rounded float reductions.
 	for i := range wide {
 		if err := poll(ctx, i); err != nil {
 			return 0, err
@@ -140,6 +141,7 @@ func (ev *evaluator) replayRows(ctx context.Context, w []float64, wide []wideGra
 		if err != nil {
 			return err
 		}
+		// Transcendental results remain binary64; only their subsequent reduction is exact.
 		if needObjective {
 			rowLoss.SetFloat64(loss(z, y))
 			total.Add(total, &rowLoss)
@@ -153,6 +155,8 @@ func (ev *evaluator) replayRows(ctx context.Context, w []float64, wide []wideGra
 				return err
 			}
 			j := wide[k].index
+			// The intercept coordinate uses the implicit feature one, while slopes
+			// use the original row factor. Do not replay from a rounded product.
 			if j == 0 {
 				wide[k].sum.Add(&wide[k].sum, &rowResidual)
 			} else {

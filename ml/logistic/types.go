@@ -323,3 +323,11 @@ func (m *Model) IsNil() bool {
 func (r *PredictionResult) IsNil() bool {
 	return r == nil
 }
+
+// Compile-time structural checks keep the shared nilability contract explicit
+// without coupling this statistical package to the graph domain.
+var (
+	_ interface{ IsNil() bool } = (*FitResult)(nil)
+	_ interface{ IsNil() bool } = (*PredictionResult)(nil)
+	_ interface{ IsNil() bool } = (*Model)(nil)
+)

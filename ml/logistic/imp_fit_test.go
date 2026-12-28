@@ -365,3 +365,58 @@ func TestLegacyScaleThreshold(t *testing.T) {
 	mustClose(t, legacyFeature(-100, 4, above), -5, 0, "negative clipping")
 	mustClose(t, legacyFeature(8, 4, 2), 2, 0, "ordinary population scale")
 }
+
+// TestReplicatedSamplePriorMass protects the joint scaling law of real rows and prior mass.
+// Repeating all rows r times and multiplying a by r preserves the objective and its minimizer;
+// leaving a unchanged is a different statistical experiment, not an invariant.
+func TestReplicatedSamplePriorMass(t *testing.T) {
+	ctx := context.Background()
+	const copies = 3
+	data := logistic.Data{
+		Rows: 8, Cols: 2,
+		X: []float64{-1.2, 0.4, -0.9, 0.8, -0.4, -0.2, -0.1, 0.6, 0.2, -0.8, 0.5, 0.3, 0.9, -0.4, 1.3, 0.1},
+		Y: []uint8{0, 0, 1, 0, 0, 1, 1, 1},
+	}
+	plan := logistic.Plan{L2: 0.23, BalancedPriorMass: 0.75}
+	original, err := logistic.Fit(ctx, data, plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Preserve row order within every copy and scale only the prior mass, not L2.
+	repeated := logistic.Data{Rows: copies * data.Rows, Cols: data.Cols,
+		X: make([]float64, 0, copies*len(data.X)), Y: make([]uint8, 0, copies*len(data.Y))}
+	for i := 0; i < copies; i++ {
+		repeated.X = append(repeated.X, data.X...)
+		repeated.Y = append(repeated.Y, data.Y...)
+	}
+	plan.BalancedPriorMass *= copies
+	duplicate, err := logistic.Fit(ctx, repeated, plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Both solves use an absolute gradient tolerance rather than exact real arithmetic.
+	// The slopes have curvature >= L2; the moderate feature basis also anchors b.
+	a, b := mustWeights(t, original.Model), mustWeights(t, duplicate.Model)
+	for j := range a {
+		mustClose(t, b[j], a[j], 2e-7, "replication coefficient")
+	}
+	mustClose(t, duplicate.Objective, original.Objective, 2e-14, "replication objective")
+	// Replication alone also holds for an erroneous n+a denominator; verify the absolute law.
+	ref, _, _ := referenceEvaluate(data, logistic.Plan{L2: plan.L2, BalancedPriorMass: plan.BalancedPriorMass / copies}, a)
+	mustClose(t, original.Objective, ref/float64(data.Rows), 3e-14, "real-row normalization")
+	mustEqualInt(t, duplicate.Positives, copies*original.Positives, "replicated positives")
+	mustEqualInt(t, duplicate.Rows, copies*original.Rows, "replicated rows")
+	mustEqualBool(t, duplicate.StrictlySeparatedAtFit, original.StrictlySeparatedAtFit, "replicated margins")
+	for i := 0; i < data.Rows; i++ {
+		row := data.X[i*data.Cols : (i+1)*data.Cols]
+		p, err := original.Model.PredictProbability(ctx, row)
+		if err != nil {
+			t.Fatal(err)
+		}
+		q, err := duplicate.Model.PredictProbability(ctx, row)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mustClose(t, q, p, 1e-7, "replicated probability")
+	}
+}

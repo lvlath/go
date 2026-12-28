@@ -129,6 +129,10 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 
 - [60. LBFGS Foundations: Fixed Objectives, Strong Wolfe and Stationary Parameters](#lbfgs-foundations)
 
+**Binary probability modeling**
+
+- [61. Logistic Foundations: Regularized Binary Probabilities and Matured Holdout](#logistic-foundations)
+
 ---
 
 <a id="tutorial-introduction"></a>
@@ -143,7 +147,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 63 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 64 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -325,7 +329,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 63 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 64 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -440,6 +444,7 @@ Seven composition views cover all 63 packages. Read the [canonical maps](PACKAGE
 
     [pca] ──► frozen factors ──► optional downstream fitted model
     [ols] / [ridge] ───────────► physical-unit predictions
+    [logistic] ──────────────────► binary logit + probability (row-major adapter)
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
@@ -8669,6 +8674,7 @@ Run the five package-local examples in `evaluation/firstpassage/example_test.go`
 | Square linear solve with pivoting | `matrix.FactorLU` | reusable factor, `P*A=L*U`, exact residual diagnostics. |
 | Tall full-column-rank least squares | `matrix.SolveLeastSquares` / `FactorQR` | Householder QR; numerical rank and `kappa_1(R)` measurement. |
 | Regularized regression for collinear/wide features | `ridge.Fit` / `ridge.FitStandardized` | Positive-Lambda slope shrinkage, unpenalized intercept, frozen original-unit coefficients. |
+| Binary event probability with explicit prior anchoring | `logistic.Fit` / `FitL2` | Positive slope L2, verified stationarity, stable logit and frozen inference. |
 | Smooth unconstrained objective with analytic gradient | `lbfgs.Minimize` | Explicit Plan, bounded correction history and computed gradient stationarity; compare with a specialized solver where applicable. |
 | Fitted regression for future physical inputs | `ols.Fit` / `ols.FitStandardized` | Immutable Model, original-unit coefficients, training SSE, no refit. |
 | Symmetric positive-definite system | `matrix.FactorCholesky` | accepted symmetric midpoint, SPD check, reusable solves. |
@@ -9305,6 +9311,70 @@ go run ./examples/verify.go -only optimizer_regression -repeat -race
 ```
 
 The arrows are caller-side data flow; LBFGS has no graph or matrix dependency. The full [LBFGS guide](LBFGS.md), [FAQ](FAQ_%26_TIPS.md#lbfgs-faq) and [package charter](../optim/lbfgs/doc.go) describe numeric fallbacks, failure precedence, counters, ownership and exact resource limits.
+
+<a id="logistic-foundations"></a>
+
+## 61. Logistic Foundations: Regularized Binary Probabilities and Matured Holdout
+
+### 61.1. Select a single target and freeze the feature schema
+
+Use `ml/logistic` for a binary outcome, not a continuous response. For example, a three-second displayed-liquidity research probe asks whether a fixed notional was collected within a defined horizon. A later positive net return is a different target. One row represents one admitted episode; do not turn unavailable observations into zeros. Freeze the feature order, units and transforms before evaluation. With time-dependent data, [WalkForward](WALKFORWARD.md) owns chronological admission; the application supplies source availability, target identity and feature preparation.
+
+### 61.2. Choose the prior and regularization explicitly
+
+For `n` real rows, `a=BalancedPriorMass`, `lambda=L2`, and a natural logit `z=b+x^Tw`, the fit minimizes
+
+$$
+J=\frac{\sum_i\ell(z_i,y_i)+a\ell(b,1/2)}{n}+\frac{\lambda}{2}\|w\|^2.
+$$
+
+`L2` must be in `[1e-12,1e6]`; `a` is zero or in `[1e-9,1e6]`. The zero Plan is invalid. The balanced term is two zero-feature pseudo-rows of weight `a/2` each, not two observed events. It anchors the intercept, which never receives a slope penalty. With all four labels zero and zero features, `a=1` gives a finite probability 0.1; without a prior there is no finite intercept. `FitL2` deliberately selects zero prior and returns `ErrSingleClass` in that case.
+
+Do not use `n+a` as the loss denominator. It is valid only in the analytical initial probability `(k+a/2)/(n+a)`. The initial slopes are zero; for general features both intercept and slopes are subsequently optimized. Read the [derivation and edge cases](LOGISTIC.md#2-statistical-contract).
+
+### 61.3. Run the model and consume its artifacts
+
+The canonical API is `logistic.Fit(ctx, data, plan)`, where `Data.X` is row-major, `Data.Y` contains binary uint8 labels and no column of ones is supplied. `FitResult.Model` is immutable, and `Coefficients()` copies `[b,w0,...]`. Check errors before using `GradientInf`, `SingleClass` or `StrictlySeparatedAtFit`. A finite stationary fit is not an out-of-sample calibration certificate. `Predict` returns both `Logit` and `Probability`; `PredictProbability` is its error-preserving projection. Nil and zero receivers reject inference with `ErrNilModel` after context admission. A zero returned with an error is not a probability.
+
+The fixed L-BFGS profile uses history 8, at most 200 accepted steps and 2001 callbacks, at most 40 candidates per search and inclusive gradient infinity tolerance `1e-8`. The objective and all derivatives are recomputed independently at the accepted point before publication. A solver error retains its underlying cause through `errors.Is`. No partial model is returned. See [solver and memory](LOGISTIC.md#6-solver-verification-and-memory) for the complete profile and complexity.
+
+### 61.4. A matured execution holdout, not a training-loss demonstration
+
+The complete runnable source is [`ExampleFit_maturedExecutionHoldout`](../ml/logistic/example_test.go). The engineered data contain 22 historical probes, of which 20 labels are available at the fit cutoff of 100 logical seconds. The two others are not training zeros. Eight later probes have outcomes available at a separate scoring cut of 160. The features are `visibleNotional/100 - 1` and `spreadTicks/4`, fixed before looking at the later labels. Choose `L2=0.05`, `BalancedPriorMass=1`, then save all eight probabilities before scoring. The training-frequency baseline is 10/20. Brier compares the same rows for both models.
+
+$$
+\operatorname{Brier}=\frac{1}{N}\sum_{i=1}^N(p_i-y_i)^2.
+$$
+
+```sh
+go test ./ml/logistic -run '^ExampleFit_maturedExecutionHoldout$' -count=1 -v
+```
+
+```text
+train=10/20 pending=2 baseline=0.500 single_class=false
+holdout=8 brier_model=0.121667 brier_baseline=0.250000
+threshold=0.60 selected=3 observed_hits=3 weights_unchanged=true
+```
+
+The threshold is a predeclared caller choice, not an estimated optimal threshold. Even a lower score on this engineered fixture cannot establish predictive skill or a trading policy. In a real research adapter, preserve forecast identity, score only independently available labels and use [ForecastScore](FORECASTSCORE.md) with `ModelValid`, `BaselineValid`, `EventValid` and the returned common `Included` mask. Its `ScoreBinary` call does not train or recalibrate the model.
+
+### 61.5. Freeze scaling and separate calibration from scoring
+
+The [dispatch example](../ml/logistic/example_test.go) fits population means and scales on historical shifts only, zeros columns with scale at most `1e-12`, clips features to `[-5,5]`, and applies the same policy to later shifts. This is a caller-side compatibility policy, not hidden logistic scaling or logit clipping. The standardizer in `numeric/stats` has an explicit exact-constant policy; its unit-scale constant transforms novel values rather than forcing them to zero. Verify equivalence before migrating a legacy adapter.
+
+```text
+  Mature train features and labels ──► frozen scaler + logistic.Model
+                                                     │
+  Later features in the same basis ─────────────────► Predict
+                                                     │
+  Later matured common labels ──────────────────────► forecastscore
+```
+
+If a post-fit calibration mapping is used, its fit window is separate from both training and final scoring. Do not fit that mapping on the final score cohort. The current package has no post-fit calibrator and the three-window composite scenario is not registered. See [LOGISTIC.md](LOGISTIC.md#8-temporal-composition-and-independent-evaluation) and the [FAQ](FAQ_%26_TIPS.md#logistic-faq).
+
+### 61.6. Verification and practical numerical limits
+
+At `z=40,y=1`, `sigmoid(z)-1` rounds to zero but `-sigmoid(-z)` is about `-4.248e-18`. Keep the stable analytic derivative and the unclipped logit. For `z=1000,y=0` the loss is 1000. The ordinary path uses compensated sums; exceptional arithmetic replays affected scalar expressions with rational operands. It does not create a dense Hessian. Ordinary training costs `O(E*n*d+I*m*d+n*d)` with `m=8`, plus exceptional variable-precision work; prediction is O(d). The package tests include the separated-slope bisection, independent Newton comparisons, finite differences, extreme-range and ownership cases. Run `go test -race ./ml/logistic` before changing the fit or prediction contract.
 
 ---
 

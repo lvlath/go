@@ -8,7 +8,8 @@ package logistic
 import "context"
 
 // Fit trains a binary logistic model with slope-only L2 and an explicit balanced intercept prior.
-// Success certifies the recomputed regularized mean objective and gradient infinity norm at the returned point.
+// Success reports the independently recomputed objective and an analytic gradient
+// whose computed infinity norm meets the fixed tolerance at the returned point.
 //
 // Implementation:
 //   - Stage 1: validate context, policy, shape, resource bounds, and row labels/features in order.
@@ -20,6 +21,7 @@ import "context"
 //   - The intercept is always present and never L2-penalized; an unanchored single class is rejected.
 //   - The fixed solver profile admits at most 200 accepted steps and 2001 evaluations, with tolerance 1e-8.
 //   - No feature preprocessing, clipping, hidden defaults, or partial model is supplied.
+//   - Prior mass changes the statistical objective, not the observed count or stopping rule.
 //
 // Inputs:
 //   - ctx: non-nil active context; cancellation is checked throughout the scans and solver.
@@ -50,6 +52,8 @@ import "context"
 // Notes:
 //   - Concurrent mutation of data during Fit is unsupported; neither X nor Y is retained.
 //   - A finite stationary point is not evidence of calibration quality on future observations.
+//   - Use one independently fitted model per binary target; execution feasibility and
+//     positive financial return are different targets, even on identical feature rows.
 //
 // AI-Hints:
 //   - Do not divide by n+BalancedPriorMass or add an intercept penalty to reproduce another library.
@@ -99,7 +103,8 @@ func Fit(ctx context.Context, data Data, plan Plan) (*FitResult, error) {
 // AI-Hints:
 //   - Use explicit Fit with positive prior mass when an anchored single-class window is admissible.
 func FitL2(ctx context.Context, data Data, l2 float64) (*FitResult, error) {
-	return Fit(ctx, data, Plan{L2: l2})
+	// Do not retry an unanchored single-class sample with a different statistical policy.
+	return Fit(ctx, data, Plan{L2: l2, BalancedPriorMass: 0})
 }
 
 // Predict evaluates a single finite row in the original fitted feature basis.
@@ -138,6 +143,7 @@ func FitL2(ctx context.Context, data Data, l2 float64) (*FitResult, error) {
 // AI-Hints:
 //   - Reuse training transformations; never reconstruct a finite logit from a saturated probability.
 func (m *Model) Predict(ctx context.Context, row []float64) (*PredictionResult, error) {
+	// Keep validation and inference on the same canonical path for every public prediction.
 	return m.predict(ctx, row)
 }
 
@@ -173,10 +179,12 @@ func (m *Model) Predict(ctx context.Context, row []float64) (*PredictionResult, 
 // AI-Hints:
 //   - Prefer Predict for logit-space loss or extreme-score diagnostics; always check the error first.
 func (m *Model) PredictProbability(ctx context.Context, row []float64) (float64, error) {
+	// Evaluate through the canonical artifact, preserving its full error precedence.
 	prediction, err := m.Predict(ctx, row)
 	if err != nil {
 		return 0, err
 	}
+	// Discard only the logit; a successful rounded endpoint is not a missing value.
 	return prediction.Probability, nil
 }
 
@@ -212,8 +220,10 @@ func (m *Model) PredictProbability(ctx context.Context, row []float64) (float64,
 // AI-Hints:
 //   - IsNil is not a readiness test. Check Coefficients or Predict errors on zero-value receivers.
 func (m *Model) Coefficients() ([]float64, error) {
+	// A non-nil zero-value receiver still has no fitted coefficient vector.
 	if !m.ready() {
 		return nil, ErrNilModel
 	}
+	// Detach backing storage so callers cannot mutate a shared fitted model.
 	return append([]float64(nil), m.weights...), nil
 }

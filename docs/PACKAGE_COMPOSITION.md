@@ -3,7 +3,7 @@
 
 Architecture reviewed at [`d1eff6f5e73168c4c7d0e78811f6a7196977a906`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906).
 
-Seven data-flow views across all 63 packages. The [eleven domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
+Seven data-flow views across all 64 packages. The [eleven domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -120,6 +120,7 @@ Seven data-flow views across all 63 packages. The [eleven domain directories](PA
 
     [pca] ──► frozen factors ──► optional downstream fitted model
     [ols] / [ridge] ───────────► physical-unit predictions
+    [logistic] ──────────────────► binary logit + probability (row-major adapter)
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
@@ -128,6 +129,8 @@ Seven data-flow views across all 63 packages. The [eleven domain directories](PA
 ```
 
 Fit optional scaling and PCA on training rows only; PCA factors can enter a downstream regression or a caller-packed recurrent tensor only under the frozen feature schema. Fit the task model separately; freeze coordinates and model identity before holdout. OLS and Ridge are different objectives. Covariance PCA is not an implicit SVD solver. LSTM provides recurrent inference with external weights, not a trained task-specific forecasting head. Preserve original units at the evaluation boundary.
+
+For a binary target, the caller admits matured labels and row-major features, then passes the frozen `logistic` probabilities to a later common `forecastscore` cohort. `logistic` directly imports `optim/lbfgs`; it does not import matrix, stats or the scoring packages. A post-fit calibration mapping, when available, must use its own disjoint window rather than the final scoring sample.
 
 ### Caller-owned smooth objective and numerical search
 
@@ -152,7 +155,7 @@ Frozen training design + targets + penalty + units
            independent model / holdout validation
 ```
 
-For an origin-constrained quadratic comparison, build one admitted design with `numeric/matrix`, pass it to `ml/ridge.FitThroughOrigin`, and define exactly the same objective and gradient for `optim/lbfgs`. Compare both coefficient vectors against an independent normal-equation witness in [optimizer_regression.go](../examples/optimizer_regression.go). The penalty basis, denominator and absence of intercept must match. These are caller-side artifact routes: `lbfgs` imports only standard-library packages. No existing regression or econometric solver calls it implicitly. See [LBFGS.md](LBFGS.md).
+For an origin-constrained quadratic comparison, build one admitted design with `numeric/matrix`, pass it to `ml/ridge.FitThroughOrigin`, and define exactly the same objective and gradient for `optim/lbfgs`. Compare both coefficient vectors against an independent normal-equation witness in [optimizer_regression.go](../examples/optimizer_regression.go). The penalty basis, denominator and absence of intercept must match. These are caller-side artifact routes: `lbfgs` imports only standard-library packages. The specialized linear OLS/Ridge solvers remain independent; `ml/logistic` calls `optim/lbfgs` explicitly for its fixed regularized binary objective. See [LBFGS.md](LBFGS.md).
 
 ## 4. Stochastic + Econometrics
 
@@ -406,5 +409,6 @@ Selected direct implementation relations (consumer → provider), not an exhaust
 | `doubleturn` | `pivots` | Own nested causal extrema stream. |
 | `montecarlo`, `bootstrap` | `rng` | Path-indexed streams / replicate streams. |
 | `jumpdiffusion` | `gbm`, `rng` | Shared time-grid/RNG contracts; intensity zero delegates to GBM. |
+| `logistic` | `lbfgs` | Fixed analytic binary objective, bounded search and independent final verification. |
 
 Cross-family imports are legitimate; family directories are navigation namespaces, not dependency layers. Generate the complete import DAG from source on the target checkout. Other arrows describe admitted artifact routes. Keep source time, revision, units, masks, event/target availability, error status and ownership with every boundary. No directory grouping changes a mathematical contract.

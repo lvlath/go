@@ -32,7 +32,12 @@
 // Fit is canonical; FitL2 selects an explicit zero prior. Predict returns both logit and probability;
 // PredictProbability is a projection that discards the logit. Neither wrapper changes the kernel.
 // Context, policy, shape/resources, lengths, per-row label/features and class count are validated in order.
-// The fixed L-BFGS profile has eight retained pairs and an inclusive gradient infinity tolerance of 1e-8.
+// L2 belongs to [1e-12,1e6]; prior mass belongs to {0} or [1e-9,1e6].
+// ErrLabel and ErrNaNInf therefore take precedence over ErrSingleClass.
+// The fixed L-BFGS profile has History=8, MaxIterations=200, MaxEvaluations=2001,
+// MaxTrials=40, GradInfTol=1e-8 (inclusive), C1=1e-4, C2=0.9 and MaxStep=64.
+// Only optim/lbfgs is a direct algorithm dependency; feature preparation and scoring
+// are separate caller-side data flows, not required imports.
 // The accepted objective and every gradient coordinate are independently recomputed before diagnostics
 // and publication, without increasing the reported solver callback count. Solver failures preserve
 // ErrSolver and the underlying errors.Is chain. All failed operations return no result artifact.
@@ -40,6 +45,9 @@
 // for concurrent reads. Coefficients returns a fresh deep copy. IsNil checks pointer presence,
 // not initialization: nil and zero Model access returns ErrNilModel after context admission.
 // Cancellation is cooperative at boundaries and at most every 1024 elements within numerical scans.
+// An already canceled context takes precedence over an invalid plan or receiver.
+// Public result fields are caller-owned diagnostics; concurrent writes to those fields
+// are not synchronized by the model. A failed fit does not alter an earlier successful model.
 //
 // # Complexity
 //
