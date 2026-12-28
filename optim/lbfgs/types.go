@@ -34,7 +34,9 @@ import "context"
 //
 // Determinism:
 //   - The same point must yield the same value and gradient for a fixed objective.
-//   - Both signs of zero are equivalent in endpoint comparison; do not encode distinct model states in them.
+//   - Numerically equal coordinates, including either sign of zero, describe the same point;
+//     endpoint reuse does not distinguish zero bit encodings.
+//     Do not encode distinct model states in signed zero.
 //
 // Complexity:
 //   - Caller-defined objective cost, plus O(d) solver validation and O(1) extra scratch on success.

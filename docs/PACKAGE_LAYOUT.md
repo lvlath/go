@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2025-2026 katalvlaran -->
-# Package layout - ten domain families
+<a id="package-layout---ten-domain-families"></a>
 
-**Status:** implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf). Current inventory: 62 algorithm packages, one module and ten objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+# Package layout - eleven domain families
+
+**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`. Current inventory: 63 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -18,6 +20,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `indicators/` (10) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad` | Causal price, range, momentum and candle-volume transforms. |
 | `market/` (9) | `vwap`, `cvd`, `volumeprofile`, `orderbook`, `impact`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume, displayed order books, confirmed execution attribution and confirmed market-structure events. |
 | `evaluation/` (8) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore`, `firstpassage` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss, binary probability scoring and sampled competing-event labeling. |
+| `optim/` (1) | `lbfgs` | General smooth unconstrained minimization; caller-owned objective and analytic gradient. |
 | `execution/` (1) | `sweep` | Static visible-depth quantity and cost feasibility on an admitted immutable order book, with exact witnesses. |
 
 ## Current physical tree
@@ -91,7 +94,7 @@ lvlath/go/
 │   ├── obv/                       # Compensated cumulative signed candle volume and checkpoints
 │   └── ad/                        # Chaikin close-location-weighted candle volume and replay
 │
-├── market/         (8)            # Execution measurements, session references and structural events
+├── market/         (9)            # Execution measurements, session references and structural events
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── vwap/                      # Exact anchored price-volume means, readiness and bounded replay
 │   ├── cvd/                       # Exact classified-flow prefixes, unknown volume and provenance
@@ -113,6 +116,10 @@ lvlath/go/
 │   ├── walkforward/               # Causal three-way splits, fixed-risk purge and label maturity
 │   ├── forecastscore/             # Paired binary Brier, exact Gain and reliability bins
 │   └── firstpassage/              # First confirmed competing event and proof availability
+│
+├── optim/          (1)            # Continuous numerical optimization
+│   ├── README.md                  # Objective, plan and solver selection
+│   └── lbfgs/                     # Limited-memory BFGS, strong Wolfe and checked arithmetic
 │
 ├── execution/      (1)            # Deterministic execution feasibility and witnesses
 │   ├── README.md                  # Scope and application boundaries
@@ -139,6 +146,7 @@ Retain every package directory as a unit: implementation, exported names, error 
 
 ## Why these boundaries
 
+- `optim` owns numerical search, not statistical modeling, feature preparation or graph topology. Its L-BFGS kernel uses only the standard library; the regression comparison is caller-side composition.
 - `graph` owns topology and discrete objectives. `core` stays the graph substrate even though general numeric packages can use its small public contracts (e.g. `Nilable`); this is not an instruction to invert or remove imports. `match` belongs with combinatorial optimization despite consuming costs from `matrix`.
 - `numeric` owns domain-independent numerical representations and reusable statistics, rather than time or market-specific estimators. `stats` does not require every scalar operation to be a matrix operation.
 - `timeseries` holds general ordered-data kernels. `pivots` accepts scalar observations and is useful outside finance; `cusum` is a general sequential mean-shift monitor, not a market pattern or a risk measure. `tfsax` remains a research gate, not a released trend encoder. `dtw` also serves nonfinancial alignment and matrix inputs.
@@ -155,7 +163,7 @@ Retain every package directory as a unit: implementation, exported names, error 
 | Concern | Former flat layout | Current family layout |
 | --- | --- | --- |
 | Import spelling | Shorter paths | One semantic segment longer |
-| Discoverability | 55 peers in root; index essential | 10 entry points, each with 1-10 algorithm packages |
+| Discoverability | 55 peers in root; index essential | 11 entry points, each with 1-10 algorithm packages |
 | Mathematical kernel or memory cost | Unchanged | Unchanged if relocation is mechanical |
 | Source compatibility | Existing clients continue | Import paths and named type identities change |
 | Dependency design | Cross-package imports | Same graph, with renamed paths; no layer rule |

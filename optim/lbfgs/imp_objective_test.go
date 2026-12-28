@@ -128,3 +128,77 @@ func TestRosenbrock(t *testing.T) {
 		t.Fatalf("Rosenbrock residual=%g", r.Value)
 	}
 }
+
+// TestLogCoordinateThermalModel checks nonlinear parameter recovery in two
+// different coordinate systems against a closed-form, observation-derived witness.
+// The noiseless fixture separates numerical stationarity from noisy model fit;
+// the oracle uses two physical readings, not an internal LBFGS operation.
+func TestLogCoordinateThermalModel(t *testing.T) {
+	const (
+		ambient   = 18.0 // Independently known temperature in degrees C.
+		amplitude = 27.0 // Initial temperature excess in degrees C.
+		tau       = 14.0 // Physical relaxation time in minutes.
+		count     = 12   // Number of fixed observations.
+		interval  = 3.0  // Sampling interval in minutes.
+		lossScale = 20.0 // Fixed residual normalization in degrees C.
+		gradTol   = 1e-10
+		paramTol  = 1e-6 // Absolute tolerance in physical degrees C or minutes.
+	)
+	// Build the observation vector once, independently of the solver coordinates.
+	var measured [count]float64
+	for i := range measured {
+		measured[i] = ambient + amplitude*math.Exp(-float64(i)*interval/tau)
+	}
+	// Eliminate amplitude at t=0, then solve the observed exponential ratio for tau.
+	wantA := measured[0] - ambient
+	wantTau := -interval / math.Log((measured[1]-ambient)/wantA)
+	for _, basis := range []struct {
+		name       string
+		aRef, tRef float64
+	}{
+		{name: "lower-reference", aRef: 15, tRef: 8},
+		{name: "upper-reference", aRef: 35, tRef: 25},
+	} {
+		t.Run(basis.name, func(t *testing.T) {
+			// A and tau remain positive; the solver sees dimensionless log parameters.
+			fn := func(ctx context.Context, z, g []float64) (float64, error) {
+				a, timeConstant := basis.aRef*math.Exp(z[0]), basis.tRef*math.Exp(z[1])
+				// Set both gradient entries; no previous evaluation may leak into this one.
+				clear(g)
+				var f float64
+				for i, y := range measured {
+					if err := ctx.Err(); err != nil {
+						return 0, err
+					}
+					u := float64(i) * interval / timeConstant
+					excess := a * math.Exp(-u)
+					r := (ambient + excess - y) / lossScale
+					f += r * r / 2
+					g[0] += r * excess / lossScale
+					g[1] += r * excess * u / lossScale
+				}
+				// Normalize the objective and both chain-rule derivatives consistently.
+				g[0] /= count
+				g[1] /= count
+				return f / count, nil
+			}
+			plan := profile()
+			plan.GradInfTol = gradTol
+			result, err := lbfgs.Minimize(context.Background(), []float64{0, 0}, fn, plan)
+			z, g := point(t, result, err)
+			a, timeConstant := basis.aRef*math.Exp(z[0]), basis.tRef*math.Exp(z[1])
+			// Compare detached physical parameters with the independent two-reading law.
+			vector(t, []float64{a, timeConstant}, []float64{wantA, wantTau}, paramTol)
+			if infinity(g) > gradTol || result.Value > 1e-16 {
+				t.Fatalf("thermal objective not stationary: value=%g gradient=%v", result.Value, g)
+			}
+			// Independent physical prediction on a time beyond the training window.
+			future := float64(count) * interval
+			got := ambient + a*math.Exp(-future/timeConstant)
+			want := ambient + wantA*math.Exp(-future/wantTau)
+			if math.Abs(got-want) > paramTol {
+				t.Fatalf("frozen physical prediction=%g, want %g", got, want)
+			}
+		})
+	}
+}

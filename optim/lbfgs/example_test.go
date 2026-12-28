@@ -482,3 +482,108 @@ func ExampleMinimize_pumpMaintenanceTriage() {
 	// holdout Brier model=0.114 prior=0.250 stationary=true
 	// threshold=0.55 inspect=5 confirmed=4 missed=0
 }
+
+// ExampleMinimize_thermalRelaxation estimates the positive time constant and
+// initial temperature excess of a cooling enclosure after a controlled shutdown.
+// It demonstrates a genuinely nonlinear physical fit with a caller-owned change
+// of coordinates, rather than clipping a solver trial to a forbidden boundary.
+//
+// Scenario:
+//   - Ambient temperature is independently measured at 20 C and held fixed.
+//   - Twelve earlier samples identify the cooling curve; four later samples
+//     are used only for verification. The observations are engineered bench data.
+//   - Positive amplitude and time constant are required by this model. Their
+//     logarithmic coordinates are unconstrained, so no projected step is needed.
+//
+// Process:
+//   - Fit dimensionless log-amplitude/log-time parameters with the full analytic
+//     gradient of the scaled temperature residual loss.
+//   - Convert the detached point back to degrees C and minutes.
+//   - Compare holdout RMSE against the initial model and a declared screening limit.
+//
+// Complexity: O(n) objective work for n temperature samples; O(History) solver
+// vector storage for two coordinates. The independent holdout scan costs O(h).
+// AI-Hints:
+//   - Apply the chain rule to both log parameters; do not clip x or differentiate
+//     in physical coordinates while passing logarithmic coordinates to Minimize.
+//   - This is a one-regime, fixed-ambient model, not a certified thermal safety limit.
+func ExampleMinimize_thermalRelaxation() {
+	const (
+		ambient        = 20.0 // C, independently measured ambient temperature.
+		amplitudeScale = 20.0 // C, reference excess and residual scaling.
+		timeScale      = 10.0 // min, reference time constant.
+		screenRMSE     = 0.15 // C, illustrative verification limit fixed before fitting.
+		parameters     = 2    // log-amplitude and log-time constant.
+	)
+	// Each row contains elapsed minutes since shutdown and measured degrees C.
+	train := [][2]float64{{0, 44.02}, {2, 41.45}, {4, 39.24}, {6, 37.19}, {8, 35.40}, {10, 33.80},
+		{12, 32.30}, {14, 31.05}, {16, 29.87}, {18, 28.85}, {20, 27.93}, {22, 27.09}}
+	// Later bench readings are held out of the objective and of parameter selection.
+	holdout := [][2]float64{{24, 26.35}, {28, 25.07}, {32, 24.05}, {36, 23.24}}
+	// The physical model is ambient + A*exp(-t/tau), with A,tau strictly positive.
+	objective := func(ctx context.Context, x, g []float64) (float64, error) {
+		amplitude := amplitudeScale * math.Exp(x[0])
+		tau := timeScale * math.Exp(x[1])
+		// Floating-point exponentiation can still leave the physical domain.
+		// An invalid model is a caller error, not a rejected trial to silently retry.
+		if amplitude <= 0 || tau <= 0 || math.IsInf(amplitude, 0) || math.IsInf(tau, 0) {
+			return 0, errors.New("thermal model parameters outside finite positive range")
+		}
+		// Initialize both derivatives on every call; accumulate in fixed row order.
+		clear(g)
+		var loss float64
+		for _, row := range train {
+			if err := ctx.Err(); err != nil {
+				return 0, err
+			}
+			ratio := row[0] / tau
+			excess := amplitude * math.Exp(-ratio)
+			residual := (ambient + excess - row[1]) / amplitudeScale
+			loss += 0.5 * residual * residual
+			// dT/dlog(A) = excess; dT/dlog(tau) = excess*t/tau.
+			g[0] += residual * (excess / amplitudeScale)
+			g[1] += residual * (excess / amplitudeScale) * ratio
+		}
+		// Normalize value and gradient by exactly the same training count.
+		n := float64(len(train))
+		for i := range g {
+			g[i] /= n
+		}
+		return loss / n, nil
+	}
+	// Zero log coordinates correspond to 20 C excess and 10 min time constant.
+	start := make([]float64, parameters)
+	plan := lbfgs.Plan{History: 8, MaxIterations: 200, MaxEvaluations: 2001, MaxTrials: 40, GradInfTol: 1e-10, C1: 1e-4, C2: .9, MaxStep: 64}
+	result, err := lbfgs.Minimize(context.Background(), start, objective, plan)
+	if err != nil {
+		fmt.Println("thermal fit failed:", err)
+		return
+	}
+	point, err := result.Point()
+	if err != nil {
+		fmt.Println("point unavailable:", err)
+		return
+	}
+	// Evaluate a frozen model in physical units on the independent verification rows.
+	rmse := func(amplitude, tau float64) float64 {
+		var sse float64
+		for _, row := range holdout {
+			r := ambient + amplitude*math.Exp(-row[0]/tau) - row[1]
+			sse += r * r
+		}
+		return math.Sqrt(sse / float64(len(holdout)))
+	}
+	amplitude := amplitudeScale * math.Exp(point[0])
+	tau := timeScale * math.Exp(point[1])
+	before, after := rmse(amplitudeScale, timeScale), rmse(amplitude, tau)
+	fmt.Printf("train=%d holdout=%d ambient=%.1f C\n", len(train), len(holdout), ambient)
+	fmt.Printf("amplitude=%.3f C time-constant=%.3f min\n", amplitude, tau)
+	fmt.Printf("holdout RMSE before=%.3f C after=%.3f C\n", before, after)
+	fmt.Printf("stationary=%t screen=%t\n", result.GradientInf <= plan.GradInfTol, after <= screenRMSE)
+
+	// Output:
+	// train=12 holdout=4 ambient=20.0 C
+	// amplitude=23.998 C time-constant=18.031 min
+	// holdout RMSE before=3.645 C after=0.015 C
+	// stationary=true screen=true
+}

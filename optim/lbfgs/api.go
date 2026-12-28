@@ -21,6 +21,8 @@ import "context"
 //   - There are no implicit defaults, restarts, numerical differentiation or partial results.
 //   - A previously fitted point is an admissible start, but curvature history is never transferred.
 //   - MaxTrials counts candidates, including cached endpoints; Evaluations counts only actual calls.
+//   - The global evaluation gate precedes the local trial gate, even before cache matching.
+//   - A Wolfe-accepted trial is provisional until its correction pair is admitted.
 //
 // Inputs:
 //   - ctx: non-nil active context; cancellation is cooperative, including within Objective.

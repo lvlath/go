@@ -23,7 +23,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 62 packages. The ten families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
+The catalog contains 63 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -60,10 +60,10 @@ independent scalar kernels should not import either for cosmetic reuse.
 
 ### Fitted models and recurrent inference (4)
 
-- [`ols`](ols/doc.go): Full-rank linear least squares through pivoted QR.
-- [`ridge`](ridge/doc.go): Positive-lambda regression via augmented QR.
-- [`pca`](pca/doc.go): Fitted covariance-eigen projection and reconstruction.
-- [`lstm`](lstm/doc.go): Frozen single-layer IFGO recurrent inference.
+- [`ols`](ml/ols/doc.go): Full-rank linear least squares through pivoted QR.
+- [`ridge`](ml/ridge/doc.go): Positive-lambda regression via augmented QR.
+- [`pca`](ml/pca/doc.go): Fitted covariance-eigen projection and reconstruction.
+- [`lstm`](ml/lstm/doc.go): Frozen single-layer IFGO recurrent inference.
 
 ### Stochastic computation and resampling (5)
 
@@ -92,7 +92,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`obv`](obv/doc.go): Cumulative signed current-bar base volume.
 - [`ad`](ad/doc.go): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (9)
 
 - [`vwap`](vwap/doc.go): Exact anchored price-volume mean.
 - [`cvd`](cvd/doc.go): Exact signed/unknown volume prefixes of preclassified trades.
@@ -114,6 +114,10 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`walkforward`](evaluation/walkforward/doc.go): Causal three-way admission, fixed-risk purge, embargo and independent issue/score masks.
 - [`forecastscore`](evaluation/forecastscore/doc.go): Exact paired binary probability scoring, independent masks, Brier Gain and reliability diagnostics.
 - [`firstpassage`](evaluation/firstpassage/doc.go): Sampled competing-event labeling with distinct uncertainty outcomes and causal proof availability.
+
+### Continuous numerical optimization (1)
+
+- [`lbfgs`](optim/lbfgs/doc.go): Fixed smooth unconstrained objective, analytic gradient, bounded curvature ring, oriented strong Wolfe search, explicit budgets and atomic result.
 
 ### Execution: deterministic feasibility and witnesses (1)
 
@@ -154,6 +158,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 
 - **Topology and numeric projections:** a weighted graph is not a BFS input. Take `core.UnweightedView` for hop count; preserve all IDs and the original cost graph. For matrix comparisons, specify the effective edge set, orientation, zero/absence policy, and vertex index map. Directed incidence omits loop columns; adjacency may retain them. Never validate a mixed graph's projection by raw edge count alone. Compare witnesses by original IDs, not just endpoints or a rounded cost.
 - **Time and model admission:** source order and timestamps stay separate from sample positions. Validate all observations under the owning package's mask policy; keep structural/grid checks for masked rows and inspect their payload only when that contract requires it. Do not compact gaps into false adjacency. Fit `stats`, `ols`, `ridge` and `pca` only on admitted training rows; holdout transformations use the frozen model. Compare HMM filtering and smoothing as different information sets; never concatenate independent sequences across an invented transition. LSTM uses independent lengths and exact-zero padded outputs; checkpoint continuation belongs to the model ID and source revision.
+- **Smooth objective admission:** freeze data, parameter basis and loss normalization before `lbfgs.Minimize`. Check complete analytic gradients with independent model-specific oracles; compare accepted steps against Wolfe and dense inverse-BFGS directions after ring wrap. Verify native-int workspace admission, strict range fallback, nilability, cached trial accounting, cancellation in bracket/zoom and per-file statement coverage. Independent model validation and the same-objective ridge comparison are separate from numerical stationarity.
 - **Exact numeric state:** EMA's seed is a signed exact sum; ATR's seed is unsigned, over rounded TR values with a preceding close. Their affine recurrence is not MACD's private recurrence. VWAP's exact weighted sums retain zero-volume records but positive-weight readiness. Persist canonical decimal sums with count/magnitude bounds, not a rounded mean. Stream Push/Restore error atomicity is separate from source authentication. Keep the kernel's stated signed-zero rule, output range policy, and phase-local cancellation precedence; do not replace them with a universal clamp or epsilon.
 - **Market feature admission:** Donchian prior windows are valid at P, current-inclusive at P-1. BBands has three masks (band, PercentB and Bandwidth); their predicates depend on exact dispersion and center, not subtraction of rounded bands. Keltner uses the intersection of published EMA and ATR masks and one fused rounding per band; required TR failure is not masked. SessionLevels admits explicit intervals with only a final incomplete session and copies earliest equal extrema. FVG validates all bars and uses the exact first/third width comparison at confirmation, without a future crossing policy. Keep original time indices through all caller joins.
 - **Confirmed structural events:** pivots emits at KnownAt, not Index. Doubleturn directly uses that public stream; an event additionally requires a later strict crossing within MaxWait. Test confirmation-bar rejection, touch and expiry, candidate competition, exact binary64 thresholds with a rational oracle, future-prefix invariance, gaps and every restart boundary. Preserve the whole state and output cursor, not just nested Tail. Distinguish geometry/decision timing and actual source availability; no historical authenticity or execution is inferred.
@@ -259,7 +264,7 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`obv`:** First bar zero, prior-close direction; compensated state. No implicit reset by calendar. Read [obv charter](obv/doc.go).
 - **`ad`:** First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law. Read [ad charter](ad/doc.go).
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (9)
 
 - **`vwap`:** Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands. Read [vwap charter](vwap/doc.go).
 - **`cvd`:** Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot. Read [cvd charter](cvd/doc.go).
@@ -281,6 +286,10 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`walkforward`:** Split is the single canonical computation, with explicit Window and positive MaxRows. Validate all input before allocation in context/window/limit/size and per-row order/mask/time precedence. Comparisons only on signed ticks; fixed reason priority; non-nil empty success, Result{} on error, pointer-only IsNil. Two linear passes, O(1) auxiliary and 4n-byte payload on supported gc targets. No options that weaken purge, no test-only exports or implicit schedule. Read [charter](evaluation/walkforward/doc.go), [guide](docs/WALKFORWARD.md) and run [causal_split](examples/causal_split_audit.go).
 - **`forecastscore`:** ScoreBinary is canonical; explicit reference and bins [1, MaxBins]. Check context, size and every available Model then Baseline field before accumulation, including unpaired rows. Masked values are not read. Exact grid 2^-1074, squared scale 2^-2148; never copy populated big.Int values, round bin products, subtract rounded Brier or rebuild ECE from rounded means. Independent nearest-even ratios, positive zero, original-index Included and separate Bins. No partial result, auto baseline, ranking, calibration fit or continuation. Preserve cohort identity under stress replay and pool original rows; external big.Rat oracle, exact bits, UES §28 per-file gates. Read [charter](evaluation/forecastscore/doc.go), [guide](docs/FORECASTSCORE.md) and run [binary_forecast](examples/binary_forecast_audit.go).
 - **`firstpassage`:** Evaluate is canonical; EvaluateAt only replaces AsOf, never filters future rows. Validate all supplied rows in order before scanning; do not skip a malformed suffix after a decision. Exact signed grid without overflowing subtraction, End+Step or calendar allocation. Stop and target on the same tick are Ambiguous; missing tick is Pending, explicit loss is Censored. KnownAt is the maximum necessary prefix availability. BinaryLabel carries a valid label with its proof time, not an inferred loss. IsNil checks pointer identity. Preserve the six counts and fixed inclusive End; checked End+1 belongs to the caller for WalkForward. Read [charter](evaluation/firstpassage/doc.go), [guide](docs/FIRSTPASSAGE.md) and [sampled audit](examples/sampled_event_audit.go).
+
+### Continuous numerical optimization (1)
+
+- **`lbfgs`:** `Minimize` is canonical; all eight Plan fields are explicit. Copy start, poison every gradient coordinate before each actual callback and preserve callback/cancellation causes via `errors.Is`. Do not sort zoom endpoints or re-evaluate a rounded cached endpoint; each admitted candidate spends a trial, global evaluation gate first. Traverse curvature pairs newest-to-oldest then oldest-to-newest, keep the ring unchanged on nonpositive rounded curvature, validate positive finite rho/gamma before commit. Ordinary dots use Neumaier; restart whole original expression on range hazards via big.Rat with one final RN-even rounding. No implicit FMA, scale floor, default Plan or restart. Convergence is the computed infinity norm, not model validity; all failures return nil. `IsNil` tests pointer presence; accessors copy. Read [charter](optim/lbfgs/doc.go), [guide](docs/LBFGS.md) and [regression comparison](examples/optimizer_regression.go).
 
 ### Execution: deterministic feasibility and witnesses (1)
 

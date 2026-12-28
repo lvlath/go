@@ -29,9 +29,9 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 ## Package-selection guide
 
-The ten-family physical layout is [documented](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
+The eleven-family physical layout is [documented](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
 
-The 62 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 63 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -98,7 +98,7 @@ The 62 packages in this map are grouped by objective. A family is not an import 
 - [obv](https://pkg.go.dev/github.com/lvlath/go/indicators/obv): Cumulative signed current-bar base volume.
 - [ad](https://pkg.go.dev/github.com/lvlath/go/indicators/ad): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (9)
 
 - [vwap](https://pkg.go.dev/github.com/lvlath/go/market/vwap): Exact anchored price-volume mean.
 - [cvd](https://pkg.go.dev/github.com/lvlath/go/market/cvd): Exact signed/unknown volume prefixes of preclassified trades.
@@ -120,6 +120,10 @@ The 62 packages in this map are grouped by objective. A family is not an import 
 - [walkforward](https://pkg.go.dev/github.com/lvlath/go/evaluation/walkforward): Explicit chronological train/calibration/test admission, fixed-risk purge, embargo and independent issue/score masks.
 - [forecastscore](https://pkg.go.dev/github.com/lvlath/go/evaluation/forecastscore): Exact paired binary Brier and signed Gain, independent availability, reliability histograms and ECE.
 - [firstpassage](https://pkg.go.dev/github.com/lvlath/go/evaluation/firstpassage): Sampled competing-event labels, explicit uncertainty, exact grid and prefix proof availability.
+
+### Continuous numerical optimization (1)
+
+- [lbfgs](https://pkg.go.dev/github.com/lvlath/go/optim/lbfgs): Smooth unconstrained minimization with explicit Plan, analytic gradient, bounded history, strong Wolfe and computed stationarity.
 
 ### Execution: deterministic feasibility and witnesses (1)
 
@@ -168,10 +172,10 @@ The 62 packages in this map are grouped by objective. A family is not an import 
 
 ### Fitted models and recurrent inference (4)
 
-- [ols contract](https://raw.githubusercontent.com/lvlath/go/main/ols/doc.go): Explicit intercept/origin, no normal-equation inverse or hidden pseudoinverse. Prediction uses frozen parameters.
-- [ridge contract](https://raw.githubusercontent.com/lvlath/go/main/ridge/doc.go): Penalty acts in declared optimization coordinates, not intercept. No silent lambda-zero fallback.
-- [pca contract](https://raw.githubusercontent.com/lvlath/go/main/pca/doc.go): Freeze basis/center/scale; compare repeated-eigenvalue subspaces. Do not advertise ThinSVD without an implemented contract.
-- [lstm contract](https://raw.githubusercontent.com/lvlath/go/main/lstm/doc.go): No training or prediction head; preserve gate order, mask behavior and compatible Hidden/Cell state.
+- [ols contract](https://raw.githubusercontent.com/lvlath/go/main/ml/ols/doc.go): Explicit intercept/origin, no normal-equation inverse or hidden pseudoinverse. Prediction uses frozen parameters.
+- [ridge contract](https://raw.githubusercontent.com/lvlath/go/main/ml/ridge/doc.go): Penalty acts in declared optimization coordinates, not intercept. No silent lambda-zero fallback.
+- [pca contract](https://raw.githubusercontent.com/lvlath/go/main/ml/pca/doc.go): Freeze basis/center/scale; compare repeated-eigenvalue subspaces. Do not advertise ThinSVD without an implemented contract.
+- [lstm contract](https://raw.githubusercontent.com/lvlath/go/main/ml/lstm/doc.go): No training or prediction head; preserve gate order, mask behavior and compatible Hidden/Cell state.
 
 ### Stochastic computation and resampling (5)
 
@@ -200,7 +204,7 @@ The 62 packages in this map are grouped by objective. A family is not an import 
 - [obv contract](https://raw.githubusercontent.com/lvlath/go/main/obv/doc.go): First bar zero, prior-close direction; compensated state. No implicit reset by calendar.
 - [ad contract](https://raw.githubusercontent.com/lvlath/go/main/ad/doc.go): First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law.
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (9)
 
 - [vwap contract](https://raw.githubusercontent.com/lvlath/go/main/vwap/doc.go): Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands.
 - [cvd contract](https://raw.githubusercontent.com/lvlath/go/main/cvd/doc.go): Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot.
@@ -222,6 +226,10 @@ The 62 packages in this map are grouped by objective. A family is not an import 
 - [walkforward contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/walkforward/doc.go): Signed tick comparisons; strict (Issue, Key); full validation before allocation. Role/CanIssue are issue-time only. CanScore additionally needs fixed HorizonEnd and ready LabelAt <= own period end; no early-stop or embargo extension. Result{} on failure, non-nil empty Rows on success, IsNil pointer identity; O(n) time, O(1) auxiliary, 4n-byte payload on supported gc targets.
 - [forecastscore contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/forecastscore/doc.go): ScoreBinary requires explicit bins [1,1024] and three independent masks. Validate all available probabilities in row/Model/Baseline order. Exact represented binary64 bin assignment (0.3 -> bin 2 of ten); exact squared sums and ECE residuals before independent nearest-even publication; all zeros positive. No partial output; Defined iff Paired>0; detached Included and independent bins. No fitted comparator, ranking, merge or checkpoint. Replay disjoint original rows, not weighted fold ECE.
 - [firstpassage contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/firstpassage/doc.go): Evaluate is canonical; EvaluateAt changes only the supplied snapshot cutoff. Validate the full suffix before scanning the contiguous prefix. TargetFirst, StopFirst and Timeout are valid binary labels; Ambiguous, Censored and Pending are not. KnownAt is the maximum availability of necessary evidence, not event At. BinaryLabel projects valid labels and their proof time; IsNil is pointer identity. Exact full signed grid, O(n+1) time and O(1) workspace. Do not shorten the risk horizon or impute missing observations.
+
+### Continuous numerical optimization (1)
+
+- [lbfgs contract](https://raw.githubusercontent.com/lvlath/go/main/optim/lbfgs/doc.go): No defaults, constraints, restarts or partial results. Poison the complete gradient, preserve objective/cancellation causes, keep oriented zoom and physical ring slots, reuse rounded endpoints, distinguish range failure from search exhaustion. Success is computed gradient stationarity, not a global-minimum or model-quality guarantee.
 
 ### Execution: deterministic feasibility and witnesses (1)
 
@@ -273,10 +281,10 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 
 ### Fitted models and recurrent inference (4)
 
-- [ols](https://raw.githubusercontent.com/lvlath/go/main/ols/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/OLS.md).
-- [ridge](https://raw.githubusercontent.com/lvlath/go/main/ridge/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/RIDGE.md).
-- [pca](https://raw.githubusercontent.com/lvlath/go/main/pca/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PCA.md).
-- [lstm](https://raw.githubusercontent.com/lvlath/go/main/lstm/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/LSTM.md).
+- [ols](https://raw.githubusercontent.com/lvlath/go/main/ml/ols/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/OLS.md).
+- [ridge](https://raw.githubusercontent.com/lvlath/go/main/ml/ridge/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/RIDGE.md).
+- [pca](https://raw.githubusercontent.com/lvlath/go/main/ml/pca/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PCA.md).
+- [lstm](https://raw.githubusercontent.com/lvlath/go/main/ml/lstm/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/LSTM.md).
 
 ### Stochastic computation and resampling (5)
 
@@ -305,7 +313,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [obv](https://raw.githubusercontent.com/lvlath/go/main/obv/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/OBV.md).
 - [ad](https://raw.githubusercontent.com/lvlath/go/main/ad/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/AD.md).
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (9)
 
 - [vwap](https://raw.githubusercontent.com/lvlath/go/main/vwap/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/VWAP.md).
 - [cvd](https://raw.githubusercontent.com/lvlath/go/main/cvd/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/CVD.md).
@@ -327,6 +335,10 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [walkforward](https://raw.githubusercontent.com/lvlath/go/main/evaluation/walkforward/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/WALKFORWARD.md); [API](https://github.com/lvlath/go/blob/main/evaluation/walkforward/api.go); [types](https://github.com/lvlath/go/blob/main/evaluation/walkforward/types.go).
 - [forecastscore](https://raw.githubusercontent.com/lvlath/go/main/evaluation/forecastscore/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/FORECASTSCORE.md); [API](https://github.com/lvlath/go/blob/main/evaluation/forecastscore/api.go); [types](https://github.com/lvlath/go/blob/main/evaluation/forecastscore/types.go).
 - [firstpassage](https://raw.githubusercontent.com/lvlath/go/main/evaluation/firstpassage/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/FIRSTPASSAGE.md); [API](https://github.com/lvlath/go/blob/main/evaluation/firstpassage/api.go); [types](https://github.com/lvlath/go/blob/main/evaluation/firstpassage/types.go).
+
+### Continuous numerical optimization (1)
+
+- [lbfgs](https://raw.githubusercontent.com/lvlath/go/main/optim/lbfgs/doc.go): public contract; [API](https://raw.githubusercontent.com/lvlath/go/main/optim/lbfgs/api.go); [guide](https://github.com/lvlath/go/blob/main/docs/LBFGS.md); [examples](https://github.com/lvlath/go/blob/main/optim/lbfgs/example_test.go).
 
 ### Execution: deterministic feasibility and witnesses (1)
 
@@ -399,7 +411,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [obv guide](https://github.com/lvlath/go/blob/main/docs/OBV.md): Cumulative signed current-bar base volume.
 - [ad guide](https://github.com/lvlath/go/blob/main/docs/AD.md): Chaikin close-location weighted volume.
 
-### Market structure and execution evidence (8)
+### Market structure and execution evidence (9)
 
 - [vwap guide](https://github.com/lvlath/go/blob/main/docs/VWAP.md): Exact anchored price-volume mean.
 - [cvd guide](https://github.com/lvlath/go/blob/main/docs/CVD.md): Exact signed/unknown volume prefixes of preclassified trades.
@@ -422,6 +434,10 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [forecastscore guide](https://github.com/lvlath/go/blob/main/docs/FORECASTSCORE.md): dyadic width proof, exact binning, tiny Gain/ECE witnesses, zero-stress and historical cohorts, independent Brier/MAE, nonadditive ECE and archive reconciliation.
 - [firstpassage guide](https://github.com/lvlath/go/blob/main/docs/FIRSTPASSAGE.md): signed lattice, six outcomes, delayed evidence, independent uncertainty bounds and fixed-risk temporal composition.
 
+### Continuous numerical optimization (1)
+
+- [LBFGS guide](https://github.com/lvlath/go/blob/main/docs/LBFGS.md): Plan admission, objective ownership, two-loop recursion, Wolfe transitions, checked arithmetic, counters and independent model validation. [Origin-constrained comparison](https://github.com/lvlath/go/blob/main/examples/optimizer_regression.go).
+
 ### Execution: deterministic feasibility and witnesses (1)
 
 - [sweep guide](https://github.com/lvlath/go/blob/main/docs/SWEEP.md): tick/lot granularity, exact width proof, stop matrix, API and nilability, resource admission, independent scenario gates and legacy residual-capacity boundary.
@@ -434,6 +450,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Revisioned deliveries → asof.Join → original-index readiness mask → contiguous series returns. Preserve source/session identity, actual feature availability, and the scheduled denominator. Never call JoinAt repeatedly for a batch, backdate a correction, or infer label maturity from Ready.
 - Sequential change evidence: CUSUM Analyze returns Events and Final; Detect only projects Events. AnalyzeStandardized fixes Center=0/Scale=1; never infer defaults. Preserve both accumulator bits, canonical zeros, absolute cursor and source identity. No gap compression or provisional alarms from a rejected chunk.
 - ML: fitted OLS/ridge coefficients and PCA basis remain frozen. LSTM uses caller-packed IFGO tensors and model-identified states; no training head or hidden inference fit.
+- Optimization: `lbfgs.Minimize` requires a complete analytic gradient of a fixed objective and explicit Plan. No implicit model construction, scaling, constraints, restarts or partial success.
 - Stochastic: logical path identity, explicit elapsed-time units, independent sampler outcomes, ordered reduction, complete prefix and block-index provenance. Bootstrap is not a statistic; MC does not calibrate the model.
 - Econometrics: HMM filtering is causal; smoothing is retrospective. ARIMA is conditional and anchored; GJR-GARCH variance precedes its observation and is not a tail quantile.
 - Indicators: explicit period/seed and source finality, distinct batch/stream policies and independent masks. Keltner uses EMA/ATR; doubleturn uses pivots. Other listed indicator branches are separate. Preserve exact restart state only where implemented.
@@ -473,7 +490,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - Use the owning package directory for executable examples, independent tests and benchmarks. Do not assume a particular filename, standalone executable or latest published version. Run `go test ./...`, `go test -race ./...`, `go vet ./...` and the configured lint gate on the required toolchain; measure selected workloads with `-benchmem`. Read the owning coverage gate if applicable. Frozen inputs and external replay/serialization costs must be described honestly.
 
 - [Composite scenario index](https://github.com/lvlath/go/blob/main/examples/README.md): flat standalone Go files; use explicit file lists and `go run ./examples/verify.go` on the matching checkout. A `// Output:` block states the expected default stdout. Large companion datasets may require local execution; do not invent Playground URLs.
-- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 62 owning directories, including package-local `example_test.go` where present.
+- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 63 owning directories, including package-local `example_test.go` where present.
 
 ## Optional
 

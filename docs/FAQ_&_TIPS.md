@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: impact, firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: lbfgs, impact, firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -177,6 +177,10 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [63. Documentation tips](#faq-documentation-tips)
 - [64. Quick recipes](#faq-quick-recipes)
 
+**Continuous numerical optimization**
+
+- [65. LBFGS FAQ: Gradient, Search, Budgets and Ownership](#lbfgs-faq)
+
 ---
 
 <a id="faq-choosing-the-right-package"></a>
@@ -185,13 +189,14 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 62 packages to ten families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 63 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
 | Hops, weighted paths, flows, connecting or touring sites? | [Graph + Numeric](PACKAGE_COMPOSITION.md#1-graph--numeric-topology-and-optimization) | Topology, weight vs capacity, missing arc policy, desired witness. |
 | Dependence, compression or alignment of observations? | [Time series](PACKAGE_COMPOSITION.md#2-time-series-observations-to-representation-and-retrieval) | Original grid, masks, window, representation, distance/cost. |
 | Fit or use a model? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) | Training/holdout split, frozen coordinates, target and units. |
+| Minimize a fixed smooth scalar loss? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) · [LBFGS](LBFGS.md) | Same point for value/gradient, explicit Plan, coordinate scaling and independent holdout. |
 | Regime, conditional variance or scenario distribution? | [Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Causal vs retrospective inference, model parameters, time units and logical RNG streams. |
 | Price/range channels or measured execution quantities? | [Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finality, readiness, anchor, session and source/classification policy. |
 | Geometry, confirmed turn, gap or sequential alarm? | [Structural events](PACKAGE_COMPOSITION.md#6-structural-events--sequential-change-monitoring) | Original indices, KnownAt/BreakAt/ConfirmedAt and actual release; frozen CUSUM baseline. |
@@ -310,6 +315,7 @@ Start with the question, not the algorithm name.
 | “How do I normalize heldout features without refit?” | `stats` | Immutable fitted model over matrix columns. |
 | “How do I estimate linear factor coefficients and reuse them?” | `ols` | Full-rank QR, original-unit beta/intercept, immutable prediction. |
 | “How do I fit correlated or wide linear factors with explicit L2 shrinkage?” | `ridge` | Augmented QR, positive Lambda, unpenalized intercept and frozen physical predictions. |
+| “How do I minimize a general smooth loss with a known analytic gradient?” | `lbfgs` | Explicit Plan, strong Wolfe, no partial result; not a statistical model or constrained solver. |
 | “What serial dependence or cycle repeats at a fixed sample-index lag?” | `acf` | One full-window mean, explicit denominator, exact pair counts. |
 | “Which autoregressive lag adds linear dependence after shorter lags are removed?” | `pacf.ComputeCentered` | Durbin-Levinson common-n PACF with order-wise prediction variances. |
 | "How do I smooth a signed finite level and preserve exact warmup through restart?" | `ema.ComputeSMA` / `ComputeFirst` / `NewSMA` / `NewFirst` | Exact affine updates, explicit readiness and bounded Snapshot/Restore. |
@@ -9838,6 +9844,60 @@ Do not derive exact range from displayed band subtraction. Replay recursive
 features from the same origin after correction. See [KELTNER.md](KELTNER.md).
 
 ---
+<a id="lbfgs-faq"></a>
+
+## 65. LBFGS FAQ: Gradient, Search, Budgets and Ownership
+
+### Q65.1. When should I choose `lbfgs` instead of OLS or Ridge?
+
+Use the specialized QR-based regression if the mathematical objective matches it. LBFGS accepts a caller-defined fixed differentiable scalar objective with a complete gradient. It is useful for nonlinear calibration and smooth regularized losses, not a substitute for matrix rank checks, bound-constrained optimization or L1. See [LBFGS.md](LBFGS.md#lbfgs-purpose).
+
+### Q65.2. Is a non-nil result a proof of a minimum?
+
+No. The computed maximum absolute derivative is within `GradInfTol` in the supplied coordinates. A saddle or maximum may be stationary. A tiny step, low objective change, or exhausted budget is not successful termination. Validate the model and physical units separately.
+
+### Q65.3. Why does a finite callback value still return `ErrObjective` and `ErrNaNInf`?
+
+The entire gradient buffer is prefilled with NaN before each actual invocation. A forgotten coordinate, NaN or infinity remains observable. Write each mathematical derivative, including zero; a finite but incorrect gradient is not automatically detectable. Do not hold callback slices or mutate the borrowed point. Do not change the training set between evaluations.
+
+### Q65.4. How should I choose `Plan`?
+
+All eight fields are mandatory. There is no `DefaultPlan`. History controls retained correction count and memory, `MaxIterations` counts commits, `MaxEvaluations` counts actual calls including the start, and `MaxTrials` counts admitted candidates in one search including cached endpoints. GradInfTol is coordinate-specific; C1/C2 are Wolfe coefficients and MaxStep caps expansion from one. Record the actual values and objective basis. See [domains](LBFGS.md#lbfgs-api).
+
+### Q65.5. What happens if both evaluation and trial budgets are exhausted?
+
+The global gate precedes the local gate, even before checking a candidate for cache reuse. An initially stationary point with MaxEvaluations=1 succeeds with Iterations=0, Evaluations=1, LastStep=0. At a committed stationary point the gradient test precedes another iteration gate. A nonstationary exhausted run returns nil and the relevant error.
+
+### Q65.6. Why can `lo` be greater than `hi` in Zoom?
+
+The endpoints represent roles, not numerical order. The role of `lo` owns its value, gradient and derivative comparison; sorting changes acceptance. In the reversed case retain the correct old `lo` as `hi` before changing `lo`. Never use a derivative/span product for the sign test. [Transition table and manual trace](LBFGS.md#lbfgs-search).
+
+### Q65.7. Why not always accept Armijo decrease or restart with steepest descent?
+
+The contract requires both inclusive strong Wolfe inequalities. Armijo alone does not establish the curvature rule used by BFGS. A computed nonnegative directional derivative yields `ErrDescent`; there is no unrequested restart. Check the analytic gradient and conditioning before changing an explicit plan.
+
+### Q65.8. What is the difference between `ErrNumeric` and `ErrLineSearch`?
+
+`ErrNumeric` means required arithmetic or scale cannot be represented, including positive rho/gamma rounding to zero. `ErrLineSearch` means no admissible representable step was found under the line-search rules, for example a coincident midpoint/origin or exhausted cap/trials. Neither permits use of the last attempted point. A Wolfe-accepted trial may still fail numeric correction admission.
+
+### Q65.9. Does `big.Rat` make the whole optimizer exact?
+
+No. Ordinary dot products use rounded products and Neumaier compensated addition. On range hazards, the complete expression is recomputed from original binary64 inputs and rounded once RN-even; strict zero from nonzero products is also checked. This recovers the dot of `[1e308,1e308,1]` and `[2,-2,1]` as 1. The stored states and usual operations are still binary64. Do not replace affine operation boundaries with always-FMA or silently floor positive scales.
+
+### Q65.10. Can I use log coordinates for positive physical parameters?
+
+Yes, when the model is legitimately reparameterized as an unconstrained smooth problem. Apply the gradient chain rule in the supplied coordinates and validate finite physical transforms. The [thermal example](TUTORIAL.md#lbfgs-foundations) fits positive amplitude/time constant and reports heldout error in physical units. This is not a general constrained solver; do not clip callback points or silently discard invalid trials.
+
+### Q65.11. How do nilability, cancellation and result copies work?
+
+`(*Result)(nil).IsNil()` is true; `(&Result{}).IsNil()` is false, but both uninitialized receivers reject vector access with `ErrNilResult`. Successful vectors are detached, and Point/Gradient return fresh copies. All failures return nil. If the callback returns an error during cancellation, preserve ErrObjective, original cause and observed context error through `errors.Is`; otherwise cancellation precedes finite-output checks. No callback panic recovery or wall-clock latency guarantee.
+
+### Q65.12. How do I budget memory and prove correctness across runs?
+
+The vector payload is bounded by `8*((2*m+8)*d+2*m)` bytes; caller data, exact scratch, runtime overhead and accessor copies are separate. No dense inverse matrix is allocated. Use the same fixed objective and plan for deterministic replay in the same environment. Validate directions with a dense inverse-BFGS oracle after ring wrap, accepted Wolfe inequalities from callback logs, extreme numeric and cancellation cases, and weighted statement coverage of each file. The [regression scenario](../examples/optimizer_regression.go) independently compares same-objective LBFGS/Ridge solutions; a lower training loss or fewer iterations alone is insufficient evidence for model deployment.
+
+---
+
 ## Final rule
 
 When in doubt, ask:

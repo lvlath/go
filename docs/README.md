@@ -5,7 +5,7 @@
   Package reference: github.com/lvlath/go (all mapped packages)
   Purpose: package guide and source charter discovery.
   Contract status: navigation; the selected revision's source defines the API.
-  Scope: ten objective-based package families, tutorials and engineering rules.
+  Scope: eleven objective-based package families, tutorials and engineering rules.
   License: lvlath is licensed under AGPL-3.0-only. See ../LICENSE.
 -->
 # lvlath documentation index
@@ -18,6 +18,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Aligned series                          | [series](../timeseries/series/doc.go) → [paa](../timeseries/paa/doc.go), [sax](../timeseries/sax/doc.go) or [dtw](../timeseries/dtw/doc.go)                                            | Choose clock, representation and scale before comparing distances.                     |
 | Irregular, revisioned evidence | [asof](../timeseries/asof/doc.go) → caller readiness mask → [series](../timeseries/series/doc.go) | Keep event and availability clocks distinct; transform contiguous ready runs. |
 | Features and target                     | [pca](../ml/pca/doc.go), [ols](../ml/ols/doc.go) or [ridge](../ml/ridge/doc.go)                                                                     | Fit preprocessing and models on eligible training rows. Keep the target maturity time. |
+| Fixed smooth scalar objective | [lbfgs](../optim/lbfgs/doc.go) | Supply a complete analytic gradient, explicit Plan and fixed training snapshot; validate the fitted parameters independently. |
 | Market observations                     | [donchian](../indicators/donchian/doc.go), [sessionlevels](../market/sessionlevels/doc.go), [cvd](../market/cvd/doc.go) or [volumeprofile](../market/volumeprofile/doc.go) | Supply the correct window, session boundaries and source fields.                       |
 | Displayed quote depth | [orderbook](../market/orderbook/doc.go) → caller readiness/feature ledger | Certify one L1/L2 cut and grid; keep full ranks, explicit K and missing observations. |
 | Static execution feasibility | [orderbook](../market/orderbook/doc.go) → [sweep](../execution/sweep/doc.go) | Explicit request, tick/lot units, prior-consumption ledger; distinguish modeled parts and actual fills. |
@@ -31,13 +32,13 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Sampled competing events | [firstpassage](../evaluation/firstpassage/doc.go) | First proven outcome, explicit uncertainty and maximum prefix availability on a fixed grid. |
 | Marked equity, returns or closed trades | [drawdown](../evaluation/drawdown/doc.go), [sharpe](../evaluation/sharpe/doc.go), [sortino](../evaluation/sortino/doc.go), [profitfactor](../evaluation/profitfactor/doc.go)           | Match the measure to its input and accounting rule.                                    |
 
-Rows give example routes, not import chains. See [the seven composition maps](PACKAGE_COMPOSITION.md) and [the physical layout](PACKAGE_LAYOUT.md). The ten family tables below list each package once; the linked domain directories are the current source layout, not a Go dependency hierarchy.
+Rows give example routes, not import chains. See [the seven composition maps](PACKAGE_COMPOSITION.md) and [the physical layout](PACKAGE_LAYOUT.md). The eleven family tables below list each package once; the linked domain directories are the current source layout, not a Go dependency hierarchy.
 
 | Composition view | When to use it |
 | --- | --- |
 | [1. Graph + Numeric](PACKAGE_COMPOSITION.md#1-graph--numeric-topology-and-optimization) | Topology, hop/cost/capacity objectives, graph-to-matrix adapters, matching and tours. |
 | [2. Time series](PACKAGE_COMPOSITION.md#2-time-series-observations-to-representation-and-retrieval) | Bitemporal evidence, ordered grids, dependence, fractional PAA/SAX, alignment and research retrieval. |
-| [3. Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) | Frozen coordinates, fitted regression, PCA or recurrent inference. |
+| [3. Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) | Frozen coordinates, fitted regression, PCA, recurrent inference or smooth numerical optimization. |
 | [4. Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Regimes, conditional forecasts, model paths, RNG and scenario reduction. |
 | [5. Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finalized bar features, quantities, anchor/session policy and execution data. |
 | [6. Structural events + change monitoring](PACKAGE_COMPOSITION.md#6-structural-events--sequential-change-monitoring) | Geometry, confirmed extrema, crossings, gap evidence and calibrated alarms. |
@@ -45,7 +46,7 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 62 packages grouped into ten directions by mathematical objective, not
+The following map contains 63 packages grouped into eleven directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -149,7 +150,9 @@ Domain directory: [`indicators/`](../indicators/README.md).
 | `obv`           | [OBV.md](OBV.md)                     | [doc.go](../indicators/obv/doc.go)           | Cumulative signed current-candle base volume with compensated accumulation.                                                                 |
 | `ad`            | [AD.md](AD.md)                       | [doc.go](../indicators/ad/doc.go)            | Chaikin close-location-weighted current-candle base volume with compensated accumulation.                                                   |
 
-## Market structure and execution evidence (8)
+<a id="market-structure-and-execution-evidence-8"></a>
+
+## Market structure and execution evidence (9)
 
 Domain directory: [`market/`](../market/README.md).
 
@@ -179,6 +182,14 @@ Domain directory: [`evaluation/`](../evaluation/README.md).
 | `walkforward` | [WALKFORWARD.md](WALKFORWARD.md) | [doc.go](../evaluation/walkforward/doc.go) | Causal train/calibration/test admission, predetermined risk purge, embargo, independent masks and label maturity. |
 | `forecastscore` | [FORECASTSCORE.md](FORECASTSCORE.md) | [doc.go](../evaluation/forecastscore/doc.go) | Exact paired binary Brier and Gain, original-index coverage, represented-value reliability bins and ECE. |
 | `firstpassage` | [FIRSTPASSAGE.md](FIRSTPASSAGE.md) | [doc.go](../evaluation/firstpassage/doc.go) | First confirmed competing event, exact signed lattice, explicit uncertainty and proof availability. |
+
+## Continuous numerical optimization (1)
+
+Domain directory: [`optim/`](../optim/README.md).
+
+| Package | Guide | Source charter | Objective |
+| --- | --- | --- | --- |
+| `lbfgs` | [LBFGS.md](LBFGS.md) | [doc.go](../optim/lbfgs/doc.go) | Smooth unconstrained minimization with bounded curvature history, strong Wolfe search and explicit stationarity/budget laws. |
 
 ## Execution: deterministic feasibility and witnesses (1)
 

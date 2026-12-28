@@ -50,8 +50,8 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 62 composable packages for graph topology, routing, combinatorial
-optimization, dense numerical algebra, time-series analysis, statistical learning,
+One module, 63 composable packages for graph topology, routing, combinatorial
+and continuous optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
 Import the package that owns the mathematical objective, not a global facade.
@@ -62,6 +62,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | Sensor signatures and historical pattern search | [Time Series](#time-series-from-observations-to-patterns) | Grid evidence, aligned paths, ranked candidates |
 | Sequential monitoring of forecast errors, telemetry or returns | [CUSUM](#cusum-mean-shift) · [Time Series](#time-series-from-observations-to-patterns) | Absolute crossing indices, direction/score and restartable numeric state |
 | Calibration, feature reduction and recurrent inference | [Numeric + Machine Learning](#numeric--machine-learning) | Frozen coefficients, factors, residuals, masked states |
+| Fixed smooth objective and analytic gradient | [LBFGS](#lbfgs-smooth-objectives-with-explicit-budgets) | Stationary parameters, accepted-step and evaluation diagnostics |
 | Model scenarios, conditional forecasts and dependent-data studies | [Stochastic + Econometrics](#stochastic--econometrics) | Paths, quantiles, forecasts, variance, resampled indices |
 | Causal market-feature and execution-data pipelines | [Indicators + Market](#indicators--market) | Index-aligned masks, candle morphology, confirmed events, classified volume, exact price intervals |
 | Visible-depth feasibility and nominal budget audits | [Sweep](docs/SWEEP.md) · [OrderBook](docs/ORDERBOOK.md) | Exact modeled lots, tick-lot nominal, rational VWAP and residual |
@@ -135,7 +136,7 @@ The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage and Impact. T
 
 ## Repository structure
 
-The current repository contains **62 algorithm packages in ten domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **63 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -208,7 +209,7 @@ lvlath/go/
 │   ├── obv/                       # Compensated cumulative signed candle volume and checkpoints
 │   └── ad/                        # Chaikin close-location-weighted candle volume and replay
 │
-├── market/         (8)            # Execution measurements, session references and structural events
+├── market/         (9)            # Execution measurements, session references and structural events
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── vwap/                      # Exact anchored price-volume means, readiness and bounded replay
 │   ├── cvd/                       # Exact classified-flow prefixes, unknown volume and provenance
@@ -230,6 +231,10 @@ lvlath/go/
 │   ├── walkforward/               # Causal three-way splits, fixed-risk purge and label maturity
 │   ├── forecastscore/             # Paired binary Brier, exact Gain and reliability bins
 │   └── firstpassage/              # First confirmed competing event and proof availability
+│
+├── optim/          (1)            # Continuous numerical optimization
+│   ├── README.md                  # Scope, objective and solver selection
+│   └── lbfgs/                     # Limited-memory BFGS with strong Wolfe search
 │
 ├── execution/      (1)            # Deterministic execution feasibility and witnesses
 │   ├── README.md                  # Scope and application boundaries
@@ -292,6 +297,7 @@ lvlath/go/
 │   ├── README.md                  # Complete package guide, source charter and workflow index
 │   ├── RELEASE.md                 # compatibility policy, release checks and publication procedure
 │   ├── RIDGE.md                   # Regularized objective, augmented QR and immutable prediction
+│   ├── LBFGS.md                   # Smooth minimization, numerical range and budget contracts
 │   ├── RNG.md                     # Pinned stream derivation, distribution transforms and state ownership
 │   ├── RSI.md                     # Wilder momentum, seed/readiness semantics and continuation
 │   ├── SAX.md                     # Symbolic quantization, normalization, encoding identity and Euclidean bounds
@@ -469,6 +475,23 @@ Use the family README to select an algorithm, then the owning package charter an
 ```
 
 Fit optional scaling and PCA on training rows only; PCA factors can enter a downstream regression or a caller-packed recurrent tensor only under the frozen feature schema. Fit the task model separately; freeze coordinates and model identity before holdout. OLS and Ridge are different objectives. Covariance PCA is not an implicit SVD solver. LSTM provides recurrent inference with external weights, not a trained task-specific forecasting head. Preserve original units at the evaluation boundary.
+
+#### Smooth optimization with caller-owned objective
+
+```text
+Frozen data + units + loss + analytic gradient
+                    │
+                    ▼
+              lbfgs.Minimize
+                    │
+                    ▼
+         detached stationary parameters
+                    │
+                    ▼
+          independent model validation
+```
+
+Compare `matrix`, `ridge.FitThroughOrigin` and `lbfgs` on one shared uncentered loss in [optimizer_regression](examples/optimizer_regression.go); none of these caller-side arrows implies a dependency of LBFGS on a fitted model. See [continuous optimization guide](docs/LBFGS.md).
 
 ### Stochastic + Econometrics
 
@@ -708,7 +731,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-62 packages, ten domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+63 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -816,7 +839,15 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`forecastscore`](evaluation/forecastscore/doc.go) | Exact paired binary Brier, signed Gain, original-index coverage and two reliability histograms. | Exact represented binary64 binning, independent nearest-even ratios, O(n+b) fixed-width time. | Defect, incident and failure-risk audits; [guide](docs/FORECASTSCORE.md). |
 | [`firstpassage`](evaluation/firstpassage/doc.go) | First confirmed competing event, explicit gap/loss/ambiguity and earliest proof availability. | Exact signed grid, full suffix validation, O(n+1) time and O(1) workspace. | Maintenance, deployment and barrier-label audits; [guide](docs/FIRSTPASSAGE.md). |
 
-### 10. Execution: deterministic feasibility and witnesses (1)
+### 10. Continuous numerical optimization (1)
+
+| Package | What it does | Strength | Application |
+| --- | --- | --- | --- |
+| [`lbfgs`](optim/lbfgs/doc.go) | Smooth unconstrained minimization of a fixed objective with analytic gradient | Bounded correction ring, deterministic strong Wolfe, checked range fallback, explicit budgets | Nonlinear physical calibration and regularized differentiable losses |
+
+<a id="10-execution-deterministic-feasibility-and-witnesses-1"></a>
+
+### 11. Execution: deterministic feasibility and witnesses (1)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
@@ -848,6 +879,7 @@ interactive university explorer and output-validation policy.
 | [patterns](examples/telemetry_pattern_retrieval.go) | dtw, paa, sax, series, stats, tfsax | Independent telemetry queries; fractional PAA, Euclidean SAX bound, exact versus shortlist research |
 | [forecast](examples/forecast_diagnostics.go) | acf, arima, gjrgarch, pacf, pairedloss, series, stats | Frozen training/holdout demand levels; ACF/PACF, ARIMA forecasts, paired holdout errors and GJR leverage |
 | [calibration](examples/calibration_and_regimes.go) | hmm, matrix, ols, pca, ridge, stats | Sensor calibration, regularization, frozen PCA reconstruction and causal hidden-state inference |
+| [optimizer_regression](examples/optimizer_regression.go) | matrix, ridge, lbfgs | Same origin-constrained regularized loss, independent coefficient and normal-equation witnesses |
 | [recurrent](examples/masked_recurrent_monitor.go) | lstm, matrix, series, stats | Independent masked sensor sessions; train-only scaler and full/chunk state parity |
 | [stress](examples/stochastic_stress_ensemble.go) | bootstrap, gbm, jumpdiffusion, montecarlo, rng, stats | Independent path-indexed GBM/Merton scenarios, worker-count parity, historical block resampling |
 | [fixtures](examples/generated_topology_audit.go) | bfs, builder, core, matrix | Deterministic generated topology; weak component coverage and binary adjacency |
@@ -1486,6 +1518,27 @@ func main() {
 The model learns nothing from future rows. `Lambda` is always caller-controlled and **must be positive and finite**; use `ols` explicitly for unregularized fits. `ResidualSumSquares` is the *original-unit training sum*, while `Penalty` uses *optimization-coordinate* slopes and `Objective=SSE/(2*n)+Penalty`. Treat training diagnostics as model-fit metadata, never as validation or live-market performance claims.
 
 For the Householder cancellation counterexample `Lambda=1e100`, complete arithmetic derivation, strict error precedence, scalar/wide oracles and six operational executable examples, read [`docs/RIDGE.md`](docs/RIDGE.md), [`ridge/doc.go`](ml/ridge/doc.go), [`ridge/example_test.go`](ml/ridge/example_test.go), and [`examples/calibration_and_regimes.go`](examples/calibration_and_regimes.go).
+
+<a id="lbfgs-smooth-objectives-with-explicit-budgets"></a>
+
+### LBFGS: smooth objectives with explicit budgets
+
+`github.com/lvlath/go/optim/lbfgs` solves a caller-defined smooth unconstrained problem using limited-memory BFGS and oriented strong Wolfe bisection. `Minimize` accepts an explicit `Plan`; there is no default, numerical derivative, model training API, constrained mode or silent restart. Success means the computed gradient infinity norm is within `GradInfTol`, not that a local/global minimum or useful predictive model is proven.
+
+$$
+\|\nabla f(x)\|_\infty \le \mathrm{GradInfTol}.
+$$
+
+The solver copies start, poisons each gradient entry before every actual callback, preserves joined error causes, and publishes only a committed stationary result. `Point()` and `Gradient()` copy independently; `IsNil()` checks pointer presence. The ordinary per-step cost is $O((h+trials+1)d)$ plus objective work; the conservative vector payload is $8((2m+8)d+2m)$ bytes. Exact rational range fallback and caller memory are separate.
+
+For a nonlinear physical example, the thermal-relaxation fit uses log coordinates for positive amplitude and time constant, twelve earlier training readings and four held-out readings. The complete source applies the chain rule and verifies the frozen physical model. Its engineered fixture gives 23.998 C amplitude, 18.031 min time constant, and holdout RMSE 3.645 -> 0.015 C; it is not a field safety certification.
+
+```sh
+go test ./optim/lbfgs -run '^ExampleMinimize_thermalRelaxation$' -count=1 -v
+go run ./examples/verify.go -only optimizer_regression -repeat -race
+```
+
+Read the [mathematical and operational guide](docs/LBFGS.md), [tutorial](docs/TUTORIAL.md#lbfgs-foundations), [FAQ](docs/FAQ_%26_TIPS.md#lbfgs-faq) and [package examples](optim/lbfgs/example_test.go). Prefer OLS or Ridge for their specialized linear objectives; no automatic replacement of those solvers occurs.
 
 ### PCA: frozen orthogonal factors and auditable reconstruction
 
@@ -3761,6 +3814,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Merton jump-diffusion               | [`docs/JUMPDIFFUSION.md`](docs/JUMPDIFFUSION.md) | Compound Poisson log-jump law, compensation, bounded PTRS, RNG replay, errors and source attribution.                            |
 | Stable statistics                   | [`docs/STATS.md`](docs/STATS.md)                 | Welford/Chan, exact mean sum, scaled M2, fitted scaling, sentinels, immutable inference.                                         |
 | Stable Ridge regression             | [`docs/RIDGE.md`](docs/RIDGE.md)                 | Positive-Lambda augmented QR, strict intercept policy, wide/collinear designs, nonzero tiny coefficients and frozen prediction.  |
+| Continuous optimization | [`docs/LBFGS.md`](docs/LBFGS.md) | Explicit Plan, limited-memory recursion, oriented strong Wolfe, exact range fallback and atomic result. |
 | Dependent index bootstrap           | [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md)         | Moving/Circular/Stationary laws, exact integer mapping, replay, budget and partial rows.                                         |
 | Sample autocorrelation              | [`docs/ACF.md`](docs/ACF.md)                     | Common/lag-adjusted ACF, full-window centering, Toeplitz PSD proof and numeric limitations.                                      |
 | Partial autocorrelation             | [`docs/PACF.md`](docs/PACF.md)                   | Common-n covariance, Durbin-Levinson recursion, V_m, stable arithmetic and error precedence.                                     |
@@ -4369,6 +4423,7 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How do I connect only a required set of vertices?"                                            | `mst.SteinerTree`                                                    | KMB approximates a nonnegative graph Steiner tree using original EdgeIDs.                               |
 | "How do I cover all edges of the installed tree from A to B?"                                  | `mst.SteinerWalk`                                                    | Iterative optimal covering of the given tree, with repeated passage IDs.                                |
 | "What is the max source-to-sink capacity?"                                                     | `flow.Dinic` or `flow.EdmondsKarp`                                   | Flow algorithms reason over residual capacity.                                                          |
+| "How do I minimize a fixed smooth objective with an analytic gradient?" | `lbfgs.Minimize` | Explicit budgets and computed gradient stationarity; no constrained or specialized regression fallback. |
 | "How do I validate exact sample cadence and missing slots?"                                    | `series.Validate`                                                    | Signed-nanosecond grid checks; no interpolation.                                                        |
 | "How do I compute causal lag, differences, or returns?"                                        | `series.Lag` / `Difference` / `SimpleReturns` / `LogReturns`         | Length-preserving values and validity masks.                                                            |
 | "How do I smooth a finite signed level without losing an unfinished seed on restart?"          | `ema.ComputeSMA` / `ComputeFirst` / `NewSMA` / `NewFirst`            | Exact affine recurrence, original-index masks and bounded transactional checkpoints.                    |

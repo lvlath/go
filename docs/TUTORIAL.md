@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: impact, firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: lbfgs, impact, firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -125,6 +125,10 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [58. Professional Best Practices](#tutorial-professional-best-practices)
 - [59. Where To Go Next](#tutorial-where-to-go-next)
 
+**Continuous numerical optimization**
+
+- [60. LBFGS Foundations: Fixed Objectives, Strong Wolfe and Stationary Parameters](#lbfgs-foundations)
+
 ---
 
 <a id="tutorial-introduction"></a>
@@ -139,7 +143,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 62 packages grouped into ten directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 63 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -202,6 +206,7 @@ streaming statistics       *stats.Summary              exact-binary-input mean /
 train-only scaling         *stats.ScaleFitResult       detached fit metadata / immutable model
 full-rank regression       *ols.FitResult              physical beta / intercept / rank / SSE / QR condition
 L2 regularized regression  *ridge.FitResult            physical beta / SSE / penalty / objective
+smooth minimization        *lbfgs.Result               detached point / gradient / stationarity / budgets
 fitted PCA subspace        *pca.FitResult              verified covariance rank / loadings / reconstruction
 causal regime              *hmm.FilterResult           current log posterior / optional causal history
 retrospective regime       *hmm.SmoothResult           future-conditioned posterior
@@ -286,7 +291,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 
 ## 2. Documentation Map
 
-Start with the [complete guide index](README.md), then the owning `doc.go`, per-symbol GoDoc, and [composite examples](../examples/README.md). The ten [domain families](PACKAGE_LAYOUT.md) below classify mathematical objectives; import each package under its current family directory. Each family has one learning route:
+Start with the [complete guide index](README.md), then the owning `doc.go`, per-symbol GoDoc, and [composite examples](../examples/README.md). The eleven [domain families](PACKAGE_LAYOUT.md) below classify mathematical objectives; import each package under its current family directory. Each family has one learning route:
 
 - **Topology, paths, capacity and discrete optimization (`graph/` target):** [core](CORE.md), [builder](../builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
 - **Dense algebra and numerical statistics (`numeric/` target):** [matrix](MATRICES.md), [stats](STATS.md).
@@ -297,6 +302,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [orderbook](ORDERBOOK.md), [impact](IMPACT.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
 - **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md), [firstpassage](FIRSTPASSAGE.md).
+- **Continuous numerical optimization (`optim/`):** [lbfgs](LBFGS.md) — fixed smooth objective, explicit plan and computed stationarity.
 - **Execution feasibility and witnesses (`execution/`):** [sweep](SWEEP.md) — one admitted snapshot, explicit request, independently rounded capacity and exact price-lot witness.
 
 The exact-search guide [DTW_SEARCH.md](DTW_SEARCH.md) extends DTW. The [UES](lvlath_UES.md) specifies engineering discipline; the [FAQ](FAQ_%26_TIPS.md) diagnoses failures.
@@ -319,7 +325,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 62 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 63 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -442,6 +448,10 @@ Seven composition views cover all 62 packages. Read the [canonical maps](PACKAGE
 ```
 
 Fit optional scaling and PCA on training rows only; PCA factors can enter a downstream regression or a caller-packed recurrent tensor only under the frozen feature schema. Fit the task model separately; freeze coordinates and model identity before holdout. OLS and Ridge are different objectives. Covariance PCA is not an implicit SVD solver. LSTM provides recurrent inference with external weights, not a trained task-specific forecasting head. Preserve original units at the evaluation boundary.
+
+#### General numerical search on frozen model coordinates
+
+A caller may instead construct a differentiable loss and its complete gradient in the frozen feature/parameter basis, then invoke `lbfgs.Minimize`. Its result is a stationary parameter vector, not a trained model or a prediction interface. Feed that vector to a caller-owned physical model or prediction function, then score only independent eligible outcomes. See the [LBFGS chapter](#lbfgs-foundations) and the [shared Ridge comparison](../examples/optimizer_regression.go).
 
 ### Stochastic + Econometrics
 
@@ -8659,6 +8669,7 @@ Run the five package-local examples in `evaluation/firstpassage/example_test.go`
 | Square linear solve with pivoting | `matrix.FactorLU` | reusable factor, `P*A=L*U`, exact residual diagnostics. |
 | Tall full-column-rank least squares | `matrix.SolveLeastSquares` / `FactorQR` | Householder QR; numerical rank and `kappa_1(R)` measurement. |
 | Regularized regression for collinear/wide features | `ridge.Fit` / `ridge.FitStandardized` | Positive-Lambda slope shrinkage, unpenalized intercept, frozen original-unit coefficients. |
+| Smooth unconstrained objective with analytic gradient | `lbfgs.Minimize` | Explicit Plan, bounded correction history and computed gradient stationarity; compare with a specialized solver where applicable. |
 | Fitted regression for future physical inputs | `ols.Fit` / `ols.FitStandardized` | Immutable Model, original-unit coefficients, training SSE, no refit. |
 | Symmetric positive-definite system | `matrix.FactorCholesky` | accepted symmetric midpoint, SPD check, reusable solves. |
 | Symmetric spectral analysis | `matrix` | eigenvalues/eigenvectors. |
@@ -9228,6 +9239,72 @@ Use this tutorial as the entry point, then move into package-specific material:
 > If you are contributing:
 >
 >   [`lvlath_UES.md`](lvlath_UES.md) -> [`CONTRIBUTING.md`](../CONTRIBUTING.md) -> package doc.go -> tests/examples
+
+---
+
+<a id="lbfgs-foundations"></a>
+
+## 60. LBFGS Foundations: Fixed Objectives, Strong Wolfe and Stationary Parameters
+
+### 60.1. Choose the mathematical operation
+
+Use `ml/ols` for full-rank ordinary regression and `ml/ridge` for positive-Lambda linear L2 regression. Choose `optim/lbfgs` when the problem is a fixed smooth scalar objective with an analytic gradient and no explicit constraints. A stationary saddle can satisfy its stopping law. The solver does not create a model, scale features, choose penalties, or fit on your behalf without the supplied callback.
+
+### 60.2. A nonlinear physical model: cooling after shutdown
+
+Suppose a controlled enclosure cools toward an independently measured ambient temperature of 20 C. A single-regime model uses $T(t)=20+A\exp(-t/\tau)$, with amplitude $A>0$ in degrees C and time constant $\tau>0$ in minutes. The callback is expressed in unconstrained coordinates $A=20e^{z_0}$ and $\tau=10e^{z_1}$, so the solver never clips physical parameters. The twelve earlier bench measurements are the training cohort; the four later rows are verification only. The data are engineered offline, not live equipment evidence.
+
+| Minutes | Measured C (train) | Minutes | Measured C (train) |
+| ---: | ---: | ---: | ---: |
+| 0 | 44.02 | 12 | 32.30 |
+| 2 | 41.45 | 14 | 31.05 |
+| 4 | 39.24 | 16 | 29.87 |
+| 6 | 37.19 | 18 | 28.85 |
+| 8 | 35.40 | 20 | 27.93 |
+| 10 | 33.80 | 22 | 27.09 |
+
+With normalized residual $r_i=(T(t_i)-T_i)/20$, use
+
+$$
+f(z)=\frac{1}{2n}\sum_i r_i^2,
+\quad g_0=\frac{1}{n}\sum_i r_i\frac{Ae^{-t_i/\tau}}{20},
+\quad g_1=\frac{1}{n}\sum_i r_i\frac{Ae^{-t_i/\tau}}{20}\frac{t_i}{\tau}.
+$$
+
+The second gradient follows the chain rule for log-time, not the derivative with respect to physical $\tau$. In every callback write both coordinates, compute the value with the same denominator, and use the same fixed rows. The complete executable source is [`ExampleMinimize_thermalRelaxation`](../optim/lbfgs/example_test.go). Run:
+
+```sh
+go test ./optim/lbfgs -run '^ExampleMinimize_thermalRelaxation$' -count=1 -v
+```
+
+Expected scenario output:
+
+```text
+train=12 holdout=4 ambient=20.0 C
+amplitude=23.998 C time-constant=18.031 min
+holdout RMSE before=3.645 C after=0.015 C
+stationary=true screen=true
+```
+
+The independent held-out rows are at minutes 24, 28, 32 and 36. The illustrative 0.15 C acceptance screen belongs to the caller. This one-regime fit does not establish a physical safety limit or validated behavior outside the observed conditions. A separate scalar oracle can eliminate amplitude analytically for each time constant and minimize the profiled residual loss; see [the guide](LBFGS.md#lbfgs-examples).
+
+### 60.3. Select budgets and understand the search
+
+`Plan{History: 8, MaxIterations: 200, MaxEvaluations: 2001, MaxTrials: 40, GradInfTol: 1e-10, C1: 1e-4, C2: 0.9, MaxStep: 64}` is the example's explicit plan, not a default. `History` controls memory and inverse-Hessian approximation; `C1` and `C2` control trial acceptance, not the stopping norm. The optimizer starts from a unit step; bracket expands then zoom bisects oriented endpoints. It must satisfy both decrease and strong curvature. The global evaluation gate precedes the local trial gate. Cached rounded endpoints consume a candidate but not a callback. Only a committed accepted step increments `Iterations`; a nonpositive rounded correction may be skipped without altering the ring.
+
+### 60.4. Consume the result without inventing a model
+
+Read `Point()` only after nil error; it and `Gradient()` return separate copies. On every failure the result is nil; `IsNil()` detects pointer presence only. Check a fixed independent validation cohort in physical units. A fresh solve may start from previous coefficients, but the curvature ring is not transferred. Do not use a smaller parameter change as a success test or interpret `ErrLineSearch` as a converged point.
+
+### 60.5. Compare with an independent solver
+
+For a small well-conditioned origin-constrained ridge objective use a shared matrix and explicit positive Lambda. `ridge.FitThroughOrigin` and a caller callback to LBFGS must use the same uncentered SSE/(2n) + Lambda*||w||^2/2, then compare both with independent normal equations. Run the registered composite scenario:
+
+```sh
+go run ./examples/verify.go -only optimizer_regression -repeat -race
+```
+
+The arrows are caller-side data flow; LBFGS has no graph or matrix dependency. The full [LBFGS guide](LBFGS.md), [FAQ](FAQ_%26_TIPS.md#lbfgs-faq) and [package charter](../optim/lbfgs/doc.go) describe numeric fallbacks, failure precedence, counters, ownership and exact resource limits.
 
 ---
 

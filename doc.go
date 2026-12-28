@@ -2,12 +2,12 @@
 // Copyright (C) 2025-2026 katalvlaran
 
 // Package main documents lvlath, a deterministic pure-Go algorithm library for
-// graph optimization, dense numerical algebra, time series, fitted models,
+// graph and continuous optimization, dense numerical algebra, time series, fitted models,
 // stochastic computation, econometrics, indicators, sequential change detection, market structure, static execution feasibility, paired forecast evaluation and risk.
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 62 packages; ten navigation
+// foundational representations. The catalog contains 63 packages; eleven navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -132,6 +132,11 @@
 //     reliability histograms and ECE on the original-index common cohort.
 //   - firstpassage: First proven competing predicate on a sampled grid, six distinct
 //     outcomes, original witness index and maximum prefix availability.
+//
+// Continuous numerical optimization (1 package)
+//
+//   - lbfgs: Limited-memory BFGS for a fixed smooth unconstrained objective and
+//     complete analytic gradient, with explicit Plan and strong Wolfe search.
 //
 // Execution: deterministic feasibility and witnesses (1 package)
 //
@@ -282,6 +287,13 @@
 //   - forecastscore: O(n+b) fixed-width work, O(b*W) private exact bits and
 //     O(n+b) detached output; rational publication costs grow with occupied bins.
 //   - firstpassage: O(n+1) time and O(1) auxiliary/output space; no dense calendar.
+//
+// Continuous numerical optimization
+//
+//   - lbfgs: Ordinary O((h+trials+1)*d) work per step plus objective work, with
+//     h retained pairs bounded by History=m. Vector payload is bounded by
+//     8*((2*m+8)*d+2*m) bytes; exact rational fallback and caller allocations
+//     are separate. Initially stationary admission does not allocate history.
 //
 // Execution: deterministic feasibility and witnesses
 //
@@ -450,6 +462,13 @@
 //   - firstpassage: Full validation before prefix scanning; gaps, final loss and
 //     simultaneous events are distinct; no stop priority, signed overflow or filling.
 //
+// Continuous numerical optimization (1 package)
+//
+//   - lbfgs: Success is computed gradient infinity-norm stationarity, not
+//     proof of minimum or model quality. Fixed objective and complete gradient,
+//     explicit Plan, oriented zoom, checked range fallback and no partial result.
+//     Point and Gradient copy; IsNil tests pointer presence only.
+//
 // Execution: deterministic feasibility and witnesses (1 package)
 //
 //   - sweep: Buy asks ascending, Sell bids descending, full ranks beyond K.
@@ -509,6 +528,8 @@
 // not necessarily one original graph edge (directed loops cancel). Validate the
 // effective matrix domain before comparing a cost closure to a shortest path.
 // Independent optimizers may share inputs without sharing a numeric kernel.
+// lbfgs, ridge and matrix can compare one origin-constrained quadratic objective;
+// the caller owns the common design, regularization, residual and model identity.
 //
 // Temporal features are not interchangeable. Exact seeds and stateful recurrence
 // belong to their owning package; a rounded seed average cannot reconstruct an

@@ -37,6 +37,9 @@
 // gradient buffers, with every gradient entry prefilled with NaN. The callback
 // must read but never mutate or retain x, write every gradient entry (including
 // zero), and neither retain the gradient nor change the objective's dataset.
+// Treat both signs of zero as the same mathematical coordinate; endpoint reuse
+// compares numerical coordinates, not their bit encodings. A finite but
+// incorrect analytic derivative is still a caller contract violation.
 // Cancellation is cooperative: check ctx inside an expensive callback. The
 // solver polls at stage boundaries and at most every 1024 coordinates in long
 // scans, including exact reductions. It does not recover callback panics.
@@ -70,15 +73,17 @@
 // Bracket starts at one, doubles up to MaxStep, then zoom bisects oriented
 // endpoints without sorting. Armijo and strong curvature include equality.
 // Saved rounded endpoints reuse their callback data, but each admitted candidate
-// spends a trial. The global evaluation gate precedes the local trial gate.
+// spends a trial. The global evaluation gate precedes the local trial gate,
+// even before a candidate is identified as a cached endpoint.
 // A trial identical to the origin, exhausted step cap or indistinguishable
 // midpoint is ErrLineSearch. A rejected trial never increments Iterations.
 //
 // # Result, resources and determinism
 //
 // Evaluations counts actual invocations, including the initial one. Iterations
-// counts committed steps only. SkippedPairs is bounded by Iterations. The
-// initial point may succeed with one evaluation, zero iterations and LastStep=0;
+// counts committed steps only. SkippedPairs is bounded by Iterations. A successful
+// run has 1+Iterations <= Evaluations <= min(MaxEvaluations, 1+Iterations*MaxTrials).
+// The initial point may succeed with one evaluation, zero iterations and LastStep=0;
 // after a committed step the gradient test precedes the next iteration gate.
 // Independent calls own independent workspace. IsNil reports pointer presence,
 // not initialization; Point and Gradient reject nil/zero results and return
@@ -107,4 +112,7 @@
 // publish a rejected trial. A smaller loss change is not the stopping test.
 // Use a fixed training snapshot, stable analytic loss, and an independent
 // application-level validation set; do not interpret stationarity as accuracy.
+// Compare specialized regression and general optimization only on the same loss,
+// penalty basis and coordinate system. The nonlinear thermal example shows how
+// caller-owned log coordinates require a corresponding analytic chain rule.
 package lbfgs
