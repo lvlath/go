@@ -53,6 +53,7 @@ var scenarios = []scenario{
 	{"stress", []string{"stochastic_stress_ensemble.go"}},
 	{"fixtures", []string{"generated_topology_audit.go"}},
 	{"decision_clock", []string{"decision_clock.go"}},
+	{"optimizer_regression", []string{"optimizer_regression.go"}},
 }
 
 // The original selected-line scenarios are an explicit migration exception.
