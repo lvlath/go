@@ -26,9 +26,29 @@ type history struct {
 
 // newHistory allocates exactly the admitted ring payload once per nonstationary solve.
 // The empty ring represents the identity inverse approximation, with gamma=1.
-// Inputs: d and m have passed dimension, capacity and byte admission.
-// Returns: private empty history with independently allocated storage.
-// Complexity: O(md) time and space, including zero initialization.
+//
+// Implementation:
+//   - Stage 1: allocate two flat d*m vectors and two length-m scalar arrays.
+//   - Stage 2: initialize count/head to zero and the inverse scale to one.
+//
+// Inputs:
+//   - d,m: dimension and capacity admitted by validate, including native-int offsets.
+//
+// Returns:
+//   - Empty private history owning four independent backing arrays.
+//
+// Determinism:
+//   - Physical slots start zeroed; no pair is occupied until a successful insertion.
+//
+// Complexity:
+//   - Time O(md), Space O(md), including zero initialization.
+//
+// Notes:
+//   - No allocation is performed for an initially stationary point.
+//   - Allocation failure outside the admitted mathematical domain is a runtime concern.
+//
+// AI-Hints:
+//   - Do not allocate an additional d-by-d matrix or grow the arrays in insert.
 func newHistory(d, m int) history {
 	// Allocate fixed capacity; no pair insertion may grow these backing arrays.
 	return history{
@@ -41,14 +61,47 @@ func newHistory(d, m int) history {
 
 // slot translates a logical oldest-first position to its physical pair slot.
 // At count==m, slot(count) is the oldest occupied slot, ready for eviction.
-// Inputs: i in [0,count] and an admitted nonempty capacity. Complexity: O(1).
+//
+// Implementation:
+//   - Add the oldest physical slot to the logical index and reduce modulo capacity.
+//
+// Inputs:
+//   - i in [0,count], with an admitted positive capacity and valid head.
+//
+// Returns:
+//   - Physical index in [0,m); i<count addresses an occupied slot.
+//
+// Determinism:
+//   - The head remains unchanged until a full-ring insertion succeeds.
+//
+// Complexity:
+//   - Time O(1), Space O(1).
+//
+// AI-Hints:
+//   - Never increment head when a nonpositive-curvature pair is skipped.
+//   - Index alpha by the returned physical slot, not by i.
 func (h *history) slot(i int) int {
 	return (h.head + i) % h.m
 }
 
 // pair returns the two internal d-coordinate views for one physical slot.
 // These views are borrowed by the recursion or insertion; they never escape the solve.
-// Inputs: admitted slot in [0,m). Complexity: O(1) time and space.
+//
+// Implementation:
+//   - Compute the row-major slot offset and select exactly d coordinates from each ring.
+//
+// Inputs:
+//   - slot: admitted physical index in [0,m); occupancy is managed by the caller.
+//
+// Returns:
+//   - Two length-d views into disjoint S and Y backing arrays.
+//
+// Complexity:
+//   - Time O(1), Space O(1); no copy or allocation.
+//
+// Notes:
+//   - Views alias private ring storage; callers may write only during insertion.
+//   - Never append to a view: adjacent slots occupy the same backing array.
 func (h *history) pair(slot int) ([]float64, []float64) {
 	// Validation proves the flat-array offsets and endpoints fit int.
 	off := slot * h.d
@@ -156,8 +209,30 @@ func (h *history) direction(ctx context.Context, g, p []float64) error {
 
 // update applies dst <- dst+a*src using the common checked affine arithmetic.
 // It reuses private scratch and stops at the first cancellation or numeric failure.
-// Inputs: admitted disjoint, equal-length vectors and finite coefficient.
-// Errors: ErrNumeric or ctx.Err(). Complexity: O(d) ordinary time, O(1) extra space.
+//
+// Implementation:
+//   - Stage 1: poll at coordinate block boundaries.
+//   - Stage 2: evaluate the complete checked affine expression for each coordinate.
+//   - Stage 3: store only the finite computed coordinate in private scratch.
+//
+// Inputs:
+//   - ctx: active context; dst,src: admitted disjoint equal-length vectors; a: finite scale.
+//
+// Returns:
+//   - nil after filling dst; discard private partially updated storage on any error.
+//
+// Errors:
+//   - ErrNumeric or ctx.Err().
+//
+// Determinism:
+//   - Increasing index; each affine expression is evaluated independently.
+//
+// Complexity:
+//   - Ordinary Time O(d), Space O(1) extra, plus any scalar range fallback.
+//
+// AI-Hints:
+//   - Keep the addend with its product in affine; rejecting a wide product alone
+//     can discard a representable final coordinate.
 func update(ctx context.Context, dst []float64, a float64, src []float64) error {
 	for i, v := range src {
 		if err := poll(ctx, i); err != nil {
@@ -181,15 +256,31 @@ func update(ctx context.Context, dst []float64, a float64, src []float64) error 
 //   - Stage 2: compute y^T y, rho and gamma; reject nonrepresentable positive scales.
 //   - Stage 3: copy the pair to its physical slot and advance only the required metadata.
 //
-// Inputs: finite accepted displacements s and y in independent scratch, active ctx.
-// Returns: true if retained; false,nil if skipped; false,error if the entire solve fails.
-// Errors: ErrNumeric or ctx.Err().
-// Determinism: oldest-slot eviction only at capacity, no sorting or history restart.
-// Complexity: O(d) ordinary time, O(1) extra space; rational fallback separately.
-// Notes: interruption during the private copy may change scratch/ring bytes, but the
-// entire run is discarded; history is never externally observable after failure.
-// AI-Hints: validate rho and gamma even when the accepted point meets GradInfTol;
-// do not replace a prior valid scale with one from a skipped correction.
+// Behavior highlights:
+//   - Positive curvature alone is not enough: the reciprocal and inverse scale must fit.
+//
+// Inputs:
+//   - ctx: active context; s,y: finite accepted differences in independent scratch.
+//
+// Returns:
+//   - true if retained; false,nil if skipped; false,error if the entire solve fails.
+//
+// Errors:
+//   - ErrNumeric or ctx.Err().
+//
+// Determinism:
+//   - Oldest-slot eviction only at capacity, no sorting or history restart.
+//
+// Complexity:
+//   - Ordinary Time O(d), Space O(1) extra; rational fallback separately.
+//
+// Notes:
+//   - Interruption during the private copy may change scratch/ring bytes, but the
+//     entire run is discarded; history is never externally observable after failure.
+//
+// AI-Hints:
+//   - Validate rho and gamma even when the accepted point meets GradInfTol.
+//   - Do not replace a prior valid scale with one from a skipped correction.
 func (h *history) insert(ctx context.Context, s, y []float64) (bool, error) {
 	// Stage 1: the rounded curvature decides whether to retain this correction.
 	sy, err := dot(ctx, s, y, false)

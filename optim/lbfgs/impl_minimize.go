@@ -61,9 +61,29 @@ func evaluate(ctx context.Context, fn Objective, x, g []float64, count *int) (fl
 
 // gradientNorm validates every gradient coordinate and computes its infinity norm.
 // The scan catches any NaN still present after poisoning, including the last entry.
-// Inputs: caller-written gradient in solver storage. Returns: maximum absolute
-// coordinate, or an error; no partially computed norm is usable on error.
-// Errors: ErrObjective+ErrNaNInf, or ctx.Err(). Complexity: O(d) time, O(1) space.
+//
+// Implementation:
+//   - Stage 1: poll cancellation and validate each coordinate before taking its absolute value.
+//   - Stage 2: retain the maximum finite magnitude as the stopping statistic.
+//
+// Inputs:
+//   - ctx: active context; g: caller-written gradient in private solver storage.
+//
+// Returns:
+//   - Maximum absolute coordinate or error; no partially computed norm is usable on error.
+//
+// Errors:
+//   - ErrObjective+ErrNaNInf for an unwritten/nonfinite coordinate; ctx.Err() on cancellation.
+//
+// Determinism:
+//   - Scan in coordinate order; the first invalid coordinate terminates validation.
+//
+// Complexity:
+//   - Time O(d), Space O(1).
+//
+// AI-Hints:
+//   - Do not stop scanning just because the norm has exceeded GradInfTol: a later
+//     unwritten derivative must still invalidate the entire objective evaluation.
 func gradientNorm(ctx context.Context, g []float64) (float64, error) {
 	var n float64
 	for i, v := range g {
@@ -98,8 +118,13 @@ func gradientNorm(ctx context.Context, g []float64) (float64, error) {
 // Errors: all execution-time failures from callback, recursion, search and budgets.
 // Determinism: accepted-state ordering, pair insertion before commit, gradient criterion
 // before the next iteration gate, and final cancellation check before publication.
-// Complexity: ordinary O(d + sum((m+trials)*d + objective work)); O(md) vector
-// storage, exact arithmetic and callback allocations excluded from vector payload.
+// Complexity:
+//   - Ordinary Time O(d + m*d + sum((h+1+trials)*d + objective work)),
+//     where h is the current retained count and m is the allocated capacity.
+//   - The m*d initialization is absent on the stationary-start path.
+//   - Space O(md) vector storage; exact arithmetic and callback allocations are
+//     separate from the admitted payload.
+//
 // Notes: endpoint gradient caches are recycled for s/y only after search completes.
 // The result's two vectors have separate backing allocations and cannot pin history.
 // AI-Hints: never reuse accepted x/g as trial storage until after a successful search;
@@ -118,6 +143,7 @@ func minimize(ctx context.Context, start []float64, fn Objective, plan Plan) (*R
 		return nil, err
 	}
 	// Stage 2: stationarity bypasses all history, search and correction allocation.
+	// In particular, a one-call plan can succeed without opening a trial budget.
 	if norm > plan.GradInfTol {
 		h := newHistory(d, plan.History)
 		// These five vectors plus x and g fit below the admitted eight-vector bound.

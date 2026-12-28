@@ -338,3 +338,147 @@ func ExampleMinimize_missingGradientFailsClosed() {
 	// objective-error=true nonfinite-gradient=true nil-result=true
 	// deployment=blocked; retain previous calibration
 }
+
+// ExampleMinimize_pumpMaintenanceTriage demonstrates a smooth nonlinear loss
+// for prioritizing inspection of an industrial pump fleet from two engineering signals.
+//
+// Scenario:
+//   - The maintenance team records vibration RMS (mm/s), bearing temperature (C),
+//     and a later confirmed inspection finding (1 = defect, 0 = no defect).
+//   - A fixed earlier cohort supplies the model; a later cohort is never fitted.
+//   - Explicit L2 regularization limits sensitivity to a small, correlated sample.
+//   - The intercept is not penalized: it represents the log odds at reference conditions.
+//
+// Process:
+//   - Convert physical measurements using fixed, caller-selected engineering scales.
+//   - Fit an analytic mean Bernoulli negative log likelihood plus slope-only L2.
+//   - Apply the detached coefficients to untouched measurements and report Brier loss,
+//     inspection counts and missed defects under an illustrative fixed threshold.
+//
+// Complexity: O(n*p) per evaluation and O(History*p) solver storage, p=3.
+// Notes: the records and threshold are engineered demonstration data, not field
+// validation, a calibrated risk policy, or authorization to bypass physical alarms.
+// AI-Hints: use stable log1p/exp branches; never compute log(1+exp(z)) directly
+// for arbitrary logits. Keep inspection outcomes and future measurements out of training.
+func ExampleMinimize_pumpMaintenanceTriage() {
+	type inspection struct {
+		vibration float64 // RMS velocity in mm/s, at a fixed operating regime.
+		bearingC  float64 // Bearing temperature in degrees C.
+		defect    float64 // Confirmed inspection label, available after the measurement.
+	}
+	const (
+		vibrationRef     = 4.0
+		vibrationScale   = 2.0
+		temperatureRef   = 70.0
+		temperatureScale = 10.0
+		lambda           = .08
+		inspectAt        = .55
+		parameters       = 3
+	)
+	// Earlier engineered inspections, with both labels at overlapping signal levels.
+	// Keeping ambiguous observations avoids a trivially separable demonstration.
+	training := []inspection{
+		{1.4, 54, 0}, {2.1, 59, 0}, {2.8, 64, 0}, {3.4, 61, 0},
+		{3.1, 74, 1}, {3.8, 68, 0}, {4.2, 63, 0}, {4.5, 76, 1},
+		{4.8, 69, 0}, {5.1, 73, 1}, {5.3, 80, 1}, {5.6, 65, 0},
+		{6.0, 78, 1}, {6.4, 83, 1}, {6.7, 74, 1}, {7.1, 87, 1},
+	}
+	// A later, separate cohort under the same fixed feature schema.
+	holdout := []inspection{
+		{2.0, 58, 0}, {3.2, 67, 0}, {3.9, 77, 1}, {4.3, 68, 0},
+		{5.4, 74, 1}, {6.3, 82, 1}, {4.6, 75, 0}, {6.8, 79, 1},
+	}
+	// The feature basis is fixed before optimization and is identical at inference.
+	features := func(row inspection) [parameters]float64 {
+		return [parameters]float64{1, (row.vibration - vibrationRef) / vibrationScale, (row.bearingC - temperatureRef) / temperatureScale}
+	}
+	// Stable sigmoid avoids positive exponential overflow in either logit tail.
+	probability := func(z float64) float64 {
+		if z >= 0 {
+			return 1 / (1 + math.Exp(-z))
+		}
+		e := math.Exp(z)
+		return e / (1 + e)
+	}
+	// Evaluate only the fixed earlier cohort, with a complete analytic derivative.
+	objective := func(ctx context.Context, w, g []float64) (float64, error) {
+		clear(g) // Explicitly write zeros before accumulating all sample derivatives.
+		var loss float64
+		for _, row := range training {
+			// An expensive application objective must cooperate with solver cancellation.
+			if err := ctx.Err(); err != nil {
+				return 0, err
+			}
+			x := features(row)
+			z := w[0]*x[0] + w[1]*x[1] + w[2]*x[2]
+			// softplus(z)-label*z, arranged without cancellation of a large positive z.
+			if z >= 0 {
+				loss += (1-row.defect)*z + math.Log1p(math.Exp(-z))
+			} else {
+				loss += -row.defect*z + math.Log1p(math.Exp(z))
+			}
+			delta := probability(z) - row.defect
+			for j := range g {
+				g[j] += delta * x[j]
+			}
+		}
+		// Average the data loss; penalize the two slopes, not the intercept.
+		n := float64(len(training))
+		loss /= n
+		for j := range g {
+			g[j] /= n
+			if j != 0 {
+				loss += lambda * w[j] * w[j] / 2
+				g[j] += lambda * w[j]
+			}
+		}
+		return loss, nil
+	}
+	// All policy fields are explicit; this profile is not a library default.
+	plan := lbfgs.Plan{
+		History: 8, MaxIterations: 200, MaxEvaluations: 2001, MaxTrials: 40,
+		GradInfTol: 1e-8, C1: 1e-4, C2: .9, MaxStep: 64,
+	}
+	result, err := lbfgs.Minimize(context.Background(), make([]float64, parameters), objective, plan)
+	if err != nil {
+		fmt.Println("maintenance fit failed:", err)
+		return
+	}
+	w, err := result.Point()
+	if err != nil {
+		fmt.Println("coefficients unavailable:", err)
+		return
+	}
+	// Compare with the earlier cohort's frozen event rate, not the holdout rate.
+	var prior float64
+	for _, row := range training {
+		prior += row.defect
+	}
+	prior /= float64(len(training))
+	var brier, baseline float64
+	var inspect, truePositive, missed int
+	for _, row := range holdout {
+		x := features(row)
+		p := probability(w[0]*x[0] + w[1]*x[1] + w[2]*x[2])
+		delta, priorDelta := p-row.defect, prior-row.defect
+		brier += delta * delta
+		baseline += priorDelta * priorDelta
+		if p >= inspectAt {
+			inspect++
+			if row.defect == 1 {
+				truePositive++
+			}
+		} else if row.defect == 1 {
+			missed++
+		}
+	}
+	fmt.Printf("train=%d holdout=%d lambda=%.2f train-prior=%.3f\n", len(training), len(holdout), lambda, prior)
+	fmt.Printf("holdout Brier model=%.3f prior=%.3f stationary=%t\n", brier/float64(len(holdout)), baseline/float64(len(holdout)), result.GradientInf <= plan.GradInfTol)
+	fmt.Printf("threshold=%.2f inspect=%d confirmed=%d missed=%d\n", inspectAt, inspect, truePositive, missed)
+	// Inspection counts are a separate caller decision; the solver publishes no risk policy.
+
+	// Output:
+	// train=16 holdout=8 lambda=0.08 train-prior=0.500
+	// holdout Brier model=0.114 prior=0.250 stationary=true
+	// threshold=0.55 inspect=5 confirmed=4 missed=0
+}

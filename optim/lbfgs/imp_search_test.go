@@ -547,7 +547,8 @@ func (c *pollContext) Err() error {
 }
 
 // TestCancellationAcrossPolls verifies every observed cooperative poll in a
-// successful solve, a long vector scan, an exact fallback, and cached zoom.
+// successful solve, a long vector scan, an exact fallback, bracket expansion,
+// reversed zoom with role changes, and cached zoom.
 // The sweep is deterministic and does not depend on timers or goroutine races.
 func TestCancellationAcrossPolls(t *testing.T) {
 	const large = 2049
@@ -564,6 +565,8 @@ func TestCancellationAcrossPolls(t *testing.T) {
 		plan  lbfgs.Plan
 	}{
 		{"history", []float64{6, -4, 3}, spd3, p},
+		{"expansion", []float64{1}, diagonal([]float64{.125}, []float64{0}), func() lbfgs.Plan { q := p; q.C2 = .1; return q }()},
+		{"oriented zoom", []float64{1}, diagonal([]float64{1.5}, []float64{0}), func() lbfgs.Plan { q := p; q.C2 = .1; return q }()},
 		{"long scan", xlong, identity(target), p},
 		{"exact range", []float64{0, 0}, func(_ context.Context, _, g []float64) (float64, error) { g[0], g[1] = 1e154, 1e154; return 0, nil }, p},
 		{"cached reverse", []float64{1 << 52}, func(_ context.Context, x, g []float64) (float64, error) {

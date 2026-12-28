@@ -149,8 +149,12 @@ func (s *search) probe(a float64, lo, hi *sample) (sample, error) {
 
 // sufficient evaluates the inclusive Armijo inequality using the actual callback value.
 // It runs before the curvature test so a failed decrease never admits a trial.
-// Inputs: evaluated candidate and immutable origin data. Errors: ErrNumeric if the
-// final Armijo bound is not representable. Complexity: O(1) ordinary scalar work.
+// Inputs: evaluated candidate and immutable origin value/derivative.
+// Returns: inclusive decrease predicate; ignore it when err is non-nil.
+// Errors: ErrNumeric if the final Armijo bound is not representable.
+// Determinism: the bound uses the prescribed factor order, then one comparison.
+// Complexity: O(1) ordinary scalar work; range fallback is bounded rational work.
+// AI-Hints: compare the actual callback value, not a quadratic prediction.
 func (s *search) sufficient(t sample) (bool, error) {
 	b, err := armijoBound(s.f0, s.plan.C1, t.a, s.d0)
 	// The caller must inspect err before consuming the boolean.
@@ -159,8 +163,13 @@ func (s *search) sufficient(t sample) (bool, error) {
 
 // curvature evaluates the inclusive strong Wolfe directional-derivative condition.
 // Strict dot reduction prevents a nonzero exact derivative from masquerading as zero.
-// Returns: trial derivative, condition flag and arithmetic/cancellation error.
+// Inputs: validated trial gradient and immutable search direction.
+// Returns: trial derivative and inclusive condition flag; neither is usable on error.
+// Errors: ErrNumeric or observed cancellation from the strict reduction.
+// Determinism: coordinate-order dot, then comparison against the rounded threshold.
 // Complexity: O(d) ordinary time and O(1) scratch, plus exact fallback if needed.
+// AI-Hints: do not replace the absolute trial derivative by the gradient norm;
+// the Wolfe condition is directional, not the solver stopping criterion.
 func (s *search) curvature(t sample) (float64, bool, error) {
 	d, err := dot(s.ctx, t.g, s.p, true)
 	// A positive threshold may round to zero; this is a comparison, not a divisor.
@@ -170,7 +179,10 @@ func (s *search) curvature(t sample) (float64, bool, error) {
 
 // save copies an evaluated gradient into a preallocated endpoint slot.
 // Its scalar value, norm and step remain attached to that exact gradient.
-// Inputs: t.g and dst are disjoint admitted vectors. Errors: ctx.Err().
+// Inputs: t.g and dst are disjoint admitted vectors of the same dimension.
+// Returns: a sample borrowing dst; the original trial buffer may then be overwritten.
+// Errors: observed ctx.Err(); partially written scratch is never published.
+// Determinism: copy in coordinate order; attach scalars only after a successful copy.
 // Complexity: O(d) time, O(1) extra space; no new backing array.
 func (s *search) save(t sample, dst []float64) (sample, error) {
 	if err := copyVector(s.ctx, dst, t.g); err != nil {

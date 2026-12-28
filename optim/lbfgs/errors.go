@@ -26,10 +26,12 @@ var (
 
 	// ErrResource indicates the dimension or workspace exceeds admission.
 	// Dimension and complete vector payload must fit the admitted capacity and native int.
+	// This is a preallocation admission error, not recovery from runtime memory exhaustion.
 	ErrResource = errors.New("lbfgs: resource limit")
 
 	// ErrNaNInf indicates a supplied value is NaN or infinity.
-	// Callback violations also preserve ErrObjective.
+	// Callback violations also preserve ErrObjective; inspect both classes with errors.Is.
+	// Finite operands producing unrepresentable arithmetic instead yield ErrNumeric.
 	ErrNaNInf = errors.New("lbfgs: nonfinite value")
 
 	// ErrObjective indicates the callback fails or omits a finite gradient.
@@ -42,10 +44,12 @@ var (
 
 	// ErrDescent indicates the computed direction has nonnegative derivative.
 	// The solver does not silently restart its history.
+	// Inspect coordinate conditioning; a computed zero is not a successful gradient test.
 	ErrDescent = errors.New("lbfgs: no descent direction")
 
 	// ErrLineSearch indicates no acceptable representable step is found.
 	// Includes the local trial budget, step cap and an unrepresentable distinct interior point.
+	// A failed search does not authorize use of its last candidate or automatic cap expansion.
 	ErrLineSearch = errors.New("lbfgs: step search failed")
 
 	// ErrEvaluations indicates the total callback budget prevents another probe.
@@ -54,6 +58,7 @@ var (
 
 	// ErrIterations indicates the accepted-step budget is exhausted.
 	// Stationarity is checked before this limit.
+	// Raising the budget is an explicit caller decision and starts a fresh solve.
 	ErrIterations = errors.New("lbfgs: iteration budget exhausted")
 
 	// ErrNilResult indicates a nil or uninitialized result is accessed.

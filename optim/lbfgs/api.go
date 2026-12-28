@@ -19,19 +19,25 @@ import "context"
 //   - The initial evaluation counts; an initially stationary point needs no line search or history.
 //   - Both Wolfe conditions are inclusive. A nonpositive rounded curvature pair is skipped without eviction.
 //   - There are no implicit defaults, restarts, numerical differentiation or partial results.
+//   - A previously fitted point is an admissible start, but curvature history is never transferred.
+//   - MaxTrials counts candidates, including cached endpoints; Evaluations counts only actual calls.
 //
 // Inputs:
 //   - ctx: non-nil active context; cancellation is cooperative, including within Objective.
 //   - start: finite, caller-owned coordinates, dimension 1..65536, borrowed read-only during the call.
 //   - fn: fixed differentiable objective supplying the complete gradient of exactly the borrowed point.
 //   - plan: explicit, fully populated value policy; no field is inferred or modified.
+//     History controls the memory/recursion tradeoff; GradInfTol is in the supplied gradient basis.
+//     MaxIterations and MaxEvaluations bound distinct events; MaxTrials and MaxStep bound each search.
+//     C1 and C2 govern sufficient decrease and strong curvature, not the convergence threshold.
 //
 // Returns:
 //   - *Result: detached accepted point, full gradient and counters on success.
 //   - error: nil on success; every failure returns a nil Result.
 //
 // Errors:
-//   - ErrNilContext, ErrNilObjective, ErrBadShape, ErrInvalidPlan, ErrResource, ErrNaNInf: admission failures.
+//   - ErrNilContext, ctx.Err(), ErrNilObjective, ErrBadShape/ErrResource, ErrInvalidPlan,
+//     ErrNaNInf, ErrResource: admission precedence, from context through workspace sizing.
 //   - ErrObjective: callback error or nonfinite output; underlying causes, including cancellation, are preserved.
 //   - ErrNumeric: unrepresentable arithmetic, including required nonzero sign or positive scaling.
 //   - ErrDescent, ErrLineSearch: nonnegative search derivative or inability to accept a representable step.
@@ -43,18 +49,23 @@ import "context"
 //   - The same finite inputs, explicit policy and deterministic callback produce the same observable execution.
 //
 // Complexity:
-//   - Time O(d + sum((m+trials)*d + callback work)), m=History, d=len(start).
+//   - Ordinary Time O(d + m*d + sum((h+1+trials)*d + callback work)), d=len(start),
+//     m=History, h=current retained pair count; the m*d initialization is bypassed at stationarity.
 //   - Space O(md); vector payload <= 8*((2*m+8)*d+2*m) bytes, excluding callback and exact rational scratch.
 //   - Exact fallback has variable-precision arithmetic cost; it is not a constant-time float operation.
 //
 // Notes:
 //   - Independent solves share no mutable workspace. Caller mutation of start or callback data is unsupported.
 //   - A stationary point may be a saddle. No global or local minimum certificate is implied.
+//   - A finite-difference or stochastic callback is not an equivalent substitute for the required
+//     fixed analytic gradient. A caller may explicitly reparameterize the objective and start.
 //
 // AI-Hints:
 //   - Do not substitute a small step or loss change for the gradient stop criterion.
 //   - Do not publish a rejected trial or change the training sample during a solve.
 //   - Set every Plan field explicitly; the common profile in examples is not a library default.
+//   - On budget exhaustion, keep the last externally validated model; there is no partial Result.
+//   - For a linear least-squares objective, first compare with the dedicated QR-based solver.
 func Minimize(ctx context.Context, start []float64, fn Objective, plan Plan) (*Result, error) {
 	// Establish the entire public contract before allocating or invoking user code.
 	if err := validate(ctx, start, fn, plan); err != nil {
@@ -64,7 +75,7 @@ func Minimize(ctx context.Context, start []float64, fn Objective, plan Plan) (*R
 	return minimize(ctx, start, fn, plan)
 }
 
-// Point returns a deep copy of the accepted coordinates in original units.
+// Point returns a deep copy of the accepted coordinates in the supplied parameter basis.
 // Mutating the returned slice cannot change this Result or any later copy.
 //
 // Implementation:

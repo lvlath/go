@@ -34,6 +34,7 @@ import "context"
 //
 // Determinism:
 //   - The same point must yield the same value and gradient for a fixed objective.
+//   - Both signs of zero are equivalent in endpoint comparison; do not encode distinct model states in them.
 //
 // Complexity:
 //   - Caller-defined objective cost, plus O(d) solver validation and O(1) extra scratch on success.
@@ -41,6 +42,7 @@ import "context"
 // Notes:
 //   - The solver does not recover callback panics or support changing datasets between evaluations.
 //   - Independent Minimize calls may overlap; the caller owns synchronization of any shared callback data.
+//   - Cancel long data scans inside Objective; the solver cannot interrupt code that does not cooperate.
 //
 // AI-Hints:
 //   - Do not differentiate another point, retain borrowed buffers, or omit zero-valued derivatives.
@@ -83,6 +85,7 @@ type Objective func(ctx context.Context, x, gradient []float64) (float64, error)
 type Plan struct {
 	// History is the maximum number of retained curvature pairs.
 	// Its domain is 1 through 64, inclusive; workspace grows linearly with this capacity.
+	// This is a maximum, not a requirement that the first iterations fill the ring.
 	History int
 
 	// MaxIterations limits accepted steps, excluding the initial point.
@@ -91,6 +94,7 @@ type Plan struct {
 
 	// MaxEvaluations limits callback invocations, including the initial evaluation.
 	// Its domain is 1 through 10,000,000, inclusive; it precedes the local candidate gate.
+	// One evaluation is sufficient only when the initial point already satisfies GradInfTol.
 	MaxEvaluations int
 
 	// MaxTrials limits bracket and zoom candidates together for each accepted-step search.
@@ -171,6 +175,7 @@ type Result struct {
 
 	// SkippedPairs counts accepted steps with nonpositive rounded displacement curvature.
 	// Such steps leave the existing history and its gamma scale unchanged.
+	// This counter is not a count of failed probes or failed objective evaluations.
 	SkippedPairs int
 
 	point    []float64 // Detached accepted coordinates; never exposed by alias.

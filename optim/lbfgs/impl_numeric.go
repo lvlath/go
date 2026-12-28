@@ -13,6 +13,8 @@ import (
 
 // finite classifies the binary64 numerical domain without altering its values.
 // Subnormals and both signs of zero are finite; NaN and either infinity are not.
+// Inputs: any binary64 value, including nonfinite values.
+// Returns: true exactly for finite values; no normalization or allocation.
 // Complexity: O(1) time and space.
 func finite(v float64) bool {
 	return !math.IsNaN(v) && !math.IsInf(v, 0)
@@ -45,12 +47,38 @@ func roundedRat(r *big.Rat, strict bool) (float64, error) {
 
 // exactDot restarts the complete expression using the original binary64 operands.
 // Products and cancellation remain exact until the final rounding boundary.
-// Implementation: reuse rational temporaries; accumulate in coordinate order; round once.
-// Inputs: admitted equal-length finite vectors; strict protects sign-sensitive consumers.
-// Returns: finite dot product or cancellation/ErrNumeric. No operand is mutated.
-// Complexity: O(d) rational operations; for binary64 inputs, product exponents and
-// significands are bounded, and the sum needs at most an additional O(log d) bits.
-// Notes: rational arithmetic allocates independently of the ordinary vector payload.
+//
+// Implementation:
+//   - Stage 1: reuse rational temporaries and convert each original binary64 operand exactly.
+//   - Stage 2: form exact products and accumulate in coordinate order with cancellation polls.
+//   - Stage 3: round the complete sum once, enforcing the consumer's sign policy.
+//
+// Behavior highlights:
+//   - No intermediate binary64 range restriction is imposed on exact products or sums.
+//
+// Inputs:
+//   - ctx: active context; a,b: admitted equal-length finite vectors.
+//   - strict: protects sign-sensitive consumers from a nonzero sum rounded to zero.
+//
+// Returns:
+//   - Finite dot product or error. No operand is mutated.
+//
+// Errors:
+//   - ErrNumeric for final range or required-sign failure; ctx.Err() on cancellation.
+//
+// Determinism:
+//   - Exact sum in increasing index order, then one RN-even binary64 conversion.
+//
+// Complexity:
+//   - O(d) rational operations; for binary64 inputs, product exponents and
+//     significands are bounded, and the sum needs at most an additional O(log d) bits.
+//
+// Notes:
+//   - Rational arithmetic allocates independently of the ordinary vector payload.
+//
+// AI-Hints:
+//   - Do not initialize the exact sum with the ordinary accumulator: it may have
+//     lost a nonzero product before the fallback was requested.
 func exactDot(ctx context.Context, a, b []float64, strict bool) (float64, error) {
 	// Keep four reusable rational objects instead of retaining every product.
 	var sum, x, y, term big.Rat
@@ -147,10 +175,27 @@ func dot(ctx context.Context, a, b []float64, strict bool) (float64, error) {
 
 // affine computes base+a*b with the ordinary two-operation rounding policy.
 // A one-round rational fallback preserves range lost in the product or addition.
-// Inputs: finite binary64 base, a and b; used for trial coordinates and vector updates.
-// Returns: finite rounded value, including zero; ErrNumeric if the final range is invalid.
-// Complexity: O(1) ordinary work; bounded scalar rational work on a hazard.
-// AI-Hints: neither always using FMA nor rejecting an overflowing product is equivalent.
+//
+// Implementation:
+//   - Stage 1: explicitly round the multiplication, then the addition.
+//   - Stage 2: if either operation loses range, reconstruct the full expression exactly.
+//   - Stage 3: return the finite result or report final representability failure.
+//
+// Inputs:
+//   - base,a,b: finite binary64 values, used for trial coordinates and vector updates.
+//
+// Returns:
+//   - Finite rounded value, including zero, or ErrNumeric for invalid final range.
+//
+// Determinism:
+//   - Ordinary two-operation rounding; exact fallback rounds only the full expression.
+//
+// Complexity:
+//   - Ordinary Time O(1), Space O(1); bounded scalar rational work on a hazard.
+//
+// AI-Hints:
+//   - Neither always using FMA nor rejecting an overflowing product is equivalent.
+//   - Use the same arithmetic to reconstruct endpoint coordinates during cache comparison.
 func affine(base, a, b float64) (float64, error) {
 	// Preserve the ordinary multiplication boundary explicitly.
 	p := float64(a * b)
@@ -172,10 +217,27 @@ func affine(base, a, b float64) (float64, error) {
 
 // armijoBound evaluates base+c*a*d0 in the declared left-associated factor order.
 // The complete expression is reconstructed exactly on a product/addition range hazard.
-// Inputs: finite base, 0<c<1, positive step a and finite negative derivative d0.
-// Returns: finite sufficient-decrease bound, or ErrNumeric for unrepresentable final range.
-// Complexity: O(1) ordinary work; bounded scalar rational work on a hazard.
-// AI-Hints: c*a can round to zero even when c*a*d0 would affect the acceptance test.
+//
+// Implementation:
+//   - Stage 1: round c*a, then its product with d0, then add base.
+//   - Stage 2: detect loss of range at either product or the final sum.
+//   - Stage 3: on a hazard, reconstruct all four operands and round the final bound once.
+//
+// Inputs:
+//   - base: finite origin objective; c: 0<c<1; a: positive step; d0: finite negative derivative.
+//
+// Returns:
+//   - Finite sufficient-decrease bound, or ErrNumeric for unrepresentable final range.
+//
+// Determinism:
+//   - Fixed left-associated factor order in ordinary arithmetic; exact range fallback.
+//
+// Complexity:
+//   - Ordinary Time O(1), Space O(1); bounded scalar rational work on a hazard.
+//
+// AI-Hints:
+//   - c*a can round to zero even when c*a*d0 would affect the acceptance test.
+//   - Do not compute the condition from an estimated quadratic decrease.
 func armijoBound(base, c, a, d0 float64) (float64, error) {
 	// Check both product stages; retaining only the final term is insufficient.
 	ca := float64(c * a)
@@ -200,8 +262,12 @@ func armijoBound(base, c, a, d0 float64) (float64, error) {
 
 // checkedProduct computes a finite explicitly rounded recursion scalar.
 // Unlike a positive divisor, alpha, beta and scaled coordinates may round to zero.
+// Inputs: finite binary64 factors. Returns: their explicitly rounded product.
 // Errors: ErrNumeric for nonfinite product. Complexity: O(1) time and space.
+// AI-Hints: keep this distinct from affine; there is no pending addend here
+// that could cancel a wide intermediate product.
 func checkedProduct(a, b float64) (float64, error) {
+	// There is no pending addend that could recover an overflowing product.
 	v := float64(a * b)
 	if !finite(v) {
 		return 0, ErrNumeric
@@ -211,8 +277,11 @@ func checkedProduct(a, b float64) (float64, error) {
 
 // checkedDifference computes a finite rounded coordinate or recursion difference.
 // Opposite-sign finite operands need not have a representable difference.
+// Inputs: finite binary64 operands; either sign is admitted.
+// Returns: the rounded difference, including zero; never saturates to a finite cap.
 // Errors: ErrNumeric if the result is nonfinite. Complexity: O(1) time and space.
 func checkedDifference(a, b float64) (float64, error) {
+	// Use the actual accepted endpoints, rather than an unrounded step displacement.
 	v := float64(a - b)
 	if !finite(v) {
 		return 0, ErrNumeric
@@ -223,9 +292,13 @@ func checkedDifference(a, b float64) (float64, error) {
 // positiveQuotient forms a strictly positive finite history scale or reciprocal.
 // Neither underflow to zero nor overflow to infinity is an admissible scale.
 // Inputs: positive numerator and denominator established by curvature admission.
+// Returns: strictly positive finite binary64 quotient.
 // Errors: ErrNumeric for a nonpositive or nonfinite rounded quotient.
 // Complexity: O(1) time and space.
+// AI-Hints: do not floor gamma or rho to an epsilon. It changes the inverse scale
+// and can hide an inadmissible correction, even on the last accepted step.
 func positiveQuotient(a, b float64) (float64, error) {
+	// A positive real quotient must remain positive and finite in the stored binary64 scale.
 	v := float64(a / b)
 	if !finite(v) || v <= 0 {
 		return 0, ErrNumeric
