@@ -56,6 +56,7 @@ var scenarios = []scenario{
 	{"decision_clock", []string{"decision_clock.go"}},
 	{"optimizer_regression", []string{"optimizer_regression.go"}},
 	{"closed_cycle_risk", []string{"closed_cycle_risk.go"}},
+	{"realized_regime", []string{"realized_regime.go"}},
 }
 
 // The original selected-line scenarios are an explicit migration exception.
