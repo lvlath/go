@@ -57,6 +57,7 @@ var scenarios = []scenario{
 	{"optimizer_regression", []string{"optimizer_regression.go"}},
 	{"closed_cycle_risk", []string{"closed_cycle_risk.go"}},
 	{"realized_regime", []string{"realized_regime.go"}},
+	{"causal_beta", []string{"causal_beta.go"}},
 }
 
 // The original selected-line scenarios are an explicit migration exception.
