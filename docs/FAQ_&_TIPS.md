@@ -185,6 +185,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 - [66. Logistic FAQ: Prior, Stable Gradients and Frozen Probabilities](#logistic-faq)
 - [67. GBDT FAQ: Leakage, Numerical Tails and Exact Split Ordering](#gbdt-faq)
+- [68. Isotonic FAQ: Exact Plateaus, Range Policies and Held-Out Evidence](#isotonic-faq)
 
 ---
 
@@ -194,7 +195,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 65 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 66 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -203,6 +204,7 @@ The [complete index](README.md) maps all 65 packages to eleven families. The [ph
 | Fit or use a model? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) | Training/holdout split, frozen coordinates, target and units. |
 | Predict one binary event? | [Logistic](LOGISTIC.md) | Mature labels, explicit prior and L2, stable logit and common held-out probability cohort. |
 | Test nonlinear binary interactions? | [GBDT](GBDT.md) | Explicit plan, observed train cuts, independent chronological comparison. |
+| Calibrate an existing scalar binary score? | [Isotonic](ISOTONIC.md) | Separate mature calibration cohort, exact plateaus, explicit range policy. |
 | Minimize a fixed smooth scalar loss? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) · [LBFGS](LBFGS.md) | Same point for value/gradient, explicit Plan, coordinate scaling and independent holdout. |
 | Regime, conditional variance or scenario distribution? | [Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Causal vs retrospective inference, model parameters, time units and logical RNG streams. |
 | Price/range channels or measured execution quantities? | [Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finality, readiness, anchor, session and source/classification policy. |
@@ -324,6 +326,7 @@ Start with the question, not the algorithm name.
 | “How do I fit correlated or wide linear factors with explicit L2 shrinkage?” | `ridge` | Augmented QR, positive Lambda, unpenalized intercept and frozen physical predictions. |
 | How do I estimate one binary event probability? | `logistic.Fit` / `FitL2` | Explicit prior, slope-only L2 and verified finite logit; evaluate a later matured cohort. |
 | How do I compare nonlinear binary forecasts? | `gbdt.Fit` / `FitRows` | Freeze train-only cuts, tune on inner folds, score common mature rows. |
+| How do I fit a monotone calibration map? | `isotonic.Fit` / `Predict` | Exact integer counts, explicit continuation and disjoint test. |
 | “How do I minimize a general smooth loss with a known analytic gradient?” | `lbfgs` | Explicit Plan, strong Wolfe, no partial result; not a statistical model or constrained solver. |
 | “What serial dependence or cycle repeats at a fixed sample-index lag?” | `acf` | One full-window mean, explicit denominator, exact pair counts. |
 | “Which autoregressive lag adds linear dependence after shorter lags are removed?” | `pacf.ComputeCentered` | Durbin-Levinson common-n PACF with order-wise prediction variances. |
@@ -9947,7 +9950,7 @@ Not without a controlled comparison. A legacy zero-column policy at population s
 
 ### Q66.10. How do I assess probability quality without leakage?
 
-Admit only matured training labels. Save frozen probabilities before later labels become known, and use a baseline derived from training. Compare paired Brier/reliability on the same later score cohort with `forecastscore.ScoreBinary`; inspect `Defined`, `Paired` and `Included`. A calibration mapping, when available, needs its own later disjoint window before final evaluation. The [matured execution example](TUTORIAL.md#logistic-foundations) demonstrates a raw-probability audit without inventing a missing calibration API. A financial or execution decision requires separate evidence.
+Admit only matured training labels. Save frozen probabilities before later labels become known, and use a baseline derived from training. Compare paired Brier/reliability on the same later score cohort with `forecastscore.ScoreBinary`; inspect `Defined`, `Paired` and `Included`. The separate [isotonic map](ISOTONIC.md) needs its own later disjoint window before final evaluation. The [matured execution example](TUTORIAL.md#logistic-foundations) demonstrates a raw-probability audit before optional post-fit calibration. A financial or execution decision requires separate evidence.
 
 ### Q66.11. What should I measure for a change to this package?
 
@@ -9980,6 +9983,36 @@ The old default ordered oracle executes 17,590,392 fits. It now requires the pac
 ### Q67.6. Does a high probability imply a fill or an admissible new regime?
 
 No. Report observed quantity, failed and missed admissions, unknown outcomes and coverage separately. Test-only extremes must not change fitted state, but calibration can still fail under drift or sensor disagreement. A previously constant feature changing can be an operational rejection even if the tree ignores it. A displayed-depth simulation is not an exchange-confirmed fill.
+
+---
+
+<a id="isotonic-faq"></a>
+
+## 68. Isotonic FAQ: Exact Plateaus, Range Policies and Held-Out Evidence
+
+### Q68.1. Is isotonic another classifier?
+
+No. It fits a nondecreasing map of a frozen scalar score; it neither learns features nor infers score orientation. Use logistic or GBDT for classification. Isotonic needs its own disjoint cohort with mature binary outcomes. A one-block fit is valid; it may signal reversed orientation, weak ranking or insufficient data. Check independent evidence before reversing a score or choosing a new model.
+
+### Q68.2. Why are there two blocks with equal displayed probabilities?
+
+The internal order is rational P/T, not float64. At k=2^40, k/(2k+1) and (k+1)/(2k+3) differ exactly although their rounded values coincide. PAVA uses `bits.Mul64` cross-products; equal exact fractions merge, but equal rounded frequencies do not. Group repeated Score values before any comparison. Both zero signs are one score; subnormals remain distinct.
+
+### Q68.3. What do the two indices and Outside mean?
+
+Inside an inclusive plateau the indices agree. In a strict gap they refer to its left and right supporting plateaus even for StepLeft. `Linear` uses exact rational endpoint arithmetic; `PredictLinear` and `PredictStepLeft` fix only the interpolation. With `Reject`, outside-domain scores return `ErrOutOfRange`; with `Clamp`, they return the nearest frequency and `Outside=true`. Track the number of outside requests over all issued queries. Do not treat a clamped probability as evidence of calibrated behavior in an unseen region.
+
+### Q68.4. How do I deal with count limits and nil results?
+
+Counts are positive integer multiplicities bounded by 2^53, including their sum. An invalid individual count is `ErrWeight`; exhausted aggregate, row or byte budget is `ErrResource`. Classify through `errors.Is`. `IsNil()` is pointer presence only: a non-nil zero `FitResult` still rejects data access. `Blocks()` returns a detached slice; do not fetch it on every prediction. All concurrent read queries are safe on a successfully fitted model.
+
+### Q68.5. Why can log loss be infinite when Brier looks good?
+
+A valid fitted plateau can have probability zero or one. A contrary outcome yields +Inf in strict log loss, not a finite epsilon-clipped surrogate. Report this explicitly. `forecastscore` owns paired Brier/Gain/ECE and common-cohort coverage, not strict log loss. The caller evaluates log loss on that same `Included` mask with `-log(p)` or `-log1p(-p)` by label.
+
+### Q68.6. How do I verify a change without weakening the contract?
+
+Run all external tests, including the grouped partition oracle through ten knots, near-equal exact fractions, extreme rational interpolation, cancellation and detached capacity checks. Use statement-weighted coverage per file and package, and `go test -race ./ml/isotonic`. See [the guide](ISOTONIC.md) and [tutorial](TUTORIAL.md#isotonic-foundations). No test-only production method, float frequency comparison, hidden clipping or signed narrowing of counts belongs in this kernel.
 
 ---
 

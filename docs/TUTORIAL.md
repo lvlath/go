@@ -133,6 +133,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 
 - [61. Logistic Foundations: Regularized Binary Probabilities and Matured Holdout](#logistic-foundations)
 - [62. GBDT Foundations: Train-only Quantiles and Frozen Binary Trees](#gbdt-foundations)
+- [63. Isotonic Foundations: Exact Weighted Calibration of Frozen Scores](#isotonic-foundations)
 
 ---
 
@@ -148,7 +149,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 65 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 66 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -301,7 +302,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Topology, paths, capacity and discrete optimization (`graph/` target):** [core](CORE.md), [builder](../builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
 - **Dense algebra and numerical statistics (`numeric/` target):** [matrix](MATRICES.md), [stats](STATS.md).
 - **Time, features and alignment (`timeseries/`):** [series](SERIES.md), [asof](ASOF.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](PIVOTS.md), [cusum](CUSUM.md).
-- **Fitted models and recurrent inference (`ml/` target):** [ols](OLS.md), [ridge](RIDGE.md), [pca](PCA.md), [lstm](LSTM.md).
+- **Fitted models and recurrent inference (`ml/` target):** [ols](OLS.md), [ridge](RIDGE.md), [logistic](LOGISTIC.md), [gbdt](GBDT.md), [isotonic](ISOTONIC.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling (`stochastic/` target):** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
@@ -330,7 +331,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 65 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 66 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -447,6 +448,7 @@ Seven composition views cover all 65 packages. Read the [canonical maps](PACKAGE
     [ols] / [ridge] ───────────► physical-unit predictions
     [logistic] ──────────────────► binary logit + probability (row-major adapter)
     [gbdt] ──────────────────────► binary margin + probability (train-only cuts)
+    Frozen scalar score + later mature labels ──► [isotonic] ──► calibrated probability
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
@@ -8678,6 +8680,7 @@ Run the five package-local examples in `evaluation/firstpassage/example_test.go`
 | Regularized regression for collinear/wide features | `ridge.Fit` / `ridge.FitStandardized` | Positive-Lambda slope shrinkage, unpenalized intercept, frozen original-unit coefficients. |
 | Binary event probability with explicit prior anchoring | `logistic.Fit` / `FitL2` | Positive slope L2, verified stationarity, stable logit and frozen inference. |
 | Nonlinear binary event probability | `gbdt.Fit` / `FitRows` | Train-only observed thresholds, second-order leaves, frozen inference. |
+| Exact monotone calibration of a frozen binary score | `isotonic.Fit` / `Predict` | Separate calibration cohort, exact support and explicit gap/boundary policies. |
 | Smooth unconstrained objective with analytic gradient | `lbfgs.Minimize` | Explicit Plan, bounded correction history and computed gradient stationarity; compare with a specialized solver where applicable. |
 | Fitted regression for future physical inputs | `ols.Fit` / `ols.FitStandardized` | Immutable Model, original-unit coefficients, training SSE, no refit. |
 | Symmetric positive-definite system | `matrix.FactorCholesky` | accepted symmetric midpoint, SPD check, reusable solves. |
@@ -9373,7 +9376,7 @@ The [dispatch example](../ml/logistic/example_test.go) fits population means and
   Later matured common labels ──────────────────────► forecastscore
 ```
 
-If a post-fit calibration mapping is used, its fit window is separate from both training and final scoring. Do not fit that mapping on the final score cohort. The current package has no post-fit calibrator and the three-window composite scenario is not registered. See [LOGISTIC.md](LOGISTIC.md#8-temporal-composition-and-independent-evaluation) and the [FAQ](FAQ_%26_TIPS.md#logistic-faq).
+Use the independent [isotonic calibration package](ISOTONIC.md) on a later disjoint calibration window before final scoring. Logistic does not perform calibration internally. The [isotonic tutorial](#isotonic-foundations) explains the four-window protocol; see [LOGISTIC.md](LOGISTIC.md#8-temporal-composition-and-independent-evaluation) and the [FAQ](FAQ_%26_TIPS.md#logistic-faq).
 
 ### 61.6. Verification and practical numerical limits
 
@@ -9417,6 +9420,46 @@ go test ./ml/gbdt -run '^TestExhaustiveOrderedBinaryOracle$' -count=1 -parallel=
 ```
 
 The extended test covers the complete finite ordered binary feature domain through 6x3, not all floats. The routine suite retains ordered matrices through 4x3, row-multiset oracles through 6x3, independent multi-round tests and cancellation/ownership checks. Use [the full guide](GBDT.md) for error precedence, budgets and integration.
+
+---
+
+<a id="isotonic-foundations"></a>
+
+## 63. Isotonic Foundations: Exact Weighted Calibration of Frozen Scores
+
+### Separate the mathematical jobs
+
+A classifier ranks or estimates a binary event from features; isotonic fits a nondecreasing map of one frozen scalar score. Fit on disjoint matured outcomes. For a secondary classifier pipeline use four chronological cohorts: primary training, additional classifier training on frozen primary predictions, isotonic calibration, final evaluation. Choose the target, horizon, maturity rule and `Linear`/`Clamp` profile before the final outcomes are known.
+
+### Understand a pooled plateau
+
+For scores 1, 2, 3, 4 with exact node fractions 0/2, 2/3, 0/1, 1/1, PAVA merges scores 2 and 3 into 2/4. The fit is constant on the entire inclusive interval [2,3]. A query at 2.5 has one supporting block; at 3.5, StepLeft returns 0.5 and Linear returns 0.75, with two supporting indices. Distinct rational rates that round to one float64 remain distinct blocks; equal exact fractions merge.
+
+```go
+rows := []isotonic.Observation{
+    {Score: 2, Label: 1, Count: 2}, {Score: 1, Label: 0, Count: 2},
+    {Score: 2, Label: 0, Count: 1}, {Score: 3, Label: 0, Count: 1},
+    {Score: 4, Label: 1, Count: 1},
+}
+model, err := isotonic.Fit(ctx, rows)
+if err != nil { return err }
+p, err := model.PredictLinear(3.5, isotonic.Reject)
+if err != nil { return err }
+fmt.Println(p.Probability, p.LowerBlock, p.UpperBlock) // 0.75 1 2
+```
+
+This is a fragment for an error-returning caller with `context`, `fmt` and `github.com/lvlath/go/ml/isotonic`; the [package examples](../ml/isotonic/example_test.go) are complete executable sources. `Blocks()` copies all exact statistics and `IsNil()` tests pointer presence, not readiness.
+
+### Evaluate on untouched observations
+
+In the [rare-event shipment example](../ml/isotonic/example_test.go), 1,200 calibration outcomes produce five plateaus. A later 1,200-outcome cohort contains 30 events. The frozen frequency, raw probabilities and calibrated probabilities yield Brier 0.024378, 0.027283 and 0.024217 respectively; strict log loss is 0.116961, 0.136709 and 0.113889 nats. Four hundred later outcomes use clamped scores. These engineered observations illustrate diagnostic mechanics, not statistical evidence of benefit. `forecastscore.ScoreBinary` reports common-cohort Brier/Gain/ECE; evaluate strict log loss separately, with +Inf for contradicted zero or one. Never clip to hide this failure.
+
+```sh
+go test ./ml/isotonic -run '^Example' -count=1 -v
+go test -race ./ml/isotonic -count=1
+```
+
+See [ISOTONIC.md](ISOTONIC.md) for exact arithmetic, errors, limits and ownership, and the [FAQ](FAQ_%26_TIPS.md#isotonic-faq) for range shift and one-plateau diagnostics.
 
 ---
 

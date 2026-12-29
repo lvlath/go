@@ -3,7 +3,7 @@
 
 # Package layout - eleven domain families
 
-**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic` and `ml/gbdt`. Current inventory: 65 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic`, `ml/gbdt` and `ml/isotonic`. Current inventory: 66 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -14,7 +14,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `graph/` (10) | `core`, `builder`, `gridgraph`, `bfs`, `dfs`, `dijkstra`, `mst`, `flow`, `match`, `tsp` | Topology, traversal, path costs, spanning structures, flows, matching, tours. |
 | `numeric/` (2) | `matrix`, `stats` | Dense representations, factorization, solves, SVD, stable moments and fitted scaling. |
 | `timeseries/` (10) | `series`, `asof`, `acf`, `pacf`, `paa`, `sax`, `dtw`, `tfsax`, `pivots`, `cusum` | Grid validation, causal transforms, dependence, representation, alignment, confirmed extrema and mean-shift alarms. |
-| `ml/` (6) | `ols`, `ridge`, `logistic`, `gbdt`, `pca`, `lstm` | Fitted linear regression and binary models, PCA and frozen recurrent inference. |
+| `ml/` (7) | `ols`, `ridge`, `logistic`, `gbdt`, `isotonic`, `pca`, `lstm` | Fitted linear regression and binary models, monotone calibration, PCA and frozen recurrent inference. |
 | `stochastic/` (5) | `rng`, `bootstrap`, `montecarlo`, `gbm`, `jumpdiffusion` | Reproducible random streams, index resampling, simulation drivers and process paths. |
 | `econometrics/` (3) | `hmm`, `arima`, `gjrgarch` | Hidden state, conditional mean/level forecasting and asymmetric conditional variance. |
 | `indicators/` (10) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad` | Causal price, range, momentum and candle-volume transforms. |
@@ -60,12 +60,13 @@ lvlath/go/
 │   ├── pivots/                    # Strict confirmed extrema, Index/KnownAt and stream replay
 │   └── cusum/                     # Frozen-baseline mean-shift alarms, gap handling and atomic replay
 │
-├── ml/             (6)            # Regression, dimensionality reduction and recurrent inference
+├── ml/             (7)            # Regression, dimensionality reduction and recurrent inference
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── ols/                       # Full-rank pivoted-QR regression and frozen physical coefficients
 │   ├── ridge/                     # Positive-Lambda L2 regression via protected augmented QR
 │   ├── logistic/                  # Regularized binary probabilities with explicit balanced prior
 │   ├── gbdt/                      # Deterministic histogram-based binary logistic boosting
+│   ├── isotonic/                  # Exact weighted monotone binary calibration
 │   ├── pca/                       # Certified covariance eigenbasis, frozen projection and reconstruction
 │   └── lstm/                      # Frozen IFGO recurrent inference, masked batches and chunk state
 │
@@ -155,6 +156,7 @@ Retain every package directory as a unit: implementation, exported names, error 
 - `ml` separates fitted or externally parameterized models from descriptive statistics. `pca` is an unsupervised model/projection, not a replacement for matrix SVD; `lstm` provides inference, not a full training framework.
 - `logistic` owns binary mean-loss statistics, an immutable model and independent post-solve verification. It imports `optim/lbfgs` for numerical search; scaling, temporal admission and scoring remain caller responsibilities.
 - `gbdt` owns observed train-only quantiles, ordered histogram reductions and immutable binary logistic trees. It uses only standard-library imports; scoring and chronological admission are caller-side artifact routes.
+- `isotonic` owns exact binary weighted plateaus and explicit continuation. It uses only the standard library; classifier outputs, temporal admission and scoring are caller-side artifacts.
 - `stochastic` owns path sampling, model dynamics and RNG/reduction. `econometrics` owns fitted sequence/regime/conditional-distribution models. HMM has applications outside economics; it sits here with temporal probabilistic models, not because its domain is restricted to prices. Do not force a stochastic dependency on ARIMA or HMM.
 - `indicators` contains streaming or batch numerical transforms of admitted market observations. `market` contains richer price geometry, session/anchor policies and executed-volume evidence. The line is semantic: `mfi`, `obv`, `ad` use candle-level volumes; `cvd`, `volumeprofile` require explicit execution data. VWAP belongs with anchor/quantity policy. CandleShape stays in market rather than inventing a morphology family. `doubleturn` uses general `pivots` internally but adds market-close geometry and confirmation. Cross-family reuse is expected.
 - `orderbook` owns aggregated displayed levels and a detached snapshot, not executed trades or bar proxies; venue sequence and grid admission are caller responsibilities. It imports neither `core` nor `matrix`.

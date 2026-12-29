@@ -293,7 +293,7 @@ The execution-holdout fixture yields model Brier `0.121667` and training-frequen
 
 On a later scoring window the caller can populate `forecastscore.BinaryRow` with Model and Baseline probabilities, Event, and three independent flags ModelValid, BaselineValid, EventValid. `forecastscore.ScoreBinary(ctx, rows, bins)` returns a value Result with `Paired`, `Included`, `Defined`, `Model`, `Baseline`, and `Gain`. Inspect definition and common cohort before comparing Brier or reliability. Use a baseline fixed from training, not the final window frequency. See [FORECASTSCORE.md](FORECASTSCORE.md) and the independent [binary forecast audit](../examples/binary_forecast_audit.go).
 
-A post-fit isotonic mapping, if available, must be trained only on a separate subsequent calibration window and applied unchanged to an even later scoring window. `ml/isotonic` is not in the reviewed tree; this guide does not promise its API, and no `examples/binary_calibration.go` scenario is registered yet. The raw-probability example above does not simulate a missing calibration package.
+The separate [ml/isotonic](ISOTONIC.md) package fits a nondecreasing map from frozen scalar scores to binary probabilities. Fit it only on a subsequent disjoint matured calibration cohort and apply it unchanged to an even later scoring cohort. Logistic still owns classifier training only. Freeze interpolation and boundary policy before test outcomes, retain `Outside`, and compare the same admitted rows through `forecastscore`; strict log loss remains a caller-side metric.
 
 ## 9. Migration from Newton and V23 compatibility
 

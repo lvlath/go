@@ -5,10 +5,11 @@ package isotonic_test
 
 import (
 	"context"
-	"github.com/lvlath/go/ml/isotonic"
 	"math"
 	"math/rand"
 	"testing"
+
+	"github.com/lvlath/go/ml/isotonic"
 )
 
 func TestTieBeforePool(t *testing.T) {
@@ -103,5 +104,110 @@ func TestCancellation(t *testing.T) {
 		if f != nil {
 			t.Fatal("partial result", i)
 		}
+	}
+}
+
+// TestMixedKnotsOracle covers mixed-label ties, arbitrary row order and count scaling.
+// Unlike a single binary row per score, these inputs exercise fractional comparisons.
+func TestMixedKnotsOracle(t *testing.T) {
+	rng := rand.New(rand.NewSource(47011))
+	for k := 1; k <= 10; k++ {
+		for trial := 0; trial < 32; trial++ {
+			rows := make([]isotonic.Observation, 0, 3*k)
+			for j := 0; j < k; j++ {
+				s := float64(j - 5)
+				rows = append(rows, obs(s, 0, uint64(1+rng.Intn(97))), obs(s, 1, uint64(1+rng.Intn(97))))
+				if j%2 == 0 {
+					rows = append(rows, obs(s, uint8(rng.Intn(2)), uint64(1+rng.Intn(97))))
+				}
+			}
+			rng.Shuffle(len(rows), func(i, j int) { rows[i], rows[j] = rows[j], rows[i] })
+			want := oracle(rows)
+			same(t, blocks(t, fit(t, rows)), want)
+			for i := range rows {
+				rows[i].Count *= 7
+			}
+			for i := range want {
+				want[i].Total *= 7
+				want[i].Positives *= 7
+			}
+			same(t, blocks(t, fit(t, rows)), want)
+		}
+	}
+}
+
+// TestCountSplittingAndCompactStorage preserves mathematical statistics when records
+// are split into independent repetitions; Rows alone changes with representation.
+func TestCountSplittingAndCompactStorage(t *testing.T) {
+	original := []isotonic.Observation{obs(-1, 1, 6), obs(1, 0, 12)}
+	expanded := make([]isotonic.Observation, 0, 18)
+	for _, row := range original {
+		for n := uint64(0); n < row.Count; n++ {
+			expanded = append(expanded, obs(row.Score, row.Label, 1))
+		}
+	}
+	a, b := blocks(t, fit(t, original)), blocks(t, fit(t, expanded))
+	if len(a) != 1 || len(b) != 1 || a[0].Rows != 2 || b[0].Rows != 18 {
+		t.Fatal(a, b)
+	}
+	a[0].Rows = b[0].Rows
+	same(t, a, b)
+	rows := make([]isotonic.Observation, 65536)
+	for i := range rows {
+		rows[i] = obs(float64(i), 0, 1)
+	}
+	f := fit(t, rows)
+	if capacity := isotonic.BlockCapacityForTest(f); capacity != 1 {
+		t.Fatalf("retained stack capacity=%d; want 1", capacity)
+	}
+}
+
+// TestWeightCeiling verifies the exact admitted boundary and per-row diagnostic order.
+func TestWeightCeiling(t *testing.T) {
+	const ceiling = uint64(1) << 53
+	f := fit(t, []isotonic.Observation{obs(-1, 0, ceiling-1), obs(1, 1, 1)})
+	bs := blocks(t, f)
+	if len(bs) != 2 || bs[0].Total+bs[1].Total != ceiling {
+		t.Fatal(bs)
+	}
+	f = fit(t, []isotonic.Observation{obs(0, 1, ceiling)})
+	if bs = blocks(t, f); bs[0].Total != ceiling || bs[0].Positives != ceiling {
+		t.Fatal(bs)
+	}
+	for _, tc := range []struct {
+		row  isotonic.Observation
+		want error
+	}{
+		{obs(math.Inf(-1), 2, 0), isotonic.ErrNaNInf},
+		{obs(0, 2, 0), isotonic.ErrLabel},
+		{obs(0, 1, ^uint64(0)), isotonic.ErrWeight},
+		{obs(0, 1, 1), isotonic.ErrResource},
+	} {
+		result, err := isotonic.Fit(context.Background(), []isotonic.Observation{obs(0, 0, ceiling), tc.row})
+		checkErr(t, err, tc.want)
+		if result != nil || err.Error() != "row 1: "+tc.want.Error() {
+			t.Fatal(result, err)
+		}
+	}
+}
+
+// TestStableIndexPermutation checks signed-zero ties and original indices directly.
+func TestStableIndexPermutation(t *testing.T) {
+	rows := []isotonic.Observation{obs(2, 1, 1), obs(math.Copysign(0, -1), 0, 1), obs(-2, 0, 1), obs(0, 1, 1), obs(2, 0, 1), obs(math.SmallestNonzeroFloat64, 0, 1), obs(-math.SmallestNonzeroFloat64, 1, 1)}
+	order, err := isotonic.OrderRowsForTest(context.Background(), rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []int{2, 6, 1, 3, 5, 0, 4}
+	if len(order) != len(want) {
+		t.Fatal(order)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatal(order, want)
+		}
+	}
+	if !math.Signbit(rows[1].Score) {
+		t.Fatal("signed zero mutated")
 	}
 }

@@ -6,9 +6,12 @@ package isotonic_test
 import (
 	"context"
 	"errors"
-	"github.com/lvlath/go/ml/isotonic"
+	"math"
 	"math/big"
+	"sort"
 	"testing"
+
+	"github.com/lvlath/go/ml/isotonic"
 )
 
 func fit(t *testing.T, r []isotonic.Observation) *isotonic.FitResult {
@@ -47,28 +50,52 @@ func same(t *testing.T, a, b []isotonic.Block) {
 		}
 	}
 }
-func rat(p, t uint64) *big.Rat { return new(big.Rat).SetFrac64(int64(p), int64(t)) }
 
-// oracle enumerates partitions of already ordered unique score knots.
+// rat builds an independent exact ratio using unsigned integers.
+func rat(p, t uint64) *big.Rat {
+	return new(big.Rat).SetFrac(new(big.Int).SetUint64(p), new(big.Int).SetUint64(t))
+}
+
+// oracle groups by exact score in a map, sorts its keys independently, then
+// enumerates all contiguous partitions of those knots. It does not implement PAVA.
 // Binary squared loss at a block mean is P*(T-P)/T.
 func oracle(r []isotonic.Observation) []isotonic.Block {
+	groups := make(map[float64]isotonic.Block)
+	for _, x := range r {
+		key := x.Score
+		if key == 0 {
+			key = 0
+		}
+		g := groups[key]
+		g.Low, g.High, g.Knots = key, key, 1
+		g.Rows++
+		g.Total += x.Count
+		g.Positives += uint64(x.Label) * x.Count
+		groups[key] = g
+	}
+	keys := make([]float64, 0, len(groups))
+	for key := range groups {
+		keys = append(keys, key)
+	}
+	sort.Float64s(keys)
 	var best []isotonic.Block
 	var loss *big.Rat
-	for mask := 0; mask < 1<<(len(r)-1); mask++ {
+	for mask := 0; mask < 1<<(len(keys)-1); mask++ {
 		var bs []isotonic.Block
 		var b isotonic.Block
 		v := new(big.Rat)
 		valid := true
-		for i, x := range r {
+		for i, key := range keys {
+			x := groups[key]
 			if b.Rows == 0 {
-				b.Low = x.Score
+				b.Low = key
 			}
-			b.High = x.Score
-			b.Rows++
+			b.High = key
+			b.Rows += x.Rows
 			b.Knots++
-			b.Total += x.Count
-			b.Positives += uint64(x.Label) * x.Count
-			if i == len(r)-1 || mask&(1<<i) != 0 {
+			b.Total += x.Total
+			b.Positives += x.Positives
+			if i == len(keys)-1 || mask&(1<<i) != 0 {
 				q := rat(b.Positives, b.Total)
 				if len(bs) > 0 {
 					p := bs[len(bs)-1]
@@ -77,7 +104,7 @@ func oracle(r []isotonic.Observation) []isotonic.Block {
 						break
 					}
 				}
-				term := new(big.Rat).Mul(rat(b.Positives, b.Total), new(big.Rat).SetInt64(int64(b.Total-b.Positives)))
+				term := new(big.Rat).Mul(rat(b.Positives, b.Total), rat(b.Total-b.Positives, 1))
 				v.Add(v, term)
 				bs = append(bs, b)
 				b = isotonic.Block{}
@@ -101,4 +128,29 @@ func (c *cancelAt) Err() error {
 		return context.Canceled
 	}
 	return nil
+}
+
+// gapOracle uses barycentric weights directly instead of the production delta form.
+// Endpoints are exact binary64 values, and only the complete rational result is rounded.
+func gapOracle(score float64, left, right isotonic.Block) float64 {
+	x := new(big.Rat).SetFloat64(score)
+	lo := new(big.Rat).SetFloat64(left.High)
+	hi := new(big.Rat).SetFloat64(right.Low)
+	a := new(big.Rat).Mul(new(big.Rat).Sub(hi, x), rat(left.Positives, left.Total))
+	b := new(big.Rat).Mul(new(big.Rat).Sub(x, lo), rat(right.Positives, right.Total))
+	q := new(big.Rat).Quo(new(big.Rat).Add(a, b), new(big.Rat).Sub(hi, lo))
+	v, _ := q.Float64()
+	return v
+}
+
+// assertPrediction compares the entire public artifact, including probability bits.
+func assertPrediction(t *testing.T, p *isotonic.PredictionResult, err error, want isotonic.PredictionResult) {
+	t.Helper()
+	if err != nil || p == nil {
+		t.Fatalf("prediction=%v error=%v", p, err)
+	}
+	if math.Float64bits(p.Probability) != math.Float64bits(want.Probability) ||
+		p.LowerBlock != want.LowerBlock || p.UpperBlock != want.UpperBlock || p.Outside != want.Outside {
+		t.Fatalf("prediction=%+v (%016x), want %+v (%016x)", p, math.Float64bits(p.Probability), want, math.Float64bits(want.Probability))
+	}
 }
