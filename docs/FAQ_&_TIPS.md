@@ -192,6 +192,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 **Observed econometrics**
 
 - [71. RV FAQ: Exact Rounding, Gaps and Observed Risk](#rv-faq)
+- [72. Kalman FAQ: Masks, Conditioning, Joseph Form and Replay](#kalman-faq)
 
 ---
 
@@ -201,7 +202,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 69 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 70 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -374,6 +375,7 @@ Start with the question, not the algorithm name.
 | “How do I simulate compensated Poisson jump risk over GBM?” | `jumpdiffusion.Simulate` | Discrete Poisson counts and aggregated normal log jumps; experimental scenario model. |
 | “How does a negative return shock change the next conditional variance?” | `gjrgarch` | Immutable asymmetric variance, causal `Step`/`Filter`, first-shock forecast and constrained QMLE. |
 | “How much realized variation was measured in a complete return window?” | `rv` | Exact A, independent root, BPV and positive excess; explicit readiness. |
+| How do I update a linear hidden state when measurements are missing? | `kalman` | Prior, posterior, compressed innovations, explicit masks and full SPD admission. |
 | “How do I estimate and forecast fixed-order nonseasonal ARIMA levels?” | `arima.Fit` / `Model.Forecast` | Conditional Gaussian estimand, strict Schur roots, anchored levels and marginal innovation variance. |
 | “How do I extract recurrent features from a frozen network over variable-length sessions?” | `lstm.Import` / `Model.InferSequence` | Immutable IFGO weights, length-masked `[B,T,D]`, zero padding, detached `Final`. |
 | “How do I build dependent-data bootstrap index ensembles?” | `bootstrap.SampleIndices` | Moving/Circular/Stationary blocks, replay ID and only complete rows. |
@@ -10104,6 +10106,36 @@ It is legal. If W exceeds n, the full pre-scan still runs, but only status and c
 ### Q71.6. Is realized variation a forecast or additional conditional risk?
 
 No. GJR-GARCH models conditional return variance; RV measures observed returns. Use separate, time-aligned features, not an additive double count. Evaluate frozen forecasts against the next disjoint mature window on a common cohort. Report coverage and use predeclared independent calendar blocks. Insufficient data means insufficient evidence, not a positive or negative economic conclusion. See [RV.md](RV.md), [tutorial](TUTORIAL.md#rv-foundations) and [realized_regime](../examples/realized_regime.go).
+
+---
+
+<a id="kalman-faq"></a>
+
+## 72. Kalman FAQ: Masks, Conditioning, Joseph Form and Replay
+
+### Q72.1. Can I omit H, R or Z if all channels are missing?
+
+No. Every Frame field is required; p is the scheduled channel count, not the observed count. Full R must be finite, symmetric and SPD, and hidden Z must be finite. Valid=false omits correction, not the transition. Valid=true with Z=0 is a real measurement. The prediction-only result has Updated=false, four nil diagnostic slices and Condition1=0.
+
+### Q72.2. Is NoiseFactor Q or a standard deviation? Why is R different?
+
+NoiseFactor is G, with Q=GG^T; G may be rank deficient. R is the actual full measurement covariance, not its factor. With one channel, supply R as variance and G as the process factor. StartScalar and StepScalar adapt explicit scalar values to the canonical Start/Step calls; they add no defaults or solver.
+
+### Q72.3. Why does an SPD covariance sometimes still fail?
+
+MATRIX uses finite binary64 factorization and a condition diagnostic, so extreme scales can fail its representability contract. Preserve ErrCovariance or ErrInnovation and the matrix cause using errors.Is; ErrNumeric also marks range failure. A successful innovation solve with Condition1 strictly above MaxCondition1 fails with ErrCondition. Equality of the returned estimate to the threshold is permitted. Never silently add jitter, drop channels or change Q/R.
+
+### Q72.4. Why not use the shorter subtractive covariance update?
+
+The Joseph form is (AP)A^T+(KR)K^T with A=I-KH. In binary64 the alternative subtraction can destroy symmetry or positive definiteness. Kalman evaluates one triangle and mirrors it, then checks SPD. Range hazards trigger rational replay of the affected expression; the ordinary path is compensated, not exact.
+
+### Q72.5. Can I skip a failed frame, or mutate a snapshot to fix the state?
+
+No implicit skip/reset exists. A failed Step returns nil and leaves the previous state unchanged. Repair the external cause and retry the same next index; use Start only for a separately admitted initialization. Snapshot arrays are detached. Validate external model, clock, parameter and source identity before restoration. IsNil checks pointer nilness, not readiness; Result is canonical.
+
+### Q72.6. Does lower dynamic-beta RMS prove a tradable hedge?
+
+No. Fit the baseline on eligible past rows and freeze the regime/noise policy before testing. Compare issued beta(t) on common matured next-interval residuals, never using future BTC for the update. Report missing decisions, regime errors, turnover and costs. See [guide](KALMAN.md), [tutorial](TUTORIAL.md#kalman-foundations) and [checked scenario](../examples/causal_beta.go).
 
 ---
 

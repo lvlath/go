@@ -22,6 +22,7 @@ Use an IDE's Go file run configuration (for a companion, include both files), or
 | patterns | `go run ./examples/telemetry_pattern_retrieval.go` | dtw, paa, sax, series, stats, tfsax | Independent telemetry queries; fractional PAA, Euclidean SAX bound, exact versus shortlist research |
 | forecast | `go run ./examples/forecast_diagnostics.go` | acf, arima, gjrgarch, pacf, pairedloss, series, stats | Frozen training/holdout demand levels; ACF/PACF, ARIMA forecasts, paired holdout errors and GJR leverage |
 | realized_regime | `go run ./examples/realized_regime.go` | series, rv, pairedloss | 145 synthetic closes, missing-price adjacency, exact past variation and frozen forecasts on common matured targets |
+| causal_beta | `go run ./examples/causal_beta.go` | matrix, ols, kalman, pairedloss | Engineered synchronized returns, fixed training-only beta, missing decisions, common matured residuals and turnover |
 | calibration | `go run ./examples/calibration_and_regimes.go` | hmm, matrix, ols, pca, ridge, stats | Sensor calibration, regularization, frozen PCA reconstruction and causal hidden-state inference |
 | optimizer_regression | `go run ./examples/optimizer_regression.go` | matrix, ridge, lbfgs | Shared origin-constrained ridge objective; independent normal-equation and gradient residual checks |
 | recurrent | `go run ./examples/masked_recurrent_monitor.go` | lstm, matrix, series, stats | Independent masked sensor sessions; train-only scaler and full/chunk state parity |

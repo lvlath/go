@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 69 composable packages for graph topology, routing, combinatorial
+One module, 70 composable packages for graph topology, routing, combinatorial
 and continuous optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -133,13 +133,13 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 Use the explicit `v1.0.0` version after publication; when reviewing the release candidate before the tag exists, use the exact candidate commit instead. Migrating from the flat v0 layout? Read the [migration guide](docs/MIGRATION_V1.md), [changelog](CHANGELOG.md), and [release compatibility policy](docs/RELEASE.md).
 
-The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFGS, Logistic, GBDT, Isotonic, CompetingRisk, TailRisk and RV. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
+The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFGS, Logistic, GBDT, Isotonic, CompetingRisk, TailRisk, RV and Kalman. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
 
 ---
 
 ## Repository structure
 
-The current repository contains **69 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **70 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -196,12 +196,13 @@ lvlath/go/
 │   ├── gbm/                       # Exact-in-distribution lognormal endpoints on elapsed-time grids
 │   └── jumpdiffusion/             # Experimental Merton paths, compensated drift and Poisson jumps
 │
-├── econometrics/   (4)            # Hidden regimes, conditional forecasts and volatility evidence
+├── econometrics/   (5)            # Hidden regimes, conditional forecasts and volatility evidence
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── hmm/                       # Categorical/Gaussian regimes, filter, smoother, Viterbi and MAP-EM
 │   ├── arima/                     # Fixed-order conditional Gaussian ARIMA and anchored forecasts
 │   ├── gjrgarch/                  # Asymmetric conditional return variance, forecasts and Gaussian QMLE
-│   └── rv/                        # Exact rolling realized and bipower variation
+│   ├── rv/                        # Exact rolling realized and bipower variation
+│   └── kalman/                    # Causal linear state-space filter with Joseph covariance
 │
 ├── indicators/     (10)           # Causal smoothing, momentum, range and candle-volume features
 │   ├── README.md                  # Scope, package selection, composition and workflows
@@ -281,6 +282,7 @@ lvlath/go/
 │   ├── GBM.md                     # Lognormal endpoint dynamics, time units and complete paths
 │   ├── GJRGARCH.md                # Asymmetric volatility recursion, stationarity, QMLE and forecasting
 │   ├── RV.md                      # Exact realized and bipower variation, readiness and causal evidence
+│   ├── KALMAN.md                  # Masked state estimation, Joseph update and continuation
 │   ├── GRID_GRAPH.md              # Grid connectivity, island bridging and topology conversion
 │   ├── HMM.md                     # Emission models, filtering, smoothing, Viterbi and MAP-EM
 │   ├── JUMPDIFFUSION.md           # Merton dynamics, Poisson sampling, compensation and replay
@@ -533,6 +535,7 @@ Compare `matrix`, `ridge.FitThroughOrigin` and `lbfgs` on one shared uncentered 
 
    Closed returns + explicit masks ──► [rv] ──► observed RV / BPV / excess
    Observed variation is not another additive conditional-variance estimate.
+   Explicit frames + previous posterior ──► [kalman] ──► prior / posterior / innovations
 
      Explicit seed + logical sample IDs
                      │
@@ -759,7 +762,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-69 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+70 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -820,7 +823,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`gbm`](stochastic/gbm/doc.go)           | Exact-in-distribution GBM price paths on caller-specified irregular grids, with explicit years/days/seconds.                                   | Avoids spurious `S*exp`/`sigma²` overflows; detached prefix/errors, zero RNG draws at sigma zero.                          | European-option paths, synthetic tick stress, FX-liability scenarios and deterministic escalation.             |
 | [`jumpdiffusion`](stochastic/jumpdiffusion/doc.go) | Merton compound-Poisson lognormal jump-diffusion on explicit GBM grids.                                                                        | `lambda=0` GBM parity, bounded discrete PTRS, drift compensator, partial prefix with errors.                               | Scenario-driven collateral gap stress, jump-sensitive European options, credit event sensitivity.              |
 
-### 6. Hidden regimes and econometrics (4)
+### 6. Hidden regimes and econometrics (5)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
@@ -828,6 +831,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`arima`](econometrics/arima/doc.go)         | Fixed-order conditional Gaussian ARIMA fit and anchored level forecasts.                                                                       | Schur-stable AR/MA, deterministic optimizer, historical anchors, `O(H)` horizon variance.                                  | GDP index planning, backlog staffing, liquidity spreads and industrial energy scheduling.                      |
 | [`gjrgarch`](econometrics/gjrgarch/doc.go)      | Immutable GJR-GARCH(1,1) causal variance, forecast and Gaussian QMLE with explicit optimizer diagnostics.                                      | Causal lag indexing, sign-dependent shock, stationarity margin and deterministic KKT/BFGS.                                 | Next-day equity risk, collateral monitoring, model-risk audit and volatility term structure.                   |
 | [`rv`](econometrics/rv/doc.go) | Exact trailing realized variation, volatility, bipower and positive excess. | Explicit gap/reset readiness; independent nearest-even publication; no window-sized history. | Intraday regime research and matured variance targets. |
+| [`kalman`](econometrics/kalman/doc.go) | Causal linear state estimation with changing F/H and correlated measurement noise. | Immutable continuation, full R admission, one matrix Cholesky solve, Joseph covariance. | Dynamic exposure, GNSS outages and sensor fusion. |
 
 ### 7. Trend, momentum, range and candle volume (10)
 
@@ -914,6 +918,7 @@ interactive university explorer and output-validation policy.
 | [patterns](examples/telemetry_pattern_retrieval.go) | dtw, paa, sax, series, stats, tfsax | Independent telemetry queries; fractional PAA, Euclidean SAX bound, exact versus shortlist research |
 | [forecast](examples/forecast_diagnostics.go) | acf, arima, gjrgarch, pacf, pairedloss, series, stats | Frozen training/holdout demand levels; ACF/PACF, ARIMA forecasts, paired holdout errors and GJR leverage |
 | [realized_regime](examples/realized_regime.go) | series, rv, pairedloss | Closed-price gaps, exact past variation, frozen baseline and common matured forecasts |
+| [causal_beta](examples/causal_beta.go) | matrix, ols, kalman, pairedloss | Frozen origin-constrained baseline, missing returns, matured common residuals and hedge turnover |
 | [calibration](examples/calibration_and_regimes.go) | hmm, matrix, ols, pca, ridge, stats | Sensor calibration, regularization, frozen PCA reconstruction and causal hidden-state inference |
 | [optimizer_regression](examples/optimizer_regression.go) | matrix, ridge, lbfgs | Same origin-constrained regularized loss, independent coefficient and normal-equation witnesses |
 | [recurrent](examples/masked_recurrent_monitor.go) | lstm, matrix, series, stats | Independent masked sensor sessions; train-only scaler and full/chunk state parity |
@@ -3672,6 +3677,21 @@ go run ./examples/verify.go -only realized_regime -repeat -race
 
 ---
 
+<a id="kalman-state-estimation"></a>
+
+### Kalman: causal discrete state-space estimation
+
+`github.com/lvlath/go/econometrics/kalman` advances a caller-initialized posterior by one contiguous index. `Start`/`Step` are canonical; `StartScalar`/`StepScalar` adapt one-dimensional inputs and `Advance` returns only the posterior. Full R remains SPD-validated even with no observations; finite masked Z values never influence correction. The innovation system uses one MATRIX Cholesky solve and Joseph covariance, without inverse or jitter. A checkpoint is numerical state, not model identity or source authentication.
+
+Use [KALMAN.md](docs/KALMAN.md), [tutorial](docs/TUTORIAL.md#kalman-foundations), [FAQ](docs/FAQ_%26_TIPS.md#kalman-faq) and [causal beta audit](examples/causal_beta.go). Future BTC can score an issued beta only after maturity; lower residual RMS does not authorize trading.
+
+```sh
+go test ./econometrics/kalman -run '^ExampleStep_' -count=1 -v
+go run ./examples/verify.go -only causal_beta -repeat -race
+```
+
+---
+
 ### ARIMA: fixed-order conditional Gaussian forecasting with anchored levels
 
 `github.com/lvlath/go/econometrics/arima` estimates a **specified** univariate
@@ -3942,6 +3962,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | GBM exact lognormal paths           | [`docs/GBM.md`](docs/GBM.md)                     | Model equations, unit dimensions, input precedence, robust price publication and Monte Carlo bridge.                             |
 | GJR-GARCH conditional variance      | [`docs/GJRGARCH.md`](docs/GJRGARCH.md)           | Strict causality, asymmetric shock mathematics, stationary forecasts, QMLE gradient, KKT projection and release policy.          |
 | Observed realized variation | [`docs/RV.md`](docs/RV.md) | Exact dyadic accumulation, midpoint root, gap/reset laws, full admission and matured targets. |
+| Causal state estimation | [`docs/KALMAN.md`](docs/KALMAN.md) | Full covariance admission, correlated masks, Joseph update, numeric replay and immutable continuation. |
 | ARIMA mean/level forecasting        | [`docs/ARIMA.md`](docs/ARIMA.md)                 | Conditional Gaussian fit, burn-in, Schur roots, anchor recovery, impulse variance and operational limits.                        |
 | Frozen IFGO LSTM inference          | [`docs/LSTM.md`](docs/LSTM.md)                   | Combined PyTorch biases, tensor/length masks, exact overflow, ModelID, streaming replay and CPU-double oracle boundaries.        |
 | Merton jump-diffusion               | [`docs/JUMPDIFFUSION.md`](docs/JUMPDIFFUSION.md) | Compound Poisson log-jump law, compensation, bounded PTRS, RNG replay, errors and source attribution.                            |
@@ -4623,6 +4644,7 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How do I generate a positive lognormal price path on an irregular grid?"                      | `gbm.Simulate` / `SimulateSeeded`                                    | Model units are explicit, price publication is finite, runtime failures retain only completed points.   |
 | "How should the next variance react to a negative return shock?"                               | `gjrgarch.FilterStationary` / `Step` / `ForecastVariance`            | Strictly lagged conditional variance with leverage and stationary expected-variance horizons.           |
 | "How much variation was actually observed in a complete return window?" | `rv.Compute` / `ComputeLast` | Exact RV, independent root, BPV and excess; preserve gaps and session resets. |
+| "How can I estimate a linear latent state with missing channels?" | `kalman.Start` / `Step` | Immutable posterior, full SPD R, masked innovations and Joseph covariance. |
 | "How do I predict future original levels with a fixed ARIMA order?"                            | `arima.Fit` / `Model.Forecast`                                       | Conditional innovations, strict roots, original-level anchors, and marginal innovation variance.        |
 | "How do I extract frozen recurrent features from unequal-length telemetry sessions?"           | `lstm.Import` / `Model.InferSequence`                                | IFGO weights, explicit local masks, zero-padded Sequence and detached Final.                            |
 | "How do I resume one LSTM inference across ordered chunks?"                                    | `Model.InferFinal` / `Model.InferChunk`                              | Reuse both Hidden/Cell, verify ModelID and recompute per-chunk lengths.                                 |

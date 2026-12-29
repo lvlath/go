@@ -55,9 +55,12 @@ covariance is an error; no diagonal jitter or automatic reset is performed.
 | Symbol | Role |
 |---|---|
 | `Start(ctx, Initial)` | Admit and detach a posterior at any int64 index. |
-| `Step(ctx, previous, Frame)` | Predict, optionally update, publish prior, posterior and diagnostics. |
+| `StartScalar(ctx, index, mean, variance)` | Same initialization for d=1; variance is P, not a standard deviation. |
+| `Step(ctx, previous, Frame)` | Predict, optionally update, publish `*Result` with prior, posterior and diagnostics. |
+| `StepScalar(ctx, previous, ScalarFrame)` | Explicit 1-state, 1-channel adaptation to `Step`; no alternative solver. |
 | `Advance(ctx, previous, Frame)` | Same canonical computation; return only the posterior. |
 | `State.Snapshot()` | Detached mean/covariance/index for an external checkpoint. |
+| `Result` | Canonical result type, same identity and methods under either spelling. |
 | `Result.Prior()` / `Posterior()` | Immutable state pointers at the new index. |
 | `Initial.IsNil()`, `State.IsNil()`, `Result.IsNil()` | Pointer nilness only, not mathematical validity. |
 
@@ -78,7 +81,71 @@ With k observed channels, `Observed` has k ascending original indices,
 When k=0 all four slices are nil, Updated=false, Condition1=0; the prior and
 posterior are equal in content. With k>0 Updated=true even for zero innovation
 or gain. A true zero measurement is not missing. All masked placeholders must
-still be finite. Negative and positive zero compare equal for input symmetry.
+still be finite. Negative and positive zero compare equal for input symmetry. The scalar facade
+uses the same named fields as Frame with scalar values instead of slices. Its
+zero value is not a valid model. `Advance` does not skip innovation diagnostics
+or reduce the cost of the canonical computation; it discards them on return.
+
+### Small complete example: a missing measurement and a measured zero
+
+The first frame has a gain-independent transition; the next frame observes zero
+with an identity transition. Values are in one physical state unit and its square.
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/lvlath/go/econometrics/kalman"
+)
+
+func run() error {
+    ctx := context.Background()
+    state, err := kalman.StartScalar(ctx, -1, 1, 0.5)
+    if err != nil {
+        return err
+    }
+    frames := []kalman.ScalarFrame{
+        {Index: 0, F: 2, Shift: -1, NoiseFactor: 1, H: 1, R: 1, Z: 999, Valid: false},
+        {Index: 1, F: 1, Shift: 0, NoiseFactor: 0, H: 1, R: 1, Z: 0, Valid: true},
+    }
+    for _, frame := range frames {
+        result, err := kalman.StepScalar(ctx, state, frame)
+        if err != nil {
+            return err // Preserve the previous committed state.
+        }
+        next, err := result.Posterior()
+        if err != nil {
+            return err
+        }
+        cp, err := next.Snapshot()
+        if err != nil {
+            return err
+        }
+        fmt.Printf("index=%d updated=%t x=%.2f P=%.2f\n", cp.Index, result.Updated, cp.Mean[0], cp.Covariance[0])
+        state = next
+    }
+    return nil
+}
+
+func main() {
+    if err := run(); err != nil {
+        fmt.Fprintln(os.Stderr, err)
+        os.Exit(1)
+    }
+}
+```
+
+```text
+index=0 updated=false x=1.00 P=3.00
+index=1 updated=true x=0.25 P=0.75
+```
+
+For multiple correlated channels, use `Frame` and `Step` together. Do not split
+one correlated observation into independent scalar corrections.
 
 ## Ownership, sequence and failures
 
@@ -104,6 +171,24 @@ condition threshold, posterior and publication. Start allows any int64. No
 partial result is returned. Matrix roots and range causes are retained. Context
 must be a valid non-nil context implementation, not a typed-nil implementation.
 
+| Error | Origin / action |
+|---|---|
+| `ErrNilContext`, context errors | Context admission or cancellation; retry with a new active context if appropriate. |
+| `ErrNilState` | Step or Snapshot has a nil or uninitialized state; initialize explicitly. |
+| `ErrSequence` | Duplicate, skipped or overflowing index; retain the committed state. |
+| `ErrBadShape`, `ErrResource` | Invalid dimensions/lengths or exceeded bounded profile. |
+| `ErrNaNInf` | A source input is nonfinite, even if its channel is masked. |
+| `ErrNumeric` | A required arithmetic boundary is unrepresentable, or MATRIX reports `ErrOverflow`. |
+| `ErrCovariance` | Initial P, full R, predicted P or posterior P fails MATRIX admission. |
+| `ErrInnovation` | v, U, S or gain solution cannot be admitted; preserve the matrix/context cause. |
+| `ErrCondition` | A successfully returned innovation estimate exceeds `MaxCondition1`; equality is allowed. |
+| `ErrNilResult` | Prior/Posterior called on a nil or uninitialized result; IsNil alone is not a readiness test. |
+
+`matrix.ErrAsymmetry`, `matrix.ErrNotPositiveDefinite` and `matrix.ErrOverflow`
+are retained when returned by the dependency. Do not classify using error text.
+`ErrCovariance` does not necessarily mean mathematical indefiniteness: finite
+factorization and condition calculation may reject an extreme SPD matrix.
+
 ## Numerical range and memory
 
 Ordinary products use ascending-index Neumaier accumulation. The private FP,
@@ -117,7 +202,14 @@ and S calculate the lower triangle before bitwise mirroring the upper triangle.
 
 Ordinary time is O(d³+p³+d²k+dk²+k³), including full R admission and condition
 work in matrix. Own float64 storage is O(d²+p²+dk), bounded conservatively by
-24d²+12p²+16dp+8(d+p) elements. Intermediate caches are lazy and separately
+24d²+12p²+16dp+8(d+p) elements. The conservative own live bound is
+6d²+2p²+4dp+3d+2p elements (previous state included); at d=64, p=32 this
+is 35,072 float64s, or 280,576 bytes, versus the ceiling of 144,128 float64s
+(1,153,024 bytes). At most p native indices are accounted separately. The
+maximum byte count including 64-bit indices is 1,153,280, representable on
+both 32-bit and 64-bit Go; the checked native-int byte admission follows
+already bounded dimensions without sign-changing integer conversion.
+Intermediate caches are lazy and separately
 bounded by 3d²+dk rational cells, with bounded expression depth; their integer
 limb allocation and matrix's own work are not part of that float64 budget.
 Cancellation is polled during ordinary and rational work, before/after calls to
@@ -137,7 +229,12 @@ go test ./econometrics/kalman -run '^ExampleStep_' -count=1
 
 The examples demonstrate changing beta, a localization blackout, correlated
 cooling-loop sensors, external checkpoint restoration and covariance quarantine.
-They contain explicit engineered data and deterministic complete output.
+They contain explicit engineered data and deterministic complete output. The
+beta example reports common matured-pair RMS versus a frozen coefficient and
+an exposure turnover/cost proxy. Navigation reports withheld fixes and high
+variance. The cooling-loop example runs a separate diagonal-R counterfactual,
+not a fallback. Checkpoint recovery checks source identity and offset; covariance
+quarantine verifies bitwise state preservation before retrying the same index.
 
 The composite `examples/causal_beta.go` combines the frozen origin-constrained
 `ml/ols` baseline, the causal Kalman candidate and aligned `evaluation/pairedloss`
@@ -146,6 +243,7 @@ regime-specific errors and hedge turnover on explicit common rows.
 
 ```sh
 go run examples/causal_beta.go
+go run ./examples/verify.go -only causal_beta -repeat -race
 ```
 
 ## AI-Hints / operational pitfalls

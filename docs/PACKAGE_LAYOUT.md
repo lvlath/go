@@ -3,7 +3,7 @@
 
 # Package layout - eleven domain families
 
-**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic`, `ml/gbdt`, `ml/isotonic`, `evaluation/competingrisk`, `evaluation/tailrisk` and `econometrics/rv`. Current inventory: 69 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic`, `ml/gbdt`, `ml/isotonic`, `evaluation/competingrisk`, `evaluation/tailrisk`, `econometrics/rv` and `econometrics/kalman`. Current inventory: 70 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -16,7 +16,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `timeseries/` (10) | `series`, `asof`, `acf`, `pacf`, `paa`, `sax`, `dtw`, `tfsax`, `pivots`, `cusum` | Grid validation, causal transforms, dependence, representation, alignment, confirmed extrema and mean-shift alarms. |
 | `ml/` (7) | `ols`, `ridge`, `logistic`, `gbdt`, `isotonic`, `pca`, `lstm` | Fitted linear regression and binary models, monotone calibration, PCA and frozen recurrent inference. |
 | `stochastic/` (5) | `rng`, `bootstrap`, `montecarlo`, `gbm`, `jumpdiffusion` | Reproducible random streams, index resampling, simulation drivers and process paths. |
-| `econometrics/` (4) | `hmm`, `arima`, `gjrgarch`, `rv` | Hidden state, conditional forecasts, asymmetric conditional variance and observed realized variation. |
+| `econometrics/` (5) | `hmm`, `arima`, `gjrgarch`, `rv`, `kalman` | Hidden state, conditional forecasts, asymmetric conditional variance, observed variation and linear state estimation. |
 | `indicators/` (10) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad` | Causal price, range, momentum and candle-volume transforms. |
 | `market/` (9) | `vwap`, `cvd`, `volumeprofile`, `orderbook`, `impact`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume, displayed order books, confirmed execution attribution and confirmed market-structure events. |
 | `evaluation/` (10) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore`, `firstpassage`, `competingrisk`, `tailrisk` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss, binary probability scoring, sampled competing-event labeling, competing-risk cohort incidence and exact empirical tail risk. |
@@ -78,12 +78,13 @@ lvlath/go/
 │   ├── gbm/                       # Exact-in-distribution lognormal endpoints on elapsed-time grids
 │   └── jumpdiffusion/             # Experimental Merton paths, compensated drift and Poisson jumps
 │
-├── econometrics/   (4)            # Hidden regimes, conditional forecasts and volatility evidence
+├── econometrics/   (5)            # Hidden regimes, conditional forecasts and volatility evidence
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── hmm/                       # Categorical/Gaussian regimes, filter, smoother, Viterbi and MAP-EM
 │   ├── arima/                     # Fixed-order conditional Gaussian ARIMA and anchored forecasts
 │   ├── gjrgarch/                  # Asymmetric conditional return variance, forecasts and Gaussian QMLE
-│   └── rv/                        # Exact rolling realized and bipower variation
+│   ├── rv/                        # Exact rolling realized and bipower variation
+│   └── kalman/                    # Causal linear state-space filter with Joseph covariance
 │
 ├── indicators/     (10)           # Causal smoothing, momentum, range and candle-volume features
 │   ├── README.md                  # Scope, package selection, composition and workflows

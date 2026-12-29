@@ -9,6 +9,18 @@ package kalman
 // already admitted gain. Private A, AP and KR retain their expression provenance
 // so a range hazard can be replayed to the posterior covariance boundary.
 // Complexity: ordinary O(d³+d²k+dk²) time, O(d²+dk) own workspace.
+// Implementation:
+//   - Stage 1: publish x^+=x^-+Kv in physical state units.
+//   - Stage 2: materialize A, AP and KR with their private expression provenance.
+//   - Stage 3: publish both covariance terms with fixed grouping and mirrored symmetry.
+//   - Stage 4: use MATRIX to admit the completed P^+, then return the new state.
+//
+// Inputs: prior, observed H/R and finite published gain/innovation, all read-only.
+// Returns: detached immutable posterior at the prior index, or nil on failure.
+// Errors: ErrNumeric for unrepresentable outputs; ErrCovariance for failed P^+ admission;
+// context and dependency causes survive the phase wrapper.
+// Determinism: increasing inner indices and lower-triangle row-major publication.
+// AI-Hints: do not replace either Joseph term with a subtractive covariance formula.
 func correct(w *worker, prior *State, o observations, gain, v grid) (*State, error) {
 	d := len(prior.mean)
 	k := len(o.indices)

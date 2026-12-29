@@ -3,7 +3,7 @@
 
 Architecture reviewed at [`d1eff6f5e73168c4c7d0e78811f6a7196977a906`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906).
 
-Seven data-flow views across all 69 packages. The [eleven domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
+Seven data-flow views across all 70 packages. The [eleven domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -177,6 +177,8 @@ For an origin-constrained quadratic comparison, build one admitted design with `
 
    Closed returns + explicit masks ──► [rv] ──► observed RV / BPV / excess
    Observed variation is not another additive conditional-variance estimate.
+   Explicit frames + previous posterior ──► [kalman] ──► prior / posterior / innovations
+   [kalman] ══► [matrix]   SPD admission and multi-RHS Cholesky solve (Go import)
 
      Explicit seed + logical sample IDs
                      │
@@ -223,6 +225,8 @@ For an origin-constrained quadratic comparison, build one admitted design with `
 HMM filtering is causal; smoothing and Viterbi are retrospective. Conditional GJR-GARCH variance is not a tail quantile. ARIMA's level prediction and innovation variance are distinct. GBM and Merton use explicit units and independently identified random streams. Monte Carlo supplies the path RNG to the caller’s Sampler, which runs the selected model and returns its complete admitted vector. The driver schedules and reduces, not calibrates models. Bootstrap returns indices; the caller chooses a statistically justified resampling design. Intensity zero in jumpdiffusion delegates to GBM under its existing contract.
 
 For observed risk, [rv](RV.md) consumes regular log-return intervals from caller-admitted contiguous price runs. One missing close invalidates two adjacent returns. Its past W-return feature and the separately matured future W-return target may feed a frozen forecast comparison through [pairedloss](PAIREDLOSS.md); see [realized_regime](../examples/realized_regime.go). These are caller-side artifact paths, not direct imports or a combined conditional variance.
+
+For causal linear state estimation, [kalman](KALMAN.md) directly imports [matrix](../numeric/matrix/doc.go) only for SPD admission and solution. An application supplies the time-specific F/G/H/R, owns source availability and checkpoints, and may combine a frozen [ols](OLS.md) baseline with dynamic beta and [pairedloss](PAIREDLOSS.md) on common matured residuals. See [causal_beta](../examples/causal_beta.go). The OLS and evaluation links are caller data flow, not Kalman imports.
 
 ## 5. Indicators + Market: measured levels and execution evidence
 

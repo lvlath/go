@@ -46,6 +46,8 @@ var (
 	ErrNilResult = errors.New("kalman: missing result")
 )
 
+// Phase labels identify the originating numerical boundary in diagnostics only.
+// They are not machine-readable protocol; errors.Is is the classification API.
 const (
 	phaseStart     = "start"
 	phaseFrame     = "frame"

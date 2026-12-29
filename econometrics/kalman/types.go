@@ -111,6 +111,55 @@ type Frame struct {
 	Valid []bool
 }
 
+// ScalarFrame carries one explicit state transition and one scheduled measurement.
+// Its values are the 1-by-1 specialization of Frame, with no implicit defaults.
+//
+// Implementation:
+//   - StepScalar adapts each scalar to the matching one-element Frame slice.
+//   - Step validates all fields and runs the same range-aware Joseph kernel.
+//
+// Behavior highlights:
+//   - A false Valid flag omits correction but does not omit R or finite validation.
+//
+// Inputs:
+//   - All numeric fields must be finite; R must be positive and the index contiguous.
+//
+// Returns:
+//   - StepScalar publishes the canonical Result, including observed-channel diagnostics.
+//
+// Errors:
+//   - Same validation and numerical classes as Frame; a multidimensional parent is incompatible.
+//
+// Determinism:
+//   - Same binary64 expressions and matrix solver as the matching Frame.
+//
+// Complexity:
+//   - O(1) value storage; no retained references.
+//
+// Notes:
+//   - The zero value is not a valid model (in particular R=0 is not SPD).
+//
+// AI-Hints:
+//   - Use G as the process-noise factor and R as variance; do not use R=0 for missing data.
+type ScalarFrame struct {
+	// Index is the next contiguous model step.
+	Index int64
+	// F multiplies the previous scalar mean during prediction.
+	F float64
+	// Shift is the deterministic displacement in state units.
+	Shift float64
+	// NoiseFactor is G, whose square is the process variance Q.
+	NoiseFactor float64
+	// H maps the state into observation units.
+	H float64
+	// R is strictly positive measurement variance, including during missing observations.
+	R float64
+	// Z is a finite observation or a finite placeholder when Valid is false.
+	Z float64
+	// Valid indicates whether the scheduled measurement is available for correction.
+	Valid bool
+}
+
 // State is an immutable, fully admitted mean/covariance at a completed model step.
 // Private storage permits independent concurrent continuations from one state.
 //

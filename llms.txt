@@ -31,7 +31,7 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 The eleven-family physical layout is [documented](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
 
-The 69 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 70 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -82,12 +82,13 @@ The 69 packages in this map are grouped by objective. A family is not an import 
 - [gbm](https://pkg.go.dev/github.com/lvlath/go/stochastic/gbm): Exact-in-distribution lognormal path endpoints.
 - [jumpdiffusion](https://pkg.go.dev/github.com/lvlath/go/stochastic/jumpdiffusion): Merton compound-Poisson jump diffusion.
 
-### Hidden regimes and econometrics (4)
+### Hidden regimes and econometrics (5)
 
 - [hmm](https://pkg.go.dev/github.com/lvlath/go/econometrics/hmm): Categorical/diagonal-Gaussian hidden states, filtering, smoothing, decoding and learning.
 - [arima](https://pkg.go.dev/github.com/lvlath/go/econometrics/arima): Fixed-order conditional nonseasonal Gaussian model and anchored forecasts.
 - [gjrgarch](https://pkg.go.dev/github.com/lvlath/go/econometrics/gjrgarch): Asymmetric causal conditional variance and QMLE.
 - [rv](https://pkg.go.dev/github.com/lvlath/go/econometrics/rv): Exact rolling realized variation, volatility, bipower and positive excess.
+- [kalman](https://pkg.go.dev/github.com/lvlath/go/econometrics/kalman): Causal masked state-space filtering and immutable Joseph covariance updates.
 
 ### Trend, momentum, range and candle volume (10)
 
@@ -194,12 +195,13 @@ The 69 packages in this map are grouped by objective. A family is not an import 
 - [gbm contract](https://raw.githubusercontent.com/lvlath/go/main/gbm/doc.go): Explicit elapsed time, finite positive initial state, no implicit calibration or annualization. Sigma zero consumes no entropy.
 - [jumpdiffusion contract](https://raw.githubusercontent.com/lvlath/go/main/jumpdiffusion/doc.go): Arithmetic jump compensator, exact bounded Poisson count policy, no Gaussian fallback; zero intensity follows GBM.
 
-### Hidden regimes and econometrics (4)
+### Hidden regimes and econometrics (5)
 
 - [hmm contract](https://raw.githubusercontent.com/lvlath/go/main/hmm/doc.go): Filter is causal; smoothing and full Viterbi are retrospective. Keep independent training sequences and support constraints.
 - [arima contract](https://raw.githubusercontent.com/lvlath/go/main/arima/doc.go): Explicit differencing, burn-in and Schur policy; no automatic order selection or parameter-uncertainty guarantee.
 - [gjrgarch contract](https://raw.githubusercontent.com/lvlath/go/main/gjrgarch/doc.go): Variance for return t is set before observing it; stationarity and convergence matter. Variance is not VaR.
 - [rv contract](https://raw.githubusercontent.com/lvlath/go/main/econometrics/rv/doc.go): Complete scheduled grid; Gap/Warmup are not observed zero. Exact dyadic products, c=0x1.921fb54442d18p+0 once, independent root and excess. ComputeAt/ComputeLast preserve full admission; At/Last read an existing result in O(1).
+- [kalman contract](https://raw.githubusercontent.com/lvlath/go/main/econometrics/kalman/doc.go): Start/Step canonical; full SPD R even on missing observations; matrix Cholesky/Solve, strict condition threshold, exact range replay, no jitter or inverse, external checkpoint identity.
 
 ### Trend, momentum, range and candle volume (10)
 
@@ -309,12 +311,13 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [gbm](https://raw.githubusercontent.com/lvlath/go/main/gbm/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/GBM.md).
 - [jumpdiffusion](https://raw.githubusercontent.com/lvlath/go/main/jumpdiffusion/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/JUMPDIFFUSION.md).
 
-### Hidden regimes and econometrics (4)
+### Hidden regimes and econometrics (5)
 
 - [hmm](https://raw.githubusercontent.com/lvlath/go/main/hmm/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/HMM.md).
 - [arima](https://raw.githubusercontent.com/lvlath/go/main/arima/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/ARIMA.md).
 - [gjrgarch](https://raw.githubusercontent.com/lvlath/go/main/gjrgarch/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/GJRGARCH.md).
 - [rv](https://raw.githubusercontent.com/lvlath/go/main/econometrics/rv/doc.go): public contract; [API](https://github.com/lvlath/go/blob/main/econometrics/rv/api.go); [guide](https://github.com/lvlath/go/blob/main/docs/RV.md).
+- [kalman](https://raw.githubusercontent.com/lvlath/go/main/econometrics/kalman/doc.go): public contract; [API](https://github.com/lvlath/go/blob/main/econometrics/kalman/api.go); [guide](https://github.com/lvlath/go/blob/main/docs/KALMAN.md).
 
 ### Trend, momentum, range and candle volume (10)
 
@@ -413,12 +416,13 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [gbm guide](https://github.com/lvlath/go/blob/main/docs/GBM.md): Exact-in-distribution lognormal path endpoints.
 - [jumpdiffusion guide](https://github.com/lvlath/go/blob/main/docs/JUMPDIFFUSION.md): Merton compound-Poisson jump diffusion.
 
-### Hidden regimes and econometrics (4)
+### Hidden regimes and econometrics (5)
 
 - [hmm guide](https://github.com/lvlath/go/blob/main/docs/HMM.md): Categorical/diagonal-Gaussian hidden states, filtering, smoothing, decoding and learning.
 - [arima guide](https://github.com/lvlath/go/blob/main/docs/ARIMA.md): Fixed-order conditional nonseasonal Gaussian model and anchored forecasts.
 - [gjrgarch guide](https://github.com/lvlath/go/blob/main/docs/GJRGARCH.md): Asymmetric causal conditional variance and QMLE.
 - [rv guide](https://github.com/lvlath/go/blob/main/docs/RV.md): exact rounding, readiness, ownership and matured variance targets; [examples](https://github.com/lvlath/go/blob/main/econometrics/rv/example_test.go), [composite audit](https://github.com/lvlath/go/blob/main/examples/realized_regime.go).
+- [kalman guide](https://github.com/lvlath/go/blob/main/docs/KALMAN.md): explicit scalar and dense frames, Joseph, masks and checkpoint identity; [examples](https://github.com/lvlath/go/blob/main/econometrics/kalman/example_test.go), [composite audit](https://github.com/lvlath/go/blob/main/examples/causal_beta.go).
 
 ### Trend, momentum, range and candle volume (10)
 
@@ -476,7 +480,7 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - ML: fitted OLS/ridge coefficients and PCA basis remain frozen. LSTM uses caller-packed IFGO tensors and model-identified states; no training head or hidden inference fit.
 - Optimization: `lbfgs.Minimize` requires a complete analytic gradient of a fixed objective and explicit Plan. No implicit model construction, scaling, constraints, restarts or partial success.
 - Stochastic: logical path identity, explicit elapsed-time units, independent sampler outcomes, ordered reduction, complete prefix and block-index provenance. Bootstrap is not a statistic; MC does not calibrate the model.
-- Econometrics: HMM filtering is causal; smoothing is retrospective. ARIMA is conditional and anchored; GJR-GARCH variance precedes its observation and is not a tail quantile. RV is observed history, not a fitted forecast; do not use rounded Variance for its exact root or bridge a missing close.
+- Econometrics: HMM filtering is causal; smoothing is retrospective. ARIMA is conditional and anchored; GJR-GARCH variance precedes its observation and is not a tail quantile. RV is observed history, not a fitted forecast; do not use rounded Variance for its exact root or bridge a missing close. Kalman is causal conditional state estimation, not fitted Q/R or smoothing; only matured next-interval returns may score an issued beta.
 - Indicators: explicit period/seed and source finality, distinct batch/stream policies and independent masks. Keltner uses EMA/ATR; doubleturn uses pivots. Other listed indicator branches are separate. Preserve exact restart state only where implemented.
 - Market: weights/anchors, classified lots, signed price ticks, closed bar geometry and explicit completed sessions are separate domains. CVD unknown volume, VolumeProfile grid, VWAP readiness, FVG confirmation and prior-session readiness are not equivalent.
 - Risk: marked equity, matched returns/funding/MAR and settled monetary cycles are different inputs. Preserve exact witness or undefined reason; annualization is explicit IID scaling, not a calendar conversion.

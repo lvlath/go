@@ -140,6 +140,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 **Observed econometrics**
 
 - [66. RV Foundations: Exact Observed Variation and Causal Readiness](#rv-foundations)
+- [67. Kalman Foundations: Causal State Estimation and Missing Observations](#kalman-foundations)
 
 ---
 
@@ -155,7 +156,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 69 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 70 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -181,6 +182,7 @@ GBM lognormal path         *gbm.Result                 complete exact-distributi
 Merton jump-diffusion path *jumpdiffusion.Result       compensated compound-Poisson endpoints / valid prefix
 GJR-GARCH fit candidate    *gjrgarch.FitResult         immutable Model / accepted diagnostics / explicit nonconvergence
 observed return variation  *rv.VariationResult         original grid / Count / Gap-Warmup-Ready / exact independent rounding
+linear conditional state   *kalman.Result              immutable prior/posterior / masked innovations / Joseph covariance
 ARIMA forecast levels      *arima.ForecastResult       anchored mean / marginal innovation variance / horizon
 frozen LSTM features       *lstm.Result                optional zero-padded Sequence / detached Hidden+Cell / ModelID
 sample autocorrelation     *acf.Result                 fixed-window lag coefficients / pair counts
@@ -313,7 +315,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Time, features and alignment (`timeseries/`):** [series](SERIES.md), [asof](ASOF.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](PIVOTS.md), [cusum](CUSUM.md).
 - **Fitted models and recurrent inference (`ml/` target):** [ols](OLS.md), [ridge](RIDGE.md), [logistic](LOGISTIC.md), [gbdt](GBDT.md), [isotonic](ISOTONIC.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling (`stochastic/` target):** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
-- **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md), [rv](RV.md).
+- **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md), [rv](RV.md), [kalman](KALMAN.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [orderbook](ORDERBOOK.md), [impact](IMPACT.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
 - **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [tailrisk](TAILRISK.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md), [firstpassage](FIRSTPASSAGE.md), [competingrisk](COMPETINGRISK.md).
@@ -340,7 +342,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 69 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 70 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -489,6 +491,7 @@ A caller may instead construct a differentiable loss and its complete gradient i
 
    Closed returns + explicit masks ──► [rv] ──► observed RV / BPV / excess
    Observed variation is not another additive conditional-variance estimate.
+   Explicit frames + previous posterior ──► [kalman] ──► prior / posterior / innovations
 
      Explicit seed + logical sample IDs
                      │
@@ -8741,6 +8744,7 @@ Run the five package-local examples in `evaluation/firstpassage/example_test.go`
 | Exact-in-distribution GBM on a chosen time grid | `gbm.Simulate` / `gbm.SimulateSeeded` | Detached strictly positive prices, explicit years/days/seconds and complete/prefix status. |
 | Causal asymmetric return variance and bounded forecast | `gjrgarch.FilterStationary` / `Step` / `ForecastVariance` | One-shock next variance, then stationary expected-variance curve; no price path or VaR guarantee. |
 | Exact observed variation and readiness | `rv.Compute` / `ComputeLast` | Independent root, BPV and positive excess; preserve every scheduled row. |
+| Causal conditional state estimation | `kalman.Start` / `Step` | Immutable state; full R, explicit masks and Joseph covariance. |
 | Fixed-order nonseasonal conditional mean and level forecast | `arima.Fit` / `Model.Forecast` | Schur-stable ARMA, anchored d=1/2 levels, marginal innovation-only variance. |
 | Frozen neural recurrent features with unequal session lengths | `lstm.Import` / `Model.InferSequence` / `Model.InferChunk` | Immutable IFGO model, exact-zero padding and detached ModelID-tagged Hidden/Cell state. |
 | Deterministic constrained Gaussian volatility QMLE | `gjrgarch.Fit` / `EvaluateGaussianQMLE` | Explicit Initial, hard variance floor, analytic score and nonconvergence candidate policy. |
@@ -9581,6 +9585,37 @@ go run ./examples/verify.go -only realized_regime -repeat -race
 ```
 
 See the [guide](RV.md), [FAQ](FAQ_%26_TIPS.md#rv-faq) and [charter](../econometrics/rv/doc.go). The batch kernel has O(n) time with bounded arithmetic and up to 52 exact root bisections per ready row, O(n) output and no W-sized history. Benchmark the intended workload; insufficient common history or unresolved availability blocks any claim of economic usefulness.
+
+---
+
+<a id="kalman-foundations"></a>
+
+## 67. Kalman Foundations: Causal State Estimation and Missing Observations
+
+### 67.1. Choose the state and units
+
+A scalar beta is a coefficient, not a price forecast; a navigation state can be position and velocity. Initialize the completed posterior with `Start` (or `StartScalar` with a positive variance). Define F, Shift, G, H and full R at each scheduled step in compatible physical units. G is a process factor, not Q itself. Keep the time and availability policy outside the filter.
+
+### 67.2. Predict, then condition only on available channels
+
+The prior uses F and Q=GG^T. Select true Valid coordinates in ascending order; compress both axes of R. A missing channel never becomes a zero measurement or large artificial variance. Even with an empty mask, full R and all numeric fields are validated, and the prior is returned as the posterior. The innovation solve is delegated to MATRIX; the posterior uses Joseph form and is checked for SPD without diagonal jitter.
+
+For a scalar prior with mean 1, variance 3, H=1 and R=1, an observed zero produces mean 0.25 and variance 0.75; the same zero with Valid=false leaves mean 1 and variance 3. `StepScalar` is the scalar Frame adapter, not a different solver.
+
+### 67.3. Commit or retry
+
+Check errors before consuming `Result`. Use `Prior` and `Posterior` for the new index; `Advance` projects only the posterior without reducing computation. An error returns nil and the committed previous state remains available. A detached Snapshot is sufficient for numeric continuation only; validate external mathematics version, units, session, source revision/offset and parameter digest before restoring it with Start.
+
+### 67.4. Exercise causal use cases
+
+The package examples compare dynamic and frozen exposure, GNSS outages, correlated sensors against a diagonal counterfactual, checkpoint recovery and covariance quarantine. The composite scenario fits origin-constrained OLS on the training prefix and scores both beta values on a common matured cohort. BTC(t+1) is not available to beta(t); it only participates in the later residual. Report coverage, turnover and costs separately from RMS. No trade is authorized by the filter.
+
+```sh
+go test ./econometrics/kalman -run '^ExampleStep_' -count=1 -v
+go run ./examples/verify.go -only causal_beta -repeat -race
+```
+
+See [KALMAN.md](KALMAN.md), [FAQ](FAQ_%26_TIPS.md#kalman-faq) and [charter](../econometrics/kalman/doc.go). Ordinary work is cubic in bounded matrix dimensions; exact range replay and MATRIX workspace are separate. No total RSS or latency guarantee follows from the float64 payload ceiling.
 
 ---
 

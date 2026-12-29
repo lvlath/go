@@ -20,6 +20,8 @@ type grid struct {
 
 // gridOf creates a contiguous row-major view of a previously admitted slice.
 // Complexity: O(1) time and space; no copying or ownership transfer.
+// Inputs: admitted data length rows*cols; callers retain ownership for the call.
+// Returns: borrowed read-only view; errors are handled at the outer shape boundary.
 func gridOf(data []float64, rows, cols int) grid {
 	return grid{data: data, rows: rows, cols: cols, rs: cols, cs: 1}
 }
@@ -36,6 +38,8 @@ func (g grid) transpose() grid {
 // at returns an ordinary cell and whether its ordinary evaluation lost range.
 // A hazardous placeholder must never participate in ordinary arithmetic.
 // Complexity: O(1).
+// Inputs: admitted logical row and column. Returns: value plus range-hazard flag.
+// AI-Hints: a flagged value is only a placeholder; even zero is not a valid operand.
 func (g grid) at(i, j int) (float64, bool) {
 	index := i*g.rs + j*g.cs
 	return g.data[index], g.origin != nil && g.origin.hazards != nil && g.origin.hazards[index]
@@ -45,6 +49,9 @@ func (g grid) at(i, j int) (float64, bool) {
 // For a nested intermediate, recompute even its ordinary cells from the source
 // operands; otherwise replay would mix exact and previously rounded products.
 // Complexity: O(1) for a leaf or cached cell, otherwise the source expression.
+// Inputs: admitted coordinate and local cancellation worker.
+// Returns: read-only rational operand; caller must not mutate the returned cache cell.
+// Errors: context cancellation from evaluating a nested source expression.
 func (g grid) exact(w *worker, i, j int) (*big.Rat, error) {
 	index := i*g.rs + j*g.cs
 	if g.origin != nil {
@@ -82,6 +89,9 @@ type intermediate struct {
 // accumulate adds a term using Neumaier compensation, with explicit binary64
 // rounding and range checks for the sum, correction and compensation.
 // Complexity: O(1); false requests exact expression replay.
+// Inputs: finite running sum, correction and next term in fixed dot order.
+// Returns: updated pair and representability flag; no state is published on false.
+// AI-Hints: compensation cannot reconstruct an already overflowed or vanished product.
 func accumulate(sum, correction, term float64) (float64, float64, bool) {
 	// Preserve the intermediate binary64 sum before measuring the lost low part.
 	next := float64(sum + term)
@@ -104,6 +114,10 @@ func accumulate(sum, correction, term float64) (float64, float64, bool) {
 // ordinaryDot evaluates one ascending-index compensated dot product.
 // It detects overflow and nonzero products rounded to zero before accumulation.
 // Complexity: O(inner) time, O(1) workspace.
+// Implementation: inspect operand provenance, round each product, then accumulate
+// with Neumaier; finalize the compensated dot before the containing expression adds.
+// Returns: finite value and true, false for exact replay, or cancellation error.
+// Determinism: ascending inner coordinate, explicit binary64 product and sum rounding.
 func (p product) ordinaryDot(w *worker, i, j int) (float64, bool, error) {
 	var sum, comp float64
 	for n := 0; n < p.left.cols; n++ {
@@ -138,6 +152,8 @@ func (p product) ordinaryDot(w *worker, i, j int) (float64, bool, error) {
 // ordinary evaluates the declared grouping, not an algebraically rearranged sum.
 // Each dot is finalized before the two products or additive term are combined.
 // Complexity: O(first inner + second inner) time, O(1) workspace.
+// Returns: finite ordinary cell, replay flag, or cancellation cause.
+// AI-Hints: preserve the product grouping; do not move additive leaves into the dot.
 func (e expression) ordinary(w *worker, i, j int) (float64, bool, error) {
 	a, ok, err := e.first.ordinaryDot(w, i, j)
 	if err != nil || !ok {
@@ -166,6 +182,8 @@ func (e expression) ordinary(w *worker, i, j int) (float64, bool, error) {
 // exactDot evaluates the same product over rational values of the source cells.
 // Cache operands are read-only; only local Rat receivers are mutated.
 // Complexity: O(inner) rational operations plus uncached dependency cells.
+// Returns: exact signed rational product sum, or nil on cancellation.
+// Determinism: the same ascending inner order, with no floating-point rounding.
 func (p product) exactDot(w *worker, i, j int) (*big.Rat, error) {
 	var sum, term big.Rat
 	for n := 0; n < p.left.cols; n++ {
@@ -193,6 +211,9 @@ func (p product) exactDot(w *worker, i, j int) (*big.Rat, error) {
 // exactCell replays the entire affected compound element from its boundary
 // operands. This avoids trying to reconstruct a vanished FP or AP from zero.
 // Complexity: O(inner) rational operations plus memoized nested expressions.
+// Returns: a fresh exact cell; intermediate rational operands remain read-only.
+// Errors: cancellation, propagated from nested expression evaluation.
+// AI-Hints: replay the original source cells, not already rounded intermediate values.
 func (e expression) exactCell(w *worker, i, j int) (*big.Rat, error) {
 	a, err := e.first.exactDot(w, i, j)
 	if err != nil {
@@ -240,6 +261,10 @@ func (m *intermediate) exact(w *worker, index int) (*big.Rat, error) {
 // ordinary cells are marked rather than rounded or rejected: the consuming
 // published expression may still be finite after multiplication/cancellation.
 // Complexity: O(rows*cols*inner) ordinary time, O(rows*cols) working space.
+// Inputs: an expression whose dimensions were established by the phase constructor.
+// Returns: an internal grid retaining provenance; a flagged cell must be replayed.
+// Errors: cancellation only; a private range hazard is deliberately not an error here.
+// Determinism: row-major evaluation and lazy cache allocation only on demand.
 func materialize(w *worker, e expression, rows, cols int) (grid, error) {
 	m := &intermediate{source: e, values: make([]float64, rows*cols), cols: cols}
 	for i := 0; i < rows; i++ {
@@ -270,6 +295,11 @@ func materialize(w *worker, e expression, rows, cols int) (grid, error) {
 // Exceptional cells are rounded once using Rat.Float64; finite subnormals and
 // correctly rounded zero are legal here, but nonfinite output is ErrNumeric.
 // Complexity: O(rows*cols*inner) ordinary time; exact cache cost is separate.
+// Implementation: evaluate each ordinary cell, replay a flagged expression exactly,
+// round once, then mirror symmetric output only after its lower triangle is complete.
+// Returns: detached binary64 array, or nil for cancellation or ErrNumeric.
+// Determinism: ascending row/column traversal; the upper triangle copies stored bits.
+// AI-Hints: published U, v, S and state arrays are required finite boundaries.
 func publish(w *worker, e expression, rows, cols int, symmetric bool) ([]float64, error) {
 	out := make([]float64, rows*cols)
 	for i := 0; i < rows; i++ {

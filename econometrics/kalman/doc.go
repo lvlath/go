@@ -15,6 +15,16 @@
 // S=H_o*U+R_o. One Cholesky solve of S*Kᵀ=Uᵀ yields K. The posterior covariance
 // is (A*P^-)*Aᵀ+(K*R_o)*Kᵀ with A=I-K*H_o.
 //
+// # Public surface and observation law
+//
+// Start and Step are the canonical initialization and transition operations.
+// StartScalar and StepScalar adapt explicit one-coordinate models to those same
+// operations; Advance projects the posterior without skipping diagnostics or work.
+// Result is canonical;
+// The full R is validated before prediction even when k=0. With no observation,
+// Prior and Posterior have equal contents, Updated=false, Condition1=0 and all four
+// diagnostic slices nil. Otherwise Updated=true even when gain or innovation is zero.
+//
 // # Shape, numerical and error laws
 //
 // Full row-major storage is required: 1<=d<=64, 1<=p<=32, G is d-by-d.
@@ -31,7 +41,11 @@
 // Context and sequence checks precede shape, resource, finite and SPD checks.
 // Errors preserve sentinel identity and dependency causes; every failure
 // returns nil without changing the old state. Cancellation is polled in
-// bounded scalar work, at dependency boundaries and before publication.
+// bounded scalar work (CancelStride), at dependency boundaries and before publication.
+// An already cancelled context takes precedence over malformed state or frame data.
+// ErrCovariance and ErrInnovation preserve dependency causes via errors.Is;
+// matrix.ErrOverflow additionally carries ErrNumeric. ErrCondition refers only to
+// a successful innovation solve whose measured estimate exceeds MaxCondition1.
 //
 // # Ownership, causality and cost
 //
@@ -40,8 +54,13 @@
 // diagnostics and Snapshot arrays belong to the caller. No history is retained.
 // Ordinary cost is O(d³+p³+d²k+dk²+k³) time, O(d²+p²+dk) float64 storage,
 // where k is the observed channel count. Exact caches and matrix work are
-// separately accounted. The caller supplies availability clocks, model identity,
+// separately accounted. Own float64 payload is admitted against the ceiling
+// 24*d²+12*p²+16*d*p+8*(d+p); native indices are counted separately for byte
+// representability. This is not an RSS guarantee. The caller supplies availability clocks, model identity,
 // units, checkpoint integrity and any time-dependent transition/noise parameters.
+// IsNil is a pointer check, not state validation. Snapshot on an empty state and
+// Prior/Posterior on an empty result return their respective sentinels. The caller
+// must not overwrite a shared State value or mutate a borrowed Frame during a call.
 //
 // # Non-goals and AI-Hints
 //

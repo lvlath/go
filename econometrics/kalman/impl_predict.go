@@ -9,6 +9,15 @@ package kalman
 // The private FP may carry range hazards until the published P^- boundary.
 // Full SPD admission occurs even when every observation channel is missing.
 // Complexity: ordinary O(d³) time and O(d²) own float64 space.
+// Implementation:
+//   - Stage 1: publish the predicted mean including the explicit deterministic shift.
+//   - Stage 2: retain FP provenance and publish (FP)F^T+GG^T by one mirrored triangle.
+//   - Stage 3: admit the completed covariance before creating the next indexed state.
+//
+// Inputs: previous is an admitted immutable posterior; f passed full frame admission.
+// Returns: independent prior at f.Index, or nil on a range, covariance or context failure.
+// Determinism: ascending state rows and columns, with ascending inner dot indices.
+// AI-Hints: G may be singular; only the completed P^- must pass SPD admission.
 func predict(w *worker, previous *State, f Frame) (*State, error) {
 	d := len(previous.mean)
 	transition := gridOf(f.F, d, d)
