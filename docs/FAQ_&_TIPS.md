@@ -196,7 +196,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 67 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 68 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -342,6 +342,7 @@ Start with the question, not the algorithm name.
 | "How does average excess return compare with total variability?" | `sharpe.Compute` / `ComputeSample` / `ComputePopulation` | Exact-input ratio, separate undefined states and explicit IID annualization. |
 | "How does average excess return compare with target-relative downside?" | `sortino.Compute` / `ComputeDefault` / `ComputeWithAnnualization` | Full-count lower moment, explicit MAR, negative singleton and independent scaling. |
 | "How do I compare realized winning and losing monetary outcomes?" | `profitfactor.Compute` | Exact closed-cycle net PnL totals and ratio with explicit undefined reasons. |
+| "How large is the exact adverse empirical tail?" | `tailrisk.Compute` | Signed integer losses, rational confidence, exact VaR/ES and atomic boundary mass. See [guide](TAILRISK.md). |
 | "Where did recorded execution volume trade?" | `volumeprofile.Compute` | Exact fixed-grid lots, deterministic POC/VA and explicit undefined state. |
 | "How do I admit a two-sided displayed quote and compute depth features?" | `orderbook.Analyze` / `AnalyzeL1` / `Counts` / `Metrics` | Full validated ranks, explicit K, exact rationals; source availability external. |
 | "How much of a request fits one admitted visible book?" | `sweep.Compute` / `ComputeBuyBudget` / `ComputeSellLimit` | Exact modeled parts, original-best deterioration, remaining lots and stop; no order placement or liquidity reservation. |

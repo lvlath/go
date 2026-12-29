@@ -150,7 +150,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 67 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 68 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -190,6 +190,7 @@ sampled equity risk        *drawdown.Result            Depth / Maximum / exact p
 excess-return performance  *sharpe.Result              Value / Annualized / independent flags / Reason / Count
 target-relative downside   *sortino.Result             Value / Annualized / independent flags / Reason / Count
 closed-cycle profit factor *profitfactor.Result        Value / Valid / Reason / exact decimal sums / Wins / Losses / Flat
+empirical signed-loss tail tailrisk.Result             Rank / VaR / mass witnesses / exact ES / Defined
 fixed-grid traded volume   *volumeprofile.Result       BinVolumes / TotalVolume / POC / VAL / VAH / Valid / Reason
 displayed L1/L2 book       *orderbook.SnapshotResult   Counts / Bid / Ask / exact detached Metrics
 static visible-depth sweep *sweep.Result               Parts / exact Notional / rational VWAP and CostFromBest / Remaining / Stop
@@ -309,7 +310,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [orderbook](ORDERBOOK.md), [impact](IMPACT.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
-- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md), [firstpassage](FIRSTPASSAGE.md), [competingrisk](COMPETINGRISK.md).
+- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [tailrisk](TAILRISK.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md), [firstpassage](FIRSTPASSAGE.md), [competingrisk](COMPETINGRISK.md).
 - **Continuous numerical optimization (`optim/`):** [lbfgs](LBFGS.md) — fixed smooth objective, explicit plan and computed stationarity.
 - **Execution feasibility and witnesses (`execution/`):** [sweep](SWEEP.md) — one admitted snapshot, explicit request, independently rounded capacity and exact price-lot witness.
 
@@ -333,7 +334,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 67 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 68 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -697,6 +698,8 @@ See [IMPACT.md](IMPACT.md), [Impact FAQ](FAQ_%26_TIPS.md#impact-faq) and the [fi
 
     Sampled predicates ──► [firstpassage] ──► caller label / maturity / fixed risk
     Normalized mature cohort ──► [competingrisk] ──► Survival / two CIFs / risk counts
+
+    Reconciled comparable losses ──► [tailrisk] ──► Exact VaR / ES / boundary mass
     Binary probabilities + reconciled labels ──► [forecastscore] (Brier / Gain / ECE)
 
     No realized PnL or individual-forecast confidence follows from skill.

@@ -31,7 +31,7 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 The eleven-family physical layout is [documented](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
 
-The 67 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 68 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -113,12 +113,13 @@ The 67 packages in this map are grouped by objective. A family is not an import 
 - [fvg](https://pkg.go.dev/github.com/lvlath/go/market/fvg): Causal three-bar geometric price gaps.
 - [doubleturn](https://pkg.go.dev/github.com/lvlath/go/market/doubleturn): Exact consecutive-pivot geometry and strict later neckline crossing; sparse BreakAt events and restartable masked stream.
 
-### Evaluation: risk, realized performance and forecast quality (9)
+### Evaluation: risk, realized performance and forecast quality (10)
 
 - [drawdown](https://pkg.go.dev/github.com/lvlath/go/evaluation/drawdown): Sampled equity depth and one exact maximum episode.
 - [sharpe](https://pkg.go.dev/github.com/lvlath/go/evaluation/sharpe): Matched-period excess-return mean divided by standard deviation.
 - [sortino](https://pkg.go.dev/github.com/lvlath/go/evaluation/sortino): Target-relative mean divided by downside deviation.
 - [profitfactor](https://pkg.go.dev/github.com/lvlath/go/evaluation/profitfactor): Exact gross positive/net-negative trade totals and ratio.
+- [tailrisk](https://pkg.go.dev/github.com/lvlath/go/evaluation/tailrisk): Exact empirical integer VaR, rational ES and atomic boundary mass.
 - [pairedloss](https://pkg.go.dev/github.com/lvlath/go/evaluation/pairedloss): Exact matched forecast MAEs/Gain, independent coverage, detached trace, bounded summary and PLL1 replay.
 - [walkforward](https://pkg.go.dev/github.com/lvlath/go/evaluation/walkforward): Explicit chronological train/calibration/test admission, fixed-risk purge, embargo and independent issue/score masks.
 - [forecastscore](https://pkg.go.dev/github.com/lvlath/go/evaluation/forecastscore): Exact paired binary Brier and signed Gain, independent availability, reliability histograms and ECE.
@@ -223,12 +224,13 @@ The 67 packages in this map are grouped by objective. A family is not an import 
 - [fvg contract](https://raw.githubusercontent.com/lvlath/go/main/fvg/doc.go): Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap.
 - [doubleturn contract](https://raw.githubusercontent.com/lvlath/go/main/doubleturn/doc.go): Positive finite closes, exact symmetry/depth, consecutive FIFO, old candidate first; 1<=BreakAt-C.KnownAt<=MaxWait and strict crossing. A touch or same-bar confirmation is not a break. Project directions only after full detection; v1 state includes nested tail, previous close, Recent and Active.
 
-### Evaluation: risk, realized performance and forecast quality (9)
+### Evaluation: risk, realized performance and forecast quality (10)
 
 - [drawdown contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/drawdown/doc.go): Positive initial equity, nonnegative later; exact ties, first peak/earliest trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only.
 - [sharpe contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/sharpe/doc.go): DDOF explicit; fewer than two pairs or zero variance undefined (status, no error). Conditional sqrt(K) annualization assumes IID scaling, no implicit funding or calendars.
 - [sortino contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/sortino/doc.go): Use actual target-relative denominator convention; no-loss/insufficient statuses are not profitable infinite scores. Explicit annualization assumptions.
 - [profitfactor contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/profitfactor/doc.go): Integer net P/L units, preserve MinInt64 magnitude. No trades/no losses yield undefined status, not infinity; no hidden fee calculation.
+- [tailrisk contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/tailrisk/doc.go): Signed integer losses; reduced rational confidence; exact VaR, tail and boundary mass; ES rounded once. Empty cohorts are undefined; all errors clear the report. Never negate MinInt64 in an adapter or discard boundary ties.
 - [pairedloss contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/pairedloss/doc.go): Common three-way mask, validate each available component; exact Gain never derived from rounded outputs. Score may fail on a row delta while Summarize succeeds; AddRows rolls back entire chunk; exact disjoint Merge, PLL1 586 bytes, source/cursor authentication external.
 - [walkforward contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/walkforward/doc.go): Signed tick comparisons; strict (Issue, Key); full validation before allocation. Role/CanIssue are issue-time only. CanScore additionally needs fixed HorizonEnd and ready LabelAt <= own period end; no early-stop or embargo extension. Result{} on failure, non-nil empty Rows on success, IsNil pointer identity; O(n) time, O(1) auxiliary, 4n-byte payload on supported gc targets.
 - [forecastscore contract](https://raw.githubusercontent.com/lvlath/go/main/evaluation/forecastscore/doc.go): ScoreBinary requires explicit bins [1,1024] and three independent masks. Validate all available probabilities in row/Model/Baseline order. Exact represented binary64 bin assignment (0.3 -> bin 2 of ten); exact squared sums and ECE residuals before independent nearest-even publication; all zeros positive. No partial output; Defined iff Paired>0; detached Included and independent bins. No fitted comparator, ranking, merge or checkpoint. Replay disjoint original rows, not weighted fold ECE.
@@ -336,12 +338,13 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [fvg](https://raw.githubusercontent.com/lvlath/go/main/fvg/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/FVG.md).
 - [doubleturn](https://raw.githubusercontent.com/lvlath/go/main/doubleturn/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/DOUBLETURN.md); [API](https://github.com/lvlath/go/blob/main/doubleturn/api.go).
 
-### Evaluation: risk, realized performance and forecast quality (9)
+### Evaluation: risk, realized performance and forecast quality (10)
 
 - [drawdown](https://raw.githubusercontent.com/lvlath/go/main/evaluation/drawdown/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/DRAWDOWN.md).
 - [sharpe](https://raw.githubusercontent.com/lvlath/go/main/evaluation/sharpe/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SHARPE.md).
 - [sortino](https://raw.githubusercontent.com/lvlath/go/main/evaluation/sortino/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/SORTINO.md).
 - [profitfactor](https://raw.githubusercontent.com/lvlath/go/main/evaluation/profitfactor/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PROFITFACTOR.md).
+- [tailrisk](https://raw.githubusercontent.com/lvlath/go/main/evaluation/tailrisk/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/TAILRISK.md).
 - [pairedloss](https://raw.githubusercontent.com/lvlath/go/main/evaluation/pairedloss/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/PAIREDLOSS.md); [API](https://github.com/lvlath/go/blob/main/evaluation/pairedloss/api.go); [types](https://github.com/lvlath/go/blob/main/evaluation/pairedloss/types.go).
 - [walkforward](https://raw.githubusercontent.com/lvlath/go/main/evaluation/walkforward/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/WALKFORWARD.md); [API](https://github.com/lvlath/go/blob/main/evaluation/walkforward/api.go); [types](https://github.com/lvlath/go/blob/main/evaluation/walkforward/types.go).
 - [forecastscore](https://raw.githubusercontent.com/lvlath/go/main/evaluation/forecastscore/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/FORECASTSCORE.md); [API](https://github.com/lvlath/go/blob/main/evaluation/forecastscore/api.go); [types](https://github.com/lvlath/go/blob/main/evaluation/forecastscore/types.go).
@@ -438,12 +441,13 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [fvg guide](https://github.com/lvlath/go/blob/main/docs/FVG.md): Causal three-bar geometric price gaps.
 - [doubleturn guide](https://github.com/lvlath/go/blob/main/docs/DOUBLETURN.md): Exact thresholds, strict crossing priority, admission, snapshots, runnable examples and evidence alignment.
 
-### Evaluation: risk, realized performance and forecast quality (9)
+### Evaluation: risk, realized performance and forecast quality (10)
 
 - [drawdown guide](https://github.com/lvlath/go/blob/main/docs/DRAWDOWN.md): Sampled equity depth and one exact maximum episode.
 - [sharpe guide](https://github.com/lvlath/go/blob/main/docs/SHARPE.md): Matched-period excess-return mean divided by standard deviation.
 - [sortino guide](https://github.com/lvlath/go/blob/main/docs/SORTINO.md): Target-relative mean divided by downside deviation.
 - [profitfactor guide](https://github.com/lvlath/go/blob/main/docs/PROFITFACTOR.md): Exact gross positive/net-negative trade totals and ratio.
+- [tailrisk guide](https://github.com/lvlath/go/blob/main/docs/TAILRISK.md): exact rank, fractional boundary mass, signed loss units and offline report admission.
 - [pairedloss guide](https://github.com/lvlath/go/blob/main/docs/PAIREDLOSS.md): exact width and rounding proof, mask intersections, trace/summary range, zero-baseline facade, transactional AddRows, fold Merge, PLL1 and v10 migration.
 - [walkforward guide](https://github.com/lvlath/go/blob/main/docs/WALKFORWARD.md): exact chronological law, reason/error precedence, signed boundaries, expanding/rolling releases, regular-grid proof and two-phase composition.
 - [forecastscore guide](https://github.com/lvlath/go/blob/main/docs/FORECASTSCORE.md): dyadic width proof, exact binning, tiny Gain/ECE witnesses, zero-stress and historical cohorts, independent Brier/MAE, nonadditive ECE and archive reconciliation.

@@ -34,7 +34,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Matured binary probability forecasts | [forecastscore](../evaluation/forecastscore/doc.go) | Explicit shared cohort, exact Brier Gain, independent reliability bins and ECE. |
 | Sampled competing events | [firstpassage](../evaluation/firstpassage/doc.go) | First proven outcome, explicit uncertainty and maximum prefix availability on a fixed grid. |
 | Competing-risk cohort incidence | [competingrisk](../evaluation/competingrisk/doc.go) | Two causes, inclusive right censoring, risk counts and supported CIF queries. |
-| Marked equity, returns or closed trades | [drawdown](../evaluation/drawdown/doc.go), [sharpe](../evaluation/sharpe/doc.go), [sortino](../evaluation/sortino/doc.go), [profitfactor](../evaluation/profitfactor/doc.go)           | Match the measure to its input and accounting rule.                                    |
+| Marked equity, returns or closed trades | [drawdown](../evaluation/drawdown/doc.go), [sharpe](../evaluation/sharpe/doc.go), [sortino](../evaluation/sortino/doc.go), [profitfactor](../evaluation/profitfactor/doc.go), [tailrisk](../evaluation/tailrisk/doc.go)           | Match the measure to its input and accounting rule.                                    |
 
 Rows give example routes, not import chains. See [the seven composition maps](PACKAGE_COMPOSITION.md) and [the physical layout](PACKAGE_LAYOUT.md). The eleven family tables below list each package once; the linked domain directories are the current source layout, not a Go dependency hierarchy.
 
@@ -50,7 +50,7 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 67 packages grouped into eleven directions by mathematical objective, not
+The following map contains 68 packages grouped into eleven directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -185,6 +185,7 @@ Domain directory: [`evaluation/`](../evaluation/README.md).
 | `sharpe`        | [SHARPE.md](SHARPE.md)               | [doc.go](../evaluation/sharpe/doc.go)        | Exact-input excess-return ratio, explicit population/sample denominator and conditional independently rounded annualization; batch-only.    |
 | `sortino`       | [SORTINO.md](SORTINO.md)             | [doc.go](../evaluation/sortino/doc.go)       | Exact target-relative full-count downside RMS ratio, independently rounded conditional annualization; batch-only.                           |
 | `profitfactor`  | [PROFITFACTOR.md](PROFITFACTOR.md)   | [doc.go](../evaluation/profitfactor/doc.go)  | Exact closed-cycle net PnL aggregation, correctly rounded ratio and explicit undefined reasons; batch-only.                                 |
+| `tailrisk` | [TAILRISK.md](TAILRISK.md) | [doc.go](../evaluation/tailrisk/doc.go) | Exact empirical VaR and rational ES with atomic boundary mass, signed integer losses. |
 | `pairedloss` | [PAIREDLOSS.md](PAIREDLOSS.md) | [doc.go](../evaluation/pairedloss/doc.go) | Exact matched forecast losses and independent coverage; trace or bounded summary, disjoint fold Merge and PLL1. |
 | `walkforward` | [WALKFORWARD.md](WALKFORWARD.md) | [doc.go](../evaluation/walkforward/doc.go) | Causal train/calibration/test admission, predetermined risk purge, embargo, independent masks and label maturity. |
 | `forecastscore` | [FORECASTSCORE.md](FORECASTSCORE.md) | [doc.go](../evaluation/forecastscore/doc.go) | Exact paired binary Brier and Gain, original-index coverage, represented-value reliability bins and ECE. |

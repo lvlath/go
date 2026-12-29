@@ -3,7 +3,7 @@
 
 # Package layout - eleven domain families
 
-**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic`, `ml/gbdt`, `ml/isotonic` and `evaluation/competingrisk`. Current inventory: 67 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic`, `ml/gbdt`, `ml/isotonic`, `evaluation/competingrisk` and `evaluation/tailrisk`. Current inventory: 68 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -19,7 +19,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `econometrics/` (3) | `hmm`, `arima`, `gjrgarch` | Hidden state, conditional mean/level forecasting and asymmetric conditional variance. |
 | `indicators/` (10) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad` | Causal price, range, momentum and candle-volume transforms. |
 | `market/` (9) | `vwap`, `cvd`, `volumeprofile`, `orderbook`, `impact`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume, displayed order books, confirmed execution attribution and confirmed market-structure events. |
-| `evaluation/` (9) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore`, `firstpassage`, `competingrisk` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss, binary probability scoring, sampled competing-event labeling and competing-risk cohort incidence. |
+| `evaluation/` (10) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore`, `firstpassage`, `competingrisk`, `tailrisk` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss, binary probability scoring, sampled competing-event labeling, competing-risk cohort incidence and exact empirical tail risk. |
 | `optim/` (1) | `lbfgs` | General smooth unconstrained minimization; caller-owned objective and analytic gradient. |
 | `execution/` (1) | `sweep` | Static visible-depth quantity and cost feasibility on an admitted immutable order book, with exact witnesses. |
 
@@ -109,12 +109,13 @@ lvlath/go/
 │   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
 │   └── doubleturn/                # Confirmed close-pivot geometry, strict later crossing and replay
 │
-├── evaluation/     (9)            # Risk, chronological admission and matched forecast quality
+├── evaluation/     (10)           # Risk, chronological admission and matched forecast quality
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── drawdown/                  # Sampled equity depth, exact maximum witness and first recovery
 │   ├── sharpe/                    # Excess-return risk ratio, denominator and conditional annualization
 │   ├── sortino/                   # Target-relative full-count downside RMS and conditional scaling
 │   ├── profitfactor/              # Exact net closed-cycle PnL sums and defined ratio policy
+│   ├── tailrisk/                  # Exact signed-loss VaR, ES and boundary witnesses
 │   ├── pairedloss/                # Matched matured losses, coverage, exact Gain, folds and PLL1
 │   ├── walkforward/               # Causal three-way splits, fixed-risk purge and label maturity
 │   ├── forecastscore/             # Paired binary Brier, exact Gain and reliability bins

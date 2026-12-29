@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 64 composable packages for graph topology, routing, combinatorial
+One module, 68 composable packages for graph topology, routing, combinatorial
 and continuous optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -71,7 +71,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | Visible-depth feasibility and nominal budget audits | [Sweep](docs/SWEEP.md) · [OrderBook](docs/ORDERBOOK.md) | Exact modeled lots, tick-lot nominal, rational VWAP and residual |
 | Confirmed execution quality at a fixed knowledge cut | [Impact](docs/IMPACT.md) | Exact filled cost, matched move/markout, lot coverage and independent row evidence |
 | Forecast quality and degradation | [Evaluation](#evaluation-realized-outcomes-and-forecast-quality) | Chronological admission, matched MAEs, exact Gain, coverage and causal alarms |
-| Portfolio or strategy reporting | [Risk](#risk-evaluation-of-outcomes) | Drawdown witness, excess-return ratios, exact monetary totals |
+| Portfolio or strategy reporting | [Risk](#risk-evaluation-of-outcomes) | Drawdown witness, excess-return ratios, exact monetary totals, VaR and ES |
 
 **Start here:** [Install](#installation) · [Package catalog](#package-roles-and-strengths) ·
 [Runnable scenarios](#runnable-composite-scenarios) · [Tutorial](docs/TUTORIAL.md) ·
@@ -139,7 +139,7 @@ The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFG
 
 ## Repository structure
 
-The current repository contains **67 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **68 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -227,12 +227,13 @@ lvlath/go/
 │   ├── fvg/                       # Confirmed three-bar gap events and exact represented-width threshold
 │   └── doubleturn/                # Confirmed close-pivot geometry, strict later crossing and replay
 │
-├── evaluation/     (9)            # Risk, chronological admission and matched forecast quality
+├── evaluation/     (10)           # Risk, chronological admission and matched forecast quality
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── drawdown/                  # Sampled equity depth, exact maximum witness and first recovery
 │   ├── sharpe/                    # Excess-return risk ratio, denominator and conditional annualization
 │   ├── sortino/                   # Target-relative full-count downside RMS and conditional scaling
 │   ├── profitfactor/              # Exact net closed-cycle PnL sums and defined ratio policy
+│   ├── tailrisk/                  # Exact empirical VaR, ES and atomic boundary mass
 │   ├── pairedloss/                # Matched matured losses, coverage, exact Gain, folds and PLL1
 │   ├── walkforward/               # Causal three-way splits, fixed-risk purge and label maturity
 │   ├── forecastscore/             # Paired binary Brier, exact Gain and reliability bins
@@ -302,6 +303,7 @@ lvlath/go/
 │   ├── PCA.md                     # Covariance eigenpairs, frozen projection, reconstruction and limits
 │   ├── PIVOTS.md                  # Strict extrema, confirmation timing, masks and replay
 │   ├── PROFITFACTOR.md            # Closed-cycle net PnL, exact aggregation and undefined ratios
+│   ├── TAILRISK.md                # Exact signed-loss quantile and empirical tail mass
 │   ├── README.md                  # Complete package guide, source charter and workflow index
 │   ├── RELEASE.md                 # compatibility policy, release checks and publication procedure
 │   ├── RIDGE.md                   # Regularized objective, augmented QR and immutable prediction
@@ -716,6 +718,8 @@ For confirmed executions, [Impact](docs/IMPACT.md) uses a separate ledger and a 
 
     Sampled predicates ──► [firstpassage] ──► caller label / maturity / fixed risk
     Normalized mature cohort ──► [competingrisk] ──► Survival / two CIFs / risk counts
+
+    Reconciled comparable losses ──► [tailrisk] ──► Exact VaR / ES / boundary mass
     Binary probabilities + reconciled labels ──► [forecastscore] (Brier / Gain / ECE)
 
     No realized PnL or individual-forecast confidence follows from skill.
@@ -750,7 +754,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-67 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+68 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -856,6 +860,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`sharpe`](evaluation/sharpe/doc.go)        | Exact-input per-period excess-return Sharpe, explicit DDOF and independently rounded IID scaling.                                              | O(n) bounded-width work, O(1) workspace, no floating excess or variance loss.                                              | Manager screening, net-cost strategy review, treasury risk reports.                                            |
 | [`sortino`](evaluation/sortino/doc.go)       | Exact-input mean excess over full-count downside RMS, explicit MAR and optional independently rounded scaling.                                 | O(n) bounded-width work, O(1) workspace; singleton losses valid, zero downside undefined.                                  | Downside-focused mandate comparison, inflation audits and options risk review.                                 |
 | [`profitfactor`](evaluation/profitfactor/doc.go)  | Exact integer closed-cycle profit/loss totals, counts, nearest-even ratio and explicit undefined reasons.                                      | O(n) time, O(1) bounded workspace on fixed Go architectures; no signed abs overflow.                                       | Realized ledger reconciliation, net-cost audits and comparable cohort reviews.                                 |
+| [`tailrisk`](evaluation/tailrisk/doc.go) | Exact signed-loss VaR, rational ES and atomic mass evidence. | Stable integer merge, O(n log n) time and 16n-byte work payload plus bounded wide arithmetic. | Comparable cohorts and offline risk reports. |
 | [`pairedloss`](evaluation/pairedloss/doc.go) | Paired absolute forecast losses, coverage and exact gain; optional row trace. | Independent masks, exact bounded accumulation, disjoint Merge and PLL1 continuation. | Matched candidate/baseline quality monitoring. |
 | [`walkforward`](evaluation/walkforward/doc.go) | Causal Train/Calibration/Test admission with independent issue and score masks. | Exact signed-time comparisons, explicit gaps, fixed-risk purge; O(n) time, O(1) auxiliary space, 4n-byte result payload. | Delayed telemetry, expanding/rolling model releases and early-stop-safe research; [guide](docs/WALKFORWARD.md). |
 | [`forecastscore`](evaluation/forecastscore/doc.go) | Exact paired binary Brier, signed Gain, original-index coverage and two reliability histograms. | Exact represented binary64 binning, independent nearest-even ratios, O(n+b) fixed-width time. | Defect, incident and failure-risk audits; [guide](docs/FORECASTSCORE.md). |
@@ -894,6 +899,7 @@ interactive university explorer and output-validation policy.
 | [infrastructure](examples/infrastructure_resilience.go) | bfs, core, dijkstra, flow, matrix | Service graph, incidence/adjacency, spectral residuals and max-flow/min-cut |
 | [dispatch](examples/tsp_medical_dispatch.go) | match, matrix, tsp | Medical drone tour and six-site perfect matching; exact comparison |
 | [portfolio](examples/portfolio_risk_audit.go) | drawdown, profitfactor, series, sharpe, sortino, stats | Cashflow-free NAV and closed-cycle reconciliation; independent Sharpe/Sortino moments |
+| [closed_cycle_risk](examples/closed_cycle_risk.go) | profitfactor, tailrisk, drawdown | Exact ledger, atomic tail mass, chronological equity and separate full-period cohort |
 | [execution](examples/execution_tape_audit.go) | cvd, fvg, series, sessionlevels, volumeprofile, vwap | Trade tape coverage, exact volume profile/CVD/VWAP, previous-session and confirmed gaps |
 | [structure](examples/market_structure_surveillance.go) | atr, candleshape, donchian, doubleturn, fvg, pivots, series | Availability-aligned structural events, independent exact geometry/range witnesses, preserved regression fixtures and restart parity |
 | [quality](examples/forecast_quality_monitor.go) | arima, bootstrap, cusum, pairedloss, series, stats | Frozen forecasts, matched losses, fold/PLL1 replay, gap-safe block resampling and sequential quality alarms |
@@ -2441,6 +2447,12 @@ policy external. See [PROFITFACTOR.md](docs/PROFITFACTOR.md),
 [FAQ](docs/FAQ_%26_TIPS.md),
 [package charter](evaluation/profitfactor/doc.go) and [examples](evaluation/profitfactor/example_test.go).
 
+<a id="tailrisk-empirical-var-es"></a>
+
+### Tail risk: exact empirical VaR and Expected Shortfall
+
+Use [`tailrisk.Compute`](evaluation/tailrisk/doc.go) for equally weighted signed integer losses with rational confidence. Positive values are losses; negative values are profits. Preserve exact integer VaR, reduced ES and atomic boundary witnesses. Empty is undefined, not measured zero. Never average strict exceedances or weekly VaR/ES. See [TAILRISK.md](docs/TAILRISK.md) and [closed-cycle audit](examples/closed_cycle_risk.go).
+
 ### PairedLoss: matched forecast evaluation and exact aggregation
 
 [`pairedloss`](evaluation/pairedloss/doc.go) evaluates an already aligned candidate, baseline and matured target in the same units and horizon. Let $P=\{i:V_i^a\land V_i^m\land V_i^b\}$, $n=|P|$, and let $E_m,E_b$ be exact sums of absolute differences on that cohort.
@@ -3914,6 +3926,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Excess-return Sharpe                | [`docs/SHARPE.md`](docs/SHARPE.md)               | Exact moments, nearest-even roots, undefined status, IID scaling and report workflows.                                           |
 | Target-relative Sortino             | [`docs/SORTINO.md`](docs/SORTINO.md)             | Full-count lower moment, exact rounding, undefined scores, explicit MAR and independent scaling.                                 |
 | Realized closed-cycle profit factor | [`docs/PROFITFACTOR.md`](docs/PROFITFACTOR.md)   | Exact monetary totals, signed extremes, undefined statuses and pooled audit workflows.                                           |
+| Exact empirical tail risk | [`docs/TAILRISK.md`](docs/TAILRISK.md) | Signed integer losses, rational levels, exact VaR/ES and boundary mass. |
 | Executed-volume profile             | [`docs/VOLUMEPROFILE.md`](docs/VOLUMEPROFILE.md) | Exact fixed-grid volumes and deterministic POC/VA.                                                                               |
 | Classified execution flow           | [`docs/CVD.md`](docs/CVD.md)                     | Signed prefixes, method provenance and completeness.                                                                             |
 | Confirmed price-gap events          | [`docs/FVG.md`](docs/FVG.md)                     | Exact width predicate, confirmation, ownership, chunk replay and later outcomes.                                                 |

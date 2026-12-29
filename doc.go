@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 67 packages; eleven navigation
+// foundational representations. The catalog contains 68 packages; eleven navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -121,12 +121,13 @@
 //   - candleshape: Correctly rounded closed OHLC body/shadow proportions, exact direction,
 //     distinct presence/defined flags and row/column batch results.
 //
-// Evaluation: risk, realized performance and forecast quality (9 packages)
+// Evaluation: risk, realized performance and forecast quality (10 packages)
 //
 //   - drawdown: Sampled equity depth and one exact maximum episode.
 //   - sharpe: Matched-period excess-return mean divided by standard deviation.
 //   - sortino: Target-relative mean divided by downside deviation.
 //   - profitfactor: Exact gross positive/net-negative trade totals and ratio.
+//   - tailrisk: Exact empirical integer VaR, rational ES and atomic boundary mass.
 //   - pairedloss: Exact paired forecast losses and coverage, detached trace or bounded summary,
 //     transactional AddRows, exact Merge and PLL1 continuation.
 //   - walkforward: Chronological three-way admission, predetermined risk purge,
@@ -290,6 +291,7 @@
 //     moments, shifts and rational-root rounding have bit-dependent costs.
 //   - profitfactor: One O(n) scan and O(1) bounded workspace on fixed Go architectures;
 //     exact integer accumulation, rational rounding and decimal formatting.
+//   - tailrisk: O(n log n) integer ordering, 16n-byte work payload and bounded wide arithmetic.
 //   - pairedloss: O(n*W) batch time, W=34 fixed limbs; O(n+W) trace space or O(W)
 //     summary/chunk space, fixed exact state and no retained rows.
 //   - walkforward: One O(n) validation pass and one O(n) classification pass;
@@ -460,7 +462,7 @@
 //     direction even when Body rounds to zero. Masked payload unread, flat valid but
 //     undefined; no warm-up, partial batch, threshold policy or trend inference.
 //
-// Evaluation: risk, realized performance and forecast quality (9 packages)
+// Evaluation: risk, realized performance and forecast quality (10 packages)
 //
 //   - drawdown: Positive initial equity, nonnegative later; exact ties, first peak/earliest
 //     trough, recovery or -1. Rounded depth=1 need not mean zero equity. Batch only.
@@ -470,6 +472,7 @@
 //     are not profitable infinite scores. Explicit annualization assumptions.
 //   - profitfactor: Integer net P/L units, preserve MinInt64 magnitude. No trades/no losses yield
 //     undefined status, not infinity; no hidden fee calculation.
+//   - tailrisk: Positive losses; rational confidence; preserve boundary ties and exact ES evidence.
 //   - pairedloss: Both losses use the same three-way mask; Gain is not rounded MAE
 //     subtraction. Row range and summary range differ. One owner, disjoint folds,
 //     no automatic join, model training, inference or source authentication.
