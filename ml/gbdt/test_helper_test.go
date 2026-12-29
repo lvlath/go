@@ -1,31 +1,43 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2025-2026 katalvlaran
 
+// Package gbdt_test provides independent reference arithmetic and deterministic fixtures.
+// Helpers never consult private bin codes, accumulators or fitted state as an oracle input.
 package gbdt_test
 
 import (
 	"context"
 	"errors"
-	"github.com/lvlath/go/ml/gbdt"
+	"fmt"
 	"math"
 	"math/big"
 	"math/bits"
 	"slices"
 	"testing"
+
+	"github.com/lvlath/go/ml/gbdt"
 )
 
+// mustErrorIs checks the sentinel chain rather than the diagnostic string.
+// It keeps wrapped cancellation and package error classes independently observable.
 func mustErrorIs(t *testing.T, err, target error) {
 	t.Helper()
 	if !errors.Is(err, target) {
 		t.Fatalf("error=%v want %v", err, target)
 	}
 }
+
+// mustNilState checks a possibly typed-nil result through its nilability contract.
+// It does not inspect or validate successful result fields.
 func mustNilState(t *testing.T, v any, want bool, op string) {
 	t.Helper()
 	if isNilLike(v) != want {
 		t.Fatalf("%s: nil state != %v", op, want)
 	}
 }
+
+// isNilLike recognizes nil interfaces and the explicit structural Nilable contract.
+// Unrelated non-nil values are not interpreted using reflection.
 func isNilLike(v any) bool {
 	if v == nil {
 		return true
@@ -35,33 +47,53 @@ func isNilLike(v any) bool {
 	}
 	return false
 }
+
+// mustEqualBool compares one exact Boolean contract field.
+// It reports the operation so admission and presence failures remain distinguishable.
 func mustEqualBool(t *testing.T, got, want bool, op string) {
 	t.Helper()
 	if got != want {
 		t.Fatalf("%s: got %v want %v", op, got, want)
 	}
 }
+
+// mustEqualInt checks exact counts, indices or dimensions.
+// Numerical tolerances are inappropriate for these discrete outputs.
 func mustEqualInt(t *testing.T, got, want int, op string) {
 	t.Helper()
 	if got != want {
 		t.Fatalf("%s: got %d want %d", op, got, want)
 	}
 }
+
+// mustEqualString compares deterministic descriptive output without classifying errors.
+// Sentinel classification belongs exclusively to mustErrorIs.
 func mustEqualString(t *testing.T, got, want, op string) {
 	t.Helper()
 	if got != want {
 		t.Fatalf("%s: got %q want %q", op, got, want)
 	}
 }
+
+// closeTo compares an independently computed binary64 reference using the declared
+// absolute-plus-relative tolerance. It is not used to select a production split.
 func closeTo(t *testing.T, got, want float64) {
-	t.Helper()
+	// Register the helper only on failure, avoiding millions of testing locks
+	// in the exhaustive oracle's successful numerical comparisons.
 	if math.IsNaN(got) || math.IsInf(got, 0) || math.Abs(got-want) > 1e-12+1e-11*math.Abs(want) {
+		t.Helper()
 		t.Fatalf("got %.17g want %.17g", got, want)
 	}
 }
+
+// golden returns a detached four-row split witness with analytically known weights.
+// Fresh slices let each test mutate its own fixture without cross-test interference.
 func golden() (gbdt.Data, gbdt.Plan) {
 	return gbdt.Data{Rows: 4, Cols: 1, X: []float64{0, 1, 2, 3}, Y: []uint8{0, 0, 1, 1}}, gbdt.Plan{Rounds: 1, Depth: 1, Bins: 2, MinLeaf: 2, LearnRate: 1, Lambda: 1, MaxCells: 1024, MaxNodes: 1024}
 }
+
+// fitOK invokes the canonical public training boundary and rejects incomplete success.
+// It is used only when the fixture is expected to be admitted.
 func fitOK(t testing.TB, d gbdt.Data, p gbdt.Plan) *gbdt.FitResult {
 	t.Helper()
 	r, e := gbdt.Fit(context.Background(), d, p)
@@ -70,6 +102,9 @@ func fitOK(t testing.TB, d gbdt.Data, p gbdt.Plan) *gbdt.FitResult {
 	}
 	return r
 }
+
+// predictOK invokes canonical batch inference and requires a complete result.
+// Callers still check all relevant numerical and structural invariants.
 func predictOK(t testing.TB, m gbdt.Model, x []float64, rows int) *gbdt.PredictionResult {
 	t.Helper()
 	r, e := gbdt.Predict(context.Background(), m, x, rows)
@@ -78,6 +113,9 @@ func predictOK(t testing.TB, m gbdt.Model, x []float64, rows int) *gbdt.Predicti
 	}
 	return r
 }
+
+// nodeOK reads an existing preorder node through the public presence contract.
+// It never obtains a private traversal offset or mutable pointer.
 func nodeOK(t testing.TB, m gbdt.Model, round, index int) gbdt.Cut {
 	t.Helper()
 	c, ok := m.Node(round, index)
@@ -86,6 +124,9 @@ func nodeOK(t testing.TB, m gbdt.Model, round, index int) gbdt.Cut {
 	}
 	return c
 }
+
+// sameModel compares all caller-visible training diagnostics and preorder nodes.
+// Loss equality is bitwise; structural values are compared exactly on the same platform.
 func sameModel(t testing.TB, a, b *gbdt.FitResult) {
 	t.Helper()
 	if len(a.Loss) != len(b.Loss) || len(a.TreeNodes) != len(b.TreeNodes) {
@@ -116,10 +157,15 @@ type countContext struct {
 	calls, at int
 }
 
+// newCountContext owns a real cancelable context and an explicit logical stop.
+// A nonpositive stop counts checkpoints without canceling the operation.
 func newCountContext(at int) *countContext {
 	c, cancel := context.WithCancel(context.Background())
 	return &countContext{Context: c, cancel: cancel, at: at}
 }
+
+// Err advances one logical checkpoint and observes the real context state.
+// The wrapper is intentionally single-owner; concurrent reads use standard contexts.
 func (c *countContext) Err() error {
 	c.calls++
 	if c.calls == c.at {
@@ -128,6 +174,8 @@ func (c *countContext) Err() error {
 	return c.Context.Err()
 }
 
+// fixture creates a deterministic, bounded mixed-class matrix for tests and benchmarks.
+// Its recurrence uses explicit modular uint64 arithmetic and no ambient random state.
 func fixture(n, d int) gbdt.Data {
 	x := make([]float64, n*d)
 	y := make([]uint8, n)
@@ -240,7 +288,7 @@ func referenceCandidates(d gbdt.Data, bins int) []oracleCut {
 // This oracle is used for binary features and balanced multi-valued fixtures,
 // where the independent rounded sums agree with the required histogram boundaries.
 func checkReferenceTree(t *testing.T, m gbdt.Model, p gbdt.Plan, table *referenceTable, candidates []oracleCut, labels, rows uint8, depth, index int) int {
-	t.Helper()
+	// Avoid repeated testing-helper registration in the hot exhaustive traversal.
 	count := bits.OnesCount8(rows)
 	ones := bits.OnesCount8(rows & labels)
 	parent := table[count][ones]
@@ -262,16 +310,19 @@ func checkReferenceTree(t *testing.T, m gbdt.Model, p gbdt.Plan, table *referenc
 	}
 	got, ok := m.Node(0, index)
 	if !ok || got.Rows != count {
+		t.Helper()
 		t.Fatalf("node %d rows=%d want=%d present=%t", index, got.Rows, count, ok)
 	}
 	if !found {
 		if !got.Leaf || got.Feature != -1 || math.Float64bits(got.Threshold) != 0 || math.Float64bits(got.Gain) != 0 {
+			t.Helper()
 			t.Fatalf("expected leaf at %d: %+v", index, got)
 		}
 		closeTo(t, got.Weight, parent.weight)
 		return index + 1
 	}
 	if got.Leaf || got.Feature != best.feature || got.Threshold != best.threshold || math.Float64bits(got.Weight) != 0 {
+		t.Helper()
 		t.Fatalf("node %d = %+v want feature=%d threshold=%g gain=%g rows=%08b labels=%08b", index, got, best.feature, best.threshold, bestGain, rows, labels)
 	}
 	closeTo(t, got.Gain, bestGain)
@@ -302,4 +353,251 @@ func auditLabels(t *testing.T, d gbdt.Data, p gbdt.Plan, tables *[oracleLimit + 
 			t.Fatalf("preorder=%d want %d", end, fit.TreeNodes[0])
 		}
 	}
+}
+
+// auditOrderedBinary enumerates every ordered matrix and nonconstant target on
+// shapes 2..maxRows by 1..3. Each extended shard owns its fixture and reference
+// tables; t.Parallel uses the runner's explicit -parallel budget. No matrix or
+// target is omitted. Routine small-domain runs keep a single shard per shape.
+// Complexity: O(sum(2^(n*d)*(2^n-2)*Fit(n,d))) time; bounded fixture workspace
+// per concurrent shard. The order inside a shard is deterministic.
+func auditOrderedBinary(t *testing.T, maxRows int, parallel bool) {
+	t.Helper()
+	const extendedShards = 8
+	for n := 2; n <= maxRows; n++ {
+		for cols := 1; cols <= 3; cols++ {
+			// Name each shape so an interrupted extended run has useful checkpoints.
+			t.Run(fmt.Sprintf("%dx%d", n, cols), func(t *testing.T) {
+				patterns := 1 << (n * cols)
+				parts := 1
+				if parallel {
+					parts = min(patterns, extendedShards)
+				}
+				for part := 0; part < parts; part++ {
+					// Half-open, disjoint intervals cover [0,patterns) exactly.
+					start, end := part*patterns/parts, (part+1)*patterns/parts
+					t.Run(fmt.Sprintf("part%02d", part), func(t *testing.T) {
+						if parallel {
+							t.Parallel()
+						}
+						auditOrderedRange(t, n, cols, start, end)
+					})
+				}
+			})
+		}
+	}
+}
+
+// auditOrderedRange checks one disjoint interval of bit-encoded matrices.
+// The fixture and precomputed exact derivative tables are local to this test.
+// Complexity: O((end-start)*(2^n-2)*Fit(n,d)); one reusable matrix per shard.
+func auditOrderedRange(t *testing.T, n, cols, start, end int) {
+	t.Helper()
+	d := gbdt.Data{Rows: n, Cols: cols, X: make([]float64, n*cols), Y: make([]uint8, n)}
+	p := gbdt.Plan{Rounds: 1, Depth: 2, Bins: 3, MinLeaf: 1, Lambda: 1, LearnRate: 1, MaxCells: 64, MaxNodes: 7}
+	var tables [oracleLimit + 1]referenceTable
+	for ones := 1; ones < n; ones++ {
+		tables[ones] = referenceGroups(n, ones, p.Lambda)
+	}
+	for pattern := start; pattern < end; pattern++ {
+		for i := range d.X {
+			d.X[i] = float64((pattern >> i) & 1)
+		}
+		auditLabels(t, d, p, &tables, false)
+	}
+	// The count is derived from the complete interval, not sampled executions.
+	t.Logf("patterns [%d,%d), fits=%d", start, end, (end-start)*((1<<n)-2))
+}
+
+// referenceTotals rounds an exact rational sum of the represented derivative
+// values at a node. Unlike the production path, it neither builds a histogram
+// nor invokes a compensated summation primitive.
+// Complexity: O(len(rows)) bounded rational additions for a small oracle fixture.
+func referenceTotals(rows []int, gradients, curvatures []float64) (g, h float64) {
+	var sumG, sumH, term big.Rat
+	for _, row := range rows {
+		// Every derivative has already been represented as binary64.
+		term.SetFloat64(gradients[row])
+		sumG.Add(&sumG, &term)
+		term.SetFloat64(curvatures[row])
+		sumH.Add(&sumH, &term)
+	}
+	g, _ = sumG.Float64()
+	h, _ = sumH.Float64()
+	return g, h
+}
+
+// referenceTree constructs one tiny expected tree by scanning original feature
+// values for every candidate. It updates an independent next-margin vector only
+// after a terminal partition is selected, using the frozen input derivatives.
+// This is intentionally expensive and used only on bounded binary-feature grids:
+// one nonempty bucket per side removes ambiguities from intermediate bucket rounding.
+// Complexity: O(d*B*n*D) rational additions and O(n*D+2^D) scratch.
+func referenceTree(d gbdt.Data, p gbdt.Plan, cuts [][]float64, rows []int, depth int, gradients, curvatures, next []float64, out *[]gbdt.Cut) {
+	// Sum the parent directly over its original rows, independently of every candidate.
+	g, h := referenceTotals(rows, gradients, curvatures)
+	parentScore := (g * g) / (h + p.Lambda)
+	best := gbdt.Cut{Feature: -1, Rows: len(rows), Leaf: true, Weight: -g / (h + p.Lambda)}
+	bestGain := p.MinGain
+	var bestLeft, bestRight []int
+	if depth < p.Depth {
+		// The candidate ordering is part of the observable tie-breaking contract.
+		for feature, thresholds := range cuts {
+			for _, threshold := range thresholds {
+				left, right := make([]int, 0, len(rows)), make([]int, 0, len(rows))
+				// Revisit every original row; use raw comparisons, never production bin codes.
+				for _, row := range rows {
+					if d.X[row*d.Cols+feature] <= threshold {
+						left = append(left, row)
+					} else {
+						right = append(right, row)
+					}
+				}
+				if len(left) < p.MinLeaf || len(right) < p.MinLeaf {
+					continue
+				}
+				lg, lh := referenceTotals(left, gradients, curvatures)
+				rg, rh := referenceTotals(right, gradients, curvatures)
+				gain := 0.5 * ((lg*lg)/(lh+p.Lambda) + (rg*rg)/(rh+p.Lambda) - parentScore)
+				if gain > bestGain {
+					bestGain = gain
+					best = gbdt.Cut{Feature: feature, Threshold: threshold, Gain: gain, Rows: len(rows)}
+					bestLeft, bestRight = left, right
+				}
+			}
+		}
+	}
+	// A node appears before either child, exactly as the public preorder contract requires.
+	*out = append(*out, best)
+	if best.Leaf {
+		for _, row := range rows {
+			next[row] += p.LearnRate * best.Weight
+		}
+		return
+	}
+	referenceTree(d, p, cuts, bestLeft, depth+1, gradients, curvatures, next, out)
+	referenceTree(d, p, cuts, bestRight, depth+1, gradients, curvatures, next, out)
+}
+
+// referenceMeanLoss sums represented label-directed softplus terms exactly before
+// the mean is rounded; it is independent of production loss accumulation.
+// Complexity: O(n) bounded rational additions and constant-count scratch.
+func referenceMeanLoss(margins []float64, labels []uint8) float64 {
+	var sum, term big.Rat
+	for i, z := range margins {
+		if labels[i] == 1 {
+			z = -z
+		}
+		term.SetFloat64(max(z, 0) + math.Log1p(math.Exp(-math.Abs(z))))
+		sum.Add(&sum, &term)
+	}
+	sum.Quo(&sum, big.NewRat(int64(len(labels)), 1))
+	loss, _ := sum.Float64()
+	return loss
+}
+
+// auditBoosting checks independent reference trees and losses at every round.
+// Binary feature grids permit exact structure comparison despite the production
+// histogram's intermediate rounding boundaries. Numerical tolerances are used
+// only for the published real-valued outputs, never for selecting a reference cut.
+func auditBoosting(t *testing.T, d gbdt.Data, p gbdt.Plan) {
+	t.Helper()
+	fit := fitOK(t, d, p)
+	cuts := make([][]float64, d.Cols)
+	for j := range cuts {
+		cuts[j] = referenceCuts(d, j, p.Bins)
+	}
+	rows := make([]int, d.Rows)
+	margins := make([]float64, d.Rows)
+	var positives int
+	for _, y := range d.Y {
+		positives += int(y)
+	}
+	initial := math.Log(float64(positives) / float64(d.Rows-positives))
+	for i := range rows {
+		rows[i], margins[i] = i, initial
+	}
+	closeTo(t, fit.Loss[0], referenceMeanLoss(margins, d.Y))
+	gradients, curvatures := make([]float64, d.Rows), make([]float64, d.Rows)
+	for round := 0; round < p.Rounds; round++ {
+		// Independently evaluate the represented sigmoid tails at the previous margin.
+		for i, z := range margins {
+			var positive, negative float64
+			if z >= 0 {
+				e := math.Exp(-z)
+				positive, negative = 1/(1+e), e/(1+e)
+			} else {
+				e := math.Exp(z)
+				positive, negative = e/(1+e), 1/(1+e)
+			}
+			gradients[i], curvatures[i] = positive, positive*negative
+			if d.Y[i] == 1 {
+				gradients[i] = -negative
+			}
+		}
+		// Grow a completely independent tree; do not obtain next margins from actual nodes.
+		next := slices.Clone(margins)
+		expected := make([]gbdt.Cut, 0, (1<<(p.Depth+1))-1)
+		referenceTree(d, p, cuts, rows, 0, gradients, curvatures, next, &expected)
+		count, present := fit.Model.NodeCount(round)
+		if !present || count != len(expected) || fit.TreeNodes[round] != count {
+			t.Fatalf("round %d: node count=%d expected=%d", round, count, len(expected))
+		}
+		for i, want := range expected {
+			got := nodeOK(t, fit.Model, round, i)
+			if got.Feature != want.Feature || got.Threshold != want.Threshold || got.Rows != want.Rows || got.Leaf != want.Leaf {
+				t.Fatalf("round %d node %d: got %+v want %+v", round, i, got, want)
+			}
+			closeTo(t, got.Weight, want.Weight)
+			closeTo(t, got.Gain, want.Gain)
+		}
+		margins = next
+		closeTo(t, fit.Loss[round+1], referenceMeanLoss(margins, d.Y))
+	}
+	pred := predictOK(t, fit.Model, d.X, d.Rows)
+	for i, want := range margins {
+		closeTo(t, pred.Margin[i], want)
+		closeTo(t, pred.Probability[i], 1/(1+math.Exp(-want)))
+	}
+}
+
+// referenceAdmission classifies the bounded fuzz fixture independently of the
+// production multiplication guards. The actual storage lengths prove or disprove
+// shape using quotient and remainder, without any product of asserted dimensions.
+// All non-Bins plan fields and feature values are valid in this fixture.
+func referenceAdmission(d gbdt.Data, p gbdt.Plan) error {
+	if p.Bins < 2 || p.Bins > 256 {
+		return gbdt.ErrPlan
+	}
+	if d.Rows < p.MinLeaf || d.Cols < 1 || d.Rows != len(d.Y) || len(d.X)%d.Rows != 0 || len(d.X)/d.Rows != d.Cols {
+		return gbdt.ErrShape
+	}
+	// The bounded actual payload and fixed plan guarantee the resource limits.
+	var zero, one bool
+	for _, label := range d.Y {
+		switch label {
+		case 0:
+			zero = true
+		case 1:
+			one = true
+		default:
+			return gbdt.ErrValue
+		}
+	}
+	if !zero || !one {
+		return gbdt.ErrClass
+	}
+	return nil
+}
+
+// preparationCheckpoint identifies the first cancellation check after the complete
+// public admission and train-only bin preparation prefix. It follows the explicit
+// polling schedule: entry, feature/label blocks, validation end, preparation entry,
+// two row passes and two sort-boundary checks per feature, then post-preparation.
+// Complexity: O(1); the fixture dimensions and cell lengths are already bounded.
+func preparationCheckpoint(d gbdt.Data) int {
+	const stride = 256 // Public cancellation granularity in observations/cells.
+	// The benchmark fixtures are small enough for this ceiling division.
+	blocks := func(n int) int { return (n + stride - 1) / stride }
+	return 1 + blocks(len(d.X)) + blocks(d.Rows) + 1 + 1 + d.Cols*(2*blocks(d.Rows)+2) + 1
 }

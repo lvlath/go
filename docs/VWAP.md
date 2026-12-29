@@ -689,9 +689,9 @@ guarantee is promised.
 Run from the existing repository root, retaining its go.mod:
 
 ```sh
-gofmt -w vwap/*.go
-go test -count=1 ./vwap
-go test -race -count=1 ./vwap
+gofmt -w market/vwap/*.go
+go test -count=1 ./market/vwap
+go test -race -count=1 ./market/vwap
 go test -count=1 ./...
 go test -race -count=1 ./...
 go vet ./...
@@ -700,16 +700,16 @@ govulncheck ./...
 # Generate the profile before requesting the separate Go-only gate.
 # Do not inherit a stale gate request while producing its replacement input.
 unset LVLATH_VWAP_COVERPROFILE
-go test ./vwap -count=1 -covermode=atomic -coverprofile=vwap.coverage.out
+go test ./market/vwap -count=1 -covermode=atomic -coverprofile=vwap.coverage.out
 LVLATH_VWAP_COVERPROFILE="$PWD/vwap.coverage.out" \
-  go test ./vwap -run '^TestVWAP_CoverageThreshold$' -count=1 -v
-go test -run '^$' -fuzz '^FuzzVWAP_PublicBoundaries$' -fuzztime=10s ./vwap
-go test -run '^$' -fuzz '^FuzzSnapshot_PublicBoundary$' -fuzztime=10s ./vwap
-go test -run '^$' -bench . -benchmem ./vwap
-go test ./vwap -run '^Example' -count=1 -v
+  go test ./market/vwap -run '^TestVWAP_CoverageThreshold$' -count=1 -v
+go test -run '^$' -fuzz '^FuzzVWAP_PublicBoundaries$' -fuzztime=10s ./market/vwap
+go test -run '^$' -fuzz '^FuzzSnapshot_PublicBoundary$' -fuzztime=10s ./market/vwap
+go test -run '^$' -bench . -benchmem ./market/vwap
+go test ./market/vwap -run '^Example' -count=1 -v
 ```
 
-The [Go-only coverage gate](../vwap/coverage_test.go) requires at least 92%
+The [Go-only coverage gate](../market/vwap/coverage_test.go) requires at least 92%
 statement coverage overall and per executable production file. Normal tests do
 not require a profile: this one gate skips when `LVLATH_VWAP_COVERPROFILE` is unset.
 An explicitly supplied missing/malformed profile fails. Use the same checkout for

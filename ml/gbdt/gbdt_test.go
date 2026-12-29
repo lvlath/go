@@ -1,19 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2025-2026 katalvlaran
 
+// Package gbdt_test audits the public GBDT contract and atomic failure boundaries.
+// Tests do not depend on private nodes, bin codes, or production-only helpers.
 package gbdt_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"github.com/lvlath/go/ml/gbdt"
 	"math"
 	"slices"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/lvlath/go/ml/gbdt"
 )
 
+// TestGolden checks the analytical four-observation Newton split and leaf weights.
+// It also anchors preorder shape, signed-zero fields and nil-result behavior.
 func TestGolden(t *testing.T) {
 	d, p := golden()
 	r := fitOK(t, d, p)
@@ -47,6 +53,9 @@ func TestGolden(t *testing.T) {
 	mustNilState(t, (*gbdt.PredictionResult)(nil), true, "nil prediction")
 	mustNilState(t, predictOK(t, r.Model, nil, 0), false, "empty prediction")
 }
+
+// TestNextafter checks the exact floating-point boundary around an observed cut.
+// Equality belongs left; the immediately greater represented value belongs right.
 func TestNextafter(t *testing.T) {
 	d, p := golden()
 	r := fitOK(t, d, p)
@@ -57,6 +66,9 @@ func TestNextafter(t *testing.T) {
 	}
 	closeTo(t, q.Probability[2], 1/(1+math.Exp(-2.0/3)))
 }
+
+// TestTieByColumn checks that identical candidate columns choose the lower index.
+// The expected structure is exact rather than approximately equal.
 func TestTieByColumn(t *testing.T) {
 	d, p := golden()
 	d.Cols = 2
@@ -64,6 +76,9 @@ func TestTieByColumn(t *testing.T) {
 	r := fitOK(t, d, p)
 	mustEqualInt(t, nodeOK(t, r.Model, 0, 0).Feature, 0, "tie")
 }
+
+// TestTieByThreshold checks the lower threshold preference on an exact gain tie.
+// It detects order changes independently of the feature-index tie rule.
 func TestTieByThreshold(t *testing.T) {
 	d, p := golden()
 	d.X = []float64{0, 1, 2, 3}
@@ -75,6 +90,9 @@ func TestTieByThreshold(t *testing.T) {
 		t.Fatalf("exact lower-threshold tie: %g", got)
 	}
 }
+
+// TestConstant checks that constant features cannot produce any internal node.
+// Every requested round still exists and reports a diagnostic loss.
 func TestConstant(t *testing.T) {
 	d, p := golden()
 	d.X = []float64{4, 4, 4, 4}
@@ -90,6 +108,9 @@ func TestConstant(t *testing.T) {
 		closeTo(t, loss, math.Log(2))
 	}
 }
+
+// TestXORStop protects strict gain admission for a symmetric XOR sample.
+// Depth alone must not authorize an unprofitable first split.
 func TestXORStop(t *testing.T) {
 	d, p := golden()
 	d.Cols = 2
@@ -102,6 +123,9 @@ func TestXORStop(t *testing.T) {
 		t.Fatal(r.TreeNodes)
 	}
 }
+
+// TestNoFutureBins checks prefix invariance when finite extremes are appended to holdout.
+// The entire original model and training loss remain unchanged.
 func TestNoFutureBins(t *testing.T) {
 	d, p := golden()
 	p.Rounds = 5
@@ -114,6 +138,9 @@ func TestNoFutureBins(t *testing.T) {
 	}
 	sameModel(t, r, baseline)
 }
+
+// TestDetached mutates caller-owned inputs and diagnostics after successful Fit.
+// A copied model handle and independent predictions must remain unchanged.
 func TestDetached(t *testing.T) {
 	d, p := golden()
 	p.Rounds = 3
@@ -139,6 +166,9 @@ func TestDetached(t *testing.T) {
 		t.Fatal("prediction aliases")
 	}
 }
+
+// TestSignedZeroAndBins combines canonical zero thresholds with deduplicated ranks.
+// It also checks strict MinGain admission at adjacent represented values.
 func TestSignedZeroAndBins(t *testing.T) {
 	d, p := golden()
 	d.X = []float64{math.Copysign(0, -1), 0, 1, 2}
@@ -158,6 +188,9 @@ func TestSignedZeroAndBins(t *testing.T) {
 		t.Fatal("strict gain rejected")
 	}
 }
+
+// TestValidation checks configuration, shape, values, classes and context precedence.
+// Every failure must publish a nil result and the declared sentinel chain.
 func TestValidation(t *testing.T) {
 	d, p := golden()
 	ctx := context.Background()
@@ -206,6 +239,9 @@ func TestValidation(t *testing.T) {
 	mustErrorIs(t, e, gbdt.ErrShape)
 	mustNilState(t, r, true, "leaf shape")
 }
+
+// TestBudgetOverflow probes both count-product and byte-admission failures.
+// Even a constant dataset reserves the requested full-depth node budget.
 func TestBudgetOverflow(t *testing.T) {
 	d, p := golden()
 	ctx := context.Background()
@@ -238,6 +274,9 @@ func TestBudgetOverflow(t *testing.T) {
 	mustErrorIs(t, e, gbdt.ErrShape)
 	mustNilState(t, q, true, "predict overflow")
 }
+
+// TestPredictValidation checks the independent prediction admission boundary.
+// Zero rows are valid only with a fitted model and exact empty input shape.
 func TestPredictValidation(t *testing.T) {
 	d, p := golden()
 	r := fitOK(t, d, p)
@@ -262,11 +301,14 @@ func TestPredictValidation(t *testing.T) {
 		t.Fatal(q)
 	}
 }
+
+// TestCancelBeforePublish sweeps every observed cancellation checkpoint.
+// The caller must never receive a partially trained model or prediction.
 func TestCancelBeforePublish(t *testing.T) {
-	d, p := golden()
+	_, p := golden()
 	p.Rounds = 2
 	p.Depth = 2
-	d = fixture(257, 3)
+	d := fixture(257, 3)
 	p.MinLeaf = 1
 	p.Bins = 8
 	probe := newCountContext(0)
@@ -301,6 +343,9 @@ func TestCancelBeforePublish(t *testing.T) {
 		mustErrorIs(t, e, context.Canceled)
 	}
 }
+
+// TestConcurrent reads immutable nodes and predictions from several workers.
+// Workers report errors through a channel; only the owner goroutine fails the test.
 func TestConcurrent(t *testing.T) {
 	d, p := golden()
 	p.Rounds = 4
@@ -316,8 +361,13 @@ func TestConcurrent(t *testing.T) {
 			for i := 0; i < 64; i++ {
 				q, e := gbdt.Predict(context.Background(), r.Model, d.X, d.Rows)
 				c, ok := r.Model.Node(0, 0)
-				if e != nil || q == nil || !ok || c != cut || !slices.Equal(q.Margin, want.Margin) || !slices.Equal(q.Probability, want.Probability) {
-					errs <- fmt.Errorf("concurrent mismatch: %v", e)
+				// Report a real error chain separately from a successful-but-invalid artifact.
+				if e != nil {
+					errs <- fmt.Errorf("concurrent prediction: %w", e)
+					return
+				}
+				if q == nil || !ok || c != cut || !slices.Equal(q.Margin, want.Margin) || !slices.Equal(q.Probability, want.Probability) {
+					errs <- errors.New("concurrent prediction or node differs from the reference")
 					return
 				}
 			}
@@ -329,6 +379,9 @@ func TestConcurrent(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+// TestSaturatedTails drives positive margins past probability rounding to one.
+// Nonzero leaf steps and positive loss demonstrate retained gradient and curvature.
 func TestSaturatedTails(t *testing.T) {
 	d, p := golden()
 	p.Rounds = 50
@@ -349,6 +402,9 @@ func TestSaturatedTails(t *testing.T) {
 		}
 	}
 }
+
+// TestRepeatLarge repeats a nontrivial deep multi-column fit and prediction.
+// It also checks the final training loss against an independent softplus replay.
 func TestRepeatLarge(t *testing.T) {
 	d := fixture(257, 5)
 	p := gbdt.Plan{Rounds: 7, Depth: 4, Bins: 128, MinLeaf: 3, LearnRate: 0.4, Lambda: 0.2, MaxCells: 4096, MaxNodes: 1024}
@@ -532,34 +588,190 @@ func TestLongPredictionCancellation(t *testing.T) {
 	}
 }
 
-// FuzzAdmission checks shape, sentinel precedence, and atomic results without
-// constructing unbounded payloads from fuzz input.
+// FuzzAdmission checks complete sentinel precedence on a bounded fixture without
+// allocating a matrix from untrusted dimensions. Valid multidimensional shapes
+// and mixed/invalid label sequences all reach the public boundary.
 func FuzzAdmission(f *testing.F) {
 	f.Add(4, 1, 2, []byte{0, 0, 1, 1})
+	f.Add(4, 3, 256, []byte{0, 1, 0, 1})
+	f.Add(2, 4, 3, []byte{1, 2})
+	f.Add(4, 2, 4, []byte{1, 1, 1, 1})
 	f.Add(-1, 1, 2, []byte{0})
 	f.Add(4, 1, 257, []byte{0, 1})
 	f.Add(int(^uint(0)>>1), 2, 2, []byte{1})
 	f.Fuzz(func(t *testing.T, rows, cols, bins int, labels []byte) {
-		if len(labels) > 64 {
+		const maxFixtureRows = 64
+		const maxFixtureCols = 4
+		if len(labels) > maxFixtureRows {
 			return
 		}
 		_, p := golden()
 		p.Bins = bins
-		d := gbdt.Data{Rows: rows, Cols: cols, X: make([]float64, len(labels)), Y: labels}
+		// Independently bound the actual borrowed storage, not the asserted shape.
+		width := max(1, min(cols, maxFixtureCols))
+		d := gbdt.Data{Rows: rows, Cols: cols, X: make([]float64, len(labels)*width), Y: labels}
+		// Distinct finite feature values exercise successful nonconstant training paths.
+		for i := range d.X {
+			d.X[i] = float64(i%7 - 3)
+		}
+		want := referenceAdmission(d, p)
 		r, err := gbdt.Fit(context.Background(), d, p)
-		if err != nil {
+		if want != nil {
+			mustErrorIs(t, err, want)
 			mustNilState(t, r, true, "fuzz fit")
-			if bins < 2 || bins > 256 {
-				mustErrorIs(t, err, gbdt.ErrPlan)
-			}
 			return
 		}
-		if r == nil || len(r.Loss) != p.Rounds+1 {
-			t.Fatal("invalid success")
+		if err != nil || r == nil || len(r.Loss) != p.Rounds+1 || r.Model.FeatureCount() != cols {
+			t.Fatalf("unexpected success shape or error: %v", err)
 		}
 		q, err := gbdt.Predict(context.Background(), r.Model, d.X, rows)
-		if err != nil || q == nil || len(q.Margin) != rows {
+		if err != nil || q == nil || len(q.Margin) != rows || len(q.Probability) != rows {
 			t.Fatalf("replay: %v", err)
 		}
 	})
+}
+
+// TestImmutableMetadata inspects a model without relying on FitResult diagnostics.
+// A caller can discard those diagnostics and still enumerate every real tree node.
+func TestImmutableMetadata(t *testing.T) {
+	var zero gbdt.Model
+	mustEqualInt(t, zero.FeatureCount(), 0, "zero features")
+	mustEqualInt(t, zero.RoundCount(), 0, "zero rounds")
+	if count, ok := zero.NodeCount(0); count != 0 || ok {
+		t.Fatal("zero model reported a tree")
+	}
+	d, p := golden()
+	p.Rounds = 3
+	fit := fitOK(t, d, p)
+	m := fit.Model
+	counts := slices.Clone(fit.TreeNodes)
+	// Deliberately discard all caller-owned diagnostic storage and the original handle.
+	clear(fit.TreeNodes)
+	fit.TreeNodes, fit.Loss, fit.Model = nil, nil, gbdt.Model{}
+	mustEqualInt(t, m.FeatureCount(), d.Cols, "fitted features")
+	mustEqualInt(t, m.RoundCount(), p.Rounds, "fitted rounds")
+	for round, want := range counts {
+		count, ok := m.NodeCount(round)
+		if !ok || count != want {
+			t.Fatalf("round %d: count=%d want=%d present=%t", round, count, want, ok)
+		}
+		for node := 0; node < count; node++ {
+			nodeOK(t, m, round, node)
+		}
+		if cut, ok := m.Node(round, count); ok || cut != (gbdt.Cut{}) {
+			t.Fatal("reserved capacity exposed as real node")
+		}
+	}
+	for _, round := range []int{-1, p.Rounds, math.MaxInt} {
+		if count, ok := m.NodeCount(round); count != 0 || ok {
+			t.Fatal("absent round reported a count", round, count, ok)
+		}
+	}
+	// A constant-feature fit retains one actual node despite reserving a complete tree.
+	for i := range d.X {
+		d.X[i] = 3
+	}
+	p.Depth = 4
+	constant := fitOK(t, d, p)
+	if count, ok := constant.Model.NodeCount(0); count != 1 || !ok {
+		t.Fatal("actual constant-tree size", count, ok)
+	}
+}
+
+// TestUnusedColumnStillValidated prevents a fast path from skipping an invalid
+// feature just because no tree uses it. Empty batches still need a valid model.
+func TestUnusedColumnStillValidated(t *testing.T) {
+	d, p := golden()
+	d.Cols, d.X = 2, []float64{0, 9, 1, 9, 2, 9, 3, 9}
+	m := fitOK(t, d, p).Model
+	for _, v := range []float64{math.NaN(), math.Inf(-1), math.Inf(1)} {
+		result, err := m.PredictRow(context.Background(), []float64{1, v})
+		mustErrorIs(t, err, gbdt.ErrValue)
+		mustNilState(t, result, true, "unused column")
+	}
+	result, err := m.Predict(context.Background(), nil, 0)
+	if err != nil || result == nil || result.Margin == nil || result.Probability == nil || len(result.Margin) != 0 || len(result.Probability) != 0 {
+		t.Fatalf("empty batch: %v, %v", result, err)
+	}
+}
+
+// TestMinGainRepresentableBoundary checks strict comparison at an actual split gain.
+// An adjacent binary64 value below the analytical gain admits the split, whereas
+// equality and the adjacent value above it reject the split without epsilon drift.
+// This uses the public golden fixture with two gradients of magnitude one and
+// child denominators 1.5, so the represented gain is exactly float64(2)/3.
+func TestMinGainRepresentableBoundary(t *testing.T) {
+	// The analytical golden gain is independent of any fitted artifact.
+	const gain = 2.0 / 3.0
+	for _, tc := range []struct {
+		name  string
+		floor float64
+		nodes int
+	}{
+		{"below", math.Nextafter(gain, math.Inf(-1)), 3},
+		{"equal", gain, 1},
+		{"above", math.Nextafter(gain, math.Inf(1)), 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Each case owns its input and changes only the split admission floor.
+			d, p := golden()
+			p.MinGain = tc.floor
+			r := fitOK(t, d, p)
+			count, ok := r.Model.NodeCount(0)
+			if !ok || count != tc.nodes || r.TreeNodes[0] != tc.nodes {
+				t.Fatalf("floor %.17g: nodes=%d present=%t want=%d", tc.floor, count, ok, tc.nodes)
+			}
+			root := nodeOK(t, r.Model, 0, 0)
+			// Inspect the admitted topology and the represented gain, not an approximate rank.
+			if tc.nodes == 3 && (root.Leaf || root.Feature != 0 || root.Threshold != 1 || root.Gain != gain) {
+				t.Fatalf("unexpected strict winner: %+v", root)
+			}
+			if tc.nodes == 1 && (!root.Leaf || root.Feature != -1 || root.Weight != 0) {
+				t.Fatalf("unexpected terminal node: %+v", root)
+			}
+		})
+	}
+}
+
+// TestUnbalancedConstantPrior checks the analytical class-frequency intercept
+// on a sample where no feature can split. This anchors the initial loss and
+// probability for both majority-class directions without a balanced-only oracle.
+func TestUnbalancedConstantPrior(t *testing.T) {
+	for _, positives := range []int{1, 3} {
+		// Four equal observations provide no candidate threshold, regardless of labels.
+		d, p := golden()
+		d.X = []float64{7, 7, 7, 7}
+		for i := range d.Y {
+			d.Y[i] = 0
+			if i < positives {
+				d.Y[i] = 1
+			}
+		}
+		p.Rounds = 3
+		p.Bins = 256
+		// Compute the prior and entropy directly from class counts, not fitted nodes.
+		prior := float64(positives) / float64(d.Rows)
+		base := math.Log(prior / (1 - prior))
+		entropy := -prior*math.Log(prior) - (1-prior)*math.Log1p(-prior)
+		r := fitOK(t, d, p)
+		if !slices.Equal(r.TreeNodes, []int{1, 1, 1}) || len(r.Loss) != p.Rounds+1 {
+			t.Fatalf("constant sample diagnostics: %v / %v", r.TreeNodes, r.Loss)
+		}
+		for _, loss := range r.Loss {
+			closeTo(t, loss, entropy)
+		}
+		// The theoretical Newton residual is zero; allow the documented float rounding.
+		for round := 0; round < r.Model.RoundCount(); round++ {
+			cut := nodeOK(t, r.Model, round, 0)
+			if !cut.Leaf || cut.Rows != d.Rows || cut.Feature != -1 {
+				t.Fatalf("constant sample leaf: %+v", cut)
+			}
+			closeTo(t, cut.Weight, 0)
+		}
+		q := predictOK(t, r.Model, []float64{-math.MaxFloat64, 7, math.MaxFloat64}, 3)
+		for i := range q.Margin {
+			closeTo(t, q.Margin[i], base)
+			closeTo(t, q.Probability[i], prior)
+		}
+	}
 }

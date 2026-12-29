@@ -12,33 +12,59 @@ import (
 )
 
 // layout records only quantities proven safe before any work allocation.
-type layout struct{ cells, bins, nodes, ones int }
+// The validator also fills the exact positive-label count before entering Fit's kernel.
+type layout struct {
+	cells int // Exact input/code element count after checked shape multiplication.
+	bins  int // Maximum active buckets per column, bounded by min(Bins, Rows).
+	nodes int // Worst-case nodes in one tree, not the actual fitted count.
+	ones  int // Exact positive-label population; both classes must occur.
+}
 
 // finite classifies the admitted binary64 domain without changing signed zeros.
+// Inputs: any represented float64; returns true precisely for finite values.
 // Time and space are O(1); subnormal values remain legal.
-func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
+func finite(v float64) bool {
+	// Neither a NaN nor either infinity can enter numerical kernels.
+	return !math.IsNaN(v) && !math.IsInf(v, 0)
+}
 
 // checkContext preserves context-first error precedence without a nil dereference.
+// Inputs: a nil interface or a usable context; unusable typed-nil implementations
+// are outside the supported caller contract.
+// Returns: ErrNilContext, the original ctx.Err(), or nil for an active context.
+// Determinism: one Err call after the nil-interface check.
 // Time and space are O(1) for standard contexts.
 func checkContext(ctx context.Context) error {
+	// A nil interface has no cancellation method to invoke.
 	if ctx == nil {
 		return ErrNilContext
 	}
+	// Preserve the cause (cancellation or deadline), never a replacement sentinel.
 	return ctx.Err()
 }
 
 // poll observes cancellation at the first item and every pollStride items thereafter.
 // It assumes an already admitted context and a nonnegative logical index.
+// Returns: original ctx.Err() on block starts, nil between checkpoints.
+// Complexity: Time O(1), Space O(1); context work is caller-dependent.
+// AI-Hints: preserve phase and block-start checkpoints when reorganizing loops.
 func poll(ctx context.Context, i int) error {
+	// Use a logical index so progress is independent of wall-clock timing.
 	if i%pollStride == 0 {
 		return ctx.Err()
 	}
+	// No context call is required inside the admitted block.
 	return nil
 }
 
 // validPlan admits the complete explicit configuration in O(1) time and space.
-// Do not supply defaults here: a zero plan or nonfinite numeric field is invalid.
+// It checks structural bounds, then finite numerical domains and positive budgets.
+// Inputs: caller's explicit Plan by value; returns true iff every field is admitted.
+// Errors: the facade translates false to ErrPlan before any shape/data access.
+// AI-Hints: do not supply defaults here: a zero plan or nonfinite numeric field is invalid.
 func validPlan(p Plan) bool {
+	// Depth must be admitted before the later shift; bins before byte encoding.
+	// Positive Lambda keeps all leaf denominators strictly positive.
 	return p.Rounds >= 1 && p.Depth >= minDepth && p.Depth <= maxDepth &&
 		p.Bins >= minBins && p.Bins <= maxBins && p.MinLeaf >= 1 &&
 		finite(p.LearnRate) && p.LearnRate > 0 && p.LearnRate <= unitRate &&
@@ -48,10 +74,14 @@ func validPlan(p Plan) bool {
 
 // product admits a nonnegative multiplication against an explicit signed limit.
 // Every caller supplies nonnegative operands and a nonnegative limit.
+// Returns: product and true on admission, zero and false on overflow/limit excess.
+// Complexity: Time O(1), Space O(1); divide before multiplying.
 func product(a, b, limit int) (int, bool) {
+	// The zero factor needs no division; all other cases are admitted by quotient.
 	if a != 0 && b > limit/a {
 		return 0, false
 	}
+	// This multiplication is now bounded by limit and therefore by signed int.
 	return a * b, true
 }
 
@@ -79,13 +109,19 @@ type payload struct{ count, width int }
 // fitsBytes bounds individual products and their aggregate before any allocation.
 // The portable ceiling also prevents makeslice length failures on supported targets.
 // It describes logical payload, not allocator size classes or available RAM.
+// Inputs: nonnegative element counts and conservative byte widths.
+// Returns: whether all products fit and their aggregate stays within the portable ceiling.
+// Complexity: Time O(len(items)), Space O(1); current callers use a fixed item count.
+// AI-Hints: check the remaining aggregate, not each allocation against a fresh ceiling.
 func fitsBytes(items ...payload) bool {
+	// Charge each payload against the remaining representable byte capacity.
 	left := maxPayloadBytes
 	for _, item := range items {
 		bytes, ok := product(item.count, item.width, left)
 		if !ok {
 			return false
 		}
+		// The checked product cannot exceed left, so subtraction stays nonnegative.
 		left -= bytes
 	}
 	return true
@@ -94,17 +130,25 @@ func fitsBytes(items ...payload) bool {
 // fitLayout reserves worst-case counts independently of actual split opportunities.
 // It runs in O(1) time and space before any variable-sized workspace is allocated.
 // Shape and plan must already be validated; no count may be silently truncated.
+// Implementation: admit the input-cell budget, planned bucket grid and requested
+// full-tree node count; account for all logical input/work/output backing storage.
+// Returns: checked cell, bucket and per-tree capacities, or zero layout with ErrBudget.
+// Determinism: these worst-case checks are independent of feature values and labels.
+// AI-Hints: a constant dataset does not waive the requested full-tree reservation.
 func fitLayout(d Data, p Plan, cells int) (layout, error) {
 	// Depth is admitted before the bounded shift: maximum exponent is five.
 	perTree := (1 << (p.Depth + 1)) - 1
 	if cells > p.MaxCells {
 		return layout{}, ErrBudget
 	}
+	// Each observed nonmaximum distinct value can contribute at most one threshold.
+	// The planned grid bounds even constant columns without inspecting their values.
 	buckets := min(p.Bins, d.Rows)
 	cuts, ok := product(d.Cols, buckets, p.MaxCells)
 	if !ok {
 		return layout{}, ErrBudget
 	}
+	// Reserve all requested trees at their full depth, even if the fit will stop splitting.
 	nodes, ok := product(p.Rounds, perTree, p.MaxNodes)
 	if !ok {
 		return layout{}, ErrBudget
@@ -123,7 +167,13 @@ func fitLayout(d Data, p Plan, cells int) (layout, error) {
 }
 
 // validateFit checks the training admission phases in their observable order.
-// Time O(Rows*Cols), Space O(1); both classes are counted only after finite X.
+// Implementation: context, Plan, shape, budgets, finite X, binary Y, both classes.
+// Inputs: borrowed data and explicit Plan; no working buffer is created here.
+// Returns: fully admitted layout, or zero layout with the first applicable error.
+// Errors: ErrNilContext, ctx.Err(), ErrPlan, ErrShape, ErrBudget, ErrValue, ErrClass.
+// Determinism: all X values are checked before any Y value, not row-interleaved.
+// Complexity: Time O(Rows*Cols), Space O(1); both classes are counted only after finite X.
+// AI-Hints: do not copy logistic's different row-interleaved admission precedence.
 func validateFit(ctx context.Context, d Data, p Plan) (layout, error) {
 	if err := checkContext(ctx); err != nil {
 		return layout{}, err
@@ -153,11 +203,14 @@ func validateFit(ctx context.Context, d Data, p Plan) (layout, error) {
 		if err = poll(ctx, i); err != nil {
 			return layout{}, err
 		}
+		// Reject nonbinary labels without leaking the label or its row contents.
 		if y != negativeLabel && y != positiveLabel {
 			return layout{}, fmt.Errorf("label: %w", ErrValue)
 		}
+		// Each admitted label is zero or one, so the count cannot exceed Rows.
 		l.ones += int(y)
 	}
+	// Both class counts must be positive before constructing the initial log odds.
 	if l.ones == 0 || l.ones == d.Rows {
 		return layout{}, ErrClass
 	}
@@ -168,7 +221,10 @@ func validateFit(ctx context.Context, d Data, p Plan) (layout, error) {
 }
 
 // validateX scans all finite features in flat row-major order without allocation.
-// Time O(len(x)), Space O(1); diagnostics expose only the feature column.
+// Inputs: x, an already shape-admitted flat feature buffer; cols, its positive width.
+// Returns: nil or the first invalid feature's column-wrapped ErrValue, or ctx.Err().
+// Determinism: original flat index order, with block-start context checks.
+// Complexity: Time O(len(x)), Space O(1); diagnostics expose only the feature column.
 func validateX(ctx context.Context, x []float64, cols int) error {
 	// Flat polling is at least as frequent as polling every 256 observations.
 	for i, v := range x {
@@ -183,7 +239,12 @@ func validateX(ctx context.Context, x []float64, cols int) error {
 }
 
 // validatePredict preserves context/model/shape/budget/value precedence.
-// Time O(len(x)), Space O(1); the fitted budget also applies to empty or unused columns.
+// Inputs: usable ctx, a fitted/zero handle, borrowed x and explicit rows.
+// Returns: nil after complete admission and final preallocation cancellation check.
+// Errors: ErrNilContext, ctx.Err(), ErrModel, ErrShape, ErrBudget, ErrValue in that order.
+// Determinism: finite validation scans all cells in row-major order, including unused features.
+// Complexity: Time O(1+len(x)), Space O(1); the fitted budget also applies to empty or unused columns.
+// AI-Hints: never infer the schema from test data or skip checks on features absent from trees.
 func validatePredict(ctx context.Context, m Model, x []float64, rows int) error {
 	if err := checkContext(ctx); err != nil {
 		return err

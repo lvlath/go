@@ -20,12 +20,15 @@ import (
 // Scenario:
 //   - Each historical row contains snapshot age (ms) and spread (ticks).
 //   - A separate completed feed audit supplies the binary usable/not-usable label.
-//   - The last four probes are not included in training or quantile construction.
+//   - A later block of four probes is not included in training or quantile construction.
+//   - A usable-but-old snapshot in that block exposes the operational cost of refresh decisions.
 //
 // Process:
 //   - Train four shallow rounds with a minimum population of two per child.
 //   - Inspect the first split and report unpenalized training loss.
 //   - Score incoming probes and apply an externally fixed 0.65 eligibility cutoff.
+//   - Only after predictions are frozen, join a separate quality ledger and count
+//     bad snapshots admitted versus usable snapshots unnecessarily refreshed.
 //
 // Use case: prioritize refresh/reconciliation requests before downstream processing.
 // Notes: fixture labels are engineered; a quality score does not certify feed integrity.
@@ -59,33 +62,49 @@ func ExampleFit_quoteQuality() {
 		return
 	}
 	const eligibility = 0.65
+	// These outcomes describe a later completed feed audit. They are never used to
+	// select the cutoff or prepare features for the already-issued predictions.
+	auditedUsable := []bool{true, false, true, false}
+	var admitted, badAdmitted, usableRefreshed int
 	for i, prob := range pred.Probability {
 		action := "refresh"
 		if prob >= eligibility {
 			action = "eligible"
+			admitted++
+			if !auditedUsable[i] {
+				badAdmitted++
+			}
+		} else if auditedUsable[i] {
+			// Refreshing a usable quote is an opportunity cost, not a bad feed observation.
+			usableRefreshed++
 		}
 		fmt.Printf("quote age=%3.0fms spread=%.0f p-usable=%.3f action=%s\n", probes[2*i], probes[2*i+1], prob, action)
 	}
+	// Keep both decision errors visible rather than optimizing only training loss.
+	fmt.Printf("quality audited=%d admitted=%d bad-admitted=%d usable-refreshed=%d\n", len(auditedUsable), admitted, badAdmitted, usableRefreshed)
 	// Output:
 	// quality train=18 rounds=4 loss=0.693->0.162 root=age-ms<=115
 	// quote age= 32ms spread=1 p-usable=0.873 action=eligible
 	// quote age= 29ms spread=6 p-usable=0.184 action=refresh
 	// quote age=165ms spread=1 p-usable=0.182 action=refresh
 	// quote age=260ms spread=5 p-usable=0.147 action=refresh
+	// quality audited=4 admitted=1 bad-admitted=0 usable-refreshed=1
 }
 
 // ExampleFit_executionAvailability compares a nonlinear availability challenger
 // with a simple visible-volume rule on the same engineered three-second episodes.
 // Scenario:
 //   - X contains requested/visible quantity, spread in ticks, and snapshot age in ms.
-//   - The positive class means the synthetic episode reached at least 99 of 100 units.
+//   - The positive class means the synthetic episode reached at least 99 of 100
+//     USDT-equivalent units within three seconds; these are simulated available amounts.
 //   - Unknown outcomes remain unscored and are not assigned the negative class.
 //
 // Process:
 //   - Fit only the first 24 completed episodes, with explicit depth and shrinkage.
 //   - Freeze the model, score six later probes, then join their independent outcomes.
-//   - Compare a fixed 0.60 threshold with ratio<=1, report Brier on the same known cohort,
-//     admitted count, observed admitted quantity, and missed executable episodes.
+//   - Compare a fixed 0.60 threshold with ratio<=1 and the historical event frequency.
+//   - Report Brier on the same known cohort, admitted count, observed admitted quantity,
+//     missed executable episodes and admitted-but-unknown outcomes.
 //
 // Notes: this is a demonstration of a shadow comparison, not verified market execution.
 func ExampleFit_executionAvailability() {
@@ -105,6 +124,13 @@ func ExampleFit_executionAvailability() {
 		fmt.Println("fit:", err)
 		return
 	}
+	// Freeze a trivial probability competitor on the same training population.
+	// A test-set frequency would leak outcome information and is not a valid forecast.
+	var positives int
+	for _, label := range y {
+		positives += int(label)
+	}
+	frequency := float64(positives) / float64(len(y))
 	// Neither the future quantities nor known flags are passed to the model.
 	probes := []float64{1.30, 1, 20, 0.61, 5, 130, 0.49, 1, 25, 1.85, 4, 140, 1.50, 2, 35, 0.72, 2, 30}
 	pred, err := gbdt.Predict(ctx, fit.Model, probes, 6)
@@ -119,7 +145,8 @@ func ExampleFit_executionAvailability() {
 	const target = 99.0
 	const volumeRule = 1.0
 	var gAdmit, vAdmit, gMiss, vMiss, unknown, scored int
-	var gQty, vQty, gBrier, vBrier float64
+	var gUnknown, vUnknown, gFailed, vFailed int
+	var gQty, vQty, gBrier, vBrier, frequencyBrier float64
 	for i, prob := range pred.Probability {
 		gOK, vOK := prob >= cutoff, probes[3*i] <= volumeRule
 		if gOK {
@@ -130,6 +157,13 @@ func ExampleFit_executionAvailability() {
 		}
 		if !known[i] {
 			unknown++
+			// An unknown outcome still consumed a policy decision, but no scored label.
+			if gOK {
+				gUnknown++
+			}
+			if vOK {
+				vUnknown++
+			}
 			fmt.Printf("probe=%d p=%.3f gbdt=%t volume=%t outcome=unknown\n", i+1, prob, gOK, vOK)
 			continue
 		}
@@ -143,14 +177,21 @@ func ExampleFit_executionAvailability() {
 		}
 		gBrier += (prob - actual) * (prob - actual)
 		vBrier += (base - actual) * (base - actual)
+		frequencyBrier += (frequency - actual) * (frequency - actual)
 		scored++
 		if gOK {
 			gQty += filled[i]
+			if actual == 0 {
+				gFailed++
+			}
 		} else if actual == 1 {
 			gMiss++
 		}
 		if vOK {
 			vQty += filled[i]
+			if actual == 0 {
+				vFailed++
+			}
 		} else if actual == 1 {
 			vMiss++
 		}
@@ -158,6 +199,7 @@ func ExampleFit_executionAvailability() {
 	}
 	fmt.Printf("cohort=%d unknown=%d brier(gbdt/volume)=%.3f/%.3f\n", scored, unknown, gBrier/float64(scored), vBrier/float64(scored))
 	fmt.Printf("admitted(gbdt/volume)=%d/%d observed-qty=%.0f/%.0f missed=%d/%d\n", gAdmit, vAdmit, gQty, vQty, gMiss, vMiss)
+	fmt.Printf("train-frequency=%.3f brier=%.3f failed-admissions=%d/%d unknown-admissions=%d/%d\n", frequency, frequencyBrier/float64(scored), gFailed, vFailed, gUnknown, vUnknown)
 	// Output:
 	// probe=1 p=0.903 gbdt=true volume=false observed=100
 	// probe=2 p=0.096 gbdt=false volume=true observed=42
@@ -167,6 +209,7 @@ func ExampleFit_executionAvailability() {
 	// probe=6 p=0.945 gbdt=true volume=true outcome=unknown
 	// cohort=5 unknown=1 brier(gbdt/volume)=0.012/0.600
 	// admitted(gbdt/volume)=4/3 observed-qty=299/142 missed=0/2
+	// train-frequency=0.542 brier=0.243 failed-admissions=0/1 unknown-admissions=1/1
 }
 
 // ExampleModel_Node_duplicateSensors audits deterministic feature selection in
@@ -177,8 +220,10 @@ func ExampleFit_executionAvailability() {
 //   - Duplicate columns must not cause unstable selection during repeated model builds.
 //
 // Process:
-//   - Train three stumps, inspect round zero, and repeat the fit on unchanged data.
+//   - Train three stumps, inspect every node, and repeat the fit on unchanged data.
 //   - Score two new records with the one-row probability facade.
+//   - Reject a subsequent disagreement between the redundant sources upstream;
+//     the fitted model cannot establish which sensor is truthful.
 //
 // Notes: this audit demonstrates deterministic tie resolution, not a causal sensor ranking.
 func ExampleModel_Node_duplicateSensors() {
@@ -207,7 +252,25 @@ func ExampleModel_Node_duplicateSensors() {
 		fmt.Println("missing root")
 		return
 	}
-	fmt.Printf("thermal root-channel=%d threshold=%.0fC exact-repeat=%t\n", root.Feature, root.Threshold, root == other && slices.Equal(fit.Loss, again.Loss))
+	// The detached model alone supplies the audit coordinates; diagnostic counts are
+	// caller-owned and may have been discarded by the model-serving process.
+	exactRepeat := root == other && slices.Equal(fit.Loss, again.Loss)
+	var audited int
+	for round := 0; round < fit.Model.RoundCount(); round++ {
+		count, present := fit.Model.NodeCount(round)
+		repeatCount, repeatPresent := again.Model.NodeCount(round)
+		if !present || !repeatPresent || count != repeatCount {
+			fmt.Println("tree count mismatch")
+			return
+		}
+		for i := 0; i < count; i++ {
+			a, aOK := fit.Model.Node(round, i)
+			b, bOK := again.Model.Node(round, i)
+			exactRepeat = exactRepeat && aOK && bOK && a == b
+			audited++
+		}
+	}
+	fmt.Printf("thermal root-channel=%d threshold=%.0fC exact-repeat=%t\n", root.Feature, root.Threshold, exactRepeat)
 	for _, row := range [][]float64{{54, 54, 85}, {76, 76, 65}} {
 		prob, err := fit.Model.PredictProbability(ctx, row)
 		if err != nil {
@@ -216,10 +279,16 @@ func ExampleModel_Node_duplicateSensors() {
 		}
 		fmt.Printf("temperature=%.0fC utilization=%.0f%% p-alarm=%.3f\n", row[0], row[2], prob)
 	}
+	// A consumer-owned consistency rule prevents use of a mismatched sensor pair.
+	// This tolerance is in physical Celsius units, not a tree gain tie tolerance.
+	const maxSensorDelta = 2.0
+	disagreement := []float64{54, 76, 85}
+	fmt.Printf("thermal audited-nodes=%d schema=%d sensor-disagreement=%t\n", audited, fit.Model.FeatureCount(), math.Abs(disagreement[0]-disagreement[1]) > maxSensorDelta)
 	// Output:
 	// thermal root-channel=0 threshold=60C exact-repeat=true
 	// temperature=54C utilization=85% p-alarm=0.176
 	// temperature=76C utilization=65% p-alarm=0.824
+	// thermal audited-nodes=9 schema=3 sensor-disagreement=true
 }
 
 // ExamplePredict_shiftedScale demonstrates a frozen service-saturation model
@@ -233,6 +302,7 @@ func ExampleModel_Node_duplicateSensors() {
 //   - Train three rounds on the historical scale, snapshot every public node and loss.
 //   - Score two ordinary rows, then append a large and a maximum-finite stress row.
 //   - Compare all public nodes, the loss trace, and the unchanged ordinary prefix.
+//   - Keep a separate historical envelope to route extreme observations for review.
 //
 // Notes: a finite out-of-range value is legal for inference, not evidence of model calibration.
 func ExamplePredict_shiftedScale() {
@@ -246,8 +316,14 @@ func ExamplePredict_shiftedScale() {
 		return
 	}
 	// Snapshot every public node by value; loss is caller-owned and copied for the audit.
+	// The model owns the structural coordinates, not the mutable diagnostic slice.
 	var before []gbdt.Cut
-	for r, n := range fit.TreeNodes {
+	for r := 0; r < fit.Model.RoundCount(); r++ {
+		n, present := fit.Model.NodeCount(r)
+		if !present {
+			fmt.Println("missing round")
+			return
+		}
 		for j := 0; j < n; j++ {
 			cut, ok := fit.Model.Node(r, j)
 			if !ok {
@@ -270,8 +346,13 @@ func ExamplePredict_shiftedScale() {
 		fmt.Println("stress:", err)
 		return
 	}
-	var after []gbdt.Cut
-	for r, n := range fit.TreeNodes {
+	after := make([]gbdt.Cut, 0, len(before))
+	for r := 0; r < fit.Model.RoundCount(); r++ {
+		n, present := fit.Model.NodeCount(r)
+		if !present {
+			fmt.Println("missing round")
+			return
+		}
 		for j := 0; j < n; j++ {
 			cut, ok := fit.Model.Node(r, j)
 			if !ok {
@@ -283,9 +364,27 @@ func ExamplePredict_shiftedScale() {
 	}
 	fmt.Printf("sla ordinary=%.3f/%.3f stress=%.3f/%.3f\n", second.Probability[0], second.Probability[1], second.Probability[2], second.Probability[3])
 	fmt.Printf("audited-nodes=%d frozen=%t prefix-identical=%t\n", len(before), slices.Equal(before, after) && slices.Equal(loss, fit.Loss), slices.Equal(first.Margin, second.Margin[:2]) && slices.Equal(first.Probability, second.Probability[:2]))
+	// A caller-owned historical envelope identifies values beyond observed support.
+	// GBDT correctly accepts finite extremes, but a saturated leaf is not evidence
+	// that the probability remains calibrated at an unprecedented workload.
+	const cols = 2
+	low, high := [cols]float64{x[0], x[1]}, [cols]float64{x[0], x[1]}
+	for i, v := range x {
+		j := i % cols
+		low[j], high[j] = min(low[j], v), max(high[j], v)
+	}
+	outside := 0
+	for i := range second.Margin {
+		row := stress[i*cols : (i+1)*cols]
+		if row[0] < low[0] || row[0] > high[0] || row[1] < low[1] || row[1] > high[1] {
+			outside++
+		}
+	}
+	fmt.Printf("sla outside-training-envelope=%d/%d route=capacity-review\n", outside, len(second.Margin))
 	// Output:
 	// sla ordinary=0.160/0.786 stress=0.786/0.786
 	// audited-nodes=15 frozen=true prefix-identical=true
+	// sla outside-training-envelope=2/4 route=capacity-review
 }
 
 // ExampleFit_constantChannel demonstrates condition monitoring with a fixed
@@ -298,6 +397,8 @@ func ExamplePredict_shiftedScale() {
 // Process:
 //   - Train four shallow trees and audit every internal node for constant-column exclusion.
 //   - Score a healthy and a high-vibration pump, then vary the unused mode column.
+//   - Keep the caller's admitted mode separate from the diagnostic score; a new
+//     operating regime needs independent inspection evidence before deployment.
 //
 // Notes: unchanged scores under an unused column do not validate a new operating mode.
 func ExampleFit_constantChannel() {
@@ -316,7 +417,12 @@ func ExampleFit_constantChannel() {
 		return
 	}
 	var counts [3]int
-	for r, n := range fit.TreeNodes {
+	for r := 0; r < fit.Model.RoundCount(); r++ {
+		n, present := fit.Model.NodeCount(r)
+		if !present {
+			fmt.Println("missing round")
+			return
+		}
 		for j := 0; j < n; j++ {
 			cut, ok := fit.Model.Node(r, j)
 			if !ok {
@@ -335,7 +441,12 @@ func ExampleFit_constantChannel() {
 	}
 	fmt.Printf("pump splits mode=%d vibration=%d pressure=%d\n", counts[0], counts[1], counts[2])
 	fmt.Printf("inspection-risk healthy=%.3f stressed=%.3f unused-mode-invariant=%t\n", pred.Probability[0], pred.Probability[1], pred.Margin[1] == pred.Margin[2])
+	// The new mode is deliberately scored for the invariant audit only. It is not
+	// admitted by the maintenance workflow because mode 3 has no training support.
+	const inspectionThreshold = 0.70
+	fmt.Printf("maintenance inspection=%t new-mode=manual-review\n", pred.Probability[1] >= inspectionThreshold)
 	// Output:
 	// pump splits mode=0 vibration=4 pressure=4
 	// inspection-risk healthy=0.144 stressed=0.856 unused-mode-invariant=true
+	// maintenance inspection=true new-mode=manual-review
 }

@@ -1,19 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2025-2026 katalvlaran
 
+// Package gbdt_test measures the public training, preparation prefix and inference boundaries.
+// Fixtures are deterministic and the measured operation never includes data generation.
 package gbdt_test
 
 import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/lvlath/go/ml/gbdt"
 	"testing"
+
+	"github.com/lvlath/go/ml/gbdt"
 )
 
 // BenchmarkGBDT measures actual public Fit and Predict, plus the admission and
 // bin preparation prefix stopped by context cancellation. Prefix includes validation;
 // no test-only production export or duplicate implementation is introduced.
+// PreparePrefix includes context construction/cancellation and validation, not just sorting.
+// Fit includes all rounds and publication; PredictOne includes validation and output allocation.
 func BenchmarkGBDT(b *testing.B) {
 	for _, shape := range [][2]int{{1000, 8}, {10000, 32}, {50000, 48}} {
 		for _, bins := range []int{32, 128} {
@@ -23,8 +28,7 @@ func BenchmarkGBDT(b *testing.B) {
 			b.Run(name+"/PreparePrefix", func(b *testing.B) {
 				// The deterministic stop follows all admission, copying, sorting and encoding.
 				// Keep this calculation synchronized with the public cancellation regression.
-				blocks := func(n int) int { return (n + 255) / 256 }
-				stop := 1 + blocks(len(d.X)) + blocks(d.Rows) + 1 + 1 + d.Cols*(2*blocks(d.Rows)+2) + 1
+				stop := preparationCheckpoint(d)
 				c := newCountContext(stop)
 				r, e := gbdt.Fit(c, d, p)
 				c.cancel()

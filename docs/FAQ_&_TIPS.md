@@ -184,6 +184,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 **Binary probability modeling**
 
 - [66. Logistic FAQ: Prior, Stable Gradients and Frozen Probabilities](#logistic-faq)
+- [67. GBDT FAQ: Leakage, Numerical Tails and Exact Split Ordering](#gbdt-faq)
 
 ---
 
@@ -193,7 +194,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 64 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 65 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -201,6 +202,7 @@ The [complete index](README.md) maps all 64 packages to eleven families. The [ph
 | Dependence, compression or alignment of observations? | [Time series](PACKAGE_COMPOSITION.md#2-time-series-observations-to-representation-and-retrieval) | Original grid, masks, window, representation, distance/cost. |
 | Fit or use a model? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) | Training/holdout split, frozen coordinates, target and units. |
 | Predict one binary event? | [Logistic](LOGISTIC.md) | Mature labels, explicit prior and L2, stable logit and common held-out probability cohort. |
+| Test nonlinear binary interactions? | [GBDT](GBDT.md) | Explicit plan, observed train cuts, independent chronological comparison. |
 | Minimize a fixed smooth scalar loss? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) · [LBFGS](LBFGS.md) | Same point for value/gradient, explicit Plan, coordinate scaling and independent holdout. |
 | Regime, conditional variance or scenario distribution? | [Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Causal vs retrospective inference, model parameters, time units and logical RNG streams. |
 | Price/range channels or measured execution quantities? | [Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finality, readiness, anchor, session and source/classification policy. |
@@ -321,6 +323,7 @@ Start with the question, not the algorithm name.
 | “How do I estimate linear factor coefficients and reuse them?” | `ols` | Full-rank QR, original-unit beta/intercept, immutable prediction. |
 | “How do I fit correlated or wide linear factors with explicit L2 shrinkage?” | `ridge` | Augmented QR, positive Lambda, unpenalized intercept and frozen physical predictions. |
 | How do I estimate one binary event probability? | `logistic.Fit` / `FitL2` | Explicit prior, slope-only L2 and verified finite logit; evaluate a later matured cohort. |
+| How do I compare nonlinear binary forecasts? | `gbdt.Fit` / `FitRows` | Freeze train-only cuts, tune on inner folds, score common mature rows. |
 | “How do I minimize a general smooth loss with a known analytic gradient?” | `lbfgs` | Explicit Plan, strong Wolfe, no partial result; not a statistical model or constrained solver. |
 | “What serial dependence or cycle repeats at a fixed sample-index lag?” | `acf` | One full-window mean, explicit denominator, exact pair counts. |
 | “Which autoregressive lag adds linear dependence after shorter lags are removed?” | `pacf.ComputeCentered` | Durbin-Levinson common-n PACF with order-wise prediction variances. |
@@ -2701,11 +2704,11 @@ change these performance counters but not the final sorted Hits.
 
 No. `github.com/lvlath/go/timeseries/tfsax` contains real deterministic **research infrastructure**, including an exact absolute-cost DTW oracle, a standard SAX heuristic index, synthetic stress families, metrics and validation gates. It does not contain a source-backed mathematical TFSAX encoder, a `Fit` or `Encode` implementation for a proposed new representation, a certified symbolic-DTW lower bound, or a complete four-arm benchmark. `Run` therefore returns errors matching `ErrUndefinedRepresentation` and `ErrUncertifiedBound` for an otherwise validated experiment. A user-supplied `Definition.Approved` flag cannot supply proof or executable code.
 
-### Q19.2. Why are there `protocol.json` and `definition.json` files in a Go repository?
+### Q19.2. Are external protocol or definition files required?
 
-They are **optional audit artifacts** for scientific reproducibility, not inputs that every library call loads. `Protocol`, `Definition` and `Thresholds` are plain Go values that can be created directly with `DefaultProtocol`, `UnresolvedDefinition` and struct literals. The `.json` example files document a frozen experimental plan and an explicitly unresolved scientific definition. The helpers `DigestJSON`, `ParseProtocol` and `WriteJSON` rely on Go's **standard-library** `encoding/json`; no external Go module, server or foreign language is involved.
+No. Neither `protocol.json` nor `definition.json` is checked in or required by the current Go library. Construct `Protocol`, `Definition` and `Thresholds` directly with `DefaultProtocol`, `UnresolvedDefinition` and struct literals. `DigestJSON`, `ParseProtocol` and `WriteJSON` use Go's standard-library `encoding/json` only at explicit optional I/O boundaries.
 
-Dropping the files is computationally possible but removes a handy versioned audit record. Removing the `json:"..."` tags or serialization helpers would change field-name layout and research digest compatibility; do this only under an explicit new record contract, with migration and regression tests. **No JSON file is required for in-memory exact or SAX searches.**
+The existing JSON field tags and serialization helpers preserve research record and digest compatibility. Do not remove them as part of file cleanup; that would require a separate versioned record migration. Normal in-memory exact and SAX searches require no external record files.
 
 ### Q19.3. If the package is research-only, what can I safely call today?
 
@@ -7653,10 +7656,10 @@ The optional coverage gate is also in `package vwap_test`. From the repository r
 ```sh
 # Build fresh evidence without inheriting an old gate request.
 unset LVLATH_VWAP_COVERPROFILE
-go test ./vwap -count=1 -covermode=atomic -coverprofile=vwap.coverage.out
-# Use an absolute path because the package test working directory is vwap/.
+go test ./market/vwap -count=1 -covermode=atomic -coverprofile=vwap.coverage.out
+# Use an absolute path because the package test working directory is market/vwap/.
 LVLATH_VWAP_COVERPROFILE="$PWD/vwap.coverage.out" \
-  go test ./vwap -run '^TestVWAP_CoverageThreshold$' -count=1 -v
+  go test ./market/vwap -run '^TestVWAP_CoverageThreshold$' -count=1 -v
 ```
 
 The gate skips only when that variable is unset. An explicitly missing or malformed
@@ -9949,6 +9952,34 @@ Admit only matured training labels. Save frozen probabilities before later label
 ### Q66.11. What should I measure for a change to this package?
 
 Run the six [package examples](../ml/logistic/example_test.go), independent Newton and bisection tests, extreme-logit regressions, ordered validation, cancellation, and race checks. The fixed-profile ordinary fit uses linear-in-feature workspace, not a dense Hessian. Measure `evaluations/op`, gradient ranges, B/op and allocs/op on the same design. Rare rational replay costs extra variable-precision work. See [verification commands](LOGISTIC.md#10-verification-and-performance-workflow) and enforce weighted statement coverage per executable file.
+
+<a id="gbdt-faq"></a>
+
+## 67. GBDT FAQ: Leakage, Numerical Tails and Exact Split Ordering
+
+### Q67.1. When should GBDT compete with logistic?
+
+Both predict one binary event. GBDT admits nonlinear conditional splits; logistic has an affine logit and a distinct mean-loss penalty. Compare them with a frozen training-frequency baseline and the existing decision rule on a common matured cohort. Tune plans inside earlier windows, never by final Brier or realized return. A pure symmetric XOR may have zero first gain, so the specified greedy GBDT cannot promise to recover every interaction.
+
+### Q67.2. May I build quantiles before splitting the data?
+
+No. Candidate cuts are observed training order statistics, not interpolated percentiles from the entire dataset. Fit each chronological window independently; inference follows the frozen raw thresholds, equality left. Missing features and immature targets need caller-owned readiness/availability evidence. An unknown outcome must not be encoded as zero.
+
+### Q67.3. Why does a probability of exactly one still have a nonzero derivative?
+
+At z=40 the large sigmoid tail rounds to one. Compute g=-sigmoid(-z) for y=1 and h=sigmoid(z)*sigmoid(-z); both retain the small tail (about 4.248e-18). Softplus of the label-oriented margin gives stable loss without log(0). Extreme underflow beyond representability is not an epsilon clip. `Loss` includes every round without Lambda and may increase.
+
+### Q67.4. How do I budget, cancel and inspect a model?
+
+`Plan` has no defaults. Depth is 1..4, Bins 2..256, Lambda>0, 0<LearnRate<=1; all numeric settings must be finite. Reserve Rounds*(2^(Depth+1)-1) nodes even for a constant column. A failed call returns nil, preserving its sentinel or context error. Model metadata and Node snapshots do not allocate or expose mutable storage. Zero Model rejects prediction, but a valid model accepts a zero-row empty batch. Result IsNil checks pointer presence only. A single column sort is noninterruptible; no hard cancellation deadline is promised.
+
+### Q67.5. Why use two oracle tiers?
+
+The old default ordered oracle executes 17,590,392 fits. It now requires the package-specific `-args -gbdt.exhaustive` flag; normal CI runs small ordered, multiset and multi-round independent oracles, including race tests. Do not remove the extended domain or use it to measure training throughput. See [GBDT verification](GBDT.md#verification). Use weighted operator counts per file and package, never a rounded coverage percentage.
+
+### Q67.6. Does a high probability imply a fill or an admissible new regime?
+
+No. Report observed quantity, failed and missed admissions, unknown outcomes and coverage separately. Test-only extremes must not change fitted state, but calibration can still fail under drift or sensor disagreement. A previously constant feature changing can be an operational rejection even if the tree ignores it. A displayed-depth simulation is not an exchange-confirmed fill.
 
 ---
 

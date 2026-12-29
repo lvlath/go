@@ -23,7 +23,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 64 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
+The catalog contains 65 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -58,11 +58,12 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`pivots`](pivots/doc.go): Strict confirmed local extrema; two-index causality and masked continuation.
 - [`cusum`](cusum/doc.go): Correctly rounded two-sided mean-shift detector; absolute sparse events, frozen baseline and transactional scalar/batch/chunk continuation.
 
-### Fitted models and recurrent inference (5)
+### Fitted models and recurrent inference (6)
 
 - [`ols`](ml/ols/doc.go): Full-rank linear least squares through pivoted QR.
 - [`ridge`](ml/ridge/doc.go): Positive-lambda regression via augmented QR.
 - [`logistic`](ml/logistic/doc.go): Regularized binary event probabilities, explicit balanced intercept prior and immutable fitted inference.
+- [`gbdt`](ml/gbdt/doc.go): Train-only observed quantiles, deterministic second-order binary boosting and immutable model.
 - [`pca`](ml/pca/doc.go): Fitted covariance-eigen projection and reconstruction.
 - [`lstm`](ml/lstm/doc.go): Frozen single-layer IFGO recurrent inference.
 
@@ -231,11 +232,12 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`pivots`:** Gate decisions by KnownAt=Index+Right; strict ties are excluded, gaps retain indices, no Flush. Read [pivots charter](timeseries/pivots/doc.go).
 - **`cusum`:** Finite fixed Options with Scale/Threshold>0 and Allowance>=0. Analyze/AnalyzeStandardized/PushBatch return Events and Final; Detect projects events. Restore enforces v1, matching canonical options, Next>=0 and both sums in [0,h), zero at Next=0; both positive is legal. NewFromState validates saved options, not independent identity. No implicit baseline updates, early rounding, saturation, one-sided reset, gap compression or event backdating. Next=MaxInt64 rejects any slot; empty chunk can succeed. One Stream owner; Result.IsNil and Clone preserve pointer/ownership semantics. Read [charter](timeseries/cusum/doc.go) and [guide](docs/CUSUM.md).
 
-### Fitted models and recurrent inference (5)
+### Fitted models and recurrent inference (6)
 
 - **`ols`:** Explicit intercept/origin, no normal-equation inverse or hidden pseudoinverse. Prediction uses frozen parameters. Read [ols charter](ml/ols/doc.go).
 - **`ridge`:** Penalty acts in declared optimization coordinates, not intercept. No silent lambda-zero fallback. Read [ridge charter](ml/ridge/doc.go).
 - **`logistic`:** `Fit` is canonical; `FitL2` selects zero prior, `PredictProbability` projects `Predict`. Divide data and pseudo-row loss by real n, never n+a; do not penalize b or compute the positive-label residual as sigmoid(z)-1. Preserve per-row label/feature precedence and ErrSingleClass; use the actual fixed `optim/lbfgs` profile and independently verify J and every gradient coordinate before publication. Keep preprocessing and mature-label admission caller-owned; `IsNil` tests pointer presence, not readiness. Read [logistic charter](ml/logistic/doc.go) and [guide](docs/LOGISTIC.md).
+- **`gbdt`:** `Fit` and `Predict` are canonical; keep wrappers as exact delegations. Check context, plan/model, shape, budgets, all X, then labels/classes. Admit full requested node capacity and aggregate bytes before allocation. Preserve value/row sort, ceiling ranks without b*n, signed-zero normalization, uint8 code bound, exact <= left, independent Neumaier parent/bin/prefix/suffix order and gain > MinGain with exact ties. Never compute y=1 derivative as p-1 or h as p*(1-p). Freeze trees; diagnostics and predictions are caller-owned. Keep both result pointers nilable, external tests and per-file 92% gate. Run the opt-in ordered 6x3 oracle explicitly before numerical changes; normal CI still runs independent smaller ordered, multiset and multi-round oracles. Read [charter](ml/gbdt/doc.go) and [guide](docs/GBDT.md).
 - **`pca`:** Freeze basis/center/scale; compare repeated-eigenvalue subspaces. Do not advertise ThinSVD without an implemented contract. Read [pca charter](ml/pca/doc.go).
 - **`lstm`:** No training or prediction head; preserve gate order, mask behavior and compatible Hidden/Cell state. Read [lstm charter](ml/lstm/doc.go).
 

@@ -2,11 +2,11 @@
 
 **Regression, dimensionality reduction and recurrent inference.**
 
-This family provides narrowly defined fitted models and inference kernels for finite numerical features. It owns unweighted linear regression, L2-regularized linear regression, regularized binary logistic regression, covariance PCA and deterministic forward inference for externally supplied LSTM weights. It is not a general-purpose training, tensor or deep-learning framework.
+This family provides narrowly defined fitted models and inference kernels for finite numerical features. It owns unweighted linear regression, L2-regularized linear regression, regularized binary logistic regression, deterministic histogram-based binary boosting, covariance PCA and deterministic forward inference for externally supplied LSTM weights. It is not a general-purpose training, tensor or deep-learning framework.
 
 The common workflow is to establish an eligible training cohort, fit or supply the model, freeze its coordinates and parameters, then publish predictions, projections or recurrent outputs on compatible observations. The task-specific target, feature packing and downstream decision remain caller-owned.
 
-This directory groups 5 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/ml/<package>`; the family itself is a navigation directory, not an aggregate API.
+This directory groups 6 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/ml/<package>`; the family itself is a navigation directory, not an aggregate API.
 
 ## Choose a package
 
@@ -15,6 +15,7 @@ This directory groups 5 public algorithm packages within one Go module. Import t
 | [`ols`](ols/doc.go) | Full-column-rank ordinary least squares via column-pivoted QR, physical-unit coefficients and immutable fit. | Use an identifiable linear model when the admitted design has full rank. | [Guide](../docs/OLS.md) |
 | [`ridge`](ridge/doc.go) | Positive-Lambda Tikhonov regression via protected augmented pivoted QR. | Use a declared L2 objective for wide or correlated designs; not a hidden OLS fallback. | [Guide](../docs/RIDGE.md) |
 | [`logistic`](logistic/doc.go) | L2-regularized Bernoulli loss with balanced intercept prior and verified stationarity. | Estimate one binary event on admitted prepared features, including explicitly anchored single-class samples. | [Guide](../docs/LOGISTIC.md) |
+| [`gbdt`](gbdt/doc.go) | Shallow second-order binary trees, observed train-only cuts and immutable inference. | Test nonlinear conditional interactions on the same mature cohort as logistic. | [Guide](../docs/GBDT.md) |
 | [`pca`](pca/doc.go) | Certified covariance eigenbasis, frozen projection and reconstruction in original units. | Reduce dimensions or inspect reconstruction with a training-only basis. | [Guide](../docs/PCA.md) |
 | [`lstm`](lstm/doc.go) | Single-layer unidirectional IFGO recurrent forward inference, masks and chunk-state continuation. | Supply compatible external weights and task-specific input/output adapters; no training. | [Guide](../docs/LSTM.md) |
 
@@ -38,16 +39,18 @@ This directory groups 5 public algorithm packages within one Go module. Import t
 
  External weights + tensor packing ──► lstm ──► recurrent outputs
  Prepared row-major features + matured binary labels ──► logistic ──► frozen probabilities
+ Prepared row-major features + matured binary labels ──► gbdt ──► frozen probabilities
 ```
 The caller may use PCA as preprocessing, but it is not mandatory. Use an explicit prediction head/target adapter before scoring with [`evaluation/pairedloss`](../evaluation/pairedloss/doc.go).
 
-The only direct algorithm dependency of `logistic` is `optim/lbfgs`. Pass frozen probabilities to [`evaluation/forecastscore`](../evaluation/forecastscore/doc.go) on a separate common matured cohort through a caller adapter; neither scoring nor post-fit calibration is part of logistic training.
+The only direct algorithm dependency of `logistic` is `optim/lbfgs`. Pass frozen probabilities to [`evaluation/forecastscore`](../evaluation/forecastscore/doc.go) on a separate common matured cohort through a caller adapter; neither scoring nor post-fit calibration is part of logistic training. `gbdt` uses only the Go standard library and trains independent tree state; its quantile preparation is not shared with holdout or logistic.
 
 ## Contract boundaries
 
 - Freeze preprocessing, feature ordering, intercept/scaling choices and model identity before evaluation. Fit and transform are different operations.
 - Ridge solves a different objective from OLS; PCA is a covariance model, not a replacement for numerical SVD. Honor rank, convergence and numerical failures.
 - Logistic normalizes data and prior loss by the real row count; the intercept is never L2-penalized. Choose prior mass explicitly; no hidden fallback for single-class samples.
+- GBDT uses summed leaf derivatives and an explicit Plan, requires both classes, and retains every unpenalized training loss. A zero-gain first split is not admitted.
 - LSTM accepts the documented IFGO parameter layout and state/mask contract. Do not infer a trained forecasting head or promise bitwise equality to another framework.
 
 ## Applied workflows
@@ -55,6 +58,7 @@ The only direct algorithm dependency of `logistic` is `optim/lbfgs`. Pass frozen
 - [Calibration and regimes](../examples/calibration_and_regimes.go) — Fit linear and regularized sensor models with PCA and independent regime evidence.
 - [Masked recurrent monitor](../examples/masked_recurrent_monitor.go) — Apply frozen scaling and supplied recurrent weights; compare full and chunked inference.
 - [Binary probability examples](logistic/example_test.go) — Rare disputes, zero-fill windows, finite separated cooling models, frozen dispatch scale, parallel predictions and a matured execution holdout.
+- [Histogram boosting examples](gbdt/example_test.go) — Quote quality, execution availability, redundant sensors, load drift and unseen operating modes.
 
 From the repository root, `go test ./ml/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

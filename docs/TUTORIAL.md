@@ -132,6 +132,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 **Binary probability modeling**
 
 - [61. Logistic Foundations: Regularized Binary Probabilities and Matured Holdout](#logistic-foundations)
+- [62. GBDT Foundations: Train-only Quantiles and Frozen Binary Trees](#gbdt-foundations)
 
 ---
 
@@ -147,7 +148,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 64 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 65 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -329,7 +330,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 64 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 65 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -445,6 +446,7 @@ Seven composition views cover all 64 packages. Read the [canonical maps](PACKAGE
     [pca] ──► frozen factors ──► optional downstream fitted model
     [ols] / [ridge] ───────────► physical-unit predictions
     [logistic] ──────────────────► binary logit + probability (row-major adapter)
+    [gbdt] ──────────────────────► binary margin + probability (train-only cuts)
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
@@ -2767,7 +2769,7 @@ func main() {
 }
 ```
 
-No external JSON plan is loaded. `DefaultProtocol`, `UnresolvedDefinition` and typed `Experiment` provide the equivalent **in-memory** run configuration when benchmarking multiple queries using `RunAvailableComparison`. `tfsax/protocol.json` and `tfsax/definition.json` are optional versioned audit records, not runtime dependencies. Their tags simply pin `encoding/json` field names and introduce no additional language, service, or third-party library.
+No external JSON plan is loaded or checked in. `DefaultProtocol`, `UnresolvedDefinition` and typed `Experiment` provide the in-memory run configuration for `RunAvailableComparison`. Keep optional `encoding/json` tags stable for the existing export/digest contract; they do not introduce a required file or third-party module.
 
 <a id="163-train-only-statistics-require-raw-time-provenance"></a>
 
@@ -8675,6 +8677,7 @@ Run the five package-local examples in `evaluation/firstpassage/example_test.go`
 | Tall full-column-rank least squares | `matrix.SolveLeastSquares` / `FactorQR` | Householder QR; numerical rank and `kappa_1(R)` measurement. |
 | Regularized regression for collinear/wide features | `ridge.Fit` / `ridge.FitStandardized` | Positive-Lambda slope shrinkage, unpenalized intercept, frozen original-unit coefficients. |
 | Binary event probability with explicit prior anchoring | `logistic.Fit` / `FitL2` | Positive slope L2, verified stationarity, stable logit and frozen inference. |
+| Nonlinear binary event probability | `gbdt.Fit` / `FitRows` | Train-only observed thresholds, second-order leaves, frozen inference. |
 | Smooth unconstrained objective with analytic gradient | `lbfgs.Minimize` | Explicit Plan, bounded correction history and computed gradient stationarity; compare with a specialized solver where applicable. |
 | Fitted regression for future physical inputs | `ols.Fit` / `ols.FitStandardized` | Immutable Model, original-unit coefficients, training SSE, no refit. |
 | Symmetric positive-definite system | `matrix.FactorCholesky` | accepted symmetric midpoint, SPD check, reusable solves. |
@@ -9375,6 +9378,45 @@ If a post-fit calibration mapping is used, its fit window is separate from both 
 ### 61.6. Verification and practical numerical limits
 
 At `z=40,y=1`, `sigmoid(z)-1` rounds to zero but `-sigmoid(-z)` is about `-4.248e-18`. Keep the stable analytic derivative and the unclipped logit. For `z=1000,y=0` the loss is 1000. The ordinary path uses compensated sums; exceptional arithmetic replays affected scalar expressions with rational operands. It does not create a dense Hessian. Ordinary training costs `O(E*n*d+I*m*d+n*d)` with `m=8`, plus exceptional variable-precision work; prediction is O(d). The package tests include the separated-slope bisection, independent Newton comparisons, finite differences, extreme-range and ownership cases. Run `go test -race ./ml/logistic` before changing the fit or prediction contract.
+
+<a id="gbdt-foundations"></a>
+
+## 62. GBDT Foundations: Train-only Quantiles and Frozen Binary Trees
+
+### 62.1. Choose the target and the competitor
+
+Use one binary outcome per admitted observation. For execution availability, fix the requested amount, decision time, maximum horizon, source and success threshold before observing outcomes; an unavailable outcome is not a negative label. `walkforward.Split` supplies independent issue and score admission. Use the same features, mature training labels and later scoring indices for logistic and GBDT. The linear penalty and the tree leaf penalty have different normalization, so choose them separately inside chronological training windows.
+
+### 62.2. Understand the kernel
+
+Sort a detached training column by value and original row. Choose one-based ranks ceil(b*n/Bins), remove equal cuts and the maximum. Only observed values can become thresholds. Start with z=log(n1/n0); at each round compute g=sigmoid(z) for y=0 or -sigmoid(-z) for y=1, and h=sigmoid(z)*sigmoid(-z). Sum in original row order with Neumaier compensation. The parent sum is independent; scan left prefixes ascending and right suffixes descending, never parent-minus-left.
+
+The leaf has weight -G/(H+Lambda). Compare half the children's squared-gradient scores minus half the parent score. Gain must be strictly greater than MinGain; both child counts must meet MinLeaf. Exact ties choose the smaller feature index, then smaller threshold. Stable preorder is root, left, right. Replay each tree with the raw threshold and multiply its leaf weight by LearnRate exactly once. See the [derivation and golden example](GBDT.md#mathematics).
+
+### 62.3. Execute a complete scenario
+
+```sh
+go test ./ml/gbdt -run '^ExampleFit_executionAvailability$' -count=1 -v
+go test ./ml/gbdt -run '^Example' -count=1 -v
+```
+
+The [example suite](../ml/gbdt/example_test.go) uses separate engineered training and later observations. It covers quote-quality refresh, execution availability, redundant sensor disagreement, workload extremes and a previously constant operating mode. For the execution case, 24 training episodes and six later probes yield five known outcomes; compare Brier on those five, but report decisions and unknown admissions on all six. The training-frequency baseline is 13/24. Thresholding a probability is a caller-owned policy, not a classifier option.
+
+### 62.4. Audit the immutable artifact
+
+Call `FitRows(ctx,x,y,cols,plan)` to avoid duplicating Rows. `Predict(ctx,m,x,rows)` is the canonical batch operation; `m.PredictRow` returns one margin and probability in slices. Use `FeatureCount`, `RoundCount`, `NodeCount` and `Node` for structural inspection. Copying a Model shares read-only state; mutating X, Y, Loss or TreeNodes after Fit cannot alter its trees. Appending an extreme holdout row cannot change preceding forecasts or fitted thresholds. A finite forecast outside the training envelope is not evidence of calibrated extrapolation.
+
+### 62.5. Verification and resource discipline
+
+`MaxCells` bounds both fit and prediction input; `MaxNodes` admits the full requested tree reservation even for constant data. The aggregate portable byte ceiling is separate. No parameter is automatically reduced. Preparation sorts d columns in O(d*n*log(n)); complete Fit is O(d*(n*log(n)+B)+T*(n*d*D+2^D*d*B)). Predict includes all feature checks, O(1+rows*(d+T*D)). Symmetric XOR can stop at a single leaf because the first gain is zero. No implicit missing-value fill, test early stopping or model serialization exists.
+
+```sh
+go test ./ml/gbdt -count=1
+go test -race ./ml/gbdt -count=1
+go test ./ml/gbdt -run '^TestExhaustiveOrderedBinaryOracle$' -count=1 -parallel=4 -timeout=10m -args -gbdt.exhaustive
+```
+
+The extended test covers the complete finite ordered binary feature domain through 6x3, not all floats. The routine suite retains ordered matrices through 4x3, row-multiset oracles through 6x3, independent multi-round tests and cancellation/ownership checks. Use [the full guide](GBDT.md) for error precedence, budgets and integration.
 
 ---
 

@@ -6,16 +6,26 @@
 package gbdt
 
 const (
-	minDepth            = 1                  // Depth counts edges, not levels.
-	maxDepth            = 4                  // At most 31 nodes per tree.
-	minBins             = 2                  // One possible threshold.
-	maxBins             = 256                // Every bin index fits in a byte.
-	leafFeature         = -1                 // Preorder leaf marker.
-	pollStride          = 256                // Maximum observations between cancellation polls.
-	maxInt              = int(^uint(0) >> 1) // Signed count/index ceiling on the active architecture.
-	unitRate            = 1.0                // Maximum admissible shrinkage factor.
-	positiveLabel uint8 = 1                  // The event occurred in the observed target window.
-	negativeLabel uint8 = 0                  // The complete observed target window had no event.
+	// minDepth requires at least one allowed edge; actual trees may remain leaves.
+	minDepth = 1
+	// maxDepth limits a complete binary tree to 31 preorder nodes.
+	maxDepth = 4
+	// minBins permits at least one candidate quantile rank before deduplication.
+	minBins = 2
+	// maxBins guarantees a maximum code of 255 after excluding the column maximum.
+	maxBins = 256
+	// leafFeature is outside the zero-based feature domain and marks terminal nodes.
+	leafFeature = -1
+	// pollStride bounds work between block-start context checks on long linear scans.
+	pollStride = 256
+	// maxInt is the signed count/index ceiling on the active architecture.
+	maxInt = int(^uint(0) >> 1)
+	// unitRate is the inclusive maximum shrinkage; larger Newton steps are not admitted.
+	unitRate = 1.0
+	// positiveLabel represents the observed target event, not an estimated probability.
+	positiveLabel uint8 = 1
+	// negativeLabel requires an observed target window without the event; unknown is not zero.
+	negativeLabel uint8 = 0
 )
 
 // Data describes a finite row-major binary classification sample.
@@ -131,7 +141,7 @@ type Plan struct {
 // Implementation:
 //   - Stage 1: Fit constructs independent scalar nodes and frozen prediction parameters.
 //   - Stage 2: the canonical inference path traverses these nodes without mutation.
-//   - Stage 3: Node copies individual Cut values; Predict returns fresh output slices.
+//   - Stage 3: Node copies individual Cut values; metadata queries read immutable counts.
 //
 // Behavior highlights:
 //   - No training features, labels, bin workspace, or mutable caches survive through Model.
@@ -140,7 +150,7 @@ type Plan struct {
 //   - Use only a successfully fitted handle for prediction; retain the original feature schema.
 //
 // Returns:
-//   - O(1) handle copies; detached scalar nodes or prediction slices through public methods.
+//   - O(1) handle copies and scalar metadata; detached nodes and prediction slices.
 //
 // Errors:
 //   - Predict rejects the zero Model with ErrModel after context admission.
@@ -161,8 +171,11 @@ type Model struct{ state *ensemble }
 // ensemble owns all inference state; no training buffers or diagnostic slices are retained.
 // Its fields are initialized once by Fit before publication and never mutated afterwards.
 type ensemble struct {
-	trees                 [][]node
-	cols, maxCells        int
+	// Each backing array owns one complete preorder tree in boosting order.
+	trees [][]node
+	// The trained width and caller's feature-cell limit govern all future batches.
+	cols, maxCells int
+	// The class-frequency logit and explicit shrinkage are fixed during every replay.
 	baseMargin, learnRate float64
 }
 
@@ -240,7 +253,10 @@ type FitResult struct {
 //
 // AI-Hints:
 //   - Use the operation's error before consuming fields; IsNil is not a validity certificate.
-func (r *FitResult) IsNil() bool { return r == nil }
+func (r *FitResult) IsNil() bool {
+	// Pointer identity is independent of caller-owned diagnostics.
+	return r == nil
+}
 
 // PredictionResult holds detached raw margins and independently stored probabilities.
 // Both slices preserve original input order and the exact requested row count.
@@ -306,7 +322,10 @@ type PredictionResult struct {
 //
 // AI-Hints:
 //   - Use the operation's error before consuming fields; IsNil is not a validity certificate.
-func (r *PredictionResult) IsNil() bool { return r == nil }
+func (r *PredictionResult) IsNil() bool {
+	// A non-nil empty batch is a successful result, not absence.
+	return r == nil
+}
 
 // Cut describes one detached fitted node in root-left-right preorder.
 // It carries either an observed training split or an unshrunk Newton leaf weight.

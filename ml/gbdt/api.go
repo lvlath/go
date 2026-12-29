@@ -87,6 +87,7 @@ func Fit(ctx context.Context, d Data, p Plan) (*FitResult, error) {
 // AI-Hints:
 //   - Do not pass labels from a different temporal window or infer cols by truncation.
 func FitRows(ctx context.Context, x []float64, y []uint8, cols int, p Plan) (*FitResult, error) {
+	// A descriptor preserves the original alignment; Fit still owns every admission gate.
 	return Fit(ctx, Data{Rows: len(y), Cols: cols, X: x, Y: y}, p)
 }
 
@@ -116,7 +117,7 @@ func FitRows(ctx context.Context, x []float64, y []uint8, cols int, p Plan) (*Fi
 //   - Original row order, ascending rounds, and the same traversal as Fit.
 //
 // Complexity:
-//   - Time O(rows*(cols+Rounds*Depth)), Space O(rows) including outputs.
+//   - Time O(1+rows*(cols+Rounds*Depth)), Space O(1+rows) including outputs.
 //
 // Notes:
 //   - Independent read-only queries are concurrent-safe; no input or output alias is retained.
@@ -128,6 +129,7 @@ func Predict(ctx context.Context, model Model, x []float64, rows int) (*Predicti
 	if err := validatePredict(ctx, model, x, rows); err != nil {
 		return nil, err
 	}
+	// Only an admitted model and complete finite batch reach the shared traversal.
 	return predict(ctx, model.state, x, rows)
 }
 
@@ -154,7 +156,7 @@ func Predict(ctx context.Context, model Model, x []float64, rows int) (*Predicti
 //   - Same row and round order as Predict.
 //
 // Complexity:
-//   - Time O(rows*(cols+Rounds*Depth)), Space O(rows).
+//   - Time O(1+rows*(cols+Rounds*Depth)), Space O(1+rows).
 //
 // Notes:
 //   - The zero Model returns ErrModel after context admission.
@@ -162,6 +164,7 @@ func Predict(ctx context.Context, model Model, x []float64, rows int) (*Predicti
 // AI-Hints:
 //   - Batch only rows from the same feature schema; this method does not train.
 func (m Model) Predict(ctx context.Context, x []float64, rows int) (*PredictionResult, error) {
+	// Keep method syntax and package syntax on the same validation path.
 	return Predict(ctx, m, x, rows)
 }
 
@@ -196,6 +199,7 @@ func (m Model) Predict(ctx context.Context, x []float64, rows int) (*PredictionR
 // AI-Hints:
 //   - Use the batch facade for many rows to avoid repeated output allocations.
 func (m Model) PredictRow(ctx context.Context, row []float64) (*PredictionResult, error) {
+	// One row is an explicit request, even when the feature buffer is empty.
 	return Predict(ctx, m, row, 1)
 }
 
@@ -230,10 +234,12 @@ func (m Model) PredictRow(ctx context.Context, row []float64) (*PredictionResult
 // AI-Hints:
 //   - Always check the error; use PredictRow when stable log loss needs the margin.
 func (m Model) PredictProbability(ctx context.Context, row []float64) (float64, error) {
+	// A failed canonical prediction must not be mistaken for a probability of zero.
 	result, err := m.PredictRow(ctx, row)
 	if err != nil {
 		return 0, err
 	}
+	// Successful one-row admission guarantees exactly one probability.
 	return result.Probability[0], nil
 }
 
@@ -269,13 +275,123 @@ func (m Model) PredictProbability(ctx context.Context, row []float64) (float64, 
 //   - A leaf's Weight is not yet multiplied by LearnRate; internal Weight is +0.
 func (m Model) Node(round, preorder int) (Cut, bool) {
 	// Never dereference the zero model or index a nonexistent tree.
-	if m.state == nil || round < 0 || round >= len(m.state.trees) {
-		return Cut{}, false
-	}
-	tree := m.state.trees[round]
+	count, present := m.NodeCount(round)
 	// Capacity is a reservation, not an observable node count.
-	if preorder < 0 || preorder >= len(tree) {
+	if !present || preorder < 0 || preorder >= count {
 		return Cut{}, false
 	}
-	return tree[preorder].cut, true
+	// The admitted coordinates identify a scalar copy, never a mutable tree view.
+	return m.state.trees[round][preorder].cut, true
+}
+
+// FeatureCount returns the number of feature columns frozen by Fit.
+// It lets a consumer check its schema without retaining the borrowed training data.
+// Implementation:
+//   - Check the model handle, then read the immutable feature count.
+//
+// Behavior highlights:
+//   - Zero denotes an unfitted handle; a fitted model always has positive width.
+//
+// Inputs:
+//   - m: a fitted or zero Model value.
+//
+// Returns:
+//   - int: the trained column count, or zero for the zero Model.
+//
+// Errors:
+//   - None; this is a metadata query, not prediction admission.
+//
+// Determinism:
+//   - The count is frozen at training and independent of caller diagnostics.
+//
+// Complexity:
+//   - Time O(1), Space O(1), no allocation.
+//
+// Notes:
+//   - Concurrent reads through shared Model handles are safe.
+//
+// AI-Hints:
+//   - Matching width does not establish matching column semantics or units.
+func (m Model) FeatureCount() int {
+	// A zero handle has no training schema to inspect.
+	if m.state == nil {
+		return 0
+	}
+	// Read the private schema instead of inferring width from a held-out batch.
+	return m.state.cols
+}
+
+// RoundCount returns the number of completed, immutable boosting trees.
+// Unlike the length of FitResult.TreeNodes, this count cannot be changed by a caller.
+// Implementation:
+//   - Check the handle and return the length of the retained tree descriptors.
+//
+// Behavior highlights:
+//   - A fitted model has exactly Plan.Rounds trees, including single-leaf trees.
+//
+// Inputs:
+//   - m: a fitted or zero Model value.
+//
+// Returns:
+//   - int: the number of existing rounds, or zero for the zero Model.
+//
+// Errors:
+//   - None; invalid handles have no rounds.
+//
+// Determinism:
+//   - Frozen at successful Fit; independent of subsequent predictions.
+//
+// Complexity:
+//   - Time O(1), Space O(1), no allocation.
+//
+// Notes:
+//   - Concurrent reads are safe; no tree or diagnostic slices are exposed.
+//
+// AI-Hints:
+//   - Do not interpret this count as an early-stopping decision.
+func (m Model) RoundCount() int {
+	// An unfitted model cannot contain completed boosting rounds.
+	if m.state == nil {
+		return 0
+	}
+	// Tree descriptors belong exclusively to the immutable ensemble.
+	return len(m.state.trees)
+}
+
+// NodeCount returns the actual number of preorder nodes in one fitted tree.
+// A structural audit can use it with Node without consulting mutable FitResult fields.
+// Implementation:
+//   - Admit the zero-based round against the immutable round count.
+//   - Read the selected tree's length, not its reserved capacity.
+//
+// Behavior highlights:
+//   - Every existing tree has at least one node, even without an admitted split.
+//
+// Inputs:
+//   - round: zero-based boosting round; negative or absent indices are allowed queries.
+//
+// Returns:
+//   - count, true for an existing tree; zero, false for a zero model or absent round.
+//
+// Errors:
+//   - None; absence is reported by the presence flag.
+//
+// Determinism:
+//   - Existing round indices and actual node counts never change after Fit.
+//
+// Complexity:
+//   - Time O(1), Space O(1), no allocation.
+//
+// Notes:
+//   - This metadata query is safe during concurrent Predict and Node calls.
+//
+// AI-Hints:
+//   - Use the actual count, not the depth-derived upper bound, for preorder inspection.
+func (m Model) NodeCount(round int) (int, bool) {
+	// Reuse the zero-safe immutable round count for index admission.
+	if round < 0 || round >= m.RoundCount() {
+		return 0, false
+	}
+	// Length excludes unpopulated capacity reserved by the resource policy.
+	return len(m.state.trees[round]), true
 }

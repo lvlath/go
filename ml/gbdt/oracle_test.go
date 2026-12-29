@@ -6,6 +6,7 @@
 package gbdt_test
 
 import (
+	"flag"
 	"testing"
 
 	"github.com/lvlath/go/ml/gbdt"
@@ -57,28 +58,52 @@ func TestIndependentOracle(t *testing.T) {
 	}
 }
 
+// exhaustiveOrdered enables the expensive, complete ordered binary domain.
+// It is deliberately opt-in, so a routine full-module or race run remains useful.
+var exhaustiveOrdered = flag.Bool("gbdt.exhaustive", false, "audit every ordered binary matrix through 6x3")
+
+// TestOrderedBinaryOracleSmall exhausts the ordered binary domain through 4x3.
+// Unlike the row-multiset audit, this independently visits every original row order.
+// It is mandatory on ordinary and short runs, including race-instrumented runs.
+func TestOrderedBinaryOracleSmall(t *testing.T) {
+	auditOrderedBinary(t, 4, false)
+}
+
 // TestExhaustiveOrderedBinaryOracle covers every ordered matrix on the finite
-// alphabet {0,1} through 6x3, with every nonconstant label assignment. The full
-// domain includes 16,252,928 fits for the largest shape alone; short mode keeps
-// the representative suite above for routine race and local iteration.
+// alphabet {0,1} through 6x3, with every nonconstant label assignment.
+// Independent shards own their fixtures and use the Go test runner's bounded
+// parallelism. The algorithm itself remains serial. Run explicitly:
+//
+//	go test ./ml/gbdt -run '^TestExhaustiveOrderedBinaryOracle$' -count=1 -args -gbdt.exhaustive
+//
+// This deliberately does not enumerate the infinite binary64 feature domain.
 func TestExhaustiveOrderedBinaryOracle(t *testing.T) {
-	if testing.Short() {
-		t.Skip("full ordered binary domain; run without -short")
+	if !*exhaustiveOrdered {
+		t.Skip("extended ordered domain; enable -args -gbdt.exhaustive")
 	}
-	for n := 2; n <= oracleLimit; n++ {
-		for cols := 1; cols <= 3; cols++ {
-			d := gbdt.Data{Rows: n, Cols: cols, X: make([]float64, n*cols), Y: make([]uint8, n)}
-			p := gbdt.Plan{Rounds: 1, Depth: 2, Bins: 3, MinLeaf: 1, Lambda: 1, LearnRate: 1, MaxCells: 64, MaxNodes: 7}
-			var tables [oracleLimit + 1]referenceTable
-			for ones := 1; ones < n; ones++ {
-				tables[ones] = referenceGroups(n, ones, p.Lambda)
-			}
-			for pattern := 0; pattern < 1<<(n*cols); pattern++ {
-				for i := range d.X {
-					d.X[i] = float64((pattern >> i) & 1)
-				}
-				auditLabels(t, d, p, &tables, false)
-			}
-		}
+	auditOrderedBinary(t, oracleLimit, true)
+}
+
+// TestMultiRoundOracle checks more than a first-round tree or a self-replayed loss.
+// Repeated, unsorted binary observations and mixed outcomes require later trees to
+// consume updated derivatives. The direct oracle derives all margins independently.
+func TestMultiRoundOracle(t *testing.T) {
+	d := gbdt.Data{Rows: 16, Cols: 3, X: []float64{
+		1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 1,
+		1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1,
+		0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1,
+		0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1,
+	}, Y: []uint8{1, 0, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1}}
+	for _, tc := range []struct {
+		name string
+		plan gbdt.Plan
+	}{
+		{"stumps", gbdt.Plan{Rounds: 5, Depth: 1, Bins: 4, MinLeaf: 1, LearnRate: 0.25, Lambda: 0.5, MaxCells: 48, MaxNodes: 15}},
+		{"depthTwo", gbdt.Plan{Rounds: 4, Depth: 2, Bins: 8, MinLeaf: 2, LearnRate: 0.4, Lambda: 1, MaxCells: 48, MaxNodes: 28}},
+		{"depthFour", gbdt.Plan{Rounds: 4, Depth: 4, Bins: 256, MinLeaf: 2, LearnRate: 0.7, Lambda: 0.75, MinGain: 0.01, MaxCells: 48, MaxNodes: 124}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			auditBoosting(t, d, tc.plan)
+		})
 	}
 }

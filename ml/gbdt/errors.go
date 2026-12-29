@@ -3,6 +3,7 @@
 
 // Package gbdt defines the sentinel-first failure taxonomy.
 // This file separates admission failures from arithmetic and cancellation.
+// Classify failures with errors.Is; wrapped diagnostics must never disclose row values.
 package gbdt
 
 import "errors"
@@ -12,7 +13,8 @@ var (
 	// No context method is called before this check.
 	ErrNilContext = errors.New("gbdt: nil context")
 	// ErrPlan identifies an invalid or nonfinite configuration field.
-	// It precedes sample shape and budget admission.
+	// Invalid structural bounds, nonfinite parameters, or nonpositive budgets fail
+	// before sample shape and budget admission; no field receives a hidden default.
 	ErrPlan = errors.New("gbdt: invalid plan")
 	// ErrShape identifies invalid dimensions, lengths or an impossible MinLeaf.
 	// An unrepresentable feature-cell product is a shape error.
@@ -31,6 +33,7 @@ var (
 	// respects the documented portable byte ceiling.
 	ErrBudget = errors.New("gbdt: resource limit")
 	// ErrNumeric identifies nonfinite arithmetic in the admitted computation.
-	// The entire pending result is discarded.
+	// Includes nonfinite derivatives, split scores, leaf weights, updated margins
+	// and accumulated loss; the entire pending result is discarded.
 	ErrNumeric = errors.New("gbdt: non-finite arithmetic")
 )

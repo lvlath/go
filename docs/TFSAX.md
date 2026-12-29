@@ -107,16 +107,14 @@ Input slices remain caller-owned and must be stable throughout an operation. Ret
 
 **No JSON file is necessary to use, run or test the current mathematical API.** `Protocol`, `Definition` and `Thresholds` are regular Go structures. The `json:"..."` struct tags are instructions to Go's standard-library `encoding/json` package **only when a caller explicitly serializes the record**. They do not add a new programming language, an external dependency, cgo, dynamic loading or runtime file discovery.
 
-The two checked-in example records serve different roles:
+The current repository contains neither `protocol.json` nor `definition.json`. The two roles remain represented by typed Go values:
 
-| Optional research artifact | What it records                                                 | Why it exists                                                                                |
-|:---------------------------|:----------------------------------------------------------------|:---------------------------------------------------------------------------------------------|
-| `tfsax/protocol.json`      | Frozen counts, DTW band, work budget, purge/embargo, thresholds | Allows an independent reviewer to compare the *declared plan* against the executed benchmark |
-| `tfsax/definition.json`    | Scientific definition fields and explicit unresolved status     | Prevents an undefined encoder or unproven bound from being misrepresented as implemented     |
+| Go value | Responsibility |
+| --- | --- |
+| `Protocol` and `Thresholds` | Frozen counts, DTW band, work budget, purge/embargo and thresholds. |
+| `Definition` | Scientific definition fields and explicit unresolved status. |
 
-They are **not** loaded automatically by `ScanExact`, `PrepareSAXIndex`, `RunExactReference` or `RunAvailableComparison`. The package also provides `DefaultProtocol`, `UnresolvedDefinition` and `ValidateProtocol` for fully Go-native execution; JSON is an optional *artifact boundary*. The file examples are not hidden defaults, training weights or fitted model state.
-
-Could the files and tags be removed? Technically yes: the algorithm runs entirely from Go values. But deleting the two **versioned research artifacts**, `ParseProtocol`/`WriteJSON` or the field tags would change the established experiment interchange/digest semantics and conflict with the current research-record contract. In particular, dropping tags changes JSON keys (for example, `top_k` becomes `TopK`) and therefore the byte identity of previously recorded research protocols. This is not a no-op cleanup. A deliberate future revision would need a new canonical Go-only digest format, version migration, independent reproducibility tests and an explicitly updated research specification. The current stage retains the optional recording surface for compatibility.
+Use `DefaultProtocol`, `UnresolvedDefinition` and `ValidateProtocol` for in-memory execution. `ScanExact`, `PrepareSAXIndex`, `RunExactReference` and `RunAvailableComparison` do not require these files. Preserve existing serialization helpers and JSON field tags for callers that explicitly export records: removing tags changes keys and can change prior digests. A different record format requires its own versioned migration, not a mathematical-kernel rewrite.
 
 ### 4.1 Fully in-memory, no files, no marshaling: executable Go example
 
@@ -170,7 +168,7 @@ func main() {
 }
 ```
 
-All the logic above uses Go values, exported APIs and the existing `dtw`, `sax`, `paa`, `rng` **internal-module** packages; it neither reads nor writes `definition.json` or `protocol.json`. Run a complete file-free, Go-only multi-family comparison with `go run ./examples/tfsax_go_only`. The additional executable contract scenarios live in [`../tfsax/example_test.go`](../timeseries/tfsax/example_test.go). The separate research exporter, when present, may optionally write protocol and measurement artifacts.
+All the logic above uses Go values and exported APIs within one module; it neither reads nor writes external protocol or definition files. Execute the package examples with `go test ./timeseries/tfsax -run '^Example' -count=1 -v` and the registered multi-package retrieval scenario with `go run ./examples/telemetry_pattern_retrieval.go`. The executable contract scenarios live in [`timeseries/tfsax/example_test.go`](../timeseries/tfsax/example_test.go). Optional caller-owned export is separate from retrieval mathematics.
 
 ## 5. Temporal evidence: split first, window afterward
 

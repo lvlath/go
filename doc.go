@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 64 packages; eleven navigation
+// foundational representations. The catalog contains 65 packages; eleven navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -70,11 +70,12 @@
 //   - cusum: Correctly rounded two-sided mean-shift alarms, fixed baseline and
 //     transactional scalar, batch and chunk continuation.
 //
-// Fitted models and recurrent inference (5 packages)
+// Fitted models and recurrent inference (6 packages)
 //
 //   - ols: Full-rank linear least squares through pivoted QR.
 //   - ridge: Positive-lambda regression via augmented QR.
 //   - logistic: L2-regularized binary probabilities with explicit balanced intercept prior.
+//   - gbdt: Deterministic shallow histogram-based binary logistic trees.
 //   - pca: Fitted covariance-eigen projection and reconstruction.
 //   - lstm: Frozen single-layer IFGO recurrent inference.
 //
@@ -208,6 +209,8 @@
 //     and solves separately.
 //   - logistic: O(E*n*d+I*m*d+n*d) ordinary training time and O((m+1)*d) scratch,
 //     m=8; exceptional rational replay adds wide arithmetic. Predict uses O(d) ordinary time.
+//   - gbdt: O(d*(n*log(n)+B)+T*(n*d*D+2^D*d*B)) fit, O(nd+n+dB+T*2^D) space;
+//     prediction O(1+rows*(d+T*D)) includes full finite-feature admission.
 //   - pca: Covariance formation and checked eigenspectrum dominate fit; inference scales with
 //     retained components.
 //   - lstm: Each active step evaluates four input/recurrent affine gates; optional sequence
@@ -362,7 +365,7 @@
 //     Freeze finite Options; reset both sums on event or gap. No onset estimate, posterior,
 //     adaptive baseline or partial batch output; NewFromState validates structure, not history.
 //
-// Fitted models and recurrent inference (5 packages)
+// Fitted models and recurrent inference (6 packages)
 //
 //   - ols: Explicit intercept/origin, no normal-equation inverse or hidden pseudoinverse.
 //     Prediction uses frozen parameters.
@@ -371,6 +374,9 @@
 //   - logistic: Normalize by real rows only, never penalize the intercept, preserve
 //     the positive-label derivative -sigmoid(-z), and reject an unanchored single class.
 //     Fit preprocessing on matured training rows; probabilities may round to endpoints.
+//   - gbdt: Train-only observed cuts, exact threshold equality left, separate parent,
+//     prefix and suffix compensation, strict gain and exact ties. No partial fit,
+//     test stopping, missing-value fill, or interpretation of unknown outcomes as zero.
 //   - pca: Freeze basis/center/scale; compare repeated-eigenvalue subspaces. Do not advertise
 //     ThinSVD without an implemented contract.
 //   - lstm: No training or prediction head; preserve gate order, mask behavior and compatible
@@ -538,6 +544,8 @@
 // the caller owns the common design, regularization, residual and model identity.
 // logistic imports lbfgs for its fixed binary mean-loss objective; its frozen
 // probabilities reach forecastscore only through a caller-owned matured-cohort adapter.
+// gbdt has no direct algorithm imports; fit it independently and compare its frozen
+// probabilities with logistic on the same mature indices.
 //
 // Temporal features are not interchangeable. Exact seeds and stateful recurrence
 // belong to their owning package; a rounded seed average cannot reconstruct an
