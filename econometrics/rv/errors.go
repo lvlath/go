@@ -35,19 +35,25 @@ var (
 	// ErrOverflow reports a ready statistic whose correctly rounded value is infinite.
 	// A wide transient warmup sum is not itself an error; only ready publication matters.
 	ErrOverflow = errors.New("rv: unrepresentable publication")
-	// ErrNilResult reports a data query on a nil VariationResult receiver.
+	// ErrNilResult reports an At or Last query on a nil VariationResult receiver.
 	// IsNil is safe on the same receiver and does not classify an error.
 	ErrNilResult = errors.New("rv: nil result")
-	// ErrIndex reports a negative index or one outside the current Points slice.
+	// ErrIndex reports a negative index, an index outside Points, or an empty Last query.
 	// The current caller-owned Points length is authoritative for the access.
 	ErrIndex = errors.New("rv: row out of range")
 )
 
 // rowError attaches the zero-based input coordinate and stable field name.
 // It preserves errors.Is classification through one wrapped sentinel.
+// Implementation:
+//   - Format the original coordinate and field into the diagnostic.
+//   - Wrap the canonical cause with %w so callers can classify it with errors.Is.
+//
 // Inputs: original index, named field, canonical cause.
 // Returns: a diagnostic error; no mutable state or input is retained.
+// Determinism: the input coordinate and field are emitted without reordering.
 // Complexity: O(1) bounded formatting work and error storage.
+// AI-Hints: use errors.Is for branching; the diagnostic is not a machine protocol.
 func rowError(i int, field string, err error) error {
 	return fmt.Errorf("rv: row %d field %s: %w", i, field, err)
 }

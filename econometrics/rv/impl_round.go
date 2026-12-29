@@ -15,7 +15,7 @@ import (
 // A, B and the positive difference share exact dyadic numerators, not rounded fields.
 type publisher struct {
 	den, reduced, b, j big.Int
-	c                  big.Rat
+	c                  big.Int // Exact fixed coefficient numerator, initialized at first readiness.
 	ratio              big.Rat
 	root               rootScratch
 }
@@ -32,10 +32,13 @@ func (s *publisher) roundDyadic(numerator *big.Int, scale uint) float64 {
 	if numerator.Sign() == 0 {
 		return 0
 	}
+	// Remove only common factors of two; this does not discard any nonzero bits.
 	shift := min(numerator.TrailingZeroBits(), scale)
 	s.reduced.Rsh(numerator, shift)
+	// Rebuild the denominator in private scratch at the reduced dyadic scale.
 	s.den.SetUint64(1)
 	s.den.Lsh(&s.den, scale-shift)
+	// SetFrac owns the exact ratio; Float64 performs the only numeric rounding.
 	s.ratio.SetFrac(&s.reduced, &s.den)
 	value, _ := s.ratio.Float64()
 	return value
@@ -54,8 +57,8 @@ func (s *publisher) roundDyadic(numerator *big.Int, scale uint) float64 {
 // Returns: error or four finite nonnegative fields on the private point.
 // Errors: ErrOverflow for Variance or Bipower; context error during root search.
 // Determinism: A, root, B, J order and nearest-even rounding.
-// Complexity: bounded rational arithmetic and at most 63 candidate comparisons.
-// Notes: the coefficient is decoded once per invocation, lazily at first readiness.
+// Complexity: bounded rational arithmetic and at most 52 candidate bisections plus one midpoint comparison.
+// Notes: the fixed coefficient numerator is initialized once per invocation at first readiness.
 // AI-Hints: neither the root nor J may be reconstructed from rounded fields.
 func (s *publisher) publish(ctx context.Context, w *exactWindow, p *Point, i int) error {
 	p.Variance = s.roundDyadic(&w.a, productScale)
@@ -69,16 +72,15 @@ func (s *publisher) publish(ctx context.Context, w *exactWindow, p *Point, i int
 	if err != nil {
 		return err
 	}
-	// SetFloat64 captures the exact dyadic coefficient, not an approximation of
-	// the mathematical pi/2 beyond its specified binary64 representation.
+	// The compile-time numerator equals the specified dyadic coefficient times
+	// 2^49 exactly. No runtime signed-to-unsigned exponent conversion is needed.
 	if s.c.Sign() == 0 {
-		s.c.SetFloat64(coefficient)
+		s.c.SetUint64(coefficientNumerator)
 	}
-	// The reduced denominator is a power of two. Its bit length minus one is
-	// its exponent, so B and the rescaled A share a common exact scale.
-	coefficientScale := uint(s.c.Denom().BitLen() - 1)
-	publicationScale := productScale + coefficientScale
-	s.b.Mul(&w.c, s.c.Num())
+	// B and the shifted A share the fixed denominator 2^(2148+49).
+	// Multiplication happens once, after the complete adjacent-product sum.
+	const publicationScale = productScale + coefficientScale
+	s.b.Mul(&w.c, &s.c)
 	p.Bipower = s.roundDyadic(&s.b, publicationScale)
 	if math.IsInf(p.Bipower, 1) {
 		return rowError(i, fieldBipower, ErrOverflow)
@@ -101,23 +103,34 @@ type rootScratch struct {
 }
 
 // rootBracket returns adjacent power-of-two bounds in ordered binary64 bits.
-// For positive integer A, floor(log2(sqrt(A)))=(BitLen(A)-1)/2 in minimum units.
-// Inputs: A is positive and its variance publication is finite.
-// Returns: lo^2 <= A < hi^2, with hi-lo <= 2^52 in encoded float order.
-// Determinism: the exact integer bit length fixes the binade.
-// Complexity: O(1) time and space; no approximate floating-point seed.
-// AI-Hints: below the normal boundary, the encoded value is the integer itself.
+// A positive integer N in product units has sqrt(A) in [2^e,2^(e+1)),
+// where e = floor((BitLen(N)-1)/2) - returnUnitScale.
+//
+// Implementation:
+//   - Derive the signed binary exponent from the exact integer bit length.
+//   - Construct both exact powers of two with math.Ldexp(1, exponent).
+//   - Encode the endpoints as monotone positive binary64 bit patterns.
+//
+// Behavior highlights:
+//   - Covers subnormal and normal binades without signed-to-unsigned casts.
+//   - Since N>=1, e>=-1074. Finite rounded variance implies e<=511;
+//     therefore both endpoints are finite, nonzero and exactly representable.
+//
+// Inputs: a is positive, in units of 2^-2148, after finite variance publication.
+// Returns: lo and hi encode values whose exact squares bracket A; hi-lo<=2^52.
+// Determinism: the exact integer bit length fixes the binade; no approximate root seed.
+// Complexity: O(1) time and space under the fixed binary64 and accumulator bounds.
+// Notes: math.Ldexp is used only for exact representable powers of two.
+// AI-Hints: do not derive a binade from rounded Variance, which may be zero.
 func rootBracket(a *big.Int) (lo, hi uint64) {
-	order := (a.BitLen() - 1) / 2
-	if order < fractionBits {
-		// Subnormal codes directly enumerate multiples of the minimum unit.
-		return uint64(1) << order, uint64(1) << (order + 1)
-	}
-	// For normals, order = fractionBits + encodedExponent - 1.
-	// Finite A publication bounds the root far below the largest float, so the
-	// next binade endpoint is representable and cannot overflow the encoding.
-	lo = uint64(order-fractionBits+1) << fractionBits
-	return lo, lo + hiddenBit
+	// BitLen is positive here. Subtracting the minimum-return scale converts
+	// the integer root order into the ordinary binary64 value exponent.
+	exponent := (a.BitLen()-1)/2 - returnUnitScale
+	// All powers of two in this proven exponent range are represented exactly,
+	// including subnormals. Float64bits avoids reconstructing exponent codes.
+	lo = math.Float64bits(math.Ldexp(1, exponent))
+	hi = math.Float64bits(math.Ldexp(1, exponent+1))
+	return lo, hi
 }
 
 // round computes the correctly rounded square root of exact A in 2^-2148 units.
@@ -143,6 +156,7 @@ func (s *rootScratch) round(ctx context.Context, a *big.Int) (float64, error) {
 	if a.Sign() == 0 {
 		return 0, nil
 	}
+	// Bracket from the exact bit length after the zero fast path.
 	lo, hi := rootBracket(a)
 	// Maintain a feasible lower code and an infeasible upper code until adjacent.
 	for step := 0; hi-lo > 1; step++ {
@@ -151,8 +165,10 @@ func (s *rootScratch) round(ctx context.Context, a *big.Int) (float64, error) {
 				return 0, err
 			}
 		}
+		// Midpoint in ordered codes cannot overflow because it is between lo and hi.
 		mid := lo + (hi-lo)/2
 		candidate := math.Float64frombits(mid)
+		// An exact feasible square moves the lower bound; otherwise lower the upper bound.
 		if s.candidate.set(candidate, candidate).Cmp(a) <= 0 {
 			lo = mid
 		} else {
@@ -166,6 +182,7 @@ func (s *rootScratch) round(ctx context.Context, a *big.Int) (float64, error) {
 	s.x.Add(&s.x, &s.y)
 	s.square.Mul(&s.x, &s.x)
 	s.fourA.Lsh(a, midpointScale)
+	// On an exact midpoint, the even low code wins; otherwise choose the nearer root.
 	cmp := s.fourA.Cmp(&s.square)
 	if cmp > 0 || (cmp == 0 && lo&1 != 0) {
 		lo = hi

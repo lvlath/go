@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -137,6 +137,10 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [64. CompetingRisk Foundations: Cohort Incidence and Right Censoring](#competingrisk-foundations)
 - [65. TailRisk Foundations: Exact Empirical VaR and ES](#tailrisk-foundations)
 
+**Observed econometrics**
+
+- [66. RV Foundations: Exact Observed Variation and Causal Readiness](#rv-foundations)
+
 ---
 
 <a id="tutorial-introduction"></a>
@@ -151,7 +155,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 68 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 69 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -176,6 +180,7 @@ independent path ensemble  *montecarlo.Result          ordered means/variance/SE
 GBM lognormal path         *gbm.Result                 complete exact-distribution endpoints / valid prefix on error
 Merton jump-diffusion path *jumpdiffusion.Result       compensated compound-Poisson endpoints / valid prefix
 GJR-GARCH fit candidate    *gjrgarch.FitResult         immutable Model / accepted diagnostics / explicit nonconvergence
+observed return variation  *rv.VariationResult         original grid / Count / Gap-Warmup-Ready / exact independent rounding
 ARIMA forecast levels      *arima.ForecastResult       anchored mean / marginal innovation variance / horizon
 frozen LSTM features       *lstm.Result                optional zero-padded Sequence / detached Hidden+Cell / ModelID
 sample autocorrelation     *acf.Result                 fixed-window lag coefficients / pair counts
@@ -308,7 +313,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Time, features and alignment (`timeseries/`):** [series](SERIES.md), [asof](ASOF.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](PIVOTS.md), [cusum](CUSUM.md).
 - **Fitted models and recurrent inference (`ml/` target):** [ols](OLS.md), [ridge](RIDGE.md), [logistic](LOGISTIC.md), [gbdt](GBDT.md), [isotonic](ISOTONIC.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling (`stochastic/` target):** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
-- **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
+- **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md), [rv](RV.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [orderbook](ORDERBOOK.md), [impact](IMPACT.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
 - **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [tailrisk](TAILRISK.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md), [firstpassage](FIRSTPASSAGE.md), [competingrisk](COMPETINGRISK.md).
@@ -335,7 +340,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 68 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 69 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -481,6 +486,9 @@ A caller may instead construct a differentiable loss and its complete gradient i
 │  regime posterior │    │  level forecast │    │ variance forecast │
 └───────────────────┘    └─────────────────┘    └───────────────────┘
    Filter for live use; Smooth/Decode retrospective. Model fitting is separate.
+
+   Closed returns + explicit masks ──► [rv] ──► observed RV / BPV / excess
+   Observed variation is not another additive conditional-variance estimate.
 
      Explicit seed + logical sample IDs
                      │
@@ -8732,6 +8740,7 @@ Run the five package-local examples in `evaluation/firstpassage/example_test.go`
 | Independent Monte Carlo paths and exact outcome quantiles | `montecarlo.Run` / `RunWithQuantiles` | Path-indexed RNG streams, ordered vector sample moments, bounded worker window and explicit memory admission. |
 | Exact-in-distribution GBM on a chosen time grid | `gbm.Simulate` / `gbm.SimulateSeeded` | Detached strictly positive prices, explicit years/days/seconds and complete/prefix status. |
 | Causal asymmetric return variance and bounded forecast | `gjrgarch.FilterStationary` / `Step` / `ForecastVariance` | One-shock next variance, then stationary expected-variance curve; no price path or VaR guarantee. |
+| Exact observed variation and readiness | `rv.Compute` / `ComputeLast` | Independent root, BPV and positive excess; preserve every scheduled row. |
 | Fixed-order nonseasonal conditional mean and level forecast | `arima.Fit` / `Model.Forecast` | Schur-stable ARMA, anchored d=1/2 levels, marginal innovation-only variance. |
 | Frozen neural recurrent features with unequal session lengths | `lstm.Import` / `Model.InferSequence` / `Model.InferChunk` | Immutable IFGO model, exact-zero padding and detached ModelID-tagged Hidden/Cell state. |
 | Deterministic constrained Gaussian volatility QMLE | `gjrgarch.Fit` / `EvaluateGaussianQMLE` | Explicit Initial, hard variance floor, analytic score and nonconvergence candidate policy. |
@@ -9539,6 +9548,39 @@ go run ./examples/verify.go -only closed_cycle_risk -repeat -race
 ```
 
 The kernel is deterministic, retrospective and batch-only. It uses two private int64 arrays (16n payload bytes) and bounded exact arithmetic; O(n log n) time. Report open or unresolved outcomes, cohort completeness and effective tail mass independently. Do not pool incompatible horizons or average period-level VaR/ES. See [TAILRISK.md](TAILRISK.md) and [TailRisk FAQ](FAQ_%26_TIPS.md#tailrisk-faq).
+
+---
+
+<a id="rv-foundations"></a>
+
+## 66. RV Foundations: Exact Observed Variation and Causal Readiness
+
+### 66.1. Choose a scheduled return grid
+
+For twelve five-minute returns ending at t, the measured feature covers the previous hour. Usually thirteen adjacent closes are needed. Use natural-log returns in decimal fractions; the missing price at k invalidates both returns ending at k and k+1. A valid reset starts a fresh history. Preserve scheduled timestamps and the Gap/Warmup/Ready distinction: zero volatility in a complete flat window is real evidence.
+
+### 66.2. Read exact variation, not a rounded proxy
+
+For a complete window, A is the sum of squares, C the sum of W-1 internal adjacent absolute products, B=c*C with c exactly `0x1.921fb54442d18p+0`, and J=max(0,A-B). There is no finite-sample correction or annualization. A, sqrt(A), B and J round independently. The exact sums use 2^-2148 units; the root is bracketed using exact powers of two and compared with the squared midpoint. A finite published A can be zero despite a positive root. B may exceed A; never clamp it.
+
+With W=3, [1,-2,0,3] gives A=5, B=2c, then A=13, B=0. The square of 1 and its pair with -2 both leave. The new zero-times-three pair adds nothing. The arithmetic is exact even when a binary64 product would underflow.
+
+### 66.3. Compute once and consume the original coordinates
+
+Use `rv.Compute(ctx, rows, rv.Options{CadenceNS: cadence, Window: 12})`. Check err before any access, then inspect `result.At(i)` or `result.Last()` in O(1). They return detached scalar points. For one-off projections use ComputeAt or ComputeLast; both still validate and compute the entire supplied grid, not just the requested coordinate. A final Gap or Warmup is not an invitation to search backward for a stale result. See [RV.md](RV.md) for the complete runnable example and proof.
+
+The recovery example uses 37 synthetic closing prices: one outage suppresses two returns, the dashboard withholds risk at count 11, and the first new complete hour publishes 14.88 basis points. This is a readiness decision, not a trade.
+
+### 66.4. Evaluate a forecast on mature outcomes
+
+Keep conditional GJR-GARCH variance separate from observed RV. For a decision at t the next-hour target uses returns in (t,t+60m], not the feature ending at t. Freeze forecasts before joining matured targets; compare baseline, baseline+RV and baseline+RV+PositiveExcess on common eligible rows with independent time blocks. Source availability is not implied by EndNS. The composite scenario uses series, rv and pairedloss; it reports a negative persistence gain on its synthetic fixture, not a promised improvement.
+
+```sh
+go test ./econometrics/rv -run '^Example' -count=1 -v
+go run ./examples/verify.go -only realized_regime -repeat -race
+```
+
+See the [guide](RV.md), [FAQ](FAQ_%26_TIPS.md#rv-faq) and [charter](../econometrics/rv/doc.go). The batch kernel has O(n) time with bounded arithmetic and up to 52 exact root bisections per ready row, O(n) output and no W-sized history. Benchmark the intended workload; insufficient common history or unresolved availability blocks any claim of economic usefulness.
 
 ---
 

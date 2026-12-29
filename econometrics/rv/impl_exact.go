@@ -19,25 +19,35 @@ import (
 // Behavior highlights: both signed zeros yield the same integer zero.
 // Inputs: x must be finite; validation precedes arithmetic.
 // Returns: an at-most-53-bit significand and a nonnegative integer shift.
+// Errors: none for the finite operands established by admission.
 // Determinism: exact IEEE-754 bit decomposition; no floating arithmetic.
 // Complexity: O(1) time and space, with no allocations.
 // AI-Hints: the normal shift is encodedExponent-1, not the unbiased exponent.
 func magnitudeParts(x float64) (uint64, uint) {
+	// Masking the exponent and fraction discards the sign, including signed zero.
 	bits := math.Float64bits(x)
 	exponent := (bits >> fractionBits) & exponentMask
 	mantissa := bits & fractionMask
 	// A normal significand has an implicit leading one. Subnormal fractions do not.
 	if exponent != 0 {
+		// The encoded exponent is in [1,2046], hence the unsigned shift is safe.
 		return mantissa | hiddenBit, uint(exponent - 1)
 	}
+	// A subnormal already counts units of 2^-1074; no hidden bit or shift applies.
 	return mantissa, 0
 }
 
 // magnitude reconstructs the exact nonnegative integer in minimum-return units.
 // It is used when neighboring root candidates must be added before squaring.
+// Implementation:
+//   - Decode the unsigned significand and exact shift.
+//   - Overwrite dst and shift left without floating-point arithmetic.
+//
 // Inputs: dst is private reusable scratch; x is finite.
 // Returns: dst is overwritten with |x|*2^1074, including canonical zero.
+// Determinism: exact integer magnitude, independent of the input sign bit.
 // Complexity: O(L) time and scratch, L<=33 machine words on amd64.
+// AI-Hints: the result is in return units, not product units; square only after adding midpoint endpoints.
 func magnitude(dst *big.Int, x float64) {
 	mantissa, shift := magnitudeParts(x)
 	dst.SetUint64(mantissa)
@@ -97,10 +107,13 @@ func (s *exactWindow) clear() {
 // Complexity: O(L) time and bounded scratch for the 4216-bit sums.
 // AI-Hints: remove the old left-boundary pair as well as its departing square.
 func (s *exactWindow) update(sum *big.Int, x, y float64, remove bool) {
+	// The scratch result is borrowed only until this addition or subtraction completes.
 	product := s.scratch.set(x, y)
 	if remove {
+		// A guarded full-window exit proves that this term is already included.
 		sum.Sub(sum, product)
 	} else {
+		// Only admitted terms within the active segment can enter the sum.
 		sum.Add(sum, product)
 	}
 }

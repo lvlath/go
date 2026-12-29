@@ -27,12 +27,21 @@ const (
 	hiddenBit = uint64(1) << fractionBits
 	// fractionMask selects the explicit significand bits without sign or exponent.
 	fractionMask = hiddenBit - 1
-	// productScale is twice the minimum binary64 exponent magnitude.
-	// Both rolling sums represent exact integers multiplied by 2^-2148.
-	productScale = 2148
+	// returnUnitScale is the absolute exponent of the minimum positive binary64.
+	// Every finite magnitude is an integer multiple of 2^-1074.
+	returnUnitScale = 1074
+	// productScale is twice returnUnitScale: both rolling sums represent exact
+	// integers multiplied by 2^-2148, even for products below binary64 range.
+	productScale = 2 * returnUnitScale
 	// coefficient is the exact binary64 nearest to pi/2.
-	// It is converted to a rational once per call and applied once to each ready C.
+	// It is an untyped exact dyadic constant, applied once to each ready C.
 	coefficient = 0x1.921fb54442d18p+0
+	// coefficientScale is the reduced dyadic denominator exponent of c.
+	// The 53-bit significand ends in three zero bits, so the denominator is 2^(52-3).
+	coefficientScale = 49
+	// coefficientNumerator is the exact integer c*2^49, not a second approximation.
+	// SetUint64 checks representability and integrality of this constant at compile time.
+	coefficientNumerator = coefficient * (1 << coefficientScale)
 	// midpointScale multiplies A by four for exact squared-midpoint comparisons.
 	midpointScale = 2
 	// minimumWindow requires at least one adjacent pair in a complete window.
@@ -156,7 +165,7 @@ type Point struct {
 // Implementation: Compute allocates and fills the detached slice before publishing it.
 // Behavior highlights: all scheduled rows survive; Options is copied by value.
 // Returns: caller-owned Points with no aliases into the input or private scratch.
-// Errors: At reports ErrNilResult or ErrIndex; Compute errors publish nil.
+// Errors: At and Last report ErrNilResult or ErrIndex; Compute errors publish nil.
 // Determinism: point indices and timestamps match input order exactly.
 // Complexity: O(n) retained output, O(1) access.
 // Notes: copying VariationResult by value aliases Points; synchronize concurrent mutation.
@@ -172,7 +181,10 @@ type VariationResult struct {
 
 // IsNil reports whether the receiver is absent.
 // It supports nil-safe result inspection in constant time without allocation.
-// Implementation: compare the receiver to nil without dereferencing it.
+// Implementation:
+//   - Stage 1: compare the receiver pointer without dereferencing it.
+//   - Stage 2: return the boolean without accessing Points or Options.
+//
 // Behavior highlights: recognizes typed nil pointers behind a structural interface.
 // Returns: true exactly when r==nil; a non-nil zero result is not nil.
 // Errors: none.
@@ -186,7 +198,11 @@ var _ interface{ IsNil() bool } = (*VariationResult)(nil)
 
 // At returns a detached value at the original index.
 // It rejects nil receivers and out-of-range indices before accessing storage.
-// Implementation: check receiver, then bounds, then copy the scalar point.
+// Implementation:
+//   - Stage 1: reject a nil receiver before inspecting any fields.
+//   - Stage 2: validate i against the current caller-owned slice length.
+//   - Stage 3: copy the scalar point, preserving status and every float bit.
+//
 // Behavior highlights: zero-value result has no accessible index; Gap is not an error.
 // Inputs: i is a zero-based index into the current caller-owned Points.
 // Returns: a scalar copy or zero Point on error.
@@ -196,11 +212,57 @@ var _ interface{ IsNil() bool } = (*VariationResult)(nil)
 // Notes: returned Point does not alias the result slice.
 // AI-Hints: do not interpret Warmup or Gap fields as measured zero variation.
 func (r *VariationResult) At(i int) (Point, error) {
+	// Check receiver before len(Points), which would dereference a nil pointer.
 	if r == nil {
 		return Point{}, ErrNilResult
 	}
+	// The caller may have shortened or replaced Points after successful computation.
 	if i < 0 || i >= len(r.Points) {
 		return Point{}, ErrIndex
 	}
 	return r.Points[i], nil
+}
+
+// Last returns the final scheduled point of an already computed result.
+// It provides a nil-safe snapshot without rescanning or looking for stale Ready data.
+//
+// Implementation:
+//   - Stage 1: reject a nil receiver before reading the slice length.
+//   - Stage 2: delegate the final index to At, including the empty-result case.
+//   - Stage 3: return the detached point or the unchanged access error.
+//
+// Behavior highlights:
+//   - Gap and Warmup are successful final coordinates, not lookup failures.
+//   - A non-nil empty or zero-value result returns ErrIndex.
+//
+// Inputs:
+//   - r: a possibly nil VariationResult with caller-owned Points.
+//
+// Returns:
+//   - Point: copy of the current last scheduled point, or Point{} on error.
+//
+// Errors:
+//   - ErrNilResult: the receiver is nil.
+//   - ErrIndex: the current Points slice has no entries.
+//
+// Determinism:
+//   - Uses the final slice index without sorting, searching or recomputation.
+//
+// Complexity:
+//   - Time O(1), Space O(1), no allocations on success.
+//
+// Notes:
+//   - Concurrent mutation of Points is unsupported; independent read-only access is safe.
+//   - Last reflects the caller-owned slice, not an immutable copy of the original grid.
+//
+// AI-Hints:
+//   - Prefer Last after Compute; ComputeLast recalculates the entire input.
+//   - Check Status before consuming numeric fields; do not backfill a final gap.
+func (r *VariationResult) Last() (Point, error) {
+	// Accessing len(r.Points) requires a non-nil receiver even for an empty slice.
+	if r == nil {
+		return Point{}, ErrNilResult
+	}
+	// At handles the index -1 for an empty result and copies the point by value.
+	return r.At(len(r.Points) - 1)
 }

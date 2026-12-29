@@ -38,8 +38,10 @@
 // Every finite binary64 magnitude is decoded exactly in units of 2^-1074.
 // Products and both rolling sums use nonnegative integers in units of 2^-2148;
 // both signed input zeros represent the same integer zero. Rational fields
-// round once to nearest-even using math/big.Rat.Float64. The root search brackets
-// the exact root by integer bit length and compares squared adjacent binary64
+// round once to nearest-even using math/big.Rat.Float64. The coefficient numerator
+// is derived exactly from c*2^49 at compile time. The root search brackets
+// the exact root by integer bit length, constructs exact power-of-two endpoints
+// with math.Ldexp, then compares squared adjacent binary64
 // candidates and their exact midpoint; it never uses the published Variance.
 // Subnormal publications are admitted and all output zeros are positive.
 //
@@ -70,7 +72,8 @@
 //
 // Input is borrowed read-only during the call. Independent calls are safe on
 // stable inputs; concurrent caller mutation is unsupported. VariationResult owns
-// its Points, with nil-safe IsNil and At; copying the result value shares its slice.
+// its Points, with nil-safe IsNil, At and Last; copying the result value shares its slice.
+// Last reads the final scheduled coordinate in O(1), even if it is not ready.
 // ComputeAt and ComputeLast are full-computation projections, not partial or
 // reduced-memory kernels. Context is checked before phases, every 128 rows, before
 // root search, at most every 16 comparisons and before returning success.

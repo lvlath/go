@@ -60,6 +60,7 @@ func Compute(ctx context.Context, rows []Observation, opts Options) (*VariationR
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	// The kernel receives only admitted rows and returns private points.
 	points, err := computeWindows(ctx, rows, opts)
 	if err != nil {
 		return nil, err
@@ -104,6 +105,7 @@ func Compute(ctx context.Context, rows []Observation, opts Options) (*VariationR
 // AI-Hints:
 //   - Do not truncate the input at i: that would hide later grid and publication errors.
 func ComputeAt(ctx context.Context, rows []Observation, opts Options, i int) (Point, error) {
+	// Full computation must precede index validation to preserve error precedence.
 	result, err := Compute(ctx, rows, opts)
 	if err != nil {
 		return Point{}, err
@@ -115,8 +117,9 @@ func ComputeAt(ctx context.Context, rows []Observation, opts Options, i int) (Po
 // It simplifies a one-coordinate research snapshot without silently finding an older ready row.
 //
 // Implementation:
-//   - Stage 1: delegate full validation and calculation to ComputeAt at len(rows)-1.
-//   - Stage 2: return that point or propagate the canonical error unchanged.
+//   - Stage 1: delegate full validation and calculation to Compute.
+//   - Stage 2: use VariationResult.Last only after successful computation.
+//   - Stage 3: return the scalar point or propagate the canonical error unchanged.
 //
 // Behavior highlights:
 //   - The final point may be Gap or Warmup; no stale-value fallback is allowed.
@@ -138,9 +141,15 @@ func ComputeAt(ctx context.Context, rows []Observation, opts Options, i int) (Po
 //
 // Notes:
 //   - This is a projection, not a streaming or reduced-memory implementation.
+//   - If a result is already available, use its O(1) Last method instead.
 //
 // AI-Hints:
 //   - Check Status==Ready before using the numerical fields as observed variation.
 func ComputeLast(ctx context.Context, rows []Observation, opts Options) (Point, error) {
-	return ComputeAt(ctx, rows, opts, len(rows)-1)
+	// Preserve the full admission and publication error order, even for empty input.
+	result, err := Compute(ctx, rows, opts)
+	if err != nil {
+		return Point{}, err
+	}
+	return result.Last()
 }

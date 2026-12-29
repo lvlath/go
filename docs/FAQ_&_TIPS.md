@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -189,6 +189,10 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [69. CompetingRisk FAQ: Cohort Support and Right Censoring](#competingrisk-faq)
 - [70. TailRisk FAQ: Exact Boundary Mass and Safe Reporting](#tailrisk-faq)
 
+**Observed econometrics**
+
+- [71. RV FAQ: Exact Rounding, Gaps and Observed Risk](#rv-faq)
+
 ---
 
 <a id="faq-choosing-the-right-package"></a>
@@ -197,7 +201,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 68 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 69 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -369,6 +373,7 @@ Start with the question, not the algorithm name.
 | “How do I sample positive GBM prices at irregular explicit times?” | `gbm.Simulate` / `SimulateSeeded` | Exact-in-distribution lognormal endpoints, no implicit annualization, complete or valid prefix. |
 | “How do I simulate compensated Poisson jump risk over GBM?” | `jumpdiffusion.Simulate` | Discrete Poisson counts and aggregated normal log jumps; experimental scenario model. |
 | “How does a negative return shock change the next conditional variance?” | `gjrgarch` | Immutable asymmetric variance, causal `Step`/`Filter`, first-shock forecast and constrained QMLE. |
+| “How much realized variation was measured in a complete return window?” | `rv` | Exact A, independent root, BPV and positive excess; explicit readiness. |
 | “How do I estimate and forecast fixed-order nonseasonal ARIMA levels?” | `arima.Fit` / `Model.Forecast` | Conditional Gaussian estimand, strict Schur roots, anchored levels and marginal innovation variance. |
 | “How do I extract recurrent features from a frozen network over variable-length sessions?” | `lstm.Import` / `Model.InferSequence` | Immutable IFGO weights, length-masked `[B,T,D]`, zero padding, detached `Final`. |
 | “How do I build dependent-data bootstrap index ensembles?” | `bootstrap.SampleIndices` | Moving/Circular/Stationary blocks, replay ID and only complete rows. |
@@ -10069,6 +10074,36 @@ No. Decode ESNumerator/ESDenominator as a rational and compare to the limit in t
 ### Q70.5. Does a defined report authorize a larger risk budget?
 
 No. Mathematical definition requires only a nonempty valid cohort. Report the effective tail mass, source cutoff, unit, unresolved outcomes, horizon and externally chosen admission criteria. At N=71 and 95%, 3.55 observations are in the tail; at N=2, only 0.10. Retain chronological marks for drawdown and never average weekly VaR/ES. See [guide](TAILRISK.md), [tutorial](TUTORIAL.md#tailrisk-foundations) and [checked scenario](../examples/closed_cycle_risk.go).
+
+---
+
+<a id="rv-faq"></a>
+
+## 71. RV FAQ: Exact Rounding, Gaps and Observed Risk
+
+### Q71.1. Why can Variance be zero and Volatility positive?
+
+They round independently from exact A. For [SmallestNonzeroFloat64,0], A rounds to +0 but its root equals the minimum positive subnormal. Replacing the root with math.Sqrt(Variance) changes the contract. Likewise, equal rounded A and B do not imply an exactly zero PositiveExcess.
+
+### Q71.2. Should bipower be capped by realized variance?
+
+No. The fixed c is exactly 0x1.921fb54442d18p+0 and multiplies the internal adjacent-product sum once. For [1,1,1], A=3 and B=2c>3; J=+0. Do not add a W/(W-1) correction or annualization silently. PositiveExcess is not a statistical jump detector.
+
+### Q71.3. Can I drop missing rows or recover from the previous close?
+
+No. Keep the full grid even on gaps and resets. A missing price invalidates the two adjacent return intervals. Reset clears history before its valid row, which starts at Count=1. Consult Status, not numeric zeros. EndNS is scheduled time, not release or arrival time.
+
+### Q71.4. Why does ComputeAt fail because of a later row?
+
+It is a full Compute projection. The complete input scan precedes arithmetic; a late ErrGrid can beat an early ErrOverflow. At and Last on an already computed result are O(1); ComputeAt and ComputeLast are O(n) with full temporary output. Last returns the final scheduled point, including Gap or Warmup. Nil receivers return ErrNilResult, empty results ErrIndex.
+
+### Q71.5. What happens with Window=MaxInt?
+
+It is legal. If W exceeds n, the full pre-scan still runs, but only status and coordinate calculation is needed. No W-sized buffer or W*CadenceNS multiplication exists. The scheduled row limit is MaxRows; at that limit 56 MiB is the amd64 Point payload, not a total allocation or latency guarantee.
+
+### Q71.6. Is realized variation a forecast or additional conditional risk?
+
+No. GJR-GARCH models conditional return variance; RV measures observed returns. Use separate, time-aligned features, not an additive double count. Evaluate frozen forecasts against the next disjoint mature window on a common cohort. Report coverage and use predeclared independent calendar blocks. Insufficient data means insufficient evidence, not a positive or negative economic conclusion. See [RV.md](RV.md), [tutorial](TUTORIAL.md#rv-foundations) and [realized_regime](../examples/realized_regime.go).
 
 ---
 

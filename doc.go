@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 68 packages; eleven navigation
+// foundational representations. The catalog contains 69 packages; eleven navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -88,12 +88,13 @@
 //   - gbm: Exact-in-distribution lognormal path endpoints.
 //   - jumpdiffusion: Merton compound-Poisson jump diffusion.
 //
-// Hidden regimes and econometrics (3 packages)
+// Hidden regimes and econometrics (4 packages)
 //
 //   - hmm: Categorical/diagonal-Gaussian hidden states, filtering, smoothing, decoding and
 //     learning.
 //   - arima: Fixed-order conditional nonseasonal Gaussian model and anchored forecasts.
 //   - gjrgarch: Asymmetric causal conditional variance and QMLE.
+//   - rv: Exact rolling realized and bipower variation on scheduled return grids.
 //
 // Trend, momentum, range and candle volume (10 packages)
 //
@@ -241,6 +242,8 @@
 //     not a dense covariance guarantee.
 //   - gjrgarch: Linear filtering/horizon work; fit multiplies evaluation cost by optimizer work and
 //     active-set checks.
+//   - rv: O(n) time and detached output; up to 52 exact root bisections per ready row,
+//     bounded wide scratch, no Window-sized history.
 //
 // Trend, momentum, range and candle volume
 //
@@ -407,7 +410,7 @@
 //   - jumpdiffusion: Arithmetic jump compensator, exact bounded Poisson count policy, no Gaussian
 //     fallback; zero intensity follows GBM.
 //
-// Hidden regimes and econometrics (3 packages)
+// Hidden regimes and econometrics (4 packages)
 //
 //   - hmm: Filter is causal; smoothing and full Viterbi are retrospective. Keep independent
 //     training sequences and support constraints.
@@ -415,6 +418,8 @@
 //     parameter-uncertainty guarantee.
 //   - gjrgarch: Variance for return t is set before observing it; stationarity and convergence
 //     matter. Variance is not VaR.
+//   - rv: Keep Gap/Warmup distinct from measured zeros. Round the exact root and excess
+//     independently; never add observed variation to the same conditional variance estimate.
 //
 // Trend, momentum, range and candle volume (10 packages)
 //

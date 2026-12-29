@@ -25,6 +25,9 @@ const (
 
 // exampleGrid converts engineered log-return basis points exactly once at admission.
 // The origin is synthetic; a production adapter must use observed availability times.
+// Inputs: bps are finite log returns in basis points, not simple returns.
+// Returns: a detached regular grid with every interval explicitly marked observed.
+// Complexity: O(n) time and output space; no resampling or inferred cadence.
 func exampleGrid(bps []float64) []rv.Observation {
 	rows := make([]rv.Observation, len(bps))
 	for i, value := range bps {
@@ -48,7 +51,7 @@ func exampleGrid(bps []float64) []rv.Observation {
 // Process:
 //   - Convert the explicitly engineered log-return basis points into fractions.
 //   - Compute all windows, count observed ready rows and budget exceedances.
-//   - Inspect the latest coordinate via At without recomputing the grid.
+//   - Inspect the latest coordinate via Last without recomputing the grid.
 //
 // AI-Hints: this is observed log-return dispersion, not a forward risk guarantee.
 func ExampleCompute_quiet() {
@@ -73,7 +76,7 @@ func ExampleCompute_quiet() {
 			aboveBudget++
 		}
 	}
-	last, err := result.At(len(rows) - 1)
+	last, err := result.Last()
 	if err != nil {
 		fmt.Println("point:", err)
 		return
@@ -140,7 +143,7 @@ func ExampleCompute_jump() {
 //   - A dashboard must retain B>A instead of silently forcing B down to A.
 //
 // Process:
-//   - Measure complete windows at the two hour boundaries using ComputeAt/ComputeLast.
+//   - Measure complete windows at both hour boundaries using a single Compute call.
 //   - Compare the variation, bipower and positive excess in squared-fraction units.
 //   - Use the explicit policy externally; do not infer the probability of a jump.
 func ExampleCompute_oscillation() {
@@ -150,14 +153,19 @@ func ExampleCompute_oscillation() {
 	})
 	ctx := context.Background()
 	opts := rv.Options{CadenceNS: fiveMinuteNS, Window: hourReturns}
-	// These scalar projections are shown for a one-off lookup; repeated queries
-	// in a large batch should reuse a single Compute result.
-	alternating, err := rv.ComputeAt(ctx, rows, opts, hourReturns-1)
+	// Reuse the same admitted batch: querying two coordinates must not trigger
+	// two complete grid scans or two sets of exact arithmetic.
+	result, err := rv.Compute(ctx, rows, opts)
+	if err != nil {
+		fmt.Println("compute:", err)
+		return
+	}
+	alternating, err := result.At(hourReturns - 1)
 	if err != nil {
 		fmt.Println("first hour:", err)
 		return
 	}
-	isolated, err := rv.ComputeLast(ctx, rows, opts)
+	isolated, err := result.Last()
 	if err != nil {
 		fmt.Println("second hour:", err)
 		return
@@ -245,25 +253,30 @@ func ExampleCompute_matured() {
 		fmt.Println("compute:", err)
 		return
 	}
+	// Freeze persistence forecasts and their own readiness before looking up targets.
+	// This replay assumes each admitted source observation was available at its close.
+	forecasts := make([]float64, len(result.Points))
+	forecastValid := make([]bool, len(result.Points))
 	features, matured, paired := 0, 0, 0
-	absoluteLoss := 0.0
-	for i := 0; i <= cutoffIndex; i++ {
-		feature := result.Points[i]
-		featureReady := feature.Status == rv.Ready
-		if featureReady {
+	for i, feature := range result.Points {
+		if feature.Status == rv.Ready {
+			forecasts[i], forecastValid[i] = feature.Variance, true
 			features++
 		}
+	}
+	absoluteLoss := 0.0
+	for i := range forecasts {
 		// Maturity is an independent availability gate, not a numeric comparison.
 		targetIndex := i + hourReturns
 		if targetIndex > cutoffIndex || result.Points[targetIndex].Status != rv.Ready {
 			continue
 		}
 		matured++
-		if !featureReady {
+		if !forecastValid[i] {
 			continue
 		}
 		paired++
-		absoluteLoss += math.Abs(result.Points[targetIndex].Variance - feature.Variance)
+		absoluteLoss += math.Abs(result.Points[targetIndex].Variance - forecasts[i])
 	}
 	fmt.Printf("cutoff=%d scheduled=%d feature_ready=%d matured=%d paired=%d\n", cutoffIndex, cutoffIndex+1, features, matured, paired)
 	if paired == 0 {
@@ -274,4 +287,76 @@ func ExampleCompute_matured() {
 	// Output:
 	// cutoff=55 scheduled=56 feature_ready=32 matured=31 paired=8
 	// persistence_mae=0.000003744 paired_fraction=0.143
+}
+
+// ExampleComputeLast_recoveryGate demonstrates a stale-data guard in a pricing
+// risk dashboard built from synthetic USD-denominated commodity closing quotes.
+//
+// Scenario:
+//   - A reconciliation desk has three hours of scheduled five-minute closes.
+//   - One close is missing; the return into that close and the next return are unknown.
+//   - After the outage, the desk requires twelve new observed returns before
+//     displaying the trailing-hour risk figure. This is a data-quality gate,
+//     not a recommendation to change an exposure or trade.
+//
+// Process:
+//   - Convert adjacent available positive closes to natural-log fractions.
+//   - At three successive cutoffs, admit only returns whose closes have arrived.
+//   - Use ComputeLast for a one-coordinate snapshot; do not search backward for
+//     an earlier Ready result. Use ComputeAt once to audit the outage boundary.
+//
+// AI-Hints:
+//   - Production adapters should use series.Validate and series.LogReturns on
+//     contiguous admitted price runs, preserving the original scheduled grid.
+//   - The static fixture has immediate close availability; delayed prices require
+//     a separate availability gate before publishing any risk snapshot.
+func ExampleComputeLast_recoveryGate() {
+	// Engineered, positive prices; zero is a missing-payload marker only because
+	// the independent presence mask below explicitly excludes that source slot.
+	prices := []float64{
+		82.10, 82.13, 82.08, 82.12, 82.15, 82.09, 82.11, 82.16, 82.14, 82.18,
+		82.15, 82.20, 82.17, 82.23, 82.19, 82.22, 82.18, 82.21, 0,
+		82.50, 82.54, 82.51, 82.55, 82.57, 82.52, 82.56, 82.60, 82.58,
+		82.62, 82.59, 82.63, 82.65, 82.61, 82.64, 82.67, 82.66, 82.70,
+	}
+	const missingClose = 18
+	rows := make([]rv.Observation, len(prices)-1)
+	for i := range rows {
+		// The return ending at price index i+1 uses exactly two adjacent closes.
+		row := rv.Observation{EndNS: int64(i+1) * fiveMinuteNS}
+		row.Valid = i != missingClose && i+1 != missingClose
+		if row.Valid {
+			// These nearby positive prices have a safe relative change. No return
+			// is calculated from or across the missing price.
+			row.LogReturn = math.Log1p((prices[i+1] - prices[i]) / prices[i])
+		}
+		rows[i] = row
+	}
+	ctx := context.Background()
+	opts := rv.Options{CadenceNS: fiveMinuteNS, Window: hourReturns}
+	for _, cutoff := range []int{missingClose + 1, missingClose + hourReturns, missingClose + hourReturns + 1} {
+		// cutoff is a price index; rows[:cutoff] contains only closed intervals.
+		point, err := rv.ComputeLast(ctx, rows[:cutoff], opts)
+		if err != nil {
+			fmt.Println("snapshot:", err)
+			return
+		}
+		if point.Status != rv.Ready {
+			fmt.Printf("minute=%d count=%d dashboard=withheld\n", point.EndNS/int64(time.Minute), point.Count)
+			continue
+		}
+		fmt.Printf("minute=%d count=%d dashboard=ready vol=%.2f bp\n", point.EndNS/int64(time.Minute), point.Count, point.Volatility*basisPointsPerFraction)
+	}
+	// A historical lookup retains the gap itself; it is not a zero observation.
+	gap, err := rv.ComputeAt(ctx, rows, opts, missingClose-1)
+	if err != nil {
+		fmt.Println("audit:", err)
+		return
+	}
+	fmt.Printf("outage_row=%d gap=%t\n", missingClose-1, gap.Status == rv.Gap)
+	// Output:
+	// minute=95 count=0 dashboard=withheld
+	// minute=150 count=11 dashboard=withheld
+	// minute=155 count=12 dashboard=ready vol=14.88 bp
+	// outage_row=17 gap=true
 }

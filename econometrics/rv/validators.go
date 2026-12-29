@@ -15,20 +15,29 @@ import (
 // Implementation:
 //   - Stage 1: check context, options, shape and representable output bytes in order.
 //   - Stage 2: scan each endpoint, then its observed payload, in ascending index order.
+//   - Stage 3: return success only after every scheduled interval is admitted.
 //
 // Behavior highlights: gap/reset never relax grid validation; invalid payloads are ignored.
 // Inputs: ctx, borrowed rows and explicit options from Compute.
 // Returns: nil if admitted; otherwise the first canonical sentinel or context error.
+// Errors:
+//   - ErrNilContext and ctx.Err before all option or data checks.
+//   - ErrOptions, ErrNilInput, ErrEmptyInput, ErrLimit before the row scan.
+//   - ErrGrid then ErrNonFinite at each original row; ctx.Err at block checkpoints.
+//
 // Determinism: structural gates precede per-row time and observed-return checks.
 // Complexity: O(n) time, O(1) auxiliary space, context poll every 128 rows.
 // AI-Hints: do not replace safe subtraction with previous+cadence or epoch divisibility.
 func validate(ctx context.Context, rows []Observation, opts Options) error {
+	// Reject a nil interface before invoking its methods; cancellation takes
+	// precedence over invalid options, even for a missing grid.
 	if ctx == nil {
 		return ErrNilContext
 	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	// The count is bounded below, not above by MaxRows; short histories are legal.
 	if opts.Window < minimumWindow || opts.CadenceNS <= 0 {
 		return ErrOptions
 	}
@@ -45,6 +54,7 @@ func validate(ctx context.Context, rows []Observation, opts Options) error {
 		return ErrLimit
 	}
 	for i, row := range rows {
+		// Poll before inspecting the first row of each bounded validation block.
 		if i%rowPoll == 0 {
 			if err := ctx.Err(); err != nil {
 				return err

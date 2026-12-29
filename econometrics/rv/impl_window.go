@@ -20,8 +20,15 @@ import "context"
 // Errors: context cancellation or wrapped publication ErrOverflow.
 // Determinism: original row order; old square and old left pair leave before new terms enter.
 // Complexity: O(n) bounded-width time and O(n) output plus constant-width scratch.
+// Notes:
+//   - Count is the segment length saturated at W; it is not a lifetime counter.
+//   - At every ready row A contains W squares and C contains W-1 internal pairs.
+//   - A previous full window can be read from the original admitted input, which
+//     stays borrowed until Compute completes; no row-sized scratch copy is needed.
+//
 // AI-Hints: Reset and Gap must clear Count before any i-Window access.
 func computeWindows(ctx context.Context, rows []Observation, opts Options) ([]Point, error) {
+	// Admission already proved the output count and payload representable.
 	points := make([]Point, len(rows))
 	var state exactWindow
 	var pub publisher
@@ -29,6 +36,7 @@ func computeWindows(ctx context.Context, rows []Observation, opts Options) ([]Po
 	// If no complete window can exist, only the status scan is required.
 	possible := opts.Window <= len(rows)
 	for i, row := range rows {
+		// Poll before each block of at most rowPoll original coordinates.
 		if i%rowPoll == 0 {
 			if err := ctx.Err(); err != nil {
 				return nil, err
@@ -42,6 +50,7 @@ func computeWindows(ctx context.Context, rows []Observation, opts Options) ([]Po
 		// Start with canonical zero fields, even if an ignored payload is nonfinite.
 		point := Point{EndNS: row.EndNS, Status: Gap}
 		if !row.Valid {
+			// Preserve the scheduled gap without decoding its ignored return payload.
 			points[i] = point
 			continue
 		}
@@ -73,6 +82,7 @@ func computeWindows(ctx context.Context, rows []Observation, opts Options) ([]Po
 				return nil, err
 			}
 		}
+		// The point is complete but remains private until the facade commits all rows.
 		points[i] = point
 	}
 	return points, nil

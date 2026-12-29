@@ -35,6 +35,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Sampled competing events | [firstpassage](../evaluation/firstpassage/doc.go) | First proven outcome, explicit uncertainty and maximum prefix availability on a fixed grid. |
 | Competing-risk cohort incidence | [competingrisk](../evaluation/competingrisk/doc.go) | Two causes, inclusive right censoring, risk counts and supported CIF queries. |
 | Marked equity, returns or closed trades | [drawdown](../evaluation/drawdown/doc.go), [sharpe](../evaluation/sharpe/doc.go), [sortino](../evaluation/sortino/doc.go), [profitfactor](../evaluation/profitfactor/doc.go), [tailrisk](../evaluation/tailrisk/doc.go)           | Match the measure to its input and accounting rule.                                    |
+| Closed adjacent returns on a regular grid | [series](../timeseries/series/doc.go), [rv](../econometrics/rv/doc.go), [pairedloss](../evaluation/pairedloss/doc.go) | Keep missing intervals and score frozen forecasts only on matured targets. |
 
 Rows give example routes, not import chains. See [the seven composition maps](PACKAGE_COMPOSITION.md) and [the physical layout](PACKAGE_LAYOUT.md). The eleven family tables below list each package once; the linked domain directories are the current source layout, not a Go dependency hierarchy.
 
@@ -50,7 +51,7 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 68 packages grouped into eleven directions by mathematical objective, not
+The following map contains 69 packages grouped into eleven directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -130,7 +131,7 @@ Domain directory: [`stochastic/`](../stochastic/README.md).
 | `gbm`           | [GBM.md](GBM.md)                     | [doc.go](../stochastic/gbm/doc.go)           | Exact-in-distribution lognormal endpoint paths on explicit elapsed-time grids.                               |
 | `jumpdiffusion` | [JUMPDIFFUSION.md](JUMPDIFFUSION.md) | [doc.go](../stochastic/jumpdiffusion/doc.go) | Experimental Merton compound-Poisson lognormal jumps on GBM grids.                                           |
 
-## Hidden regimes and econometrics (3)
+## Hidden regimes and econometrics (4)
 
 Domain directory: [`econometrics/`](../econometrics/README.md).
 
@@ -139,6 +140,7 @@ Domain directory: [`econometrics/`](../econometrics/README.md).
 | `hmm`   | [HMM.md](HMM.md)     | [doc.go](../econometrics/hmm/doc.go)   | Categorical and diagonal-Gaussian hidden Markov models, filtering, smoothing, Viterbi and multi-sequence MAP-EM. |
 | `arima`         | [ARIMA.md](ARIMA.md)                 | [doc.go](../econometrics/arima/doc.go)         | Fixed nonseasonal conditional Gaussian ARIMA with anchored level forecasts and marginal innovation variance. |
 | `gjrgarch`      | [GJRGARCH.md](GJRGARCH.md)           | [doc.go](../econometrics/gjrgarch/doc.go)      | Stationary asymmetric GJR-GARCH(1,1), causal variance, expected-variance forecasts and Gaussian QMLE.        |
+| `rv` | [RV.md](RV.md) | [doc.go](../econometrics/rv/doc.go) | Exact rolling realized and bipower variation; independent root and positive excess, explicit readiness. |
 
 ## Trend, momentum, range and candle volume (10)
 

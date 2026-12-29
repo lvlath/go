@@ -23,7 +23,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 68 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
+The catalog contains 69 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -76,11 +76,12 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`gbm`](gbm/doc.go): Exact-in-distribution lognormal path endpoints.
 - [`jumpdiffusion`](jumpdiffusion/doc.go): Merton compound-Poisson jump diffusion.
 
-### Hidden regimes and econometrics (3)
+### Hidden regimes and econometrics (4)
 
 - [`hmm`](hmm/doc.go): Categorical/diagonal-Gaussian hidden states, filtering, smoothing, decoding and learning.
 - [`arima`](econometrics/arima/doc.go): Fixed-order conditional nonseasonal Gaussian model and anchored forecasts.
 - [`gjrgarch`](econometrics/gjrgarch/doc.go): Asymmetric causal conditional variance and QMLE.
+- [`rv`](econometrics/rv/doc.go): Exact rolling realized and bipower variation with independent rounding and explicit readiness.
 
 ### Trend, momentum, range and candle volume (10)
 
@@ -253,11 +254,12 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`gbm`:** Explicit elapsed time, finite positive initial state, no implicit calibration or annualization. Sigma zero consumes no entropy. Read [gbm charter](stochastic/gbm/doc.go).
 - **`jumpdiffusion`:** Arithmetic jump compensator, exact bounded Poisson count policy, no Gaussian fallback; zero intensity follows GBM. Read [jumpdiffusion charter](stochastic/jumpdiffusion/doc.go).
 
-### Hidden regimes and econometrics (3)
+### Hidden regimes and econometrics (4)
 
 - **`hmm`:** Filter is causal; smoothing and full Viterbi are retrospective. Keep independent training sequences and support constraints. Read [hmm charter](econometrics/hmm/doc.go).
 - **`arima`:** Explicit differencing, burn-in and Schur policy; no automatic order selection or parameter-uncertainty guarantee. Read [arima charter](econometrics/arima/doc.go).
 - **`gjrgarch`:** Variance for return t is set before observing it; stationarity and convergence matter. Variance is not VaR. Read [gjrgarch charter](econometrics/gjrgarch/doc.go).
+- **`rv`:** Keep Compute canonical; ComputeAt/ComputeLast must not hide later validation or overflow. At/Last are nil-safe O(1) projections, never stale-ready lookups. Admit the whole grid before allocation, preserve every Gap/Reset, remove the departing square and left pair, and never allocate by W. Exact A/C use 2^-2148 units, c is fixed once per publication, root/excess round independently. Preserve 128-row/16-comparison context polls. Use [charter](econometrics/rv/doc.go), [guide](docs/RV.md) and [scenario](examples/realized_regime.go).
 
 ### Trend, momentum, range and candle volume (10)
 

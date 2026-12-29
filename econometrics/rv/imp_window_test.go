@@ -404,3 +404,55 @@ func TestAdditionalAdmission(t *testing.T) {
 		mustNilState(t, result, true, "same-row grid")
 	}
 }
+
+// TestLastScheduledAccess protects nilability, caller ownership and readiness.
+// Last must never scan backward for a ready coordinate or recompute the input.
+func TestLastScheduledAccess(t *testing.T) {
+	var absent *rv.VariationResult
+	point, err := absent.Last()
+	mustErrorIs(t, err, rv.ErrNilResult)
+	if point != (rv.Point{}) {
+		t.Fatal(point)
+	}
+	for _, result := range []*rv.VariationResult{{}, {Points: []rv.Point{}}} {
+		point, err = result.Last()
+		mustErrorIs(t, err, rv.ErrIndex)
+		if point != (rv.Point{}) {
+			t.Fatal(point)
+		}
+	}
+	rows := grid(1, 2, 3, 4, 0, 0)
+	rows[4].Valid = false
+	rows[4].LogReturn = math.NaN()
+	for _, tc := range []struct {
+		length int
+		status rv.Status
+	}{{4, rv.Ready}, {5, rv.Gap}, {6, rv.Warmup}} {
+		result := run(t, rows[:tc.length], 2)
+		point, err = result.Last()
+		if err != nil || point != result.Points[tc.length-1] || point.Status != tc.status {
+			t.Fatalf("length=%d point=%+v error=%v", tc.length, point, err)
+		}
+		projected, err := rv.ComputeLast(context.Background(), rows[:tc.length], rv.Options{CadenceNS: 1, Window: 2})
+		if err != nil || projected != point {
+			t.Fatalf("projection mismatch: %+v %v", projected, err)
+		}
+		// A detached scalar copy may be changed without editing the result.
+		point.EndNS = -1
+		if result.Points[tc.length-1].EndNS == -1 {
+			t.Fatal("Last aliases result")
+		}
+		// The current caller-owned slice, not an old saved length, is authoritative.
+		result.Points = result.Points[:1]
+		point, err = result.Last()
+		if err != nil || point != result.Points[0] {
+			t.Fatal(point, err)
+		}
+		result.Points = nil
+		point, err = result.Last()
+		mustErrorIs(t, err, rv.ErrIndex)
+		if point != (rv.Point{}) {
+			t.Fatal(point)
+		}
+	}
+}

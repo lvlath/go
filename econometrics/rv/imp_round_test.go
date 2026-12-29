@@ -115,18 +115,25 @@ func TestRationalUnderflowMidpoints(t *testing.T) {
 	}
 }
 
-// TestRootBinadeBoundaries checks both sides of the subnormal/normal boundary
-// and of representative normal binades, including the largest admitted root.
-// With a zero neighbor the exact root must be the absolute input bit pattern.
+// TestRootBinadeBoundaries checks the exact root on both sides of every representable
+// power-of-two boundary admitted by the Variance-first publication law.
+// A zero second return makes the independently known root equal to abs(x),
+// while the rational oracle also checks all three other published statistics.
 func TestRootBinadeBoundaries(t *testing.T) {
-	for _, exponent := range []int{-1074, -1050, -1023, -1022, -1021, -538, -1, 0, 1, 510, 511} {
+	const (
+		minRootExponent = -1074 // The smallest positive binary64 return.
+		maxRootExponent = 511   // The next power, 2^512, has an overflowing square.
+	)
+	for exponent := minRootExponent; exponent <= maxRootExponent; exponent++ {
 		center := math.Ldexp(1, exponent)
+		// Adjacent codes exercise subnormal binades, exact powers and the first
+		// normal significand after each transition without relying on the kernel.
 		for _, x := range []float64{math.Nextafter(center, 0), center, math.Nextafter(center, math.Inf(1))} {
 			rows := grid(-x, 0)
 			result := run(t, rows, 2)
 			oracle(t, rows, 2, result.Points)
-			if math.Float64bits(result.Points[1].Volatility) != math.Float64bits(x) {
-				t.Fatalf("root at exponent %d input %x got %x", exponent, math.Float64bits(x), math.Float64bits(result.Points[1].Volatility))
+			if got := math.Float64bits(result.Points[1].Volatility); got != math.Float64bits(x) {
+				t.Fatalf("exponent=%d return=%x root=%x", exponent, math.Float64bits(x), got)
 			}
 		}
 	}
@@ -209,4 +216,23 @@ func FuzzExactPublicGrid(f *testing.F) {
 		w := 2 + int(flags>>2)%5
 		oracle(t, rows, w, run(t, rows, w).Points)
 	})
+}
+
+// TestFixedCoefficientScale certifies the dyadic numerator independently through
+// public Bipower, including both cancellation of low bits and subnormal output.
+// For two equal powers of two, C is one exact square and B=c*C.
+func TestFixedCoefficientScale(t *testing.T) {
+	const coefficient = 0x1.921fb54442d18p+0
+	for _, exponent := range []int{-537, -536, -513, -511, -400, -1, 0, 1, 400, 510, 511} {
+		x := math.Ldexp(1, exponent)
+		rows := grid(x, -x)
+		result := run(t, rows, 2)
+		oracle(t, rows, 2, result.Points)
+		// Ldexp multiplies the exact binary64 coefficient by a power of two;
+		// unlike r*r*c in float64, it does not round the intermediate product.
+		want := math.Ldexp(coefficient, 2*exponent)
+		if got := result.Points[1].Bipower; math.Float64bits(got) != math.Float64bits(want) {
+			t.Fatalf("exponent=%d got=%x want=%x", exponent, math.Float64bits(got), math.Float64bits(want))
+		}
+	}
 }
