@@ -35,7 +35,7 @@ func canonicalLevel(l tailrisk.Level) tailrisk.Level {
 func expanded(x []int64, l tailrisk.Level) reference {
 	l = canonicalLevel(l)
 	b := int(l.Denominator)
-	var y []int64
+	y := make([]int64, 0, len(x)*b) // The expansion oracle is restricted to small fixtures.
 	for _, v := range x {
 		for j := 0; j < b; j++ {
 			y = append(y, v)
@@ -114,6 +114,8 @@ func integrated(x []int64, l tailrisk.Level) reference {
 	return result
 }
 
+// compute invokes the public facade and checks ownership before returning the report.
+// Only successful calls belong here; negative controls invoke Compute directly.
 func compute(t *testing.T, x []int64, l tailrisk.Level) tailrisk.Result {
 	t.Helper()
 	before := slices.Clone(x)
@@ -139,5 +141,103 @@ func checkReference(t *testing.T, r tailrisk.Result, want reference) {
 	checkRat(t, r, want.es)
 	if r.Level != want.level || r.N != want.n || r.Rank != want.rank || r.VaR != want.v || r.StrictlyWorse != want.worse || r.Tied != want.tied || r.TailMass != want.tail || r.BoundaryMass != want.boundary {
 		t.Fatalf("witness mismatch: got %+v; want %+v", r, want)
+	}
+}
+
+// pollContext deterministically cancels on a selected logical checkpoint.
+// It is used sequentially, never shared across concurrent computations.
+type pollContext struct {
+	context.Context
+	cancel      context.CancelFunc
+	calls, stop int
+}
+
+// newPollContext retains the standard context cancellation contract, including Done.
+func newPollContext(stop int) *pollContext {
+	ctx, cancel := context.WithCancel(context.Background())
+	return &pollContext{Context: ctx, cancel: cancel, stop: stop}
+}
+
+// Err increments the logical checkpoint before observing the embedded context.
+// Once the selected checkpoint is reached, cancellation remains permanent.
+func (c *pollContext) Err() error {
+	c.calls++
+	if c.calls >= c.stop {
+		c.cancel()
+	}
+	return c.Context.Err()
+}
+
+const (
+	benchEqualValue    = int64(17)
+	benchOutlierStride = 101
+	benchOutlierValue  = int64(1000000)
+)
+
+// benchmarkLosses constructs a known shape before the benchmark timer starts.
+// Each profile retains exactly n signed integer observations.
+func benchmarkLosses(n int, profile string) []int64 {
+	x := make([]int64, n)
+	for i := range x {
+		switch profile {
+		case "ascending":
+			x[i] = int64(i)
+		case "descending":
+			x[i] = int64(n - i)
+		case "equal":
+			x[i] = benchEqualValue
+		case "outliers":
+			if i%benchOutlierStride == 0 {
+				x[i] = benchOutlierValue
+			}
+		}
+	}
+	return x
+}
+
+// verifyBenchmark checks the actual fixture values and a separately calculated
+// rank witness before timing. It intentionally does not add an oracle to b.N.
+func verifyBenchmark(b *testing.B, x []int64, profile string, level tailrisk.Level) {
+	b.Helper()
+	n := len(x)
+	for i, v := range x {
+		var want int64
+		switch profile {
+		case "ascending":
+			want = int64(i)
+		case "descending":
+			want = int64(n - i)
+		case "equal":
+			want = benchEqualValue
+		case "outliers":
+			if i%benchOutlierStride == 0 {
+				want = benchOutlierValue
+			}
+		default:
+			b.Fatalf("unknown benchmark profile %q", profile)
+		}
+		if v != want {
+			b.Fatalf("%s row %d: got %d want %d", profile, i, v, want)
+		}
+	}
+	// The benchmark shapes and denominators are small enough for uint64 products.
+	a, bden := uint64(level.Numerator), uint64(level.Denominator)
+	rank := int((uint64(n)*a + bden - 1) / bden)
+	var v int64
+	switch profile {
+	case "ascending":
+		v = int64(rank - 1)
+	case "descending":
+		v = int64(rank)
+	case "equal":
+		v = benchEqualValue
+	case "outliers":
+		if rank > n-(n+benchOutlierStride-1)/benchOutlierStride {
+			v = benchOutlierValue
+		}
+	}
+	r, err := tailrisk.Compute(context.Background(), x, level)
+	if err != nil || !r.Defined || r.N != n || r.Rank != rank || r.VaR != v {
+		b.Fatalf("%s invalid benchmark report %+v %v", profile, r, err)
 	}
 }

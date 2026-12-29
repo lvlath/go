@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: lbfgs, impact, firstpassage, competingrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -135,6 +135,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [62. GBDT Foundations: Train-only Quantiles and Frozen Binary Trees](#gbdt-foundations)
 - [63. Isotonic Foundations: Exact Weighted Calibration of Frozen Scores](#isotonic-foundations)
 - [64. CompetingRisk Foundations: Cohort Incidence and Right Censoring](#competingrisk-foundations)
+- [65. TailRisk Foundations: Exact Empirical VaR and ES](#tailrisk-foundations)
 
 ---
 
@@ -9501,6 +9502,43 @@ The raw first-event proportion is 2/5, not 7/15. At the last censor no subjects 
 `firstpassage.Evaluate` labels each path; its Confirmed count is in normalized ticks. Convert a predeclared inclusive endpoint to checked End+1 for WalkForward. Keep the complete scheduled denominator, apply calendar maturity before admitting outcomes, and do not restrict the CIF cohort to CanScore: right-censored subjects have no valid binary label but contribute risk time. Timeout becomes administrative censoring at H; a confirmed loss uses the last known tick. Pending stays separate, and Ambiguous requires separate all-first/all-second sensitivity scenarios. These scenarios are not confidence intervals.
 
 Use the [five package examples](../evaluation/competingrisk/example_test.go) for reliability, job completion, deadline, observation loss and symmetry. Run the [event cohort audit](../examples/event_cohort.go) with `go run ./examples/verify.go -only event_cohort -repeat -race`. Its engineered candle, quote-position and decision-availability cohorts are deliberately separate; changing regime rankings under uncertainty blocks automatic deployment. See the [FAQ](FAQ_%26_TIPS.md#competingrisk-faq).
+
+---
+
+<a id="tailrisk-foundations"></a>
+
+## 65. TailRisk Foundations: Exact Empirical VaR and ES
+
+### 65.1. Prepare one comparable cohort
+
+`evaluation/tailrisk` consumes signed integer losses: positive is loss, negative is profit, zero is an observed outcome. Declare currency/unit, horizon, source cutoff and inclusion policy first. For a PnL ledger, reject `math.MinInt64` before negation; the loss kernel itself admits all int64 values. Complete capital periods and closed cycles answer different questions; keep them separate. Profit Factor operates on the original net PnL, while drawdown operates on chronological equity. Do not sort the ledger itself.
+
+### 65.2. Interpret atomic mass before rounding
+
+For reduced level $a/b$, ascending rank $r=\lceil na/b\rceil$ and boundary $v$, count $m$ strict losses and $c$ ties. With exact strict sum $S$,
+
+$$
+T=n(b-a),\qquad B=T-bm,\qquad ES=\frac{bS+Bv}{T}.
+$$
+
+At `5/8` on `[1,2,3,10]`, rank 3 selects VaR 3; one complete loss 10 and half a loss 3 give ES 23/3. On `[0,0,10,10]` at `3/4`, no observation strictly exceeds VaR, yet the exact ES is 10. `TailMass` and `BoundaryMass` count subobservations with denominator b. At 95% and N=71 the tail is 3.55 observations; at N=2 it is 0.10.
+
+### 65.3. Choose the API and consume the evidence
+
+`Compute` accepts arbitrary exact confidence; `Compute95` and `Compute99` are full-report presets. `ComputeVaR` returns `(int64, bool, error)` and `ComputeRoundedES` returns `(float64, bool, error)`; each runs the complete kernel and discards the remaining witnesses. Use a full report if both metrics or exact comparisons are required. Check err, then Defined; a measured zero is not an empty cohort.
+
+In the [micro-USDT example](../evaluation/tailrisk/example_test.go), exact ES `8400007/6` exceeds the integer limit `1400001`, even though six-decimal currency display is `1.400001`. Decode the exact fraction with `big.Rat.SetString` and compare in the original integer unit. Never compare exact thresholds against rounded ES or clamp MaxInt64.
+
+### 65.4. Run practical examples and integrate
+
+The five examples cover matched hospital stock policies, insurance exposure zeros, two signed PnL books, exact monetary limits and confidence-level mass screening. The standalone closed-cycle audit checks profit factor, tail evidence and chronological drawdown independently, with a separate full-period cohort.
+
+```sh
+go test ./evaluation/tailrisk -run '^Example' -count=1 -v
+go run ./examples/verify.go -only closed_cycle_risk -repeat -race
+```
+
+The kernel is deterministic, retrospective and batch-only. It uses two private int64 arrays (16n payload bytes) and bounded exact arithmetic; O(n log n) time. Report open or unresolved outcomes, cohort completeness and effective tail mass independently. Do not pool incompatible horizons or average period-level VaR/ES. See [TAILRISK.md](TAILRISK.md) and [TailRisk FAQ](FAQ_%26_TIPS.md#tailrisk-faq).
 
 ---
 

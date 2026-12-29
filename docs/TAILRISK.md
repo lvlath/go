@@ -26,11 +26,31 @@ zero outcomes. A closed-cycle cohort measures loss per completed cycle. A full
 capital-period cohort measures loss per declared, nonoverlapping period, with
 open positions marked under an externally specified rule. Do not pool the two.
 
-The canonical API has one operation:
+The canonical API has one mathematical operation and four convenience facades.
+All five entry points execute the same admission, stable ordering, exact arithmetic
+and publication law:
 
 ```go
 func Compute(ctx context.Context, losses []int64, level Level) (Result, error)
+func Compute95(ctx context.Context, losses []int64) (Result, error)
+func Compute99(ctx context.Context, losses []int64) (Result, error)
+func ComputeVaR(ctx context.Context, losses []int64, level Level) (int64, bool, error)
+func ComputeRoundedES(ctx context.Context, losses []int64, level Level) (float64, bool, error)
 ```
+
+| Entry point | Selection and retained evidence | Typical consumer |
+|---|---|---|
+| `Compute` | Arbitrary valid rational confidence; all witnesses | Audit, exact thresholds, archived reports |
+| `Compute95` | Explicit `19/20`, full report | 5% empirical-tail review |
+| `Compute99` | Explicit `99/100`, full report | 1% empirical-tail review |
+| `ComputeVaR` | Exact `int64` boundary and `Defined`; discards all other witnesses | Integer boundary column only |
+| `ComputeRoundedES` | Nearest-even binary64 ES and `Defined`; discards exact fraction and mass evidence | Display-only consumer |
+
+The two scalar projections return `(0, false, nil)` for a successful empty
+cohort and `(0, false, err)` on failure. Check the error first, then the boolean.
+They still execute the entire kernel and allocate the same workspace; do not
+call both when a single full report suffices. There are no implicit confidence
+defaults and neither preset asserts statistical sufficiency.
 
 ```go
 package main
@@ -58,7 +78,7 @@ func main() {
 }
 ```
 
-No confidence defaults or floating-level adapters are provided. Use `19/20` for
+No floating-level adapters or alternative quantile conventions are provided. Use `19/20` for
 95% confidence (5% tail), not `1/20`. Equivalent fractions such as `95/100` and
 `19/20` yield identical reports. No options alter the fixed empirical law.
 
@@ -182,7 +202,45 @@ retain the evidence. Never compare the rounded ES to exact integer bounds as if
 both represented exact values. Do not copy populated `big.Int` or `big.Rat`
 values by assignment; use `Set` or a fresh local value.
 
-## 5. Composition and offline report admission
+## 5. Practical workflows and exact thresholds
+
+All package examples use deterministic engineered observations, not claimed
+historical or live data. They demonstrate preparation, computation and an
+explicit caller-side use of the returned evidence.
+
+| Executable example | Cohort and units | Operational lesson |
+|---|---|---|
+| `ExampleCompute_stockout` | 24 weekly hospital-depot demand counts, replayed under two stock policies; USD cents | Compare like-for-like cost distributions including expedited and holding costs. Exact 90% ES is 113200/3 vs 53200/3 cents; only the latter meets the illustrative 20000-cent limit. |
+| `ExampleCompute_insurance` | 32 matured equipment policies; USD cents | Zero VaR and positive ES coexist. One paid claim and 31 zero outcomes yield ES 300000/1, tail 32/20 and boundary 12/20 at 95%; dropping zeros changes the population. |
+| `ExampleCompute_profit` | Two separate books of 16 settled net-PnL cycles; USD cents | All-profit ES is -100; the mixed book wins 14/16 cycles but has ES 6750 and negative net PnL. Never clamp a negative ES. |
+| `ExampleCompute_money` | 24 settled losses in micro-USDT | Exact ES 8400007/6 exceeds the integer limit 1400001 even though six-decimal USDT display is 1.400001. |
+| `ExampleCompute_levels` | 40 complete daily capital changes; USD cents | At 95% and 99% the tail weights are 2 and 0.4 observations, respectively; numerical definition is separate from the illustrative external mass floor. |
+
+### Exact integer-limit comparison
+
+A caller that consumes a successful defined report may reconstruct its exact ES
+from the two canonical strings. This is decoding published evidence, not
+re-estimating the metric. For example, in an error-returning caller:
+
+```go
+// Imports: context, fmt, math/big, and github.com/lvlath/go/evaluation/tailrisk.
+r, err := tailrisk.Compute95(ctx, settledLossUnits)
+if err != nil { return err }
+if !r.Defined { return fmt.Errorf("no completed observations") }
+exact, ok := new(big.Rat).SetString(r.ESNumerator + "/" + r.ESDenominator)
+if !ok { return fmt.Errorf("invalid persisted ES evidence") }
+exceeds := exact.Cmp(big.NewRat(reviewLimitUnits, 1)) > 0
+fmt.Printf("exact limit exceeded: %t\n", exceeds)
+```
+
+The limit must use the same unit and horizon as the cohort. For full runnable
+examples, see [example_test.go](../evaluation/tailrisk/example_test.go).
+Keep the full report for exact comparisons. A scalar rounded ES may conceal
+fractional micro-units or represent a different integer at large magnitudes.
+A threshold result is only one externally defined review check, not a policy
+approval, forecast, or guarantee of future losses.
+
+## 6. Composition and offline report admission
 
 ```text
 reconciled ledger -- net closed-cycle PnL --> profitfactor.Compute
@@ -228,18 +286,21 @@ Out of scope: weighted observations, EVT, extrapolation outside observed losses,
 portfolio optimization, annualization, exceedance backtesting and confidence
 intervals. Independent observations and statistical precision are not implied.
 
-## 6. Verification and references
+## 7. Verification and references
 
 The external tests compare every field against two independent references:
 expanded subobservations for small denominators and exact quantile-interval
 integration for arbitrary uint32 fractions. Regression cases cover empty strict
 tails, zero boundary mass, negative-only profits, signed extremes, adjacent
 integers above 2^53, canonical fractions, permutations, replication, monotonicity,
-affine transformations and deterministic cancellation. The size boundary is
+affine transformations, exact signed midpoint rounding, cancellation to positive
+zero, facade equivalence, pointer nilability, ownership and deterministic
+cancellation across power-of-two merge and 256-element copy boundaries. The size boundary is
 exercised through a test-build-only bridge without allocating a giant slice.
 
 - [Acerbi and Tasche, On the coherence of Expected Shortfall](https://arxiv.org/abs/cond-mat/0104295).
 - [Go math/big.Rat.Float64](https://pkg.go.dev/math/big#Rat.Float64).
 - [Package charter](../evaluation/tailrisk/doc.go), [API](../evaluation/tailrisk/api.go),
   [five executable examples](../evaluation/tailrisk/example_test.go),
+  [tutorial](TUTORIAL.md#tailrisk-foundations), [FAQ](FAQ_%26_TIPS.md#tailrisk-faq),
   [Profit Factor](PROFITFACTOR.md), [Drawdown](DRAWDOWN.md).

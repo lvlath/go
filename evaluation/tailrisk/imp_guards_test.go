@@ -15,26 +15,7 @@ import (
 	"github.com/lvlath/go/evaluation/tailrisk"
 )
 
-// pollContext deterministically cancels on a selected logical checkpoint.
-type pollContext struct {
-	context.Context
-	cancel      context.CancelFunc
-	calls, stop int
-}
-
-// newPollContext retains the standard context cancellation contract, including Done.
-func newPollContext(stop int) *pollContext {
-	ctx, cancel := context.WithCancel(context.Background())
-	return &pollContext{Context: ctx, cancel: cancel, stop: stop}
-}
-
-func (c *pollContext) Err() error {
-	c.calls++
-	if c.calls >= c.stop {
-		c.cancel()
-	}
-	return c.Context.Err()
-}
+// TestAdmission checks conflicting invalid inputs, canonical empty success and pointer nilability.
 func TestAdmission(t *testing.T) {
 	l := tailrisk.Level{Numerator: 1, Denominator: 2}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -58,6 +39,8 @@ func TestAdmission(t *testing.T) {
 		t.Fatal("nilability")
 	}
 }
+
+// TestCancellationEveryCheckpoint cancels every logical checkpoint in a 777-row multi-pass computation.
 func TestCancellationEveryCheckpoint(t *testing.T) {
 	x := make([]int64, 777)
 	for i := range x {
@@ -89,6 +72,8 @@ func TestCancellationEveryCheckpoint(t *testing.T) {
 		t.Fatal("empty publication")
 	}
 }
+
+// TestSyntheticAdmission checks the exact native payload limit without constructing an impossible slice.
 func TestSyntheticAdmission(t *testing.T) {
 	maxN := int(^uint(0)>>1) / 16
 	l := tailrisk.Level{Numerator: 1, Denominator: 2}
@@ -132,4 +117,56 @@ func TestDeadline(t *testing.T) {
 	if r != (tailrisk.Result{}) || !errors.Is(e, context.DeadlineExceeded) {
 		t.Fatal(r, e)
 	}
+}
+
+// TestCancellationAtChunkBoundaries verifies every poll on adjacent input sizes,
+// including a final short copy and an exhausted-run merge tail.
+func TestCancellationAtChunkBoundaries(t *testing.T) {
+	const stride = 256
+	level := tailrisk.Level{Numerator: 5, Denominator: 8}
+	for _, n := range []int{1, 2, 255, 256, 257, 511, 512, 513} {
+		x := make([]int64, n)
+		for i := range x {
+			x[i] = int64((n - i) % 17)
+		}
+		before := slices.Clone(x)
+		probe := newPollContext(1 << 30)
+		_, err := tailrisk.Compute(probe, x, level)
+		probe.cancel()
+		if err != nil {
+			t.Fatal(err)
+		}
+		chunks := (n + stride - 1) / stride
+		passes := 0
+		for width := 1; width < n; width *= 2 {
+			passes++
+		} // Fixture sizes are bounded.
+		want := 1 + chunks + passes*chunks + chunks + 1 + 1
+		if probe.calls != want {
+			t.Fatalf("n=%d polls=%d want=%d", n, probe.calls, want)
+		}
+		for stop := 1; stop <= want; stop++ {
+			ctx := newPollContext(stop)
+			got, e := tailrisk.Compute(ctx, x, level)
+			ctx.cancel()
+			if got != (tailrisk.Result{}) || !errors.Is(e, context.Canceled) || !slices.Equal(x, before) {
+				t.Fatalf("n=%d poll=%d got=%+v err=%v", n, stop, got, e)
+			}
+		}
+	}
+}
+
+// TestDetachedReports mutates the input only after return and verifies that
+// published witnesses remain unchanged and independent calls do not reuse state.
+func TestDetachedReports(t *testing.T) {
+	x := []int64{1, 2, 3, 10}
+	l := tailrisk.Level{Numerator: 5, Denominator: 8}
+	r := compute(t, x, l)
+	want := r
+	x[3] = 1000
+	next := compute(t, x, l)
+	if r != want || next == r {
+		t.Fatal("result ownership or stale computation")
+	}
+	checkReference(t, next, integrated(x, l))
 }

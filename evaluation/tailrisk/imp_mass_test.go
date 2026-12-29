@@ -6,13 +6,15 @@
 package tailrisk_test
 
 import (
-	"github.com/lvlath/go/evaluation/tailrisk"
 	"math"
 	"math/big"
 	"slices"
 	"testing"
+
+	"github.com/lvlath/go/evaluation/tailrisk"
 )
 
+// TestGolden anchors the hand-derived boundary-mass table independently of the oracles.
 func TestGolden(t *testing.T) {
 	cases := []struct {
 		x           []int64
@@ -36,6 +38,8 @@ func TestGolden(t *testing.T) {
 		}
 	}
 }
+
+// TestExhaustive enumerates all 13,068 short-cohort and level combinations against both references.
 func TestExhaustive(t *testing.T) {
 	for n := 1; n <= 5; n++ {
 		x := make([]int64, n)
@@ -66,6 +70,8 @@ func TestExhaustive(t *testing.T) {
 		visit(0)
 	}
 }
+
+// TestExtremes protects signed endpoints, adjacent large integers and canonical positive zero.
 func TestExtremes(t *testing.T) {
 	for _, x := range [][]int64{{math.MinInt64}, {math.MaxInt64}, {math.MinInt64, math.MaxInt64, math.MaxInt64}, {1 << 53, 1<<53 + 1, 1<<53 + 2}, {0, 0, 0}, {math.MinInt64, math.MinInt64, math.MaxInt64}} {
 		for _, l := range []tailrisk.Level{{Numerator: 1, Denominator: 2}, {Numerator: 4294967294, Denominator: 4294967295}, {Numerator: 1, Denominator: 4294967295}} {
@@ -77,6 +83,8 @@ func TestExtremes(t *testing.T) {
 		}
 	}
 }
+
+// TestMetamorphic checks canonical fractions, permutations, replication and affine transformations.
 func TestMetamorphic(t *testing.T) {
 	x := []int64{7, -9, 2, 0, 7, 13, -1, 8, 4, 5, 2, 0}
 	l := tailrisk.Level{Numerator: 19, Denominator: 20}
@@ -161,4 +169,53 @@ func FuzzCompute(f *testing.F) {
 		l := tailrisk.Level{Numerator: a, Denominator: b}
 		checkReference(t, compute(t, x, l), integrated(x, l))
 	})
+}
+
+// TestNearestEvenMidpoints checks independently known binary64 midpoint outcomes.
+// Values are constructed as integer losses so the mathematical half-way value
+// is not lost by computing an expected average in floating point.
+func TestNearestEvenMidpoints(t *testing.T) {
+	const base int64 = 1 << 53
+	level := tailrisk.Level{Numerator: 1, Denominator: 2}
+	for _, tc := range []struct {
+		x    []int64
+		num  int64
+		want float64
+	}{
+		{[]int64{0, 0, base, base + 2}, base + 1, float64(base)},
+		{[]int64{0, 0, base + 2, base + 4}, base + 3, float64(base + 4)},
+		{[]int64{math.MinInt64, math.MinInt64, -base - 2, -base}, -base - 1, float64(-base)},
+		{[]int64{math.MinInt64, math.MinInt64, -base - 4, -base - 2}, -base - 3, float64(-base - 4)},
+	} {
+		r := compute(t, tc.x, level)
+		if r.ESNumerator != big.NewInt(tc.num).String() || r.ESDenominator != "1" || math.Float64bits(r.ES) != math.Float64bits(tc.want) {
+			t.Fatalf("midpoint: %+v, want exact %d and rounded %.0f", r, tc.num, tc.want)
+		}
+		checkReference(t, r, integrated(tc.x, level))
+	}
+}
+
+// TestExactZeroByCancellation checks a zero produced by signed arithmetic rather
+// than by an all-zero input; the ES fraction and the positive-zero bit are fixed.
+func TestExactZeroByCancellation(t *testing.T) {
+	x := []int64{-10, -10, -3, 3}
+	r := compute(t, x, tailrisk.Level{Numerator: 1, Denominator: 2})
+	checkReference(t, r, integrated(x, tailrisk.Level{Numerator: 1, Denominator: 2}))
+	if r.VaR != -10 || r.ESNumerator != "0" || r.ESDenominator != "1" || math.Float64bits(r.ES) != 0 {
+		t.Fatalf("signed zero: %+v", r)
+	}
+}
+
+// TestMergeChunkBoundaries crosses both power-of-two merge widths and the
+// 256-element cancellation stride; a nonuniform input prevents a trivial sort.
+func TestMergeChunkBoundaries(t *testing.T) {
+	for _, n := range []int{1, 2, 3, 255, 256, 257, 511, 512, 513, 1023, 1024, 1025} {
+		x := make([]int64, n)
+		for i := range x {
+			x[i] = int64((i*71+19)%97 - 48)
+		}
+		for _, l := range []tailrisk.Level{{Numerator: 5, Denominator: 8}, {Numerator: math.MaxUint32 - 1, Denominator: math.MaxUint32}} {
+			checkReference(t, compute(t, x, l), integrated(x, l))
+		}
+	}
 }

@@ -175,7 +175,7 @@ Domain directory: [`market/`](../market/README.md).
 | `fvg`           | [FVG.md](FVG.md)                     | [doc.go](../market/fvg/doc.go)           | Causal three-bar gap events, exact represented-width thresholds, original boundaries and confirmation indices; batch-only.                  |
 | `doubleturn` | [DOUBLETURN.md](DOUBLETURN.md) | [doc.go](../market/doubleturn/doc.go) | Exact consecutive-pivot geometry, strict later neckline crossing and replayable masked close stream. |
 
-## Evaluation: risk, realized performance and forecast quality (9)
+## Evaluation: risk, realized performance and forecast quality (10)
 
 Domain directory: [`evaluation/`](../evaluation/README.md).
 
@@ -185,7 +185,7 @@ Domain directory: [`evaluation/`](../evaluation/README.md).
 | `sharpe`        | [SHARPE.md](SHARPE.md)               | [doc.go](../evaluation/sharpe/doc.go)        | Exact-input excess-return ratio, explicit population/sample denominator and conditional independently rounded annualization; batch-only.    |
 | `sortino`       | [SORTINO.md](SORTINO.md)             | [doc.go](../evaluation/sortino/doc.go)       | Exact target-relative full-count downside RMS ratio, independently rounded conditional annualization; batch-only.                           |
 | `profitfactor`  | [PROFITFACTOR.md](PROFITFACTOR.md)   | [doc.go](../evaluation/profitfactor/doc.go)  | Exact closed-cycle net PnL aggregation, correctly rounded ratio and explicit undefined reasons; batch-only.                                 |
-| `tailrisk` | [TAILRISK.md](TAILRISK.md) | [doc.go](../evaluation/tailrisk/doc.go) | Exact empirical VaR and rational ES with atomic boundary mass, signed integer losses. |
+| `tailrisk` | [TAILRISK.md](TAILRISK.md) | [doc.go](../evaluation/tailrisk/doc.go) | Exact empirical VaR and rational ES with atomic boundary mass; rational confidence, full-report presets and definition-preserving projections. |
 | `pairedloss` | [PAIREDLOSS.md](PAIREDLOSS.md) | [doc.go](../evaluation/pairedloss/doc.go) | Exact matched forecast losses and independent coverage; trace or bounded summary, disjoint fold Merge and PLL1. |
 | `walkforward` | [WALKFORWARD.md](WALKFORWARD.md) | [doc.go](../evaluation/walkforward/doc.go) | Causal train/calibration/test admission, predetermined risk purge, embargo, independent masks and label maturity. |
 | `forecastscore` | [FORECASTSCORE.md](FORECASTSCORE.md) | [doc.go](../evaluation/forecastscore/doc.go) | Exact paired binary Brier and Gain, original-index coverage, represented-value reliability bins and ECE. |

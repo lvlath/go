@@ -127,7 +127,8 @@
 //   - sharpe: Matched-period excess-return mean divided by standard deviation.
 //   - sortino: Target-relative mean divided by downside deviation.
 //   - profitfactor: Exact gross positive/net-negative trade totals and ratio.
-//   - tailrisk: Exact empirical integer VaR, rational ES and atomic boundary mass.
+//   - tailrisk: Exact empirical integer VaR, rational ES and atomic boundary mass;
+//     Compute is canonical, Compute95 and Compute99 retain the full report.
 //   - pairedloss: Exact paired forecast losses and coverage, detached trace or bounded summary,
 //     transactional AddRows, exact Merge and PLL1 continuation.
 //   - walkforward: Chronological three-way admission, predetermined risk purge,
@@ -291,7 +292,8 @@
 //     moments, shifts and rational-root rounding have bit-dependent costs.
 //   - profitfactor: One O(n) scan and O(1) bounded workspace on fixed Go architectures;
 //     exact integer accumulation, rational rounding and decimal formatting.
-//   - tailrisk: O(n log n) integer ordering, 16n-byte work payload and bounded wide arithmetic.
+//   - tailrisk: O(n log n) integer ordering, 16n-byte work payload and bounded wide arithmetic;
+//     scalar projections execute the full kernel and do not reduce workspace.
 //   - pairedloss: O(n*W) batch time, W=34 fixed limbs; O(n+W) trace space or O(W)
 //     summary/chunk space, fixed exact state and no retained rows.
 //   - walkforward: One O(n) validation pass and one O(n) classification pass;
@@ -472,7 +474,9 @@
 //     are not profitable infinite scores. Explicit annualization assumptions.
 //   - profitfactor: Integer net P/L units, preserve MinInt64 magnitude. No trades/no losses yield
 //     undefined status, not infinity; no hidden fee calculation.
-//   - tailrisk: Positive losses; rational confidence; preserve boundary ties and exact ES evidence.
+//   - tailrisk: Positive losses, rational confidence, preserved boundary ties and exact ES evidence.
+//     Empty success is undefined; errors return Result{}. Check definition even for projections.
+//     Compare exact rational ES to integer limits; never infer sample adequacy from Defined.
 //   - pairedloss: Both losses use the same three-way mask; Gain is not rounded MAE
 //     subtraction. Row range and summary range differ. One owner, disjoint folds,
 //     no automatic join, model training, inference or source authentication.

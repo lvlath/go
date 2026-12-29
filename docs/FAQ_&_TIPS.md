@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: lbfgs, impact, firstpassage, competingrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -187,6 +187,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [67. GBDT FAQ: Leakage, Numerical Tails and Exact Split Ordering](#gbdt-faq)
 - [68. Isotonic FAQ: Exact Plateaus, Range Policies and Held-Out Evidence](#isotonic-faq)
 - [69. CompetingRisk FAQ: Cohort Support and Right Censoring](#competingrisk-faq)
+- [70. TailRisk FAQ: Exact Boundary Mass and Safe Reporting](#tailrisk-faq)
 
 ---
 
@@ -10042,6 +10043,32 @@ Neither. The residual tolerance only detects numerical failure. The two ambiguit
 ### Q69.5. How do I combine FirstPassage, WalkForward and CompetingRisk?
 
 Retain one planned episode per ID, apply common calendar maturity before inspecting winners and preserve uncertainty. Normalize the last confirmed prefix to the common duration grid. Binary score admission and CIF admission are different: do not remove known censor histories merely because BinaryLabel is invalid. The [event cohort audit](../examples/event_cohort.go) reports gaps and risk support by source and regime, and demonstrates a ranking reversal that blocks automatic deployment. See [guide](COMPETINGRISK.md) and [tutorial](TUTORIAL.md#competingrisk-foundations).
+
+---
+
+<a id="tailrisk-faq"></a>
+
+## 70. TailRisk FAQ: Exact Boundary Mass and Safe Reporting
+
+### Q70.1. Why can VaR be zero while ES is positive?
+
+VaR is the exact ascending rank, not a tail average. The prescribed worst mass can include both positive losses and some of the zero atom. Keep genuine observed zeros in the denominator; a no-claim exposure is not missing data. The 32-policy example gives VaR 0 and ES 300000 cents at 95%.
+
+### Q70.2. Why not average losses strictly above VaR?
+
+That averages a different mass. At `[0,0,10,10]` and 3/4, there are no strict exceedances, but ES is 10. At `[1,2,3,10]` and 5/8, exact ES is 23/3 rather than 10. The full report supplies both T and B in subunits of size 1/b.
+
+### Q70.3. Which facade should I call?
+
+Use `Compute` for explicit rational confidence, `Compute95` or `Compute99` for complete preset reports. `ComputeVaR` and `ComputeRoundedES` return a scalar, definition flag and error; both execute the full canonical operation. Use a full report for exact comparisons, serialization or both risk measures. Check error before Defined. IsNil checks only pointer presence.
+
+### Q70.4. Can I use rounded ES to check an exact monetary limit?
+
+No. Decode ESNumerator/ESDenominator as a rational and compare to the limit in the original unit. Above 2^53, adjacent int64 losses may round alike, and exact MaxInt64 can round to 2^63. VaR remains exact int64; do not clamp either value or sort float64 losses. Reject MinInt64 before negating net PnL in the caller.
+
+### Q70.5. Does a defined report authorize a larger risk budget?
+
+No. Mathematical definition requires only a nonempty valid cohort. Report the effective tail mass, source cutoff, unit, unresolved outcomes, horizon and externally chosen admission criteria. At N=71 and 95%, 3.55 observations are in the tail; at N=2, only 0.10. Retain chronological marks for drawdown and never average weekly VaR/ES. See [guide](TAILRISK.md), [tutorial](TUTORIAL.md#tailrisk-foundations) and [checked scenario](../examples/closed_cycle_risk.go).
 
 ---
 

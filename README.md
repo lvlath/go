@@ -133,7 +133,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 Use the explicit `v1.0.0` version after publication; when reviewing the release candidate before the tag exists, use the exact candidate commit instead. Migrating from the flat v0 layout? Read the [migration guide](docs/MIGRATION_V1.md), [changelog](CHANGELOG.md), and [release compatibility policy](docs/RELEASE.md).
 
-The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFGS, Logistic, GBDT, Isotonic and CompetingRisk. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
+The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFGS, Logistic, GBDT, Isotonic, CompetingRisk and TailRisk. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
 
 ---
 
@@ -852,7 +852,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`fvg`](market/fvg/doc.go)           | Confirmed three-bar gap events with exact width decisions and original bounds.                                                                 | O(n) time, O(g+1) output; O(1) auxiliary state; directional projections retain all canonical events transiently.           | Versioned event archives, partitioned replay and separate crossing studies.                                    |
 | [`doubleturn`](market/doubleturn/doc.go) | Confirmed double-top/bottom events from consecutive pivots and strict later neckline crossings. | Exact represented-input thresholds, masked reset, full v1 stream checkpoint. | Causal structural event surveillance. |
 
-### 9. Evaluation: risk, realized performance and forecast quality (9)
+### 9. Evaluation: risk, realized performance and forecast quality (10)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
@@ -860,7 +860,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`sharpe`](evaluation/sharpe/doc.go)        | Exact-input per-period excess-return Sharpe, explicit DDOF and independently rounded IID scaling.                                              | O(n) bounded-width work, O(1) workspace, no floating excess or variance loss.                                              | Manager screening, net-cost strategy review, treasury risk reports.                                            |
 | [`sortino`](evaluation/sortino/doc.go)       | Exact-input mean excess over full-count downside RMS, explicit MAR and optional independently rounded scaling.                                 | O(n) bounded-width work, O(1) workspace; singleton losses valid, zero downside undefined.                                  | Downside-focused mandate comparison, inflation audits and options risk review.                                 |
 | [`profitfactor`](evaluation/profitfactor/doc.go)  | Exact integer closed-cycle profit/loss totals, counts, nearest-even ratio and explicit undefined reasons.                                      | O(n) time, O(1) bounded workspace on fixed Go architectures; no signed abs overflow.                                       | Realized ledger reconciliation, net-cost audits and comparable cohort reviews.                                 |
-| [`tailrisk`](evaluation/tailrisk/doc.go) | Exact signed-loss VaR, rational ES and atomic mass evidence. | Stable integer merge, O(n log n) time and 16n-byte work payload plus bounded wide arithmetic. | Comparable cohorts and offline risk reports. |
+| [`tailrisk`](evaluation/tailrisk/doc.go) | Exact signed-loss VaR, rational ES and atomic mass evidence; explicit 95% and 99% full-report presets. | Stable integer merge, O(n log n) time and 16n-byte work payload plus bounded wide arithmetic. | Comparable cohorts, exact integer-limit checks and offline risk reports. |
 | [`pairedloss`](evaluation/pairedloss/doc.go) | Paired absolute forecast losses, coverage and exact gain; optional row trace. | Independent masks, exact bounded accumulation, disjoint Merge and PLL1 continuation. | Matched candidate/baseline quality monitoring. |
 | [`walkforward`](evaluation/walkforward/doc.go) | Causal Train/Calibration/Test admission with independent issue and score masks. | Exact signed-time comparisons, explicit gaps, fixed-risk purge; O(n) time, O(1) auxiliary space, 4n-byte result payload. | Delayed telemetry, expanding/rolling model releases and early-stop-safe research; [guide](docs/WALKFORWARD.md). |
 | [`forecastscore`](evaluation/forecastscore/doc.go) | Exact paired binary Brier, signed Gain, original-index coverage and two reliability histograms. | Exact represented binary64 binning, independent nearest-even ratios, O(n+b) fixed-width time. | Defect, incident and failure-risk audits; [guide](docs/FORECASTSCORE.md). |
@@ -2451,7 +2451,23 @@ policy external. See [PROFITFACTOR.md](docs/PROFITFACTOR.md),
 
 ### Tail risk: exact empirical VaR and Expected Shortfall
 
-Use [`tailrisk.Compute`](evaluation/tailrisk/doc.go) for equally weighted signed integer losses with rational confidence. Positive values are losses; negative values are profits. Preserve exact integer VaR, reduced ES and atomic boundary witnesses. Empty is undefined, not measured zero. Never average strict exceedances or weekly VaR/ES. See [TAILRISK.md](docs/TAILRISK.md) and [closed-cycle audit](examples/closed_cycle_risk.go).
+Use [`tailrisk.Compute`](evaluation/tailrisk/api.go) for one equally weighted signed integer loss cohort, with an explicit rational confidence. Positive values are losses; negative values are profits. Preserve the exact integer VaR, reduced ES fraction, and tail and boundary mass. Empty success is undefined, not measured zero.
+
+| API | Report policy |
+| --- | --- |
+| `Compute(ctx, losses, level)` | Arbitrary valid rational level; complete exact witnesses. |
+| `Compute95(ctx, losses)` / `Compute99(ctx, losses)` | Explicit 19/20 or 99/100 confidence; complete report. |
+| `ComputeVaR(ctx, losses, level)` | Exact integer VaR, definition flag and error. |
+| `ComputeRoundedES(ctx, losses, level)` | Rounded ES, definition flag and error; no exact fraction. |
+
+All wrappers delegate to the same full kernel; scalar projections do not save sorting or workspace. Check the error before the definition flag. Compare integer limits to the exact ES fraction rather than the rounded scalar. Never average strict exceedances or weekly VaR/ES. Report cohort kind, units, cutoff, unresolved outcomes and actual tail mass; 71 closures at 95% contribute only 3.55 tail observations.
+
+See [TAILRISK.md](docs/TAILRISK.md), [tutorial](docs/TUTORIAL.md#tailrisk-foundations), [FAQ](docs/FAQ_%26_TIPS.md#tailrisk-faq), [five checked examples](evaluation/tailrisk/example_test.go) and [closed-cycle audit](examples/closed_cycle_risk.go).
+
+```sh
+go test ./evaluation/tailrisk -run '^Example' -count=1 -v
+go run ./examples/verify.go -only closed_cycle_risk -repeat -race
+```
 
 ### PairedLoss: matched forecast evaluation and exact aggregation
 

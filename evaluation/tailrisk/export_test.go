@@ -5,5 +5,6 @@
 // No production symbol or additional algorithm is introduced.
 package tailrisk
 
-// AdmitForTest reaches admission with a synthetic size without allocating arrays.
+// AdmitForTest reaches admission with a synthetic nonnegative size without allocating arrays.
+// The bridge exists only in test builds; all assertions and test functions are external.
 var AdmitForTest = admit
