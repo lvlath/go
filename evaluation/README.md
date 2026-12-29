@@ -6,7 +6,7 @@ This family labels sampled competing events, admits chronological forecast cohor
 
 Start with the input object: sampled equity, compatible return/target rows, completed net PnL cycles, explicit issue/risk/availability metadata, or matured actual/model/baseline predictions. A favorable forecast score and realized profitability answer distinct questions and must be reported independently.
 
-This directory groups 8 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/evaluation/<package>`; the family itself is a navigation directory, not an aggregate API.
+This directory groups 9 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/evaluation/<package>`; the family itself is a navigation directory, not an aggregate API.
 
 ## Choose a package
 
@@ -20,6 +20,7 @@ This directory groups 8 public algorithm packages within one Go module. Import t
 | [`walkforward`](walkforward/doc.go) | Causal three-way chronological roles, separate issue/score masks, predetermined risk purge and label maturity. | Establish train/calibration/test admission before fitting, calibrating or scoring a forecast. | [Guide](../docs/WALKFORWARD.md) |
 | [`forecastscore`](forecastscore/doc.go) | Exact paired Brier, signed Gain, independent reliability bins and ECE. | Audit frozen binary probabilities on an identical matured cohort; report coverage and calibration separately. | [Guide](../docs/FORECASTSCORE.md) |
 | [`firstpassage`](firstpassage/doc.go) | First confirmed competing event, proof availability and explicit uncertainty; batch-only. | Label one episode on a fixed sampled grid without filling gaps or guessing order. | [Guide](../docs/FIRSTPASSAGE.md) |
+| [`competingrisk`](competingrisk/doc.go) | Aalen–Johansen cumulative incidence for two exclusive causes and right censoring. | Estimate a mature cohort, inspect supported horizons and preserve missing-outcome sensitivity. | [Guide](../docs/COMPETINGRISK.md) |
 
 ## How these packages compose
 
@@ -47,6 +48,8 @@ For two frozen probabilities of the same binary event, `forecastscore.ScoreBinar
 
 `firstpassage.Evaluate` supplies a caller-owned binary target and prefix maturity; preserve all six outcome counts. Adapt the fixed inclusive risk End with checked End+1 before WalkForward; never substitute the early event time.
 
+For cohort incidence, adapt proven events to normalized durations and final observation loss to its last confirmed tick. Keep pending and ambiguous outcomes visible; do not require a valid binary label for right-censored histories. `competingrisk.Estimate` is a separate cohort estimator, not a FirstPassage classifier or forecast score.
+
 `cusum` and `bootstrap` live in [`timeseries`](../timeseries/README.md) and [`stochastic`](../stochastic/README.md). They can consume appropriately aligned evaluation evidence; the two reports remain independent.
 
 ## Contract boundaries
@@ -64,6 +67,7 @@ For two frozen probabilities of the same binary event, `forecastscore.ScoreBinar
 - [Causal split audit](../examples/causal_split_audit.go) — Validate an industrial pressure grid, freeze issue-only forecasts, admit final targets and independently verify the last pair and eligible contiguous blocks.
 - [Binary forecast audit](../examples/binary_forecast_audit.go) — Freeze a prior before test, audit separate Brier/MAE evidence, preserve independent masks and compare zero stress on the same cohort.
 - [Sampled event audit](../examples/sampled_event_audit.go) — Reconcile six outcomes, unknown bounds, delayed proof, fixed-risk overlap and common Brier cohort.
+- [Event cohort audit](../examples/event_cohort.go) — Fixed maturity, normalized censor times, ambiguity sensitivity and separate source-version cohorts.
 
 From the repository root, `go test ./evaluation/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

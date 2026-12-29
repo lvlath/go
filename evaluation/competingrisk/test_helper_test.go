@@ -1,31 +1,40 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2025-2026 katalvlaran
+
+// Package competingrisk_test verifies the public cohort contract with typed assertions.
+// Numerical reference arithmetic is independent of the production recurrence.
 package competingrisk_test
 
 import (
 	"context"
-	cr "github.com/lvlath/go/evaluation/competingrisk"
 	"math"
 	"math/big"
 	"sort"
 	"testing"
+
+	"github.com/lvlath/go/evaluation/competingrisk"
 )
 
-func estimate(t *testing.T, rows []cr.Subject) *cr.CurveResult {
+// estimate computes a complete public curve or stops the owning test.
+func estimate(t *testing.T, rows []competingrisk.Subject) *competingrisk.CurveResult {
 	t.Helper()
-	c, e := cr.Estimate(context.Background(), rows, len(rows))
+	c, e := competingrisk.Estimate(context.Background(), rows, len(rows))
 	if e != nil {
 		t.Fatal(e)
 	}
 	return c
 }
+
+// closeTo checks finite probabilities against an independently computed absolute tolerance.
 func closeTo(t *testing.T, a, b float64) {
 	t.Helper()
-	if math.IsNaN(a) || math.Abs(a-b) > 5e-14 {
+	if math.IsNaN(a) || math.IsInf(a, 0) || math.Abs(a-b) > 5e-14 {
 		t.Fatalf("got %.17g want %.17g", a, b)
 	}
 }
-func compare(t *testing.T, a, b cr.Point) {
+
+// compare checks exact structural evidence separately from rounded probabilities.
+func compare(t *testing.T, a, b competingrisk.Point) {
 	t.Helper()
 	closeTo(t, a.Survival, b.Survival)
 	closeTo(t, a.FirstCIF, b.FirstCIF)
@@ -42,7 +51,7 @@ func compare(t *testing.T, a, b cr.Point) {
 }
 
 // oracle rescans the original cohort for each time and multiplies full rational matrices.
-func oracle(rows []cr.Subject) []cr.Point {
+func oracle(rows []competingrisk.Subject) []competingrisk.Point {
 	times := map[int64]bool{}
 	for _, r := range rows {
 		times[r.Duration] = true
@@ -54,20 +63,20 @@ func oracle(rows []cr.Subject) []cr.Point {
 	sort.Slice(ts, func(i, j int) bool { return ts[i] < ts[j] })
 	v := [3]big.Rat{}
 	v[0].SetInt64(1)
-	out := make([]cr.Point, 0, len(ts))
+	out := make([]competingrisk.Point, 0, len(ts))
 	for _, t := range ts {
-		p := cr.Point{Time: t}
+		p := competingrisk.Point{Time: t}
 		for _, r := range rows {
 			if r.Duration >= t {
 				p.AtRisk++
 			}
 			if r.Duration == t {
 				switch r.Cause {
-				case cr.First:
+				case competingrisk.First:
 					p.FirstCount++
-				case cr.Second:
+				case competingrisk.Second:
 					p.SecondCount++
-				case cr.Censor:
+				case competingrisk.Censor:
 					p.Censored++
 				}
 			}
@@ -95,4 +104,8 @@ func oracle(rows []cr.Subject) []cr.Point {
 	}
 	return out
 }
-func row(t int64, c cr.Cause) cr.Subject { return cr.Subject{Duration: t, Cause: c} }
+
+// row constructs one value-only subject without implicit time conversion.
+func row(t int64, c competingrisk.Cause) competingrisk.Subject {
+	return competingrisk.Subject{Duration: t, Cause: c}
+}

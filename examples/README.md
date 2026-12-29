@@ -30,6 +30,7 @@ Use an IDE's Go file run configuration (for a companion, include both files), or
 | causal_split | `go run ./examples/causal_split_audit.go` | series, walkforward, pairedloss | Original pressure grid, two-phase causal admission, frozen predictions, matched mature loss, manual final pair and gap-safe block eligibility |
 | binary_forecast | `go run ./examples/binary_forecast_audit.go` | walkforward, forecastscore, pairedloss | Frozen prior and zero stress on the same 11 pairs, future-label isolation, exact squared/absolute loss and reliability checks |
 | sampled_event | `go run ./examples/sampled_event_audit.go` | firstpassage, walkforward, forecastscore | Six-outcome reconciliation, causal label maturity, fixed-risk overlap and independently checked common Brier cohort |
+| event_cohort | `go run ./examples/event_cohort.go` | firstpassage, walkforward, competingrisk | Fixed maturity, gap diagnostics, unknown bounds and sensitivity across independent source versions |
 | book_execution | `go run ./examples/book_execution.go` | orderbook, sweep, asof, impact | Separate modeled and confirmed evidence, 1/15/60-second horizon attribution, independent exact witnesses and future-suffix isolation |
 
 ## Consolidated structural and forecast evidence

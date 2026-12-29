@@ -43,6 +43,7 @@ var scenarios = []scenario{
 	{"causal_split", []string{"causal_split_audit.go"}},
 	{"binary_forecast", []string{"binary_forecast_audit.go"}},
 	{"sampled_event", []string{"sampled_event_audit.go"}},
+	{"event_cohort", []string{"event_cohort.go"}},
 	{"book_execution", []string{"book_execution.go"}},
 	{"channels", []string{"causal_channel_monitor.go"}},
 	{"volume", []string{"volume_feature_replay.go"}},

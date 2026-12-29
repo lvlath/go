@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: lbfgs, impact, firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: lbfgs, impact, firstpassage, competingrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -134,6 +134,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [61. Logistic Foundations: Regularized Binary Probabilities and Matured Holdout](#logistic-foundations)
 - [62. GBDT Foundations: Train-only Quantiles and Frozen Binary Trees](#gbdt-foundations)
 - [63. Isotonic Foundations: Exact Weighted Calibration of Frozen Scores](#isotonic-foundations)
+- [64. CompetingRisk Foundations: Cohort Incidence and Right Censoring](#competingrisk-foundations)
 
 ---
 
@@ -149,7 +150,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 66 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 67 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -203,6 +204,7 @@ paired forecast evaluation pairedloss.Result           exact-pair Summary / orig
 chronological admission    walkforward.Result          original-index Role / Reason / CanIssue / CanScore
 binary probability audit   forecastscore.Result        common Included / Brier, Gain, independent bins and ECE
 sampled competing events   firstpassage.Result         Outcome / At / KnownAt / binary label validity
+competing-risk cohorts     competingrisk.CurveResult   Survival / FirstCIF / SecondCIF / risk counts
 Wilder RSI factor          *rsi.Result                 aligned oscillator / Valid mask
 MACD trend difference      *macd.Result                aligned Line / Signal / Histogram masks
 MFI volume-weighted flow   *mfi.Result                 aligned Values / Valid with compensated rolling window
@@ -307,7 +309,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [orderbook](ORDERBOOK.md), [impact](IMPACT.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
-- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md), [firstpassage](FIRSTPASSAGE.md).
+- **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md), [firstpassage](FIRSTPASSAGE.md), [competingrisk](COMPETINGRISK.md).
 - **Continuous numerical optimization (`optim/`):** [lbfgs](LBFGS.md) — fixed smooth objective, explicit plan and computed stationarity.
 - **Execution feasibility and witnesses (`execution/`):** [sweep](SWEEP.md) — one admitted snapshot, explicit request, independently rounded capacity and exact price-lot witness.
 
@@ -331,7 +333,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 66 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 67 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -694,6 +696,7 @@ See [IMPACT.md](IMPACT.md), [Impact FAQ](FAQ_%26_TIPS.md#impact-faq) and the [fi
     State B (disjoint observations) ─┘
 
     Sampled predicates ──► [firstpassage] ──► caller label / maturity / fixed risk
+    Normalized mature cohort ──► [competingrisk] ──► Survival / two CIFs / risk counts
     Binary probabilities + reconciled labels ──► [forecastscore] (Brier / Gain / ECE)
 
     No realized PnL or individual-forecast confidence follows from skill.
@@ -9460,6 +9463,41 @@ go test -race ./ml/isotonic -count=1
 ```
 
 See [ISOTONIC.md](ISOTONIC.md) for exact arithmetic, errors, limits and ownership, and the [FAQ](FAQ_%26_TIPS.md#isotonic-faq) for range shift and one-plateau diagnostics.
+
+---
+
+<a id="competingrisk-foundations"></a>
+
+## 64. CompetingRisk Foundations: Cohort Incidence and Right Censoring
+
+Use [CompetingRisk](COMPETINGRISK.md) when mutually exclusive events compete within a cohort. Establish one subject per planned episode, a common normalized origin, a fixed horizon and an inclusive censor time. Both event increments use the same pre-event survival and risk set; censors leave afterward. A cohort CIF is neither a binary label nor an individualized prediction.
+
+### 64.1. Estimate once; query within support
+
+```go
+// Imports: context, fmt, github.com/lvlath/go/evaluation/competingrisk.
+rows := []competingrisk.Subject{
+    {Duration: 1, Cause: competingrisk.First},
+    {Duration: 1, Cause: competingrisk.Censor},
+    {Duration: 2, Cause: competingrisk.Second},
+    {Duration: 3, Cause: competingrisk.First},
+    {Duration: 4, Cause: competingrisk.Censor},
+}
+curve, err := competingrisk.Estimate(context.Background(), rows, len(rows))
+if err != nil { return err }
+point, ok := curve.At(4)
+if !ok { return fmt.Errorf("unsupported cohort horizon") }
+fmt.Printf("%.6f %.6f %.6f\n", point.FirstCIF, point.SecondCIF, point.Survival)
+// 0.466667 0.266667 0.266667
+```
+
+The raw first-event proportion is 2/5, not 7/15. At the last censor no subjects remain under observation, yet event-free survival is positive. Never allocate that mass to a cause. A query at 5 is unavailable. For repeated queries retain the curve; EstimateAt and EstimateFinal are one-shot projections, not more efficient partial fits.
+
+### 64.2. Compose with causal admission
+
+`firstpassage.Evaluate` labels each path; its Confirmed count is in normalized ticks. Convert a predeclared inclusive endpoint to checked End+1 for WalkForward. Keep the complete scheduled denominator, apply calendar maturity before admitting outcomes, and do not restrict the CIF cohort to CanScore: right-censored subjects have no valid binary label but contribute risk time. Timeout becomes administrative censoring at H; a confirmed loss uses the last known tick. Pending stays separate, and Ambiguous requires separate all-first/all-second sensitivity scenarios. These scenarios are not confidence intervals.
+
+Use the [five package examples](../evaluation/competingrisk/example_test.go) for reliability, job completion, deadline, observation loss and symmetry. Run the [event cohort audit](../examples/event_cohort.go) with `go run ./examples/verify.go -only event_cohort -repeat -race`. Its engineered candle, quote-position and decision-availability cohorts are deliberately separate; changing regime rankings under uncertainty blocks automatic deployment. See the [FAQ](FAQ_%26_TIPS.md#competingrisk-faq).
 
 ---
 

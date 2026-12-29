@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: lbfgs, impact, firstpassage, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: lbfgs, impact, firstpassage, competingrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -186,6 +186,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [66. Logistic FAQ: Prior, Stable Gradients and Frozen Probabilities](#logistic-faq)
 - [67. GBDT FAQ: Leakage, Numerical Tails and Exact Split Ordering](#gbdt-faq)
 - [68. Isotonic FAQ: Exact Plateaus, Range Policies and Held-Out Evidence](#isotonic-faq)
+- [69. CompetingRisk FAQ: Cohort Support and Right Censoring](#competingrisk-faq)
 
 ---
 
@@ -195,7 +196,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 66 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 67 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -355,6 +356,7 @@ Start with the question, not the algorithm name.
 | "How do I compare candidate and baseline forecasts after labels mature?" | `pairedloss.Score` / `Summarize` / `Accumulator.AddRows` | Exact common-pair loss, coverage and transactional replay. |
 | "How do I compare binary probability forecasts and audit calibration?" | `forecastscore.ScoreBinary` | Exact paired Brier Gain, independent reliability bins and ECE, explicit coverage. |
 | "Which sampled event came first, and when was the label provable?" | `firstpassage.Evaluate` / `EvaluateAt` | Six outcomes, explicit unresolved evidence, exact signed grid and prefix maturity. |
+| How do I estimate both competing event incidences? | `competingrisk.Estimate` | Fixed cohort, shared risk, explicit right censoring and support. |
 | “How strong are smoothed up/down changes in an ordered positive price feed?” | `rsi.ComputePeriod` / `Stream.Push` | Wilder oscillator with a validity mask or zero-allocation, single-owner recurrence. |
 | “How do fast and slow price trends diverge and how does that separation change?” | `macd.ComputeDefault` / `NewDefault` | SMA-seeded EMA, three signed aligned series, independent readiness masks and replayable Stream. |
 | “How much rising versus falling typical-price flow occurred over the most recent candles?” | `mfi.ComputeDefault` / `NewDefault` | Volume-weighted last-P-transition MFI, warmup mask, compensated rolling ring and detached checkpoint. |
@@ -10013,6 +10015,32 @@ A valid fitted plateau can have probability zero or one. A contrary outcome yiel
 ### Q68.6. How do I verify a change without weakening the contract?
 
 Run all external tests, including the grouped partition oracle through ten knots, near-equal exact fractions, extreme rational interpolation, cancellation and detached capacity checks. Use statement-weighted coverage per file and package, and `go test -race ./ml/isotonic`. See [the guide](ISOTONIC.md) and [tutorial](TUTORIAL.md#isotonic-foundations). No test-only production method, float frequency comparison, hidden clipping or signed narrowing of counts belongs in this kernel.
+
+---
+
+<a id="competingrisk-faq"></a>
+
+## 69. CompetingRisk FAQ: Cohort Support and Right Censoring
+
+### Q69.1. Why not one minus Kaplan–Meier?
+
+Treating the competing event as censoring estimates a different quantity. Aalen–Johansen removes both causes from the common survival transition. Both event increments use the same pre-event survival; same-time censors remain in the denominator until events have been processed.
+
+### Q69.2. Does loss of observation establish that no event occurred by H?
+
+No. A censor proves follow-up only through its last confirmed tick. Administrative timeout proves neither event through the fixed horizon and is a valid negative binary target. Loss is not a negative binary label; Pending and Ambiguous need separate accounting. Never use a later recovered observation to extend the confirmed prefix.
+
+### Q69.3. Can I query beyond the last observed time, or compare final points?
+
+`At` and `EstimateAt` report unavailable support even after complete absorption; `EstimateFinal` returns the last observed point, not a common horizon. Before the first point, a nonnegative supported query returns the initial event-free state. Group counts belong to their stored witness time. Compare cohorts at a shared supported horizon.
+
+### Q69.4. Is a small residual or an ambiguity scenario a confidence interval?
+
+Neither. The residual tolerance only detects numerical failure. The two ambiguity scenarios investigate alternate outcome classification. Fixed-denominator possible-event bounds describe unresolved observed frequencies, not statistical confidence intervals. Conditional independent censoring is an interpretation assumption; losses associated with turbulence can invalidate it.
+
+### Q69.5. How do I combine FirstPassage, WalkForward and CompetingRisk?
+
+Retain one planned episode per ID, apply common calendar maturity before inspecting winners and preserve uncertainty. Normalize the last confirmed prefix to the common duration grid. Binary score admission and CIF admission are different: do not remove known censor histories merely because BinaryLabel is invalid. The [event cohort audit](../examples/event_cohort.go) reports gaps and risk support by source and regime, and demonstrates a ranking reversal that blocks automatic deployment. See [guide](COMPETINGRISK.md) and [tutorial](TUTORIAL.md#competingrisk-foundations).
 
 ---
 
