@@ -39,6 +39,7 @@ var scenarios = []scenario{
 	{"portfolio", []string{"portfolio_risk_audit.go"}},
 	{"execution", []string{"execution_tape_audit.go"}},
 	{"structure", []string{"market_structure_surveillance.go"}},
+	{"confirmed_extrema", []string{"confirmed_extrema.go"}},
 	{"quality", []string{"forecast_quality_monitor.go"}},
 	{"causal_split", []string{"causal_split_audit.go"}},
 	{"binary_forecast", []string{"binary_forecast_audit.go"}},
