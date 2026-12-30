@@ -23,7 +23,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 70 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
+The catalog contains 71 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -40,10 +40,11 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`match`](match/doc.go): Minimum-weight perfect matching on selected even matrix subset.
 - [`tsp`](tsp/doc.go): Exact/approximate Hamiltonian tours and local improvement.
 
-### Dense algebra and numerical statistics (2)
+### Dense algebra and numerical statistics (3)
 
-- [`matrix`](matrix/doc.go): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
-- [`stats`](stats/doc.go): Scalar moments and immutable fitted scaling.
+- [`matrix`](numeric/matrix/doc.go): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
+- [`stats`](numeric/stats/doc.go): Scalar moments and immutable fitted scaling.
+- [`information`](numeric/information/doc.go): Equal-weight discrete Jensen-Shannon divergence with exact counts, stable per-bin contributions and first maximum.
 
 ### Time, features and alignment (10)
 
@@ -219,10 +220,11 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`match`:** Exact-or-error Blossom; Greedy is explicit, not fallback. Pairs use original indices; do not confuse matching with temporal motif search. Read [match charter](match/doc.go).
 - **`tsp`:** Christofides 1.5 requires symmetric complete metric costs and exact matching. Incumbent, exact solver, completion and proven optimum are different. Read [tsp charter](tsp/doc.go).
 
-### Dense algebra and numerical statistics (2)
+### Dense algebra and numerical statistics (3)
 
-- **`matrix`:** Preserve finite zero edges versus +Inf absence; metric closure is not topology. Directed incidence omits self-loops. Legacy QR reconstructs QᵀR; pivoted QR has its own contract. Check rank, residual, condition and convergence. Read [matrix charter](matrix/doc.go).
-- **`stats`:** DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout. Read [stats charter](stats/doc.go).
+- **`matrix`:** Preserve finite zero edges versus +Inf absence; metric closure is not topology. Directed incidence omits self-loops. Legacy QR reconstructs QᵀR; pivoted QR has its own contract. Check rank, residual, condition and convergence. Read [matrix charter](numeric/matrix/doc.go).
+- **`stats`:** DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout. Read [stats charter](numeric/stats/doc.go).
+- **`information`:** Preserve ordered admission, exact sums <= 2^53 and exact two-word cross-product difference/sum before binary64 conversion. Taylor-10 at computed d <= 1/8; direct positive-share logs otherwise, larger exact share first. Full Neumaier, first maximum, atomic nil result on failure; no smoothing, rounded-share subtraction or clipping. `MaxContribution` bounds-checks the recorded coordinate. See [charter](numeric/information/doc.go), [guide](docs/INFORMATION.md) and [shift monitor](examples/shift_monitor.go). Own dictionary/version, scheduled and common-ready masks, matured scoring and independent diagnostic threshold validation at the caller.
 
 ### Time, features and alignment (10)
 

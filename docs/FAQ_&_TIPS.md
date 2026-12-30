@@ -99,6 +99,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 - [11. Matrix FAQ](#faq-matrix-faq)
 - [12. Stats FAQ](#faq-stats-faq)
+  - [Information FAQ: discrete distribution shift](#information-faq)
 
 **Time, features and alignment**
 
@@ -202,7 +203,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 70 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 71 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -1824,6 +1825,30 @@ Use independent rational oracles on the exact original binary64 input values for
 Benchmark `Update`, `Merge`, `FitStandardizer`, and `Transform` as **separate** regimes; preparation belongs outside `b.N`. Include realistic feature dimensions and report toolchain, CPU, allocations, and actual workload shape. `Update`'s hot loop may avoid heap allocation, while final mean materialization and owning matrix outputs legitimately allocate.
 
 For derivations, runnable examples, data-flow diagrams, and file boundaries, read [`STATS.md`](STATS.md), [`stats/doc.go`](../numeric/stats/doc.go), and [`stats/example_test.go`](../numeric/stats/example_test.go).
+
+<a id="information-faq"></a>
+
+### Q12.17. When should I choose information rather than stats or CUSUM?
+
+Use `information.JensenShannon` for two aligned discrete count distributions under one dictionary; `stats` for scalar moments or fitted scaling; `cusum` for chronological mean-shift evidence relative to a frozen baseline. Different window masses are legal. JS is measured in nats, is symmetric, and does not supply a p-value, a signed shift, or a detection timestamp.
+
+### Q12.18. Why do proportional counts give exactly zero but a rare change can remain positive?
+
+Both sides have independently positive exact totals <= `information.MaxTotal` (2^53). The kernel compares exact two-word `a_i*B` and `b_i*A` before conversion, then uses the wide absolute difference and sum. A unit difference must not be erased by subtracting rounded probabilities. One-sided zero masses are legal; an all-zero side is `ErrEmptyMass` after both exact scans. No `log(0)`, smoothing, clipping or entropy subtraction is used in the production path.
+
+### Q12.19. How do I inspect a maximum or classify a failed comparison?
+
+`JSResult.IsNil()` is only a nil-pointer test. `Contribution(i)` returns `(+0,false)` for absent bins. `MaxContribution()` returns `(-1,+0,false)` for an absent recorded coordinate; a successful all-zero trace returns `(0,+0,true)`. It does not recompute a maximum after caller mutation. `JensenShannonNats` returns a scalar zero on error, which is not a measurement. Check `errors.Is`: nil context, cancellation, shape, budget, exact left/right counts, empty masses, then numeric failure. Canonical errors publish no result. The explicit bin limit is not a physical memory guarantee.
+
+### Q12.20. Can I compare reordered bins or learn new bin edges on the current window?
+
+Only compare a common frozen schema, units and bin identity. A one-sided permutation cannot be detected by counts. A simultaneous permutation preserves mapped contributions but can move the first maximum and alter the last rounding bits of the total. Common category merging cannot increase exact JS; it can also hide an actionable shift. A symmetric contribution is not a signed change; use original counts and independently normalized shares.
+
+### Q12.21. Can JS trigger retraining when it crosses a fixed constant?
+
+Not by itself. Use `asof` and explicit caller masks to count all scheduled availability statuses separately from features on common-ready slot classes. Use `forecastscore` on matured common outcomes (including zero forecasts) and chronological `cusum` with its original gap mask. Compare false alarms, missed changes and delay against a simple refusal-rate baseline on independent holdout periods. A threshold selected on calibration data cannot be validated on that same sample. Missing provenance or inadequate occupancy permits descriptive reporting only.
+
+See [INFORMATION.md](INFORMATION.md), [five executable examples](../numeric/information/example_test.go), [tutorial](TUTORIAL.md#information-foundations) and the [shift monitor](../examples/shift_monitor.go) for the implemented contract and numerical evidence.
 
 ---
 

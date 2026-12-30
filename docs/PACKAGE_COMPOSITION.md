@@ -3,7 +3,7 @@
 
 Architecture reviewed at [`d1eff6f5e73168c4c7d0e78811f6a7196977a906`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906).
 
-Seven data-flow views across all 70 packages. The [eleven domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
+Seven data-flow views across all 71 packages. The [eleven domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -128,11 +128,14 @@ Seven data-flow views across all 70 packages. The [eleven domain directories](PA
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
     Binary probability cohort from walkforward ─► [forecastscore] (map 7)
     Independent scalar samples ──────────► [stats] (moments)
+    Frozen aligned count dictionaries ───► [information] (discrete JS)
 ```
 
 Fit optional scaling and PCA on training rows only; PCA factors can enter a downstream regression or a caller-packed recurrent tensor only under the frozen feature schema. Fit the task model separately; freeze coordinates and model identity before holdout. OLS and Ridge are different objectives. Covariance PCA is not an implicit SVD solver. LSTM provides recurrent inference with external weights, not a trained task-specific forecasting head. Preserve original units at the evaluation boundary.
 
 For a binary target, the caller admits matured labels and row-major features, then passes the frozen `logistic` probabilities to a later common `forecastscore` cohort. `logistic` directly imports `optim/lbfgs`; it does not import matrix, stats or the scoring packages. `isotonic` fits a nondecreasing map of a frozen score using a disjoint matured calibration window, never the final scoring sample. It has no algorithm imports. Freeze its policies and record `Outside`; compare common-cohort probabilities through `forecastscore` and compute strict log loss separately. `gbdt` is a separate nonlinear competitor with no direct algorithm imports; do not share quantiles with any holdout or confuse its summed leaf penalty with logistic's mean-loss penalty.
+
+For distribution monitoring, build status histograms across **all** scheduled decisions from [asof](ASOF.md); compare feature histograms on common ready slot classes using [information](INFORMATION.md). Preserve counts, dictionary ID and units. Independently score matured common predictions through [forecastscore](FORECASTSCORE.md), then pass original-index loss and mask to [cusum](CUSUM.md) with frozen baseline. See [shift_monitor](../examples/shift_monitor.go) for refusal rate versus JS versus JS + CUSUM. The arrows are caller-owned artifact routes, not imports by information; JS is symmetric and does not authorize retraining.
 
 ### Caller-owned smooth objective and numerical search
 

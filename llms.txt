@@ -31,7 +31,7 @@ For previous-window breakouts, open donchian/api.go and docs/TUTORIAL.md (Compar
 
 The eleven-family physical layout is [documented](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md); the current imports below are authoritative for this revision. See [composition maps](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md).
 
-The 70 packages in this map are grouped by objective. A family is not an import hierarchy.
+The 71 packages in this map are grouped by objective. A family is not an import hierarchy.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -46,10 +46,11 @@ The 70 packages in this map are grouped by objective. A family is not an import 
 - [match](https://pkg.go.dev/github.com/lvlath/go/graph/match): Minimum-weight perfect matching on selected even matrix subset.
 - [tsp](https://pkg.go.dev/github.com/lvlath/go/graph/tsp): Exact/approximate Hamiltonian tours and local improvement.
 
-### Dense algebra and numerical statistics (2)
+### Dense algebra and numerical statistics (3)
 
 - [matrix](https://pkg.go.dev/github.com/lvlath/go/numeric/matrix): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 - [stats](https://pkg.go.dev/github.com/lvlath/go/numeric/stats): Scalar moments and immutable fitted scaling.
+- [information](https://pkg.go.dev/github.com/lvlath/go/numeric/information): Equal-weight discrete Jensen-Shannon divergence, exact counts and per-bin evidence.
 
 ### Time, features and alignment (10)
 
@@ -159,10 +160,11 @@ The 70 packages in this map are grouped by objective. A family is not an import 
 - [match contract](https://raw.githubusercontent.com/lvlath/go/main/match/doc.go): Exact-or-error Blossom; Greedy is explicit, not fallback. Pairs use original indices; do not confuse matching with temporal motif search.
 - [tsp contract](https://raw.githubusercontent.com/lvlath/go/main/tsp/doc.go): Christofides 1.5 requires symmetric complete metric costs and exact matching. Incumbent, exact solver, completion and proven optimum are different.
 
-### Dense algebra and numerical statistics (2)
+### Dense algebra and numerical statistics (3)
 
-- [matrix contract](https://raw.githubusercontent.com/lvlath/go/main/matrix/doc.go): Preserve finite zero edges versus +Inf absence; metric closure is not topology. Directed incidence omits self-loops. Legacy QR reconstructs QᵀR; pivoted QR has its own contract. Check rank, residual, condition and convergence.
-- [stats contract](https://raw.githubusercontent.com/lvlath/go/main/stats/doc.go): DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout.
+- [matrix contract](https://raw.githubusercontent.com/lvlath/go/main/numeric/matrix/doc.go): Preserve finite zero edges versus +Inf absence; metric closure is not topology. Directed incidence omits self-loops. Legacy QR reconstructs QᵀR; pivoted QR has its own contract. Check rank, residual, condition and convergence.
+- [stats contract](https://raw.githubusercontent.com/lvlath/go/main/numeric/stats/doc.go): DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout.
+- [information contract](https://raw.githubusercontent.com/lvlath/go/main/numeric/information/doc.go): Independent exact masses <= 2^53, 107/108-bit cross-products, Taylor-10/direct logs, Neumaier, first maximum, nil on error; no smoothing or clipping.
 
 ### Time, features and alignment (10)
 
@@ -275,10 +277,11 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [match](https://raw.githubusercontent.com/lvlath/go/main/match/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/MATCH.md).
 - [tsp](https://raw.githubusercontent.com/lvlath/go/main/tsp/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/TSP.md).
 
-### Dense algebra and numerical statistics (2)
+### Dense algebra and numerical statistics (3)
 
-- [matrix](https://raw.githubusercontent.com/lvlath/go/main/matrix/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/MATRICES.md).
-- [stats](https://raw.githubusercontent.com/lvlath/go/main/stats/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/STATS.md).
+- [matrix](https://raw.githubusercontent.com/lvlath/go/main/numeric/matrix/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/MATRICES.md).
+- [stats](https://raw.githubusercontent.com/lvlath/go/main/numeric/stats/doc.go): public contract; [guide](https://github.com/lvlath/go/blob/main/docs/STATS.md).
+- [information](https://raw.githubusercontent.com/lvlath/go/main/numeric/information/doc.go): public contract; [API](https://github.com/lvlath/go/blob/main/numeric/information/api.go); [guide](https://github.com/lvlath/go/blob/main/docs/INFORMATION.md).
 
 ### Time, features and alignment (10)
 
@@ -380,10 +383,11 @@ source and published GoDoc. Do not treat root doc.go as a facade.
 - [match guide](https://github.com/lvlath/go/blob/main/docs/MATCH.md): Minimum-weight perfect matching on selected even matrix subset.
 - [tsp guide](https://github.com/lvlath/go/blob/main/docs/TSP.md): Exact/approximate Hamiltonian tours and local improvement.
 
-### Dense algebra and numerical statistics (2)
+### Dense algebra and numerical statistics (3)
 
 - [matrix guide](https://github.com/lvlath/go/blob/main/docs/MATRICES.md): Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 - [stats guide](https://github.com/lvlath/go/blob/main/docs/STATS.md): Scalar moments and immutable fitted scaling.
+- [information guide](https://github.com/lvlath/go/blob/main/docs/INFORMATION.md): Frozen bin identity and units, valid zero versus absence, safe maximum lookup, separate availability and conditional feature shift; [examples](https://github.com/lvlath/go/blob/main/numeric/information/example_test.go), [shift monitor](https://github.com/lvlath/go/blob/main/examples/shift_monitor.go).
 
 ### Time, features and alignment (10)
 

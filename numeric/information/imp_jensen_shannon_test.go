@@ -7,6 +7,7 @@ package information_test
 
 import (
 	"context"
+	"encoding/binary"
 	"errors"
 	"math"
 	"math/big"
@@ -432,5 +433,114 @@ func FuzzJensenShannonAdmission(f *testing.F) {
 				t.Fatalf("invalid contribution %d", i)
 			}
 		}
+	})
+}
+
+// TestMaxContribution tests the presence protocol and first-maximum projection.
+// A corrupted exported coordinate must not cause an out-of-bounds access.
+func TestMaxContribution(t *testing.T) {
+	var absent *information.JSResult
+	for _, r := range []*information.JSResult{absent, {}, {MaxIndex: -1, Contributions: []float64{1}}, {MaxIndex: 1, Contributions: []float64{1}}} {
+		// Invalid coordinates and nil artifacts share a documented absent tuple.
+		i, v, ok := r.MaxContribution()
+		if i != -1 || math.Float64bits(v) != 0 || ok {
+			t.Fatalf("absent maximum: %d %g %t", i, v, ok)
+		}
+	}
+	for _, tc := range []struct {
+		a, b  []uint64
+		index int
+		want  float64
+	}{
+		{[]uint64{1, 2, 0}, []uint64{3, 6, 0}, 0, 0},
+		{[]uint64{0, 1, 0}, []uint64{0, 0, 1}, 1, math.Ln2 / 2},
+		{[]uint64{1, 1}, []uint64{1, 0}, 1, math.Ln2 / 4},
+	} {
+		r := solve(t, tc.a, tc.b)
+		i, v, ok := r.MaxContribution()
+		mustEqualBool(t, ok, true, "present maximum")
+		mustEqualInt(t, i, tc.index, "maximum index")
+		closeValue(t, v, tc.want)
+		// The helper reads the recorded coordinate, not a second numerical kernel.
+		r.Contributions = r.Contributions[:0]
+		i, v, ok = r.MaxContribution()
+		if i != -1 || math.Float64bits(v) != 0 || ok {
+			t.Fatal("shortened trace fabricated a maximum")
+		}
+	}
+}
+
+// TestDictionaryPermutation distinguishes a common reordering from semantic mismatch.
+// The reduction can round differently, but mapped contributions must remain bit-identical.
+func TestDictionaryPermutation(t *testing.T) {
+	a, b := []uint64{10, 20, 30, 40}, []uint64{25, 50, 75, 100}
+	// Proportional histograms give positive zero even when totals differ.
+	r := solve(t, a, b)
+	closeValue(t, r.Nats, 0)
+	// An accidental one-sided dictionary change cannot be recognized from counts.
+	misaligned := solve(t, a, []uint64{100, 50, 75, 25})
+	if misaligned.Nats <= 0 {
+		t.Fatal("one-sided permutation lost its numerical effect")
+	}
+	checkOracle(t, a, []uint64{100, 50, 75, 25})
+	// Common permutation retains per-coordinate mathematics, not original index identity.
+	x, y := []uint64{1, 7, 2, 0, 8}, []uint64{3, 0, 7, 9, 8}
+	order := []int{4, 2, 0, 3, 1}
+	u, v := make([]uint64, len(x)), make([]uint64, len(y))
+	for i, j := range order {
+		u[i], v[i] = x[j], y[j]
+	}
+	original, permuted := solve(t, x, y), solve(t, u, v)
+	closeValue(t, permuted.Nats, original.Nats)
+	for i, j := range order {
+		if math.Float64bits(permuted.Contributions[i]) != math.Float64bits(original.Contributions[j]) {
+			t.Fatalf("mapped contribution %d -> %d changed", j, i)
+		}
+	}
+	checkOracle(t, u, v)
+}
+
+// TestExactRangeBoundary exhausts small boundary combinations around the exact mass cap.
+// Independent arbitrary-width admission avoids reproducing the production subtraction guard.
+func TestExactRangeBoundary(t *testing.T) {
+	m := information.MaxTotal
+	for _, a := range [][]uint64{{m, 0}, {m - 1, 1}, {m - 1, 2}, {m, 1}, {math.MaxUint64, 1}, {0, 0}} {
+		for _, b := range [][]uint64{{m, 0}, {m - 1, 1}, {m, 1}, {0, 0}} {
+			checkWideAdmission(t, a, b, 2)
+		}
+	}
+}
+
+// FuzzJensenShannonWideCounts explores full-width counts rather than byte-sized masses.
+// Legal histograms, single-count overflow, overflow after accumulation, and malformed
+// shapes use an independent arbitrary-integer oracle for admission and exact equality.
+func FuzzJensenShannonWideCounts(f *testing.F) {
+	for _, a := range [][]uint64{{1, 2}, {information.MaxTotal, 0}, {information.MaxTotal, 1}, {math.MaxUint64, 1}, {0, 0}} {
+		left := make([]byte, 16)
+		binary.LittleEndian.PutUint64(left, a[0])
+		binary.LittleEndian.PutUint64(left[8:], a[1])
+		right := make([]byte, 16)
+		binary.LittleEndian.PutUint64(right, 1)
+		f.Add(left, right, 2, false)
+		f.Add(left, right, 2, true)
+	}
+	f.Fuzz(func(t *testing.T, left, right []byte, budget int, bounded bool) {
+		const countBytes = 8
+		const maxInputBytes = 128
+		if len(left) > maxInputBytes || len(right) > maxInputBytes {
+			t.Skip() // Keep fuzz work bounded independently of the generated budget.
+		}
+		decode := func(raw []byte) []uint64 {
+			counts := make([]uint64, len(raw)/countBytes)
+			for i := range counts {
+				counts[i] = binary.LittleEndian.Uint64(raw[i*countBytes:])
+				if bounded {
+					// Reserve headroom so legal wide products are exercised frequently.
+					counts[i] %= information.MaxTotal / (maxInputBytes / countBytes)
+				}
+			}
+			return counts
+		}
+		checkWideAdmission(t, decode(left), decode(right), budget)
 	})
 }

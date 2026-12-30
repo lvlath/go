@@ -13,9 +13,15 @@ import (
 
 // checkContext polls a usable context and preserves its standard error and cause.
 // On the successful path it performs only one Err call and allocates nothing.
-// Implementation: read Err; on cancellation preserve a distinct cause as well.
+// Implementation:
+//   - Stage 1: read Err without touching context values on an active call.
+//   - Stage 2: inspect Cause only after cancellation is observed.
+//   - Stage 3: preserve both classes if they are not already linked.
+//
+// Behavior highlights: successful polling never allocates a joined error.
 // Inputs: ctx is non-nil; callers must enforce the interface admission rule.
 // Returns: nil while active, otherwise a cancellation error discoverable by errors.Is.
+// Errors: returns the observed standard error, optionally joined with a distinct cause.
 // Determinism: depends on cancellation observed at this logical poll.
 // Complexity: Time O(1), Space O(1) for ordinary contexts, excluding caller implementations.
 // AI-Hints: do not compare arbitrary error interface values directly; a custom
@@ -43,6 +49,7 @@ func checkContext(ctx context.Context) error {
 //   - Stage 2: scan left and right independently in original index order.
 //   - Stage 3: reject zero totals; return exact positive counts for the kernel.
 //
+// Behavior highlights: zero totals are not rejected until both exact scans succeed.
 // Inputs: borrowed histograms and explicit inclusive maxBins, as in JensenShannon.
 // Returns: two exact totals, or zeros and the first observed error.
 // Errors: ErrNilContext, context error, ErrShape, ErrBudget, ErrExactRange,
@@ -53,7 +60,7 @@ func checkContext(ctx context.Context) error {
 func validate(ctx context.Context, left, right []uint64, maxBins int) (uint64, uint64, error) {
 	// Stage 1: Interface admission precedes any inspection of shape or budget.
 	if ctx == nil {
-		return 0, 0, ErrNilContext
+		return 0, 0, ErrNilContext // Calling a method on a nil interface is invalid.
 	}
 	if err := checkContext(ctx); err != nil {
 		return 0, 0, err
@@ -62,7 +69,7 @@ func validate(ctx context.Context, left, right []uint64, maxBins int) (uint64, u
 	// A one-bin histogram is meaningful; a zero-length or mismatched pair is not.
 	k := len(left)
 	if k == 0 || k != len(right) {
-		return 0, 0, ErrShape
+		return 0, 0, ErrShape // Shape precedes all count and budget errors.
 	}
 	if err := checkContext(ctx); err != nil {
 		return 0, 0, err // Cancellation at the budget boundary precedes budget errors.
@@ -70,7 +77,7 @@ func validate(ctx context.Context, left, right []uint64, maxBins int) (uint64, u
 
 	// Divide MaxInt before checking required bytes: multiplication could overflow int.
 	if maxBins <= 0 || k > maxBins || k > int(^uint(0)>>1)/floatBytes {
-		return 0, 0, ErrBudget
+		return 0, 0, ErrBudget // No input element or output allocation has been touched.
 	}
 
 	// Stage 2: exactSum polls at entry (index zero) and every pollStride bins.

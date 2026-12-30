@@ -47,6 +47,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 
 - [9. Matrix Foundations](#tutorial-matrix-foundations)
 - [10. Stats Foundations: Stable Moments and Fitted Scaling](#tutorial-stats-foundations-stable-moments-and-fitted-scaling)
+  - [Discrete distribution shift: information](#information-foundations)
 
 **Time, features and alignment**
 
@@ -156,7 +157,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 70 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 71 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -311,7 +312,7 @@ A shortest-path formula is easy. A reliable Go package must also answer:
 Start with the [complete guide index](README.md), then the owning `doc.go`, per-symbol GoDoc, and [composite examples](../examples/README.md). The eleven [domain families](PACKAGE_LAYOUT.md) below classify mathematical objectives; import each package under its current family directory. Each family has one learning route:
 
 - **Topology, paths, capacity and discrete optimization (`graph/` target):** [core](CORE.md), [builder](../builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
-- **Dense algebra and numerical statistics (`numeric/` target):** [matrix](MATRICES.md), [stats](STATS.md).
+- **Dense algebra and numerical statistics (`numeric/` target):** [matrix](MATRICES.md), [stats](STATS.md), [information](INFORMATION.md).
 - **Time, features and alignment (`timeseries/`):** [series](SERIES.md), [asof](ASOF.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](PIVOTS.md), [cusum](CUSUM.md).
 - **Fitted models and recurrent inference (`ml/` target):** [ols](OLS.md), [ridge](RIDGE.md), [logistic](LOGISTIC.md), [gbdt](GBDT.md), [isotonic](ISOTONIC.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling (`stochastic/` target):** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
@@ -342,7 +343,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 70 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 71 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -465,6 +466,7 @@ Seven composition views cover all 70 packages. Read the [canonical maps](PACKAGE
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
     Binary probability cohort from walkforward ─► [forecastscore] (map 7)
     Independent scalar samples ──────────► [stats] (moments)
+    Frozen aligned count dictionaries ───► [information] (discrete JS)
 ```
 
 Fit optional scaling and PCA on training rows only; PCA factors can enter a downstream regression or a caller-packed recurrent tensor only under the frozen feature schema. Fit the task model separately; freeze coordinates and model identity before holdout. OLS and Ridge are different objectives. Covariance PCA is not an implicit SVD solver. LSTM provides recurrent inference with external weights, not a trained task-specific forecasting head. Preserve original units at the evaluation boundary.
@@ -1907,6 +1909,40 @@ What this demonstrates:
 **Concurrency and ownership:** `Moments` mutation is not goroutine-safe. Fitted `Standardizer` inference is safe for simultaneous calls as long as callers keep their input matrices unchanged throughout each call; the model does not snapshot them, and inference scans inputs twice. All returned output matrices are detached.
 
 For detailed derivations, ASCII diagrams, independent-oracle tests, and end-to-end scenarios, continue to [`STATS.md`](STATS.md), [`stats/doc.go`](../numeric/stats/doc.go), and [`stats/example_test.go`](../numeric/stats/example_test.go).
+
+<a id="information-foundations"></a>
+
+### 10.5. A separate numerical objective: discrete distribution shift
+
+`information` compares a fixed categorical histogram with another, not a scalar sample or a matrix. Freeze the dictionary and edges before either window. Equal-weight Jensen-Shannon divergence normalizes each window independently, so the raw masses can differ. The measure is in nats, theoretically between zero and ln(2).
+
+| Scheduled quote status | Reference | Current |
+| --- | ---: | ---: |
+| Missing | 1 | 3 |
+| Invalid | 1 | 1 |
+| Stale | 1 | 5 |
+| Ready | 13 | 11 |
+| Total | 16 | 20 |
+
+Run the complete, checked [telemetry example](../numeric/information/example_test.go):
+
+```sh
+go test -run '^ExampleJensenShannon_telemetry$' -v ./numeric/information
+```
+
+`JensenShannon` returns 0.052468 nats and a detached contribution for every bin. The recorded maximum is stale (0.030116 nats); its share increased from 6.25% to 25%. Use `MaxContribution()` to obtain the coordinate and its value safely, and retain the counts to recover the direction. `Contribution(i)` distinguishes a present +0 from an absent coordinate. The scalar-only `JensenShannonNats` delegates to the same allocating call.
+
+On the six jointly ready relative slot classes, spread counts `[1,5,0]` versus `[1,3,2]` give JS 0.136580. This conditional result cannot describe unavailable slots. Preserve the original 16 and 20 scheduled counts as a separate availability comparison. A one-sided dictionary reorder silently changes the meaning of a numerical comparison; use source schema identity, not shape alone.
+
+Now run the [four-package scenario](../examples/shift_monitor.go):
+
+```sh
+go run examples/verify.go -only shift_monitor -repeat -race
+```
+
+`asof` supplies causal availability; `information` compares all status counts and common-ready features; `forecastscore` uses frozen probabilities and matured outcomes; `cusum` consumes original-index loss and readiness. In this engineered example refusal rate misses the changed regime, JS alone detects it with one benign-window alarm, and JS plus upward CUSUM confirms it one monitoring window later without that alarm. This is a fixture witness, not a calibrated false-alarm estimate. Select and evaluate thresholds on different chronological samples; no automatic retraining follows from JS.
+
+Numerical contract: each positive total is at most 2^53, exact two-word cross-product difference/sum precedes binary64 division, small ratios use ten even-series terms and the reduction uses full Neumaier compensation. Reject invalid shape, budget, counts and arithmetic rather than clipping or adding pseudocounts. See [INFORMATION.md](INFORMATION.md) for the proof, full standalone Go program, error precedence and benchmark regimes. For calibration, inspect both score-bin occupancy and outcome-conditioned reliability on matured labels; JS alone is not Brier or calibration error.
 
 ---
 

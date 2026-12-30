@@ -47,7 +47,9 @@ import "context"
 // Determinism:
 //   - Scans use ascending original indices; exact larger share is evaluated first.
 //   - Swapping the sides preserves contribution bits and Nats on the same build;
-//     MaxIndex is the earliest index among equal computed contributions.
+//     a common bin permutation preserves contributions at mapped coordinates,
+//     but can change the final rounding and the earliest maximum coordinate.
+//   - MaxIndex is the earliest index among equal computed contributions.
 //
 // Complexity:
 //   - Time O(k), Space O(k) for the sole output slice and O(1) working words,
@@ -64,6 +66,8 @@ import "context"
 //     lengths cannot establish category identity.
 //   - Do not subtract rounded p and q or replace the kernel by entropy subtraction.
 //   - A large contribution identifies a bin to investigate, not a causal change.
+//     Inspect its original counts and normalized shares for direction; the symmetric
+//     contribution itself carries no sign. MaxContribution provides safe lookup.
 func JensenShannon(ctx context.Context, left, right []uint64, maxBins int) (*JSResult, error) {
 	// Complete resource and exact-count admission before allocating any output.
 	leftTotal, rightTotal, err := validate(ctx, left, right, maxBins)
@@ -105,6 +109,7 @@ func JensenShannon(ctx context.Context, left, right []uint64, maxBins int) (*JSR
 //
 // Notes:
 //   - This is an ergonomic projection, not an allocation-free fast path.
+//   - Reuse a successful full result rather than making a second call just for Nats.
 //
 // AI-Hints:
 //   - Check err before using the returned zero. Use JensenShannon instead if

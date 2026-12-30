@@ -16,6 +16,7 @@ var (
 	ErrShape = errors.New("information: incompatible histograms")
 	// ErrBudget identifies a nonpositive bin limit, excessive bin count or
 	// unrepresentable output payload bytes; it is checked before any count scan.
+	// The byte check covers the sole contribution payload, not allocator overhead.
 	// It is not a guarantee against operating-system or runtime memory exhaustion.
 	ErrBudget = errors.New("information: bin limit")
 	// ErrEmptyMass identifies a zero total after both exact scans succeed.
@@ -29,5 +30,7 @@ var (
 	// ErrNumeric identifies an invalid computed contribution or final reduction.
 	// Negative, nonfinite, or out-of-range totals are rejected without clipping;
 	// a contribution failure also identifies the original bin in its diagnostic.
+	// This is a defensive arithmetic invariant, not a tolerance for suppressing
+	// small positive signals; callers must not publish a replacement zero.
 	ErrNumeric = errors.New("information: invalid reduction")
 )

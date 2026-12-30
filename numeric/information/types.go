@@ -16,22 +16,32 @@ const (
 	// The inclusive 1/8 boundary keeps the ten-term remainder negligible.
 	seriesLimit = 1.0 / 8
 	// seriesTerms fixes the ascending number of even-power terms.
+	// Ten terms bound the omitted tail without data-dependent termination.
 	seriesTerms = 10
 	// reductionULPs counts units of epsilon at one in the absolute upper allowance.
 	// This is not a tolerance for classifying equality or negative contributions.
 	reductionULPs = 64
 	// binary64Epsilon is the spacing immediately above one (2^-52).
+	// The upper allowance is absolute in nats, not relative to the observed JS.
 	binary64Epsilon = 0x1p-52
 	// pollStride is the maximum logical bin work between polls within a scan.
+	// This bounds work, not elapsed time or the scheduling of a context cancel.
 	pollStride = 256
 	// floatBytes is the payload size of one float64 contribution on all Go targets.
+	// Use division by this constant before allocating an int-sized payload.
 	floatBytes = 8
 	// wordBits is the width of each limb in the wide integer arithmetic.
+	// The high word carries the remaining 43 or 44 significant product/sum bits.
 	wordBits = 64
 	// leftSide identifies the first histogram in exact admission diagnostics.
+	// Its range failure precedes any inspection of right-side counts.
 	leftSide = "left"
 	// rightSide identifies the second histogram in exact admission diagnostics.
+	// Its range failure precedes either side's empty-mass classification.
 	rightSide = "right"
+	// absentBinIndex is the sentinel coordinate returned when no maximum exists.
+	// It is outside every legal zero-based contribution index.
+	absentBinIndex = -1
 )
 
 // JSResult holds the equal-weight discrete divergence and its per-bin explanation.
@@ -113,6 +123,56 @@ func (r *JSResult) Contribution(i int) (float64, bool) {
 		return 0, false // No existing coordinate, even if the numeric default is zero.
 	}
 	return r.Contributions[i], true // A legitimate zero remains present.
+}
+
+// MaxContribution returns the recorded maximum-bin coordinate and its value.
+// It provides a bounds-safe view of the first computed maximum without rescanning
+// the trace or inferring that a zero contribution is an absent coordinate.
+// Implementation:
+//   - Stage 1: reject a nil receiver before reading its recorded index.
+//   - Stage 2: use Contribution to admit the stored coordinate and copy its value.
+//   - Stage 3: return the index/value/presence tuple, or an absent tuple.
+//
+// Behavior highlights:
+//   - An all-zero successful trace still has a present maximum at index zero.
+//   - An absent tuple uses index -1, positive zero, and false.
+//
+// Inputs:
+//   - r: optional result, normally a successful JensenShannon artifact.
+//
+// Returns:
+//   - index: recorded zero-based MaxIndex, or -1 when absent.
+//   - nats: scalar contribution at that coordinate, or +0 when absent.
+//   - ok: true only when the recorded coordinate exists in Contributions.
+//
+// Errors:
+//   - None; nil receivers and invalid coordinates are represented by ok=false.
+//
+// Determinism:
+//   - Uses the original first-maximum coordinate; no sorting or second reduction.
+//
+// Complexity:
+//   - Time O(1), Space O(1), including the scalar copy.
+//
+// Notes:
+//   - Exported metadata is caller-owned. The helper checks bounds, not whether
+//     a caller-modified MaxIndex or trace still describes a valid maximum.
+//   - Concurrent reads are safe only in the absence of caller mutation.
+//
+// AI-Hints:
+//   - Check ok before mapping index to an external dictionary label.
+//   - Do not interpret a present zero as missing, or the maximum as causal evidence.
+func (r *JSResult) MaxContribution() (index int, nats float64, ok bool) {
+	// A nil artifact has no recorded coordinate to inspect.
+	if r == nil {
+		return absentBinIndex, 0, false
+	}
+	// Reuse the canonical bounds check rather than indexing exported storage directly.
+	value, present := r.Contribution(r.MaxIndex)
+	if !present {
+		return absentBinIndex, 0, false // The zero value or a shortened trace may have no recorded cell.
+	}
+	return r.MaxIndex, value, true // Copy the existing scalar; never recompute the maximum.
 }
 
 // Compile-time structural check of the shared nilability convention.

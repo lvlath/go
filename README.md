@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 70 composable packages for graph topology, routing, combinatorial
+One module, 71 composable packages for graph topology, routing, combinatorial
 and continuous optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -61,6 +61,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | Resilient routing, service networks, infrastructure | [Graph + Numeric](#graph--numeric-topology-and-optimization) | Original path IDs, cuts, trees, distance matrices |
 | Sensor signatures and historical pattern search | [Time Series](#time-series-from-observations-to-patterns) | Grid evidence, aligned paths, ranked candidates |
 | Sequential monitoring of forecast errors, telemetry or returns | [CUSUM](#cusum-mean-shift) · [Time Series](#time-series-from-observations-to-patterns) | Absolute crossing indices, direction/score and restartable numeric state |
+| Discrete distribution shift and missingness diagnostics | [Information](#information-discrete-distribution-shift) · [Shift monitor](examples/shift_monitor.go) | Exact independent window counts, per-bin contributions and common-ready evidence |
 | Calibration, feature reduction and recurrent inference | [Numeric + Machine Learning](#numeric--machine-learning) | Frozen coefficients, factors, residuals, masked states |
 | Binary event probability | [Logistic](#logistic-binary-event-probabilities) | Verified logit, probability, observed class count and convergence |
 | Nonlinear binary event probability | [GBDT](#gbdt-histogram-binary-boosting) | Train-only thresholds, immutable trees, margin and probability |
@@ -139,7 +140,7 @@ The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFG
 
 ## Repository structure
 
-The current repository contains **70 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **71 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -160,10 +161,11 @@ lvlath/go/
 │   ├── match/                     # Minimum-weight perfect matching: Blossom and explicit Greedy
 │   └── tsp/                       # TSP/ATSP, Christofides, exact solvers and local improvement
 │
-├── numeric/        (2)            # Dense linear algebra and reusable numerical statistics
+├── numeric/        (3)            # Dense linear algebra and reusable numerical statistics
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── matrix/                    # Dense algebra, graph adapters, pivoted solves and economy SVD
-│   └── stats/                     # Stable Welford/Chan moments and immutable fitted scaling
+│   ├── stats/                     # Stable Welford/Chan moments and immutable fitted scaling
+│   └── information/               # Equal-weight discrete Jensen-Shannon divergence
 │
 ├── timeseries/     (10)            # Ordered data, dependence, representation and causal events
 │   ├── README.md                  # Scope, package selection, composition and workflows
@@ -286,6 +288,7 @@ lvlath/go/
 │   ├── GRID_GRAPH.md              # Grid connectivity, island bridging and topology conversion
 │   ├── HMM.md                     # Emission models, filtering, smoothing, Viterbi and MAP-EM
 │   ├── JUMPDIFFUSION.md           # Merton dynamics, Poisson sampling, compensation and replay
+│   ├── INFORMATION.md             # Exact count admission and stable per-bin distribution shift
 │   ├── KELTNER.md                 # EMA/ATR channel composition, joint readiness and rounding
 │   ├── LSTM.md                    # Frozen IFGO weights, masked inference and state continuation
 │   ├── lvlath_UES.md              # Universal Engineering Standard: mandatory engineering contracts
@@ -492,6 +495,7 @@ Use the family README to select an algorithm, then the owning package charter an
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
     Binary probability cohort from walkforward ─► [forecastscore] (map 7)
     Independent scalar samples ──────────► [stats] (moments)
+    Frozen aligned count dictionaries ───► [information] (discrete JS)
 ```
 
 Fit optional scaling and PCA on training rows only; PCA factors can enter a downstream regression or a caller-packed recurrent tensor only under the frozen feature schema. Fit the task model separately; freeze coordinates and model identity before holdout. OLS and Ridge are different objectives. Covariance PCA is not an implicit SVD solver. LSTM provides recurrent inference with external weights, not a trained task-specific forecasting head. Preserve original units at the evaluation boundary.
@@ -762,7 +766,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-70 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+71 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -779,12 +783,13 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`match`](graph/match/doc.go) | Minimum-weight perfect matching on an ordered even subset of a complete matrix. | Exact-or-error Blossom; explicit Greedy has no optimality certificate. | Compatible endpoint pairing, metric tour construction. |
 | [`tsp`](graph/tsp/doc.go)           | Tour optimization toolkit: practical approximation/local search/exact small-instance strategies.                                               | Bridges exactness and practicality for route planning.                                                                     | Delivery tours, inspection routes, metric routing experiments.                                                 |
 
-### 2. Dense algebra and numerical statistics (2)
+### 2. Dense algebra and numerical statistics (3)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
 | [`matrix`](numeric/matrix/doc.go)        | Dense graph algebra, scaled covariance/Pearson/L2, reusable pivoted LU/QR/Cholesky solves, and rectangular economy SVD.                        | True residuals, immutable factors, independent SVD column scales, honest nonconvergence and detached result modes.         | Graph features, calibration, RF measurements, sensor and return-matrix compression.                            |
 | [`stats`](numeric/stats/doc.go)         | Stable scalar mean/variance, mergeable Welford/Chan states, train-only fitted feature standardization.                                         | Exact binary-input mean and scaled second moments, detached fitted metadata, immutable inference without refit.            | Telemetry aggregation, distributed metrics, ML feature preparation, anomaly-score calibration.                 |
+| [`information`](numeric/information/doc.go) | Equal-weight discrete Jensen-Shannon divergence in nats. | Exact independent masses, wide integer ratios, stable per-bin contributions and first maximum. | Feed availability, symbolic pattern occupancy, categorical drift and calibration diagnostics. |
 
 ### 3. Time, features and alignment (10)
 
@@ -1308,6 +1313,16 @@ func main() {
 `ScaleOptions{}` defaults to population variance and `RejectConstant`; `UnitScaleConstant` must be selected explicitly when retaining a constant feature. Fitted parameter slices (`Means`, `Scales`, `Constant`) are detached from model internals; the model may be used concurrently for inference as long as input matrices remain stable for the call. The mutable `Moments` accumulator is **not** concurrent-safe without external synchronization.
 
 For the full derivations, overflow cases, error precedence, ownership, ASCII diagrams, and integration with `series` masks or multivariate DTW, read [`docs/STATS.md`](docs/STATS.md) and [`stats/doc.go`](numeric/stats/doc.go). The five canonical executable examples live in [`stats/example_test.go`](numeric/stats/example_test.go).
+
+<a id="information-discrete-distribution-shift"></a>
+
+### Information: discrete distribution shift
+
+Use `github.com/lvlath/go/numeric/information` for two fixed, aligned integer histograms. `JensenShannon(ctx, left, right, maxBins)` returns exact totals (each at most 2^53), compensated Nats, detached per-bin contributions and the first maximum. `MaxContribution()` safely returns the recorded coordinate and value; `Contribution(i)` distinguishes a present zero from absence. `JensenShannonNats` is a scalar projection of the same complete call, not an allocation-free alternative.
+
+Two windows `[1,1,1,13]` and `[3,1,5,11]` over `{missing, invalid, stale, ready}` have JS 0.052468 nats. Stale is the largest contributor (0.030116 nats); its share increased from 6.25% to 25%. Equal weights normalize each window independently. Freeze dictionary identity, edges and readiness policy; a one-sided permutation cannot be detected by the count-only API.
+
+Inspect all scheduled availability slots separately from conditional feature drift. The [shift monitor](examples/shift_monitor.go) joins causal evidence with `asof`, compares both distributions, evaluates common matured predictions with `forecastscore` and monitors original-index losses with `cusum`. These are caller-side artifact flows. JS is unsigned, not significance or an automatic retraining trigger. See [INFORMATION.md](docs/INFORMATION.md), [tutorial](docs/TUTORIAL.md#information-foundations), [FAQ](docs/FAQ_%26_TIPS.md#information-faq) and [five executable examples](numeric/information/example_test.go).
 
 ### Matrix: stable cross-feature statistics and reusable linear solvers
 
@@ -4603,6 +4618,7 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How do I archive a confirmed three-bar price gap?"                                            | `fvg.Detect` / `DetectResult`                                        | Exact absolute threshold, original endpoints, third-close confirmation; no fill state.                  |
 | "How do I measure one closed candle without overflow or hidden history?"                       | `candleshape.Describe` / `AnalyzeOHLC`                               | Independent exact-input ratios, exact direction, separate Valid/Defined and original indices.           |
 | "How do I monitor sustained mean shifts without backdating or losing restart state?"           | `cusum.Analyze` / `New` / `Stream.PushBatch`                         | Frozen baseline, absolute crossing index, dual reset, explicit mask and atomic replay.                  |
+| "How do I compare two aligned categorical distributions?" | `information.JensenShannon` / `JensenShannonNats` | Independent exact totals; fixed dictionary; separate availability and conditional features. |
 | "When did a strict local extremum or double-turn breakout become known?"                       | `pivots.DetectResult` / `doubleturn.DetectResult`                    | Preserve KnownAt versus BreakAt; join actual availability.                                              |
 | "How do I compute Wilder relative strength on an ordered positive price feed?"                 | `rsi.ComputePeriod` / `rsi.NewPeriod`                                | Aligned Values+Valid or single-owner zero-allocation streaming; caller handles gaps.                    |
 | "How do fast and slow price trends diverge, and what is their smoothed separation?"            | `macd.ComputeDefault` / `macd.NewDefault`                            | Three signed aligned series with readiness masks and transactional single-owner streaming.              |

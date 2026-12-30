@@ -38,12 +38,29 @@
 // exact-range diagnostics identify the first offending side and index.
 // JensenShannonNats is only a scalar projection of the complete canonical call;
 // its zero on error is not a measurement and it retains the same allocation cost.
-// Contribution distinguishes an absent index from a valid zero. IsNil follows
-// the shared structural nilability convention. The zero-value result is not
+// Contribution distinguishes an absent index from a valid zero. MaxContribution
+// safely projects the recorded first maximum without a second scan; an absent
+// maximum returns (-1,+0,false). IsNil follows the shared structural nilability
+// convention. The zero-value result is not
 // a successful computation. Inputs are borrowed during the call, not retained;
 // caller-owned contributions are detached from all future calls. Mutating the
 // exported fields may invalidate the summary. Parallel calls may share stable
 // read-only inputs, but must not race with caller mutation.
+//
+// # Interpretation and composition
+//
+// A common coarsening of the original dictionary cannot increase the exact
+// mathematical divergence; rounding may perturb the last bits. A simultaneous
+// permutation maps each contribution to its new coordinate but can change the
+// reduction's final rounding and the earliest tie index. A one-sided permutation
+// is a semantic alignment error that the count-only API cannot detect.
+// Retain exact window masses, bin identities, normalized direction and mask
+// denominators. The contribution is symmetric and cannot report increase versus
+// decrease by itself. A valid zero is not evidence of sufficient sample size.
+// The caller defines empirical thresholds and checks them on independent data.
+// asof can supply availability statuses and forecastscore can score matured
+// common rows; cusum monitors chronological residual evidence. Those are
+// caller-side artifact flows, not dependencies of this numerical kernel.
 //
 // # Complexity, scope and non-goals
 //

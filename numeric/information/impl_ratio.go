@@ -23,13 +23,18 @@ import (
 // Errors: none under admitted invariants; numerical publication belongs to reduce.
 // Determinism: larger exact product first, independent of argument order.
 // Complexity: Time O(1), Space O(1); fixed two-word operations, no allocations.
-// Notes: a positive ratio cannot underflow: diff >= 1 and sum <= 2^107.
+// Notes:
+//   - A positive ratio cannot underflow: diff >= 1 and sum <= 2^107.
+//   - The fixed two-word conversion is not a promise of correctly rounded rational
+//     division or exact branch classification for ratios within rounding of the seam.
+//   - Each integer limb operation precedes any binary64 rounding.
+//
 // AI-Hints: never convert the products to float64 before subtraction, and never
 // use 64-bit multiplication alone. A difference of one may be significant.
 func ratio(a, b, A, B uint64) (d float64, leftGreater bool) {
 	// Stage 1: exact 128-bit products preserve all 107 potentially significant bits.
-	ah, al := bits.Mul64(a, B)
-	bh, bl := bits.Mul64(b, A)
+	ah, al := bits.Mul64(a, B) // Numerator of the left share on the common denominator.
+	bh, bl := bits.Mul64(b, A) // Same denominator, so exact products define ordering.
 
 	// Unsigned lexicographic ordering of limbs is exact, even when shares round equal.
 	leftGreater = ah > bh || (ah == bh && al > bl)

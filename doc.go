@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 70 packages; eleven navigation
+// foundational representations. The catalog contains 71 packages; eleven navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -50,10 +50,11 @@
 //   - match: Minimum-weight perfect matching on selected even matrix subset.
 //   - tsp: Exact/approximate Hamiltonian tours and local improvement.
 //
-// Dense algebra and numerical statistics (2 packages)
+// Dense algebra and numerical statistics (3 packages)
 //
 //   - matrix: Dense algebra, graph adapters, APSP, reusable factors and economy SVD.
 //   - stats: Scalar moments and immutable fitted scaling.
+//   - information: Equal-weight discrete Jensen-Shannon divergence, exact masses and per-bin evidence.
 //
 // Time, features and alignment (10 packages)
 //
@@ -184,6 +185,7 @@
 //     sweeps and min/max dimensions.
 //   - stats: Linear observations; merge cost depends on fixed state; feature fit/transform scans
 //     rows by columns.
+//   - information: O(k) time, O(1) scratch beyond one O(k) contribution slice; explicit bin budget.
 //
 // Time, features and alignment
 //
@@ -347,13 +349,17 @@
 //   - tsp: Christofides 1.5 requires symmetric complete metric costs and exact matching.
 //     Incumbent, exact solver, completion and proven optimum are different.
 //
-// Dense algebra and numerical statistics (2 packages)
+// Dense algebra and numerical statistics (3 packages)
 //
 //   - matrix: Preserve finite zero edges versus +Inf absence; metric closure is not topology.
 //     Directed incidence omits self-loops. Legacy QR reconstructs QᵀR; pivoted QR has its own
 //     contract. Check rank, residual, condition and convergence.
 //   - stats: DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled
 //     moments have separate numeric rules; no refit on holdout.
+//   - information: Fixed aligned count dictionary, independent positive totals <= 2^53, exact wide
+//     share comparison and compensated nats. Preserve zero versus absent, original scheduled
+//     and common-ready counts; use matured scoring and frozen CUSUM at the caller, not JS alone
+//     as an alarm or retraining instruction.
 //
 // Time, features and alignment (10 packages)
 //

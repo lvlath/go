@@ -28,6 +28,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Confirmed execution attribution | [asof](../timeseries/asof/doc.go) → caller pairing → [impact](../market/impact/doc.go) | Fixed decision reference, independent confirmed fills, inclusive horizon witnesses; report matched/filled lot coverage. |
 | Closed OHLC morphology                 | [candleshape](../market/candleshape/doc.go) → caller-side join with [pivots](../timeseries/pivots/doc.go), [doubleturn](../market/doubleturn/doc.go); complete feature windows → [dtw](../timeseries/dtw/doc.go) | Preserve masks, original indices and actual availability; geometry is not confirmation. |
 | Sequential change monitoring | [series](../timeseries/series/doc.go) returns or matched matured forecast losses → [cusum](../timeseries/cusum/doc.go) with a frozen [stats](../numeric/stats/doc.go) baseline | Keep every masked slot, actual availability, calibration identity and the committed event cursor. |
+| Discrete distribution shift | [asof](ASOF.md) status counts or frozen feature bins → [information](INFORMATION.md); matured scores → [forecastscore](FORECASTSCORE.md) / [cusum](CUSUM.md) | Keep dictionary version, scheduled and common-ready counts, label maturity and independent threshold validation. |
 | Model and reproducible randomness       | [rng](../stochastic/rng/doc.go), [bootstrap](../stochastic/bootstrap/doc.go) and [montecarlo](../stochastic/montecarlo/doc.go)                                              | Record configuration and sampling unit.                                                |
 | Scheduled forecasting and maturity | [walkforward](../evaluation/walkforward/doc.go) | Three explicit periods, fixed-risk purge and independent issue/score masks before fitting or scoring. |
 | Matured forecast targets | [pairedloss](../evaluation/pairedloss/doc.go), [cusum](../timeseries/cusum/doc.go) and [bootstrap](../stochastic/bootstrap/doc.go) | Common target identity, frozen baseline, masks, gap-safe blocks and disjoint folds. |
@@ -52,7 +53,7 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 70 packages grouped into eleven directions by mathematical objective, not
+The following map contains 71 packages grouped into eleven directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -80,7 +81,7 @@ Domain directory: [`graph/`](../graph/README.md).
 | `match`     | [MATCH.md](MATCH.md)               | [doc.go](../graph/match/doc.go)     | Minimum-weight perfect matching on an ordered even matrix subset; exact-or-error Blossom and explicit Greedy.       |
 | `tsp`       | [TSP.md](TSP.md)                   | [doc.go](../graph/tsp/doc.go)       | Matrix-backed TSP/ATSP, exact Held-Karp and completed Branch-and-Bound, Christofides and local search.              |
 
-## Dense algebra and numerical statistics (2)
+## Dense algebra and numerical statistics (3)
 
 Domain directory: [`numeric/`](../numeric/README.md).
 
@@ -88,6 +89,7 @@ Domain directory: [`numeric/`](../numeric/README.md).
 | --- | --- | --- | --- |
 | `matrix`    | [MATRICES.md](MATRICES.md)         | [doc.go](../numeric/matrix/doc.go)    | Row-major dense algebra, graph adapters, APSP, stable statistics, pivoted solves and direct economy SVD.            |
 | `stats` | [STATS.md](STATS.md) | [doc.go](../numeric/stats/doc.go) | Stable scalar moments, Chan merges, immutable fitted column standardization.                                     |
+| `information` | [INFORMATION.md](INFORMATION.md) | [doc.go](../numeric/information/doc.go) | Equal-weight discrete Jensen-Shannon divergence with exact count admission and per-bin evidence. |
 
 ## Time, features and alignment (10)
 

@@ -46,6 +46,12 @@ func exampleQuoteStatus(q exampleQuote, maxAgeMS int) int {
 	return exampleReady
 }
 
+// examplePercent reports a count's descriptive percentage for an admitted mass.
+// It is a presentation helper, not a numerical input to JensenShannon.
+func examplePercent(count, total uint64) float64 {
+	return 100 * float64(count) / float64(total)
+}
+
 // ExampleJensenShannon_telemetry separates feed availability from feature drift.
 // Scenario: operations compares a reference quote feed window with a later one
 // after a gateway deployment. A missing record, unusable price, stale price and
@@ -97,7 +103,15 @@ func ExampleJensenShannon_telemetry() {
 		v, ok := availability.Contribution(i)
 		fmt.Printf("%s counts=%d/%d contribution=%.6f present=%t\n", label, a[i], b[i], v, ok)
 	}
-	fmt.Printf("availability JS=%.6f largest=%s\n", availability.Nats, labels[availability.MaxIndex])
+	// The contribution is unsigned. Pair its coordinate with normalized shares
+	// to distinguish deteriorating freshness from a recovery.
+	largest, peak, present := availability.MaxContribution()
+	if !present {
+		fmt.Println("missing availability maximum")
+		return
+	}
+	fmt.Printf("availability JS=%.6f largest=%s contribution=%.6f share=%.1f%%->%.1f%%\n",
+		availability.Nats, labels[largest], peak, examplePercent(a[largest], availability.LeftTotal), examplePercent(b[largest], availability.RightTotal))
 	// Freeze spread edges at 0, 1-2, and >=3 ticks in both windows.
 	bin := func(ticks int) int {
 		if ticks == 0 {
@@ -125,15 +139,19 @@ func ExampleJensenShannon_telemetry() {
 		fmt.Println(err)
 		return
 	}
-	fmt.Printf("joint-ready=%d/%d spread-counts=%v -> %v JS=%.6f\n", common, len(left), fa, fb, feature)
+	fmt.Printf("joint-ready=%d of %d/%d spread-counts=%v -> %v JS=%.6f\n", common, len(left), len(right), fa, fb, feature)
+	// Route the strongest availability symptom to the responsible team; do not
+	// turn a descriptive metric or a small conditional cohort into an alarm.
+	fmt.Printf("review=quote freshness; ready coverage=%.1f%%->%.1f%%\n", examplePercent(a[exampleReady], availability.LeftTotal), examplePercent(b[exampleReady], availability.RightTotal))
 	// Output:
 	// scheduled=16/20 ready=13/11
 	// missing counts=1/3 contribution=0.009281 present=true
 	// invalid counts=1/1 contribution=0.000348 present=true
 	// stale counts=1/5 contribution=0.030116 present=true
 	// ready counts=13/11 contribution=0.012723 present=true
-	// availability JS=0.052468 largest=stale
-	// joint-ready=6/16 spread-counts=[1 5 0] -> [1 3 2] JS=0.136580
+	// availability JS=0.052468 largest=stale contribution=0.030116 share=6.2%->25.0%
+	// joint-ready=6 of 16/20 spread-counts=[1 5 0] -> [1 3 2] JS=0.136580
+	// review=quote freshness; ready coverage=81.2%->55.0%
 }
 
 // ExampleJensenShannon_saxWords audits a vibration-pattern vocabulary.
@@ -175,7 +193,15 @@ func ExampleJensenShannon_saxWords() {
 	for i, word := range dictionary {
 		fmt.Printf("%s contribution=%.6f\n", word, r.Contributions[i])
 	}
-	fmt.Printf("JS=%.6f inspect=%s novel=%d/%d\n", r.Nats, dictionary[r.MaxIndex], b[len(dictionary)-1], r.RightTotal)
+	largest, _, ok := r.MaxContribution()
+	if !ok {
+		fmt.Println("missing vocabulary maximum")
+		return
+	}
+	fmt.Printf("JS=%.6f inspect=%s novel=%d/%d\n", r.Nats, dictionary[largest], b[len(dictionary)-1], r.RightTotal)
+	// The highest-contributing word lost occupancy; the other bucket gained it.
+	// Investigate both raw sensor windows and novel words without refitting SAX.
+	fmt.Printf("inspect occupancy=%.1f%%->%.1f%%; retain novel windows for engineering review\n", examplePercent(a[largest], r.LeftTotal), examplePercent(b[largest], r.RightTotal))
 	// Output:
 	// windows=16/18 counts=[2 8 3 3 0] -> [1 3 6 6 2]
 	// aab contribution=0.006853
@@ -184,6 +210,7 @@ func ExampleJensenShannon_saxWords() {
 	// ccc contribution=0.010346
 	// other contribution=0.038508
 	// JS=0.109657 inspect=abc novel=2/18
+	// inspect occupancy=50.0%->16.7%; retain novel windows for engineering review
 }
 
 // ExampleJensenShannon_orderFlow compares a matching engine's message composition.
@@ -228,13 +255,24 @@ func ExampleJensenShannon_orderFlow() {
 		v, ok := r.Contribution(i)
 		fmt.Printf("%s contribution=%.6f present=%t\n", name, v, ok)
 	}
-	fmt.Printf("JS=%.6f inspect=%s\n", r.Nats, names[r.MaxIndex])
+	largest, _, ok := r.MaxContribution()
+	if !ok {
+		fmt.Println("missing order-flow maximum")
+		return
+	}
+	fmt.Printf("JS=%.6f inspect=%s\n", r.Nats, names[largest])
+	// Message occupancy and executed size are different measures. Keep both.
+	fmt.Printf("cancel share=%.1f%%->%.1f%% executed lots/message=%.2f->%.2f\n",
+		examplePercent(a[cancel], r.LeftTotal), examplePercent(b[cancel], r.RightTotal), float64(al)/float64(a[execute]), float64(bl)/float64(b[execute]))
+	fmt.Println("review=cancel traffic and book continuity; no inferred fill probability")
 	// Output:
 	// messages=[9 3 4] -> [4 9 3] executed-lots=31/36
 	// add contribution=0.030837 present=true
 	// cancel contribution=0.049055 present=true
 	// execute contribution=0.002240 present=true
 	// JS=0.082131 inspect=cancel
+	// cancel share=18.8%->56.2% executed lots/message=7.75->12.00
+	// review=cancel traffic and book continuity; no inferred fill probability
 }
 
 // ExampleJensenShannon_coarsening exposes a hidden shift in incident reporting.
@@ -282,10 +320,14 @@ func ExampleJensenShannon_coarsening() {
 	v, ok := coarse.Contribution(0)
 	_, absent := coarse.Contribution(len(ca))
 	fmt.Printf("defined-zero=%t absent=%t nonincreasing=%t\n", ok && math.Float64bits(v) == 0, !absent, coarse.Nats <= fine.Nats)
+	// The grouped dashboard would miss a shift from instruments to transport.
+	// Keep the original incident dictionary as the actionable drill-down layer.
+	fmt.Printf("transport share=%.1f%%->%.1f%%; retain fine incident taxonomy\n", examplePercent(a[transport], fine.LeftTotal), examplePercent(b[transport], fine.RightTotal))
 	// Output:
 	// incidents=[6 2 4 4] -> [2 6 2 6] largest=instrument
 	// grouped=[8 8] -> [8 8] fine=0.082317 coarse=0.000000
 	// defined-zero=true absent=true nonincreasing=true
+	// transport share=12.5%->37.5%; retain fine incident taxonomy
 }
 
 // ExampleJensenShannon_calibration distinguishes probability occupancy from outcomes.
@@ -303,12 +345,19 @@ func ExampleJensenShannon_calibration() {
 		p        float64
 		occurred bool
 	}
+	// Each audit retains independent occupancy and outcome counts, sums of
+	// probabilities and one Brier loss numerator for the same matured rows.
+	type audit struct {
+		occupancy      [bins]uint64
+		joint          [bins * outcomes]uint64
+		probabilitySum [bins]float64
+		brier          float64
+	}
 	// Every row is a previously frozen probability paired with a matured target.
 	left := []prediction{{0, false}, {0, false}, {.05, false}, {.1, false}, {.12, false}, {.18, false}, {.2, true}, {.23, false}, {.35, false}, {.4, true}, {.45, false}, {.51, true}, {.6, true}, {.72, false}, {.8, true}, {1, true}}
 	right := []prediction{{0, true}, {.1, false}, {.26, true}, {.3, false}, {.35, true}, {.4, true}, {.52, true}, {.55, false}, {.6, true}, {.65, false}, {.7, false}, {.75, true}, {.8, false}, {.85, true}, {.95, false}, {1, true}}
-	count := func(rows []prediction) ([]uint64, []uint64, float64) {
-		occupancy, joint := make([]uint64, bins), make([]uint64, bins*outcomes)
-		var squared float64
+	count := func(rows []prediction) audit {
+		var out audit
 		for _, row := range rows {
 			// The final interval includes one; zero belongs to the first interval.
 			index := min(int(row.p*bins), bins-1)
@@ -316,33 +365,54 @@ func ExampleJensenShannon_calibration() {
 			if row.occurred {
 				actual = 1
 			}
-			occupancy[index]++
-			joint[index*outcomes+actual]++
+			out.occupancy[index]++
+			out.joint[index*outcomes+actual]++
+			out.probabilitySum[index] += row.p
 			delta := row.p - float64(actual)
-			squared += delta * delta
+			out.brier += delta * delta
 		}
-		return occupancy, joint, squared / float64(len(rows))
+		out.brier /= float64(len(rows)) // Both fixture windows contain matured observations.
+		return out
 	}
-	a, aj, ab := count(left)
-	b, bj, bb := count(right)
+	a, b := count(left), count(right)
 	ctx := context.Background()
-	score, err := information.JensenShannon(ctx, a, b, bins)
+	score, err := information.JensenShannon(ctx, a.occupancy[:], b.occupancy[:], bins)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	joint, err := information.JensenShannon(ctx, aj, bj, bins*outcomes)
+	joint, err := information.JensenShannon(ctx, a.joint[:], b.joint[:], bins*outcomes)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	fmt.Printf("matured=%d/%d score-counts=%v -> %v JS=%.6f\n", score.LeftTotal, score.RightTotal, a, b, score.Nats)
-	fmt.Printf("joint-counts=%v -> %v JS=%.6f\n", aj, bj, joint.Nats)
-	fmt.Printf("Brier=%.6f -> %.6f largest-bin=%d outcome=%d\n", ab, bb, joint.MaxIndex/outcomes, joint.MaxIndex%outcomes)
+	fmt.Printf("matured=%d/%d score-counts=%v -> %v JS=%.6f\n", score.LeftTotal, score.RightTotal, a.occupancy, b.occupancy, score.Nats)
+	fmt.Printf("joint-counts=%v -> %v JS=%.6f\n", a.joint, b.joint, joint.Nats)
+	fmt.Printf("Brier=%.6f -> %.6f largest-bin=%d outcome=%d\n", a.brier, b.brier, joint.MaxIndex/outcomes, joint.MaxIndex%outcomes)
+	// Reliability is a separate quantity: compare the average probability against
+	// the observed event rate in each occupied bin, retaining its denominator.
+	fmt.Println("bin left(count/mean/rate) right(count/mean/rate)")
+	for i := 0; i < bins; i++ {
+		// These engineered windows populate every bin. General callers must mark
+		// an empty bin undefined rather than dividing by zero.
+		if a.occupancy[i] == 0 || b.occupancy[i] == 0 {
+			fmt.Printf("%d undefined comparison: occupancy=%d/%d\n", i, a.occupancy[i], b.occupancy[i])
+			continue
+		}
+		ln, rn := float64(a.occupancy[i]), float64(b.occupancy[i])
+		fmt.Printf("%d %d/%.3f/%.3f %d/%.3f/%.3f\n", i,
+			a.occupancy[i], a.probabilitySum[i]/ln, float64(a.joint[i*outcomes+1])/ln,
+			b.occupancy[i], b.probabilitySum[i]/rn, float64(b.joint[i*outcomes+1])/rn)
+	}
 	fmt.Println("review reliability by bin; do not retrain from JS alone")
 	// Output:
 	// matured=16/16 score-counts=[8 3 3 2] -> [2 4 5 5] JS=0.091123
 	// joint-counts=[7 1 2 1 1 2 0 2] -> [1 1 1 3 3 2 2 3] JS=0.163574
 	// Brier=0.149731 -> 0.353937 largest-bin=0 outcome=0
+	// bin left(count/mean/rate) right(count/mean/rate)
+	// 0 8/0.110/0.125 2/0.050/0.500
+	// 1 3/0.400/0.333 4/0.328/0.750
+	// 2 3/0.610/0.667 5/0.604/0.400
+	// 3 2/0.900/1.000 5/0.870/0.600
 	// review reliability by bin; do not retrain from JS alone
 }

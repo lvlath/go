@@ -211,3 +211,62 @@ func (c *pollContext) Err() error {
 	}
 	return c.Context.Err()
 }
+
+// checkWideAdmission uses arbitrary-width integer sums to classify full-width inputs.
+// Exact rational share equality is independent of production wide-limb arithmetic.
+// It validates atomic errors, exact totals, nonnegative finite contributions, symmetry,
+// and the first computed maximum. Time O(k) bounded-width operations for fuzz inputs.
+func checkWideAdmission(t *testing.T, a, b []uint64, budget int) {
+	t.Helper()
+	accumulate := func(counts []uint64) *big.Int {
+		total := new(big.Int)
+		for _, count := range counts {
+			total.Add(total, new(big.Int).SetUint64(count))
+		}
+		return total
+	}
+	A, B := accumulate(a), accumulate(b)
+	limit := new(big.Int).SetUint64(information.MaxTotal)
+	var expected error
+	switch {
+	case len(a) == 0 || len(a) != len(b):
+		expected = information.ErrShape
+	case budget <= 0 || len(a) > budget:
+		expected = information.ErrBudget
+	case A.Cmp(limit) > 0 || B.Cmp(limit) > 0:
+		expected = information.ErrExactRange
+	case A.Sign() == 0 || B.Sign() == 0:
+		expected = information.ErrEmptyMass
+	}
+	ctx := context.Background()
+	r, err := information.JensenShannon(ctx, a, b, budget)
+	if expected != nil {
+		mustErrorIs(t, err, expected)
+		mustNilState(t, r, true, "wide admission failure")
+		return
+	}
+	if err != nil || r.IsNil() {
+		t.Fatalf("wide admission rejected: %v", err)
+	}
+	if r.LeftTotal != A.Uint64() || r.RightTotal != B.Uint64() || len(r.Contributions) != len(a) || math.IsNaN(r.Nats) || math.IsInf(r.Nats, 0) || r.Nats < 0 || r.Nats > math.Ln2+64*0x1p-52 {
+		t.Fatal("invalid wide result")
+	}
+	swapped := solve(t, b, a)
+	if math.Float64bits(r.Nats) != math.Float64bits(swapped.Nats) || r.MaxIndex != swapped.MaxIndex {
+		t.Fatal("wide symmetry failed")
+	}
+	first := 0
+	for i, got := range r.Contributions {
+		if math.IsNaN(got) || math.IsInf(got, 0) || got < 0 || math.Float64bits(got) != math.Float64bits(swapped.Contributions[i]) {
+			t.Fatalf("wide contribution %d: %g", i, got)
+		}
+		equal := share(a[i], A.Uint64()).Cmp(share(b[i], B.Uint64())) == 0
+		if equal && math.Float64bits(got) != 0 || !equal && got <= 0 {
+			t.Fatalf("exact equality mismatch at %d: equal=%t value=%g", i, equal, got)
+		}
+		if got > r.Contributions[first] {
+			first = i
+		}
+	}
+	mustEqualInt(t, r.MaxIndex, first, "wide first maximum")
+}
