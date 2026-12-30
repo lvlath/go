@@ -16,7 +16,7 @@ import (
 // Implementation:
 //   - Stage 1: validate the fraction, row limit and signed count before conversion.
 //   - Stage 2: compute the ceiling by uint64 quotient and remainder.
-//   - Stage 3: check the destination range before returning a machine integer.
+//   - Stage 3: delegate the final checked machine-integer conversion to rankToInt.
 //
 // Behavior highlights:
 //   - Unreduced fractions select the same rank; count+1 remains a successful rank.
@@ -70,12 +70,49 @@ func rank(n int, p Plan) (int, error) {
 	if z%d != 0 {
 		k++
 	}
-	// Enforce the architecture-independent narrowing bound locally. Valid
-	// plans imply k<=n+1<=MaxRowsLimit+1, so this cannot reject a valid rank.
-	if k > MaxRowsLimit+1 {
-		return 0, ErrNumeric
+	// Narrow only the final ceiling rank, after all unsigned arithmetic is complete.
+	return rankToInt(k)
+}
+
+// rankToInt converts an exact unsigned rank to its native integer representation.
+// The inclusive limit preserves the unavailable rank even on a 32-bit target.
+//
+// Implementation:
+//   - Stage 1: compare k with the fixed maximum rank before narrowing.
+//   - Stage 2: convert only inside the admitted branch; otherwise reject the range.
+//
+// Behavior highlights:
+//   - MaxRowsLimit+1 fits every supported native int and remains admissible.
+//   - No truncation, saturation or architecture-dependent rank policy is used.
+//
+// Inputs:
+//   - k: the final one-based uint64 ceiling rank from rank.
+//
+// Returns:
+//   - int: the unchanged rank, or zero with ErrNumeric.
+//
+// Errors:
+//   - ErrNumeric if k exceeds MaxRowsLimit+1; unreachable for admitted plans.
+//
+// Determinism:
+//   - One exact unsigned comparison followed by a value-preserving conversion.
+//
+// Complexity:
+//   - Time O(1), Space O(1), with no allocation.
+//
+// Notes:
+//   - rank guarantees 1<=k<=n+1; this boundary guards the upper conversion limit.
+//
+// AI-Hints:
+//   - Keep the conversion inside its successful range-check branch. Do not mask
+//     high bits or replace n+1 with n; the latter changes calibration availability.
+func rankToInt(k uint64) (int, error) {
+	// The positive branch proves that the conversion preserves every admitted bit.
+	if k <= MaxRowsLimit+1 {
+		return int(k), nil
 	}
-	return int(k), nil
+	// A violated arithmetic invariant is an error, not an unavailable calibration.
+	return 0, ErrNumeric
 }
 
 // score evaluates max(0, lower-target, target-upper) on one fully validated example.

@@ -88,6 +88,29 @@ func TestRankNearLimit(t *testing.T) {
 		t.Fatal(err)
 	}
 	mustEqualInt(t, k, n+1, "float64 counterexample")
+
+	// The adjacent denominators straddle the exact finite-rank threshold at n+1.
+	// Both the integral quotient and the rounded-up maximum rank must survive narrowing.
+	for _, tc := range []struct {
+		name string
+		a    conformal.Fraction
+		want int
+	}{
+		{"exact threshold", conformal.Fraction{Num: 1, Den: math.MaxInt32}, n},
+		{"just unavailable", conformal.Fraction{Num: 1, Den: math.MaxInt32 + 1}, n + 1},
+		{"unreduced threshold", conformal.Fraction{Num: 2, Den: 2 * math.MaxInt32}, n},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Use the public preflight; the sample size need not be allocated.
+			got, err := (conformal.Plan{Alpha: tc.a, MaxRows: n}).Rank(n)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Verify both the explicit boundary witness and the independent rational oracle.
+			mustEqualInt(t, got, tc.want, "conversion boundary")
+			mustEqualInt(t, got, exactRank(n, tc.a), "exact boundary oracle")
+		})
+	}
 	// No huge slice is required to test the integer boundary on 32-bit targets either.
 	if allocations := testing.AllocsPerRun(100, func() { _, _ = p.Rank(n) }); allocations != 0 {
 		t.Fatalf("preflight allocates: %g", allocations)
