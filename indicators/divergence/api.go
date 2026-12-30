@@ -37,6 +37,7 @@ import "context"
 // Determinism:
 //   - Ascending price index, latest eligible feature index, strict binary64 comparisons.
 //   - Valid later suffixes strictly beyond the delivery cutoff cannot change earlier successful ledgers.
+//     Both calls must succeed under the same options; equal-delivery groups must be complete.
 //
 // Complexity:
 //   - Time O(p+f), including both validation scans; result capacity O(min(p,f)), auxiliary space O(1).
@@ -44,6 +45,8 @@ import "context"
 // Notes:
 //   - Independent calls share no mutable state. Concurrent input mutation is unsupported.
 //   - Cancellation is checked at stage boundaries and every 256 cursor steps; no partial result escapes.
+//   - MaxPoints limits combined input count, not physical RAM; the ledgers reserve up to min(p,f)
+//     entries each even when there are no matches.
 //
 // AI-Hints:
 //   - Never use Index or mathematical confirmation as a substitute for AvailableAt.
@@ -101,7 +104,7 @@ func MatchEvents(ctx context.Context, price, feature []Point, options Options) (
 //
 // Implementation:
 //   - Stage 1: execute Match with unchanged inputs and options.
-//   - Stage 2: use At to retrieve the last event position, including the empty case.
+//   - Stage 2: use MatchResult.LatestEvent to retrieve the final witness, including absence.
 //
 // Behavior highlights:
 //   - A later unmatched or non-signaling price does not erase an already published witness.
@@ -125,15 +128,18 @@ func MatchEvents(ctx context.Context, price, feature []Point, options Options) (
 //
 // Notes:
 //   - This is a batch projection, not a streaming detector or a reduced-memory kernel.
+//   - If a MatchResult already exists, use its LatestEvent method instead of rerunning Match.
 //
 // AI-Hints:
 //   - Check ok and KnownAt against the caller's publication watermark and freshness policy.
 //   - Never interpret an old witness as a new signal merely because the call just completed.
+//   - For publication of an equal-availability group use Match or MatchEvents, not this
+//     last-only projection: several events can share a publication coordinate.
 func MatchLatestEvent(ctx context.Context, price, feature []Point, options Options) (Event, bool, error) {
 	result, err := Match(ctx, price, feature, options)
 	if err != nil {
 		return Event{}, false, err
 	}
-	event, ok := result.At(len(result.Events) - 1)
+	event, ok := result.LatestEvent()
 	return event, ok, nil
 }

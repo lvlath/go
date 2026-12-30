@@ -303,3 +303,46 @@ func (r *MatchResult) At(i int) (Event, bool) {
 	}
 	return r.Events[i], true
 }
+
+// LatestEvent retrieves the final historical witness in this result's event ledger.
+// It avoids repeating the full matching operation when the caller already owns a result.
+//
+// Implementation:
+//   - Stage 1: check receiver presence without dereferencing a nil result.
+//   - Stage 2: delegate the last ledger position to At, including the empty case.
+//   - Stage 3: return a detached value record or the canonical absent value.
+//
+// Behavior highlights:
+//   - An unmatched or non-signaling price after the final witness does not erase it.
+//   - If several events share KnownAt, the final event is the last in price-index order.
+//
+// Inputs:
+//   - r: possibly nil caller-owned result; its event ledger must not be mutated concurrently.
+//
+// Returns:
+//   - Event, true for an existing final entry; Event{}, false for nil or empty results.
+//
+// Errors:
+//   - None; absence is represented by false, not by an error or an inferred event.
+//
+// Determinism:
+//   - The last current ledger entry, without sorting or searching by publication time.
+//
+// Complexity:
+//   - Time O(1), Space O(1); no allocation or recomputation.
+//
+// Notes:
+//   - The method does not validate a caller-edited ledger or establish freshness.
+//   - It is safe on nil and zero-value results, just like At.
+//
+// AI-Hints:
+//   - Use the full Events ledger to consume every witness in a complete delivery group.
+//   - Check KnownAt against the caller's publication watermark before using a historical event.
+func (r *MatchResult) LatestEvent() (Event, bool) {
+	// A nil receiver cannot expose the event slice length.
+	if r == nil {
+		return Event{}, false
+	}
+	// At owns the bounds and value-copy policy, including len(Events)==0.
+	return r.At(len(r.Events) - 1)
+}

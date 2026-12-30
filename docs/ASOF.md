@@ -366,6 +366,8 @@ industrial safety setpoints, executable prices, or historical market results.
 
 ## 7. Composition, evidence and adapter protocol
 
+For [divergence](DIVERGENCE.md), the caller maps actual admissible delivery to the first eligible original closed observation row. ASOF uses nanosecond coordinates, whereas divergence uses row indices; never cast one coordinate system into the other. Seal equal-delivery groups and retain gaps and source revisions.
+
 ```text
  confirmed source deliveries (append-only)    decision schedule (unchanged)
                        │                              │

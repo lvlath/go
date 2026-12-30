@@ -28,6 +28,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Static execution feasibility | [orderbook](../market/orderbook/doc.go) → [sweep](../execution/sweep/doc.go) | Explicit request, tick/lot units, prior-consumption ledger; distinguish modeled parts and actual fills. |
 | Confirmed execution attribution | [asof](../timeseries/asof/doc.go) → caller pairing → [impact](../market/impact/doc.go) | Fixed decision reference, independent confirmed fills, inclusive horizon witnesses; report matched/filled lot coverage. |
 | Closed OHLC morphology                 | [candleshape](../market/candleshape/doc.go) → caller-side join with [pivots](../timeseries/pivots/doc.go), [doubleturn](../market/doubleturn/doc.go); complete feature windows → [dtw](../timeseries/dtw/doc.go) | Preserve masks, original indices and actual availability; geometry is not confirmation. |
+| Confirmed price/feature disagreement | [pivots](PIVOTS.md) + independently confirmed feature pivots → [divergence](DIVERGENCE.md) | Same session and original row axis, actual availability, unique leftward matches and strict geometry; not a reversal probability. |
 | Sequential change monitoring | [series](../timeseries/series/doc.go) returns or matched matured forecast losses → [cusum](../timeseries/cusum/doc.go) with a frozen [stats](../numeric/stats/doc.go) baseline | Keep every masked slot, actual availability, calibration identity and the committed event cursor. |
 | Discrete distribution shift | [asof](ASOF.md) status counts or frozen feature bins → [information](INFORMATION.md); matured scores → [forecastscore](FORECASTSCORE.md) / [cusum](CUSUM.md) | Keep dictionary version, scheduled and common-ready counts, label maturity and independent threshold validation. |
 | Model and reproducible randomness       | [rng](../stochastic/rng/doc.go), [bootstrap](../stochastic/bootstrap/doc.go) and [montecarlo](../stochastic/montecarlo/doc.go)                                              | Record configuration and sampling unit.                                                |
@@ -54,7 +55,7 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 72 packages grouped into eleven directions by mathematical objective, not
+The following map contains 73 packages grouped into eleven directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -148,7 +149,7 @@ Domain directory: [`econometrics/`](../econometrics/README.md).
 | `rv` | [RV.md](RV.md) | [doc.go](../econometrics/rv/doc.go) | Exact rolling realized and bipower variation; independent root and positive excess, explicit readiness. |
 | `kalman` | [KALMAN.md](KALMAN.md) | [doc.go](../econometrics/kalman/doc.go) | Causal linear state estimation with correlated masks, Joseph covariance and immutable continuation. |
 
-## Trend, momentum, range and candle volume (10)
+## Trend, momentum, range and candle volume (11)
 
 Domain directory: [`indicators/`](../indicators/README.md).
 
@@ -156,6 +157,7 @@ Domain directory: [`indicators/`](../indicators/README.md).
 | --- | --- | --- | --- |
 | `ema`           | [EMA.md](EMA.md)                     | [doc.go](../indicators/ema/doc.go)           | Exact affine exponential levels with explicit SMA or First seed and recoverable streams.                                                    |
 | `rsi`           | [RSI.md](RSI.md)                     | [doc.go](../indicators/rsi/doc.go)           | Wilder gain/loss oscillator over ordered finite positive prices, batch and checkpointable stream.                                           |
+| `divergence` | [DIVERGENCE.md](DIVERGENCE.md) | [doc.go](../indicators/divergence/doc.go) | Causal confirmed-extrema matching, permanent feature retirement and strict geometric evidence at actual delivery. |
 | `macd`          | [MACD.md](MACD.md)                   | [doc.go](../indicators/macd/doc.go)          | SMA-seeded fast/slow Appel EMAs, signed Line/Signal/Histogram and separate masks.                                                           |
 | `atr`           | [ATR.md](ATR.md)                     | [doc.go](../indicators/atr/doc.go)           | Exact signed-candle True Range and Wilder ATR with independent readiness and replay.                                                        |
 | `bbands`        | [BBANDS.md](BBANDS.md)               | [doc.go](../indicators/bbands/doc.go)        | Current-inclusive arithmetic-mean bands, independently rounded PercentB/Bandwidth and three readiness masks; batch-only.                    |

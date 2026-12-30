@@ -14,6 +14,7 @@ This directory groups 10 public algorithm packages within one Go module. Import 
 | --- | --- | --- | --- |
 | [`ema`](ema/doc.go) | Exact affine exponential levels with SMA or First seed and recoverable stream. | Smooth a level using the selected seed convention. | [Guide](../docs/EMA.md) |
 | [`rsi`](rsi/doc.go) | Wilder gain/loss oscillator with ordered positive-price input, batch and replay. | Measure relative momentum; period counts changes. | [Guide](../docs/RSI.md) |
+| [`divergence`](divergence/doc.go) | Causal unique leftward matching of already confirmed price and feature extrema. | Audit actual delivery, missed confirmations and strict geometric evidence; not an oscillator or forecast. | [Guide](../docs/DIVERGENCE.md) |
 | [`macd`](macd/doc.go) | SMA-seeded Appel fast/slow EMAs, line, signal and histogram with separate readiness. | Compare smoothing timescales and their divergence. | [Guide](../docs/MACD.md) |
 | [`atr`](atr/doc.go) | True Range and Wilder ATR over admitted signed H/L/C, independent readiness and replay. | Measure range including preceding-close gaps. | [Guide](../docs/ATR.md) |
 | [`bbands`](bbands/doc.go) | Current-inclusive SMA/dispersion bands, independently rounded PercentB and Bandwidth; batch-only. | Describe price location and dispersion, with separate ratio readiness. | [Guide](../docs/BBANDS.md) |
@@ -45,6 +46,8 @@ Keltner composes only EMA and ATR here; the other packages are independent route
 
 ## Contract boundaries
 
+`divergence` consumes `pivots.Event` with actual availability on the original grid. The caller supplies independently confirmed extrema, seals equal-delivery groups and splits real gaps. It does not compute RSI or MACD, infer missing rows or authorize decisions.
+
 - Preserve chronology and finalized-bar availability, seed convention, original index and valid/ready masks. For a missing observation, use the documented admission/restart policy rather than silently joining separated runs.
 - A previous-only Donchian range and current-inclusive range answer different questions. Intersect readiness for composite features and keep undefined ratios distinct from valid zero.
 - Where continuation exists, persist the owning snapshot and source cursor; batch-only kernels do not acquire a streaming API by composition. Candle-volume proxies are not order flow.
@@ -53,6 +56,7 @@ Keltner composes only EMA and ATR here; the other packages are independent route
 
 - [Causal channel monitor](../examples/causal_channel_monitor.go) — Join smoothing, volatility and prior-range features with compatible readiness.
 - [Volume feature replay](../examples/volume_feature_replay.go) — Compare independent MFI/OBV/A-D candle features and continuation behavior.
+- [Confirmed extrema](../examples/confirmed_extrema.go) — Wilder RSI, two masked pivot ledgers, independent complete-window checks, first-ready boundary and delayed-feature replay.
 
 From the repository root, `go test ./indicators/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

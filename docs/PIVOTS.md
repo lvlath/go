@@ -10,7 +10,7 @@
 
 # pivots - confirmed local extrema
 
-[Go reference](https://pkg.go.dev/github.com/lvlath/go/timeseries/pivots) · [Package charter](../pivots/doc.go) · [Executable examples](../pivots/example_test.go) · [Replay scenario](../examples/market_structure_surveillance.go)
+[Go reference](https://pkg.go.dev/github.com/lvlath/go/timeseries/pivots) · [Package charter](../timeseries/pivots/doc.go) · [Executable examples](../timeseries/pivots/example_test.go) · [Replay scenario](../examples/market_structure_surveillance.go)
 
 ## 1. What and why
 
@@ -211,6 +211,8 @@ options/KnownAt key. Restore intentionally emits no historical events.
 
 ## 7. Causal consumption and runnable example
 
+For confirmed price/feature disagreement, pass two independent confirmed ledgers to [divergence](DIVERGENCE.md) after attaching actual availability on a common uninterrupted row grid. Mathematical KnownAt alone does not prove receipt. The matcher never re-detects extrema; use the [confirmed-extrema scenario](../examples/confirmed_extrema.go) for an end-to-end masked replay.
+
 ```go
 package main
 
@@ -248,7 +250,7 @@ from the high stream and troughs from the low stream, and align to the same
 closed-bar index; do not interleave incomparable series. For same-series
 retracements see the intraday example, whose midpoint becomes available only
 when the second anchor is confirmed. For feed restarts and masked telemetry see
-all five [package examples](../pivots/example_test.go). The standalone replay
+all five [package examples](../timeseries/pivots/example_test.go). The standalone replay
 checks every step against an independent window witness, batch ledger, JSON
 checkpoint and UTC timestamp mapping:
 

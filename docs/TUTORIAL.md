@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: divergence, conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -146,6 +146,7 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 **Regression uncertainty**
 
 - [68. Conformal Foundations: Exact Ranks and Outward Regression Intervals](#conformal-foundations)
+- [69. Divergence Foundations: Confirmed Extrema and Actual Availability](#divergence-foundations)
 
 ---
 
@@ -161,7 +162,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 72 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 73 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -230,6 +231,7 @@ full-rank regression       *ols.FitResult              physical beta / intercept
 L2 regularized regression  *ridge.FitResult            physical beta / SSE / penalty / objective
 regression uncertainty     *conformal.FitResult        immutable radius / exact rank / explicit unavailable state
 calibrated intervals       *conformal.IntervalResult   original-order closed bounds / availability
+confirmed extrema          *divergence.MatchResult   detached pairs / witnesses / unmatched prices
 smooth minimization        *lbfgs.Result               detached point / gradient / stationarity / budgets
 fitted PCA subspace        *pca.FitResult              verified covariance rank / loadings / reconstruction
 causal regime              *hmm.FilterResult           current log posterior / optional causal history
@@ -323,7 +325,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Fitted models and recurrent inference (`ml/` target):** [ols](OLS.md), [ridge](RIDGE.md), [logistic](LOGISTIC.md), [gbdt](GBDT.md), [isotonic](ISOTONIC.md), [conformal](CONFORMAL.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling (`stochastic/` target):** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md), [rv](RV.md), [kalman](KALMAN.md).
-- **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
+- **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md), [divergence](DIVERGENCE.md).
 - **Market structure and execution evidence (`market/` target):** [vwap](VWAP.md), [cvd](CVD.md), [volumeprofile](VOLUMEPROFILE.md), [orderbook](ORDERBOOK.md), [impact](IMPACT.md), [sessionlevels](SESSIONLEVELS.md), [fvg](FVG.md), [doubleturn](DOUBLETURN.md), [candleshape](CANDLESHAPE.md).
 - **Evaluation: risk, realized performance and forecast quality (`evaluation/` target):** [drawdown](DRAWDOWN.md), [sharpe](SHARPE.md), [sortino](SORTINO.md), [profitfactor](PROFITFACTOR.md), [tailrisk](TAILRISK.md), [pairedloss](PAIREDLOSS.md), [walkforward](WALKFORWARD.md), [forecastscore](FORECASTSCORE.md), [firstpassage](FIRSTPASSAGE.md), [competingrisk](COMPETINGRISK.md).
 - **Continuous numerical optimization (`optim/`):** [lbfgs](LBFGS.md) — fixed smooth objective, explicit plan and computed stationarity.
@@ -349,7 +351,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 72 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 73 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -645,6 +647,7 @@ See [IMPACT.md](IMPACT.md), [Impact FAQ](FAQ_%26_TIPS.md#impact-faq) and the [fi
                        ╚═════════════════════════════════════════════╝
 
     [pivots.Stream] ══► [doubleturn] (nested; its own positive closes)
+    [price pivots] + [feature pivots] ──► [divergence] ──► Pair/Event ledgers at actual delivery
     GeometryKnownAt is not BreakAt; a confirmed pivot is not a reversal.
 
     Complete compatible feature windows ──► [dtw] (map 2)
@@ -652,6 +655,8 @@ See [IMPACT.md](IMPACT.md), [Impact FAQ](FAQ_%26_TIPS.md#impact-faq) and the [fi
 ```
 
 `doubleturn` directly uses `pivots.Stream` on its own admitted close stream; do not pass arbitrary external high/low pivots into it. Keep the independent pivot ledger at `KnownAt`; a doubleturn event is available at `BreakAt`, not its third extremum or `GeometryKnownAt`. CandleShape is a per-bar descriptor, not a detector: missing differs from flat, direction is independent of rounded Body. FVG is confirmed on the third bar, not the first. CUSUM crosses relative to a frozen baseline, resets both sums after an alarm or gap, and does not estimate historical shift onset. No joint detector, automatic signal, probability or fill is implied. Intersect relevant flags and use actual publication times.
+
+`divergence` consumes independent confirmed price/feature extrema with actual availability. Its only direct algorithm import is `timeseries/pivots`; RSI and ASOF are optional caller-side artifact flow. Split real gaps, never reuse a feature or compare across a missed same-kind price.
 
 ### Evaluation: realized outcomes and forecast quality
 
@@ -746,6 +751,7 @@ Selected direct implementation relations (consumer → provider), not an exhaust
 | `tfsax` | `sax`, `dtw` | Research ranking and exact alignment evidence. |
 | `keltner` | `ema`, `atr` | Jointly ready mean/range channels. |
 | `doubleturn` | `pivots` | Own nested causal extrema stream. |
+| `divergence` | `pivots` | Confirmed extrema value type; caller supplies actual availability. |
 | `montecarlo`, `bootstrap` | `rng` | Path-indexed streams / replicate streams. |
 | `jumpdiffusion` | `gbm`, `rng` | Shared time-grid/RNG contracts; intensity zero delegates to GBM. |
 
@@ -8743,6 +8749,7 @@ Run the five package-local examples in `evaluation/firstpassage/example_test.go`
 | Nonlinear binary event probability | `gbdt.Fit` / `FitRows` | Train-only observed thresholds, second-order leaves, frozen inference. |
 | Exact monotone calibration of a frozen binary score | `isotonic.Fit` / `Predict` | Separate calibration cohort, exact support and explicit gap/boundary policies. |
 | Expand a frozen regression forecast | `conformal.Fit` / `Apply` | Separate mature calibration rows, exact alpha and explicit unavailable rank. |
+| Match confirmed price/feature extrema | `divergence.Match` | Complete delivery groups, unique leftward pairing, per-kind reset and strict geometry. |
 | Smooth unconstrained objective with analytic gradient | `lbfgs.Minimize` | Explicit Plan, bounded correction history and computed gradient stationarity; compare with a specialized solver where applicable. |
 | Fitted regression for future physical inputs | `ols.Fit` / `ols.FitStandardized` | Immutable Model, original-unit coefficients, training SSE, no refit. |
 | Symmetric positive-definite system | `matrix.FactorCholesky` | accepted symmetric midpoint, SPD check, reusable solves. |
@@ -9707,6 +9714,45 @@ go test -race ./ml/conformal -count=1
 ```
 
 See [CONFORMAL.md](CONFORMAL.md), [FAQ](FAQ_%26_TIPS.md#conformal-faq), [charter](../ml/conformal/doc.go) and [executable examples](../ml/conformal/example_test.go). Replay Fit with identical immutable calibration input and Plan; changing the model or target definition requires new calibration.
+
+<a id="divergence-foundations"></a>
+
+## 69. Divergence Foundations: Confirmed Extrema and Actual Availability
+
+A new price high with a weaker feature high is a geometric observation, not a prediction. First choose one valid session, a common original row axis, independent confirmation shoulders and actual delivery semantics. RSI warmup or a gap must not be compacted into adjacency. The detector supplies Index and mathematical KnownAt; the caller attaches AvailableAt with `Index < KnownAt <= AvailableAt`.
+
+### 69.1. Match only the information already present
+
+At each price, choose the latest unused feature of the same extremum kind with `feature.Index <= price.Index`, `lag <= MaxLag` and `feature.AvailableAt <= price.AvailableAt`. Equal delivery includes the complete eligible group. Retire the selected and all earlier same-kind features. A missing match resets only its kind; a new successful pair replaces the old anchor even without a signal or beyond MaxSpan. Both differences must be finite; Peak needs strictly positive price and strictly negative feature moves beyond their separate thresholds, Trough the reverse.
+
+For the hand-checkable [golden fixture](DIVERGENCE.md#7-hand-checkable-executable-example), the first pair is available at 6, a Bearish witness at 12, price 14 is unmatched at 16 (feature delivery 17), and price 19 starts a new anchor at 21. Setting the feature threshold to exactly 5 removes the only event. The algorithm uses two monotone cursors, O(p+f) time and O(1) auxiliary space, plus O(min(p,f)) ledger capacity.
+
+### 69.2. Read the complete artifact before projecting
+
+Given an active context and validated price/feature Point slices, import `github.com/lvlath/go/indicators/divergence`. In an error-returning function:
+
+```go
+opts := divergence.Options{MaxLag: 2, MaxSpan: 8, MinPriceMove: 1, MinFeatureMove: 2, MaxPoints: 256}
+result, err := divergence.Match(ctx, price, feature, opts)
+if err != nil {
+    return err
+}
+fmt.Printf("pairs=%d misses=%d events=%d\n", len(result.Pairs), result.Unmatched, len(result.Events))
+if event, ok := result.LatestEvent(); ok {
+    fmt.Printf("latest historical evidence at row %d\n", event.KnownAt)
+}
+```
+
+The caller selects these example parameters for its units and budget. `At` and `LatestEvent` are nil-safe value queries; the latter does not recompute. `MatchEvents` and `MatchLatestEvent` still execute full Match. For publication, consume all Events of the completed delivery group, not just the last one. Never emit an already recorded event again because a new batch finished. Match returns nil on error and non-nil empty ledgers on success; IsNil is not freshness.
+
+### 69.3. Compose and verify the real pipeline
+
+```sh
+go test ./indicators/divergence -run '^Example' -count=1 -v
+go run ./examples/verify.go -only confirmed_extrema -repeat -race
+```
+
+The standalone scenario computes aligned Wilder RSI, obtains two masked pivot ledgers, checks direct complete windows, compares exact-index pairs and tests first readiness before/at/after delivery. Delaying one feature changes the engineered result from 31 pairs and 5 witnesses to 30 pairs and 3 witnesses. This is lost causal evidence, not a measured trading loss. Keep the full schedule, independent outcomes and costs; compare baseline, feature sampling at price indices, and confirmed matching on common episodes. See [guide and adapter protocol](DIVERGENCE.md), [FAQ](FAQ_%26_TIPS.md#divergence-faq), [charter](../indicators/divergence/doc.go) and [six examples](../indicators/divergence/example_test.go).
 
 ---
 

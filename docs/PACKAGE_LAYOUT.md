@@ -3,7 +3,7 @@
 
 # Package layout - eleven domain families
 
-**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic`, `ml/gbdt`, `ml/isotonic`, `evaluation/competingrisk`, `evaluation/tailrisk`, `econometrics/rv`, `econometrics/kalman`, `numeric/information` and `ml/conformal`. Current inventory: 72 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic`, `ml/gbdt`, `ml/isotonic`, `evaluation/competingrisk`, `evaluation/tailrisk`, `econometrics/rv`, `econometrics/kalman`, `numeric/information`, `ml/conformal` and `indicators/divergence`. Current inventory: 73 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -17,7 +17,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `ml/` (8) | `ols`, `ridge`, `logistic`, `gbdt`, `isotonic`, `conformal`, `pca`, `lstm` | Fitted linear regression and binary models, monotone binary calibration, conformal regression intervals, PCA and frozen recurrent inference. |
 | `stochastic/` (5) | `rng`, `bootstrap`, `montecarlo`, `gbm`, `jumpdiffusion` | Reproducible random streams, index resampling, simulation drivers and process paths. |
 | `econometrics/` (5) | `hmm`, `arima`, `gjrgarch`, `rv`, `kalman` | Hidden state, conditional forecasts, asymmetric conditional variance, observed variation and linear state estimation. |
-| `indicators/` (10) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad` | Causal price, range, momentum and candle-volume transforms. |
+| `indicators/` (11) | `ema`, `rsi`, `macd`, `atr`, `bbands`, `keltner`, `donchian`, `mfi`, `obv`, `ad`, `divergence` | Causal price, range, momentum and candle-volume transforms and causal confirmed-extrema matching. |
 | `market/` (9) | `vwap`, `cvd`, `volumeprofile`, `orderbook`, `impact`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume, displayed order books, confirmed execution attribution and confirmed market-structure events. |
 | `evaluation/` (10) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore`, `firstpassage`, `competingrisk`, `tailrisk` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss, binary probability scoring, sampled competing-event labeling, competing-risk cohort incidence and exact empirical tail risk. |
 | `optim/` (1) | `lbfgs` | General smooth unconstrained minimization; caller-owned objective and analytic gradient. |
@@ -88,7 +88,7 @@ lvlath/go/
 │   ├── rv/                        # Exact rolling realized and bipower variation
 │   └── kalman/                    # Causal linear state-space filter with Joseph covariance
 │
-├── indicators/     (10)           # Causal smoothing, momentum, range and candle-volume features
+├── indicators/     (11)           # Causal smoothing, momentum, range and candle-volume features
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── ema/                       # Correctly rounded affine smoothing, two seeds and bounded replay
 │   ├── rsi/                       # Wilder gain/loss oscillator and checkpointable streams
@@ -99,6 +99,7 @@ lvlath/go/
 │   ├── donchian/                  # Rolling high/low range, current-bar policy and bounded deques
 │   ├── mfi/                       # Compensated rolling typical-price money flow and stream state
 │   ├── obv/                       # Compensated cumulative signed candle volume and checkpoints
+│   ├── divergence/                # Causal confirmed price/feature extrema matching
 │   └── ad/                        # Chaikin close-location-weighted candle volume and replay
 │
 ├── market/         (9)            # Execution measurements, session references and structural events
@@ -167,6 +168,7 @@ Retain every package directory as a unit: implementation, exported names, error 
 - `conformal` owns nonnegative regression scores, exact ranks and outward closed bounds. It uses only the standard library; frozen regression, chronological admission and evaluation are caller-side artifact flow.
 - `stochastic` owns path sampling, model dynamics and RNG/reduction. `econometrics` owns fitted sequence/regime/conditional-distribution models and exact realized-variation measurement. HMM has applications outside economics; it sits here with temporal probabilistic models, not because its domain is restricted to prices. Do not force a stochastic dependency on ARIMA or HMM; rv imports only the standard library.
 - `indicators` contains streaming or batch numerical transforms of admitted market observations. `market` contains richer price geometry, session/anchor policies and executed-volume evidence. The line is semantic: `mfi`, `obv`, `ad` use candle-level volumes; `cvd`, `volumeprofile` require explicit execution data. VWAP belongs with anchor/quantity policy. CandleShape stays in market rather than inventing a morphology family. `doubleturn` uses general `pivots` internally but adds market-close geometry and confirmation. Cross-family reuse is expected.
+- `divergence` belongs to indicators because its mathematical object is correspondence between confirmed price and feature extrema. Its only direct algorithm import is `timeseries/pivots`; neither RSI, ASOF nor the distribution measure `numeric/information` is a kernel dependency.
 - `orderbook` owns aggregated displayed levels and a detached snapshot, not executed trades or bar proxies; venue sequence and grid admission are caller responsibilities. It imports neither `core` nor `matrix`.
 - `impact` owns exact attribution on confirmed fills and explicitly paired horizon quotes. It imports only the standard library; caller-side orderbook/asof/sweep composition does not create package dependencies.
 - `evaluation` supersedes `risk`: drawdown, Sharpe, Sortino and ProfitFactor assess realized outcomes under explicit accounting assumptions, while WalkForward admits chronological issue/score cohorts and PairedLoss assesses matched absolute forecast errors; ForecastScore evaluates paired binary probability Brier and reliability. FirstPassage labels sampled competing events and their maturity without inventing missing evidence or execution. A forecast score is not realized performance. Keep this family independent of forecasting and trading decisions.

@@ -44,7 +44,8 @@ func ExampleMatch_weakeningMomentum() {
 		return
 	}
 	fmt.Printf("first bearish=%t price %.0f->%.0f momentum %.0f->%.0f publish=%d\n", first.Kind == divergence.Bearish, first.First.Price.Pivot.Value, first.Second.Price.Pivot.Value, first.First.Feature.Pivot.Value, first.Second.Feature.Pivot.Value, first.KnownAt)
-	last, ok := r.At(len(r.Events) - 1)
+	// Reuse the complete result; no second matching pass is necessary.
+	last, ok := r.LatestEvent()
 	if !ok {
 		fmt.Println("no last witness")
 		return
@@ -116,17 +117,19 @@ func ExampleMatch_delayedFeatureFeed() {
 		fmt.Println("error:", err)
 		return
 	}
-	// Late delivery changes only actual availability, not mathematical confirmation.
+	// Preserve the timely source ledger as a separate scenario revision. Change
+	// only actual delivery in the copied feed, not mathematical confirmation.
 	const firstLate, secondLate = 3, 7
-	f[firstLate].AvailableAt = p[firstLate].AvailableAt + 1
-	f[secondLate].AvailableAt = p[secondLate].AvailableAt + 1
-	late, err := divergence.Match(ctx, p, f, o)
+	delayed := append([]divergence.Point(nil), f...)
+	delayed[firstLate].AvailableAt = p[firstLate].AvailableAt + 1
+	delayed[secondLate].AvailableAt = p[secondLate].AvailableAt + 1
+	late, err := divergence.Match(ctx, p, delayed, o)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
 	}
 	fmt.Printf("timely pairs=%d witnesses=%d; delayed pairs=%d witnesses=%d misses=%d\n", len(timely.Pairs), len(timely.Events), len(late.Pairs), len(late.Events), late.Unmatched)
-	fmt.Printf("missed cutoff=%d feature arrived=%d confirmation=%d\n", p[firstLate].AvailableAt, f[firstLate].AvailableAt, f[firstLate].Pivot.KnownAt)
+	fmt.Printf("missed cutoff=%d feature arrived=%d confirmation=%d\n", p[firstLate].AvailableAt, delayed[firstLate].AvailableAt, delayed[firstLate].Pivot.KnownAt)
 	fmt.Printf("coverage=%.1f%% lost witnesses=%d\n", 100*float64(len(late.Pairs))/float64(len(p)), len(timely.Events)-len(late.Events))
 	// Output:
 	// timely pairs=12 witnesses=11; delayed pairs=10 witnesses=7 misses=2
@@ -218,4 +221,97 @@ func ExampleMatch_sessionBoundary() {
 	// sessions=2 pairs=12 witnesses=10 misses=0
 	// before outage last row=320; new session first row=400
 	// post-outage first witness anchors=400,404 known=406
+}
+
+// ExampleMatch_batchedVenuePublication demonstrates an auditable close-of-group monitor.
+//
+// Scenario:
+//   - A research service receives confirmed price and normalized order-flow extrema
+//     from separate feeds. A delivery group can contain both a high and a low; its
+//     close is the first decision watermark at which all those records are visible.
+//   - The observation grid is the original bar grid. Irregular extremum spacing and
+//     differing feature lags are normal, not missing source rows. Values below are
+//     engineered, in quote units and signed pressure points, not market history.
+//   - The operator compares exact-row matching with a preregistered two-row left
+//     lag; it reports coverage before interpreting any geometric evidence.
+//
+// Process:
+//   - Retain fourteen explicit price/feature relations, confirmation and actual delivery.
+//   - Compare two explicit lag policies on the same uninterrupted session and units.
+//   - Consume every event in the first complete delivery group; LatestEvent is only a
+//     last-entry convenience and must not replace a complete publication ledger.
+//
+// Complexity:
+//   - Two Match calls take O(p+f) each; one O(e) event pass reports the group.
+func ExampleMatch_batchedVenuePublication() {
+	// Each row is a confirmed relation supplied by the two upstream producers.
+	// The common delivery coordinate is a completed group, not a guessed timestamp.
+	relations := []struct {
+		kind                               pivots.Kind
+		priceIndex, featureIndex, delivery int64
+		quote, pressure                    float64
+	}{
+		{pivots.Peak, 100, 99, 107, 100.2, 75},
+		{pivots.Trough, 104, 104, 107, 97.4, 25},
+		{pivots.Peak, 108, 106, 115, 103.8, 71},
+		{pivots.Trough, 112, 111, 115, 96.1, 29},
+		{pivots.Peak, 117, 117, 125, 105.1, 70},
+		{pivots.Trough, 121, 119, 125, 95.2, 32},
+		{pivots.Peak, 126, 125, 134, 107.8, 65},
+		{pivots.Trough, 131, 131, 134, 94.0, 34},
+		{pivots.Peak, 136, 134, 143, 107.4, 67},
+		{pivots.Trough, 140, 140, 143, 95.0, 33},
+		{pivots.Peak, 144, 144, 153, 110.8, 61},
+		{pivots.Trough, 150, 149, 153, 93.5, 38},
+		{pivots.Peak, 155, 154, 164, 113.1, 56},
+		{pivots.Trough, 161, 161, 164, 92.1, 41},
+	}
+	const priceRight, featureRight int64 = 2, 1
+	price, feature := make([]divergence.Point, len(relations)), make([]divergence.Point, len(relations))
+	for i, row := range relations {
+		price[i] = point(row.kind, row.priceIndex, row.priceIndex+priceRight, row.delivery, row.quote)
+		feature[i] = point(row.kind, row.featureIndex, row.featureIndex+featureRight, row.delivery, row.pressure)
+	}
+	exact := divergence.Options{MaxLag: 0, MaxSpan: 12, MinPriceMove: 0.5, MinFeatureMove: 1, MaxPoints: 32}
+	causal := exact
+	causal.MaxLag = 2
+	ctx := context.Background()
+	baseline, err := divergence.Match(ctx, price, feature, exact)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	result, err := divergence.Match(ctx, price, feature, causal)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("exact rows: pairs=%d/%d misses=%d witnesses=%d\n", len(baseline.Pairs), len(price), baseline.Unmatched, len(baseline.Events))
+	fmt.Printf("left lag: pairs=%d/%d misses=%d witnesses=%d\n", len(result.Pairs), len(price), result.Unmatched, len(result.Events))
+	first, ok := result.At(0)
+	if !ok {
+		fmt.Println("no completed evidence group")
+		return
+	}
+	// Consume all witnesses in the first group, including both independent kinds.
+	count := 0
+	for _, event := range result.Events {
+		if event.KnownAt != first.KnownAt {
+			break
+		}
+		count++
+		fmt.Printf("publish=%d bearish=%t price rows=%d,%d feature rows=%d,%d\n", event.KnownAt, event.Kind == divergence.Bearish, event.First.Price.Pivot.Index, event.Second.Price.Pivot.Index, event.First.Feature.Pivot.Index, event.Second.Feature.Pivot.Index)
+	}
+	last, ok := result.LatestEvent()
+	if !ok {
+		fmt.Println("no latest witness")
+		return
+	}
+	fmt.Printf("group size=%d; latest historical row=%d\n", count, last.KnownAt)
+	// Output:
+	// exact rows: pairs=6/14 misses=8 witnesses=0
+	// left lag: pairs=14/14 misses=0 witnesses=9
+	// publish=115 bearish=true price rows=100,108 feature rows=99,106
+	// publish=115 bearish=false price rows=104,112 feature rows=104,111
+	// group size=2; latest historical row=164
 }

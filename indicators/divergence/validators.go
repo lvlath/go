@@ -16,8 +16,9 @@ import (
 const (
 	// pollInterval bounds logical cursor work between cancellation checks.
 	pollInterval = 256
-	// priceStream and featureStream identify the offending input in wrapped errors.
-	priceStream   = "price"
+	// priceStream identifies the price input and second anchor of a range failure.
+	priceStream = "price"
+	// featureStream identifies a feature input admission failure.
 	featureStream = "feature"
 	// A 64-bit Go layout needs at most 32 bytes per pivots.Event (kind, padding,
 	// two int64 coordinates and a float64), 40 per Point and 88 per Pair.
@@ -33,7 +34,18 @@ const (
 
 // finite reports whether x belongs to the finite binary64 domain.
 // Negative, subnormal and signed-zero values are admitted by this primitive.
-// Time O(1), Space O(1); threshold sign checks belong to the policy validator.
+//
+// Implementation:
+//   - Reject NaN and either infinity without changing the supplied value.
+//
+// Inputs:
+//   - x: one binary64 value from admission or subtraction.
+//
+// Returns:
+//   - true for any finite value; sign constraints belong to the policy validator.
+//
+// Complexity:
+//   - Time O(1), Space O(1); no allocation.
 func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 
 // validate admits the complete operation before result allocation.
@@ -78,6 +90,7 @@ func validate(ctx context.Context, p, f []Point, o Options) error {
 		!finite(o.MinFeatureMove) || o.MinFeatureMove < 0 {
 		return ErrOptions
 	}
+	// Recheck cancellation at the transition from option admission to budget admission.
 	if err := ctx.Err(); err != nil {
 		return err
 	}

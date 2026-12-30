@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: divergence, conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -198,6 +198,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 **Regression uncertainty**
 
 - [73. Conformal FAQ: Exact Ranks, Bounds and Abstention](#conformal-faq)
+- [74. Divergence FAQ: Causal Correspondence and Complete Delivery Groups](#divergence-faq)
 
 ---
 
@@ -207,7 +208,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 72 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 73 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -222,6 +223,7 @@ The [complete index](README.md) maps all 72 packages to eleven families. The [ph
 | Regime, conditional variance or scenario distribution? | [Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Causal vs retrospective inference, model parameters, time units and logical RNG streams. |
 | Price/range channels or measured execution quantities? | [Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finality, readiness, anchor, session and source/classification policy. |
 | Geometry, confirmed turn, gap or sequential alarm? | [Structural events](PACKAGE_COMPOSITION.md#6-structural-events--sequential-change-monitoring) | Original indices, KnownAt/BreakAt/ConfirmedAt and actual release; frozen CUSUM baseline. |
+| Confirmed price/feature disagreement? | [Divergence](DIVERGENCE.md) | Actual availability, same-kind unique leftward features, strict thresholds, misses and complete groups. |
 | Realized outcomes or forecast quality? | [Evaluation](PACKAGE_COMPOSITION.md#7-evaluation-realized-outcomes-and-forecast-quality) | Accounting policy or common matured target, independent masks, disjoint evaluation state. |
 
 ### How to diagnose a composition failure
@@ -341,6 +343,7 @@ Start with the question, not the algorithm name.
 | How do I compare nonlinear binary forecasts? | `gbdt.Fit` / `FitRows` | Freeze train-only cuts, tune on inner folds, score common mature rows. |
 | How do I fit a monotone calibration map? | `isotonic.Fit` / `Predict` | Exact integer counts, explicit continuation and disjoint test. |
 | How do I calibrate a regression interval? | `conformal.Fit` / `Apply` | Exact fractional error, mature calibration cohort separate from training, no narrowing. |
+| How do I match confirmed extrema causally? | `divergence.Match` | Original rows, real delivery, no feature reuse, per-kind chain reset. |
 | “How do I minimize a general smooth loss with a known analytic gradient?” | `lbfgs` | Explicit Plan, strong Wolfe, no partial result; not a statistical model or constrained solver. |
 | “What serial dependence or cycle repeats at a fixed sample-index lag?” | `acf` | One full-window mean, explicit denominator, exact pair counts. |
 | “Which autoregressive lag adds linear dependence after shorter lags are removed?” | `pacf.ComputeCentered` | Durbin-Levinson common-n PACF with order-wise prediction variances. |
@@ -10197,6 +10200,38 @@ The fitted Calibration is a private value snapshot. Changing public FitResult di
 ### Q73.6. Can I learn alpha on the final test or infer profit from coverage?
 
 No. Freeze training and tuning before the separate mature calibration period, then issue test intervals without future outcomes. Preserve missingness, count coverage on common mature labels before and after selection, report mean/p90 width and refusals; zero entries or broad intervals do not establish a useful policy. Nominal 100 USDT outcomes differ from executed-volume net results. Reconcile costs, fills and open obligations separately. A missing exit is not zero. See [guide](CONFORMAL.md), [tutorial](TUTORIAL.md#conformal-foundations) and [executable examples](../ml/conformal/example_test.go).
+
+<a id="divergence-faq"></a>
+
+## 74. Divergence FAQ: Causal Correspondence and Complete Delivery Groups
+
+### Q74.1. Why did a historical extremum not produce a pair?
+
+Check kind, original leftward index distance, actual availability at the price's delivery and permanent retirement. A feature confirmed mathematically but delivered later is not eligible. A right-hand feature is not eligible even if received early. A later price may consume a newly available feature but cannot revise the past. Read [DIVERGENCE.md](DIVERGENCE.md#3-directional-matching-retirement-and-two-independent-chains).
+
+### Q74.2. Can I join two sessions with a very large MaxSpan?
+
+No. The matcher cannot infer source continuity from sparse extremum indices. Split real gaps, warmup discontinuities and version changes into separate calls without renumbering rows. An unmatched price breaks only its own kind's chain; MaxSpan bounds a comparison, not source continuity. Even a non-signaling or too-distant successful pair becomes the next anchor.
+
+### Q74.3. Why did equality to my threshold produce no event? Why ErrRange instead of no event?
+
+Both amplitude inequalities are strict, including zero thresholds. The comparison uses binary64 differences in each series' own units. Both differences are checked for finiteness before any threshold predicate; subtraction of individually finite extremes can overflow. ErrRange is a failed call with no partial result. Excessive span is a normal anchor reset and does not evaluate differences.
+
+### Q74.4. Is LatestEvent a fresh signal or the whole delivery group?
+
+Neither. MatchResult.LatestEvent is a constant-time projection of the last existing event, or zero,false on nil/empty. MatchLatestEvent runs full Match first. A later miss or ordinary pair can leave the historical witness unchanged. Use all Events in a complete group, preserve price order and deduplicate by stable source/session/revision and second price identity, not KnownAt alone. Check the actual cutoff and caller-owned freshness rule.
+
+### Q74.5. How should I use RSI or ASOF with this package?
+
+RSI provides aligned Values and Valid, not extrema. Detect price and feature extrema independently with complete valid windows via pivots. ASOF uses nanosecond evidence; map actual delivery explicitly to the original closed row grid in the caller. Do not cast timestamps, fill gaps or set AvailableAt=KnownAt without proving receipt. See [confirmed extrema](../examples/confirmed_extrema.go).
+
+### Q74.6. How do I distinguish no matches, no divergence and an error?
+
+Match succeeds with non-nil Pairs and Events; len(Pairs)+Unmatched equals the price count. No events can coexist with full pairing or zero pairing. Every error returns nil; classify with errors.Is. IsNil checks presence only. MatchEvents omits coverage diagnostics. MaxPoints is a combined count limit, not a physical RAM guarantee; output capacity is O(min(p,f)), even without matches.
+
+### Q74.7. How do I evaluate whether the feature is useful?
+
+Keep a separate history/publication adapter, original schedule, actual availability, versions, masks and immutable decisions. Compare the baseline, available feature sampled at price extrema and confirmed pairs on predeclared common episodes; account for delay, missingness, coverage, independent matured targets and net execution costs. Adjacent witnesses may share an anchor. A higher event count or Bullish/Bearish label is not a probability or an execution recommendation. Disable the feature in the application if the registered lag/coverage limits fail or the independent after-cost comparison deteriorates. See the [adapter protocol](DIVERGENCE.md#9-application-adapter-history-publication-and-independent-evaluation) and [tutorial](TUTORIAL.md#divergence-foundations).
 
 ---
 

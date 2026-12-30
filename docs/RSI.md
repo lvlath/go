@@ -342,9 +342,11 @@ checkpoint preserved: true
 standby bitwise=true count=7
 ```
 
-For richer **deterministic synthetic operational fixtures** rather than invented live-exchange data, inspect [`../rsi/example_test.go`](../rsi/example_test.go). Its six executable cases cover cross-sectional RSI(7/14/28), collateral-price deterioration, flat FX marks versus feed freshness, HMAC-protected failover, order-book sequence gaps, and new-instrument warmup. They demonstrate application decisions *outside* the oscillator, without adding threshold signals to `rsi` itself.
+For richer **deterministic synthetic operational fixtures** rather than invented live-exchange data, inspect [`../indicators/rsi/example_test.go`](../indicators/rsi/example_test.go). Its six executable cases cover cross-sectional RSI(7/14/28), collateral-price deterioration, flat FX marks versus feed freshness, HMAC-protected failover, order-book sequence gaps, and new-instrument warmup. They demonstrate application decisions *outside* the oscillator, without adding threshold signals to `rsi` itself.
 
 ## 8. Composition and responsibility boundaries
+
+For causal geometric divergence, retain RSI's Valid mask and use `pivots.DetectResult` on both the aligned feature and price in each continuous session. Attach actual delivery, then call [divergence.Match](DIVERGENCE.md); do not sample unready RSI zeros or use future extrema. See [confirmed_extrema.go](../examples/confirmed_extrema.go).
 
 ```text
 market feed + timestamps / monotonic sequence IDs
@@ -401,4 +403,4 @@ Meaningful verification requires **independent** numeric oracles (e.g. rational 
 - **Do not turn repeated closes into proof of a fresh feed.** Validate timestamps and source sequence IDs outside RSI.
 - **Do not assume cross-platform bit identity or exact-real affine invariance.** Fixed operation order guarantees same-environment parity, not a universal floating-point equivalence theorem.
 
-See [`../rsi/doc.go`](../rsi/doc.go) for the package charter, [`../rsi/api.go`](../rsi/api.go) for canonical wrappers, and [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md#13i-rsi-faq-wilder-streaming-and-checkpoints) for troubleshooting.
+See [`../indicators/rsi/doc.go`](../indicators/rsi/doc.go) for the package charter, [`../indicators/rsi/api.go`](../indicators/rsi/api.go) for canonical wrappers, and [`FAQ_&_TIPS.md`](FAQ_%26_TIPS.md#13i-rsi-faq-wilder-streaming-and-checkpoints) for troubleshooting.

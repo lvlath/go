@@ -23,7 +23,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 72 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
+The catalog contains 73 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -56,7 +56,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`sax`](sax/doc.go): Immutable symbolic representation and compatible Euclidean MINDIST.
 - [`dtw`](dtw/doc.go): Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-length squared top-K.
 - [`tfsax`](tfsax/doc.go): Research audit of exact absolute-cost DTW versus classical SAX shortlist.
-- [`pivots`](pivots/doc.go): Strict confirmed local extrema; two-index causality and masked continuation.
+- [`pivots`](timeseries/pivots/doc.go): Strict confirmed local extrema; two-index causality and masked continuation.
 - [`cusum`](cusum/doc.go): Correctly rounded two-sided mean-shift detector; absolute sparse events, frozen baseline and transactional scalar/batch/chunk continuation.
 
 ### Fitted models and recurrent inference (8)
@@ -86,10 +86,11 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`rv`](econometrics/rv/doc.go): Exact rolling realized and bipower variation with independent rounding and explicit readiness.
 - [`kalman`](econometrics/kalman/doc.go): Causal linear state-space filtering, explicit masks, immutable state and Joseph covariance.
 
-### Trend, momentum, range and candle volume (10)
+### Trend, momentum, range and candle volume (11)
 
 - [`ema`](ema/doc.go): Exact affine exponential average with explicit seed and continuation.
-- [`rsi`](rsi/doc.go): Wilder momentum with causal readiness and recoverable streaming.
+- [`rsi`](indicators/rsi/doc.go): Wilder momentum with causal readiness and recoverable streaming.
+- [`divergence`](indicators/divergence/doc.go): Causal unique confirmed-extrema matching and geometric evidence.
 - [`macd`](macd/doc.go): SMA-seeded fast/slow momentum and signal/histogram.
 - [`atr`](atr/doc.go): True Range and Wilder smoothing.
 - [`bbands`](bbands/doc.go): Current-inclusive exact centered Bollinger bands and derived ratios.
@@ -268,10 +269,11 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`rv`:** Keep Compute canonical; ComputeAt/ComputeLast must not hide later validation or overflow. At/Last are nil-safe O(1) projections, never stale-ready lookups. Admit the whole grid before allocation, preserve every Gap/Reset, remove the departing square and left pair, and never allocate by W. Exact A/C use 2^-2148 units, c is fixed once per publication, root/excess round independently. Preserve 128-row/16-comparison context polls. Use [charter](econometrics/rv/doc.go), [guide](docs/RV.md) and [scenario](examples/realized_regime.go).
 - **`kalman`:** Keep Start/Step canonical; scalar facades adapt only shape and Advance projects Posterior. Result is canonical; Validate full R and finite hidden Z before prediction, preserve contiguous indices, use only matrix Cholesky/Solve for SPD and gain, reject Condition1 > MaxCondition1, preserve exact replay and mirrored Joseph covariance. Never add jitter or use future observations for earlier beta. See [charter](econometrics/kalman/doc.go), [guide](docs/KALMAN.md) and [scenario](examples/causal_beta.go).
 
-### Trend, momentum, range and candle volume (10)
+### Trend, momentum, range and candle volume (11)
 
 - **`ema`:** SMA versus First readiness differs. Do not substitute rounded-alpha or MACD recurrence. Read [ema charter](ema/doc.go).
-- **`rsi`:** Period counts changes, not bars. Preserve flat-price convention and failed-update state. Read [rsi charter](rsi/doc.go).
+- **`rsi`:** Period counts changes, not bars. Preserve flat-price convention and failed-update state. Read [rsi charter](indicators/rsi/doc.go).
+- **`divergence`:** Match is canonical; MatchEvents/MatchLatestEvent are full projections. LatestEvent and At are nil-safe value queries. Validate context/options/budget, price then feature, each point before order. Preserve original rows, complete equal-delivery groups, latest eligible leftward candidate, permanent retirement, independent peak/trough chains and strict thresholds after both finite-difference checks. A same-kind miss resets the chain; excessive span or no witness still installs a successful pair. Never backdate KnownAt, compress gaps, reuse a feature or add RSI/ASOF/core/matrix imports. External tests only; context is the first argument, no lint suppression or test-only export. Require per-file 92% coverage. Read [charter](indicators/divergence/doc.go), [guide](docs/DIVERGENCE.md) and [scenario](examples/confirmed_extrema.go).
 - **`macd`:** Signal consumes ready Line values, not warmup zero; signed results and separate masks. Not EMA's exact affine ABI. Read [macd charter](macd/doc.go).
 - **`atr`:** Prior close and independent TR readiness; exact seed continuation. Finite signed OHLC geometry is required. Read [atr charter](atr/doc.go).
 - **`bbands`:** DDOF 0/1, P>DDOF and positive multiplier. PercentB uses exact positive variance; Bandwidth uses exact positive mean. Independent masks, batch-only; no rounded-band ratio substitution. Read [bbands charter](bbands/doc.go).

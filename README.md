@@ -62,6 +62,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | Sensor signatures and historical pattern search | [Time Series](#time-series-from-observations-to-patterns) | Grid evidence, aligned paths, ranked candidates |
 | Sequential monitoring of forecast errors, telemetry or returns | [CUSUM](#cusum-mean-shift) · [Time Series](#time-series-from-observations-to-patterns) | Absolute crossing indices, direction/score and restartable numeric state |
 | Discrete distribution shift and missingness diagnostics | [Information](#information-discrete-distribution-shift) · [Shift monitor](examples/shift_monitor.go) | Exact independent window counts, per-bin contributions and common-ready evidence |
+| Confirmed disagreement between price and feature extrema | [Divergence](#confirmed-extrema-divergence) · [Confirmed extrema](examples/confirmed_extrema.go) | Unique leftward pairs, actual delivery, misses and strict geometric witnesses |
 | Calibration, feature reduction and recurrent inference | [Numeric + Machine Learning](#numeric--machine-learning) | Frozen coefficients, factors, residuals, masked states |
 | Binary event probability | [Logistic](#logistic-binary-event-probabilities) | Verified logit, probability, observed class count and convergence |
 | Nonlinear binary event probability | [GBDT](#gbdt-histogram-binary-boosting) | Train-only thresholds, immutable trees, margin and probability |
@@ -141,7 +142,7 @@ The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFG
 
 ## Repository structure
 
-The current repository contains **72 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **73 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -208,7 +209,7 @@ lvlath/go/
 │   ├── rv/                        # Exact rolling realized and bipower variation
 │   └── kalman/                    # Causal linear state-space filter with Joseph covariance
 │
-├── indicators/     (10)           # Causal smoothing, momentum, range and candle-volume features
+├── indicators/     (11)           # Causal smoothing, momentum, range and candle-volume features
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── ema/                       # Correctly rounded affine smoothing, two seeds and bounded replay
 │   ├── rsi/                       # Wilder gain/loss oscillator and checkpointable streams
@@ -219,6 +220,7 @@ lvlath/go/
 │   ├── donchian/                  # Rolling high/low range, current-bar policy and bounded deques
 │   ├── mfi/                       # Compensated rolling typical-price money flow and stream state
 │   ├── obv/                       # Compensated cumulative signed candle volume and checkpoints
+│   ├── divergence/                # Causal confirmed price/feature extrema matching
 │   └── ad/                        # Chaikin close-location-weighted candle volume and replay
 │
 ├── market/         (9)            # Execution measurements, session references and structural events
@@ -322,6 +324,7 @@ lvlath/go/
 │   ├── ISOTONIC.md                # Exact PAVA, rational continuation and independent calibration
 │   ├── CONFORMAL.md               # Nonnegative scores, exact ranks, outward bounds and abstention
 │   ├── RNG.md                     # Pinned stream derivation, distribution transforms and state ownership
+│   ├── DIVERGENCE.md              # Confirmed extrema, actual availability and strict geometry
 │   ├── RSI.md                     # Wilder momentum, seed/readiness semantics and continuation
 │   ├── SAX.md                     # Symbolic quantization, normalization, encoding identity and Euclidean bounds
 │   ├── SERIES.md                  # Time-grid admission, aligned transforms, gaps and window rules
@@ -660,6 +663,7 @@ For confirmed executions, [Impact](docs/IMPACT.md) uses a separate ledger and a 
                        ╚═════════════════════════════════════════════╝
 
     [pivots.Stream] ══► [doubleturn] (nested; its own positive closes)
+    [price pivots] + [feature pivots] ──► [divergence] ──► Pair/Event ledgers at actual delivery
     GeometryKnownAt is not BreakAt; a confirmed pivot is not a reversal.
 
     Complete compatible feature windows ──► [dtw] (map 2)
@@ -667,6 +671,8 @@ For confirmed executions, [Impact](docs/IMPACT.md) uses a separate ledger and a 
 ```
 
 `doubleturn` directly uses `pivots.Stream` on its own admitted close stream; do not pass arbitrary external high/low pivots into it. Keep the independent pivot ledger at `KnownAt`; a doubleturn event is available at `BreakAt`, not its third extremum or `GeometryKnownAt`. CandleShape is a per-bar descriptor, not a detector: missing differs from flat, direction is independent of rounded Body. FVG is confirmed on the third bar, not the first. CUSUM crosses relative to a frozen baseline, resets both sums after an alarm or gap, and does not estimate historical shift onset. No joint detector, automatic signal, probability or fill is implied. Intersect relevant flags and use actual publication times.
+
+`divergence` directly imports only `timeseries/pivots`. The caller supplies independent confirmed price/feature extrema on one uninterrupted original-row grid and their actual availability. Latest-left unique matches, per-kind reset and strict amplitude rules produce evidence at the second price's availability. RSI and ASOF are optional caller-side composition.
 
 <a id="risk-evaluation-of-outcomes"></a>
 
@@ -763,6 +769,7 @@ Selected direct implementation relations (consumer → provider), not an exhaust
 | `tfsax` | `sax`, `dtw` | Research ranking and exact alignment evidence. |
 | `keltner` | `ema`, `atr` | Jointly ready mean/range channels. |
 | `doubleturn` | `pivots` | Own nested causal extrema stream. |
+| `divergence` | `pivots` | Confirmed extrema value type; caller supplies actual availability. |
 | `montecarlo`, `bootstrap` | `rng` | Path-indexed streams / replicate streams. |
 | `jumpdiffusion` | `gbm`, `rng` | Shared time-grid/RNG contracts; intensity zero delegates to GBM. |
 
@@ -772,7 +779,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-72 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+73 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -845,12 +852,13 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`rv`](econometrics/rv/doc.go) | Exact trailing realized variation, volatility, bipower and positive excess. | Explicit gap/reset readiness; independent nearest-even publication; no window-sized history. | Intraday regime research and matured variance targets. |
 | [`kalman`](econometrics/kalman/doc.go) | Causal linear state estimation with changing F/H and correlated measurement noise. | Immutable continuation, full R admission, one matrix Cholesky solve, Joseph covariance. | Dynamic exposure, GNSS outages and sensor fusion. |
 
-### 7. Trend, momentum, range and candle volume (10)
+### 7. Trend, momentum, range and candle volume (11)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
 | [`ema`](indicators/ema/doc.go)           | Exact SMA or first-value seed, sequentially correctly rounded affine levels, owning Values/Valid and bounded snapshots.                        | Finite signed inputs, P1 identity except zero sign, atomic zero-allocation Push and lossless warmup restart.               | Quote-noise smoothing, telemetry baselines, centerlines and checkpointed analytics.                            |
 | [`rsi`](indicators/rsi/doc.go)           | Deterministic Wilder RSI over finite-positive prices: batch mask, streaming Push and snapshot continuation.                                    | One shared scalar recurrence, explicit warmup, atomic failed Push, detached checkpoints, no signal thresholds.             | Portfolio momentum-factor extraction, feed monitoring, authenticated hot-failover analytics.                   |
+| [`divergence`](indicators/divergence/doc.go) | Causal confirmed price/feature correspondence and strict geometric witnesses. | Latest eligible leftward feature, retirement, independent peak/trough chains, O(p+f) time. | Delayed momentum/flow audit, coverage, immutable research evidence. |
 | [`macd`](indicators/macd/doc.go)          | SMA-seeded fast/slow EMAs, signed Line/Signal/Histogram, batch and single-owner streaming.                                                     | Shared kernel, separate warmup masks, bitwise batch/stream parity and detached state snapshots.                            | Trend-feature pipelines, bar-feed monitoring, replayable analytics failover.                                   |
 | [`atr`](indicators/atr/doc.go)           | Exact True Range at every index and Wilder ATR after an exact mean seed.                                                                       | Signed finite candles, strict ErrBar, P1 bit identity, bounded exact checkpoints and zero-allocation Push.                 | Gap-aware range audit, prior-baseline monitoring and recoverable volatility features.                          |
 | [`bbands`](indicators/bbands/doc.go) | Current-inclusive arithmetic-mean/std bands and independent relative features. | Exact centered moments and three readiness masks; O(n+W*P) bounded-width work. | Rolling dispersion, relative-position and containment studies. |
@@ -924,6 +932,7 @@ interactive university explorer and output-validation policy.
 | [closed_cycle_risk](examples/closed_cycle_risk.go) | profitfactor, tailrisk, drawdown | Exact ledger, atomic tail mass, chronological equity and separate full-period cohort |
 | [execution](examples/execution_tape_audit.go) | cvd, fvg, series, sessionlevels, volumeprofile, vwap | Trade tape coverage, exact volume profile/CVD/VWAP, previous-session and confirmed gaps |
 | [structure](examples/market_structure_surveillance.go) | atr, candleshape, donchian, doubleturn, fvg, pivots, series | Availability-aligned structural events, independent exact geometry/range witnesses, preserved regression fixtures and restart parity |
+| [confirmed_extrema](examples/confirmed_extrema.go) | rsi, pivots, divergence | Original finalized rows, independent window and pair checks, first-ready boundary, delayed delivery |
 | [quality](examples/forecast_quality_monitor.go) | arima, bootstrap, cusum, pairedloss, series, stats | Frozen forecasts, matched losses, fold/PLL1 replay, gap-safe block resampling and sequential quality alarms |
 | [channels](examples/causal_channel_monitor.go) | atr, bbands, donchian, ema, keltner, macd, rsi | Causal volatility/momentum features; joint masks, prior range and EMA/ATR parity |
 | [volume](examples/volume_feature_replay.go) | ad, mfi, obv, series, stats | Zero-volume-safe OHLCV features; batch/stream replay |
@@ -2759,6 +2768,19 @@ $$
 
 Reverse the inequality for a trough. Equal competitors suppress an extremum; a missing slot resets the valid suffix without compressing indices. `Index` locates the extremum, `KnownAt` is its earliest mathematical confirmation, and actual release can be later. `DetectResult` and the single-owner `Stream` share the same causal event law. Save the versioned tail and cursor, not a retrospective list of labels. See [the guide](docs/PIVOTS.md) and [structure surveillance](examples/market_structure_surveillance.go).
 
+<a id="confirmed-extrema-divergence"></a>
+
+### Divergence: confirmed price/feature geometry at actual delivery
+
+[`indicators/divergence`](indicators/divergence/doc.go) selects the latest unused same-kind feature extremum at or to the left of each price extremum and already available at that price's delivery. Explicit Options bound lag, span, both strict amplitude moves and combined point count. Missing matches reset only that kind; both differences must be finite before threshold checks. `Match` returns detached Pairs, Events and Unmatched in price order; `MatchEvents` and `MatchLatestEvent` delegate to it. `At`, `LatestEvent` and `IsNil` are nil-safe; last-only access is not a complete equal-delivery group or a freshness guarantee.
+
+```sh
+go test ./indicators/divergence -run '^Example' -count=1 -v
+go run ./examples/verify.go -only confirmed_extrema -repeat -race
+```
+
+See [guide](docs/DIVERGENCE.md), [tutorial](docs/TUTORIAL.md#divergence-foundations), [FAQ](docs/FAQ_%26_TIPS.md#divergence-faq) and [examples](indicators/divergence/example_test.go). Keep original rows and sessions, actual delivery and independent outcome evaluation; geometry is not a forecast.
+
 ### DoubleTurn: strict later crossings, not retrospective pivot labels
 
 [`doubleturn`](market/doubleturn/doc.go) consumes finite positive closes and an optional
@@ -4007,6 +4029,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Histogram binary boosting | [`docs/GBDT.md`](docs/GBDT.md) | Train-only quantiles, stable logistic derivatives, deterministic shallow trees and frozen inference. |
 | Exact monotone binary calibration | [`docs/ISOTONIC.md`](docs/ISOTONIC.md) | Weighted PAVA, exact support, rational gaps, range and temporal policies. |
 | Conservative regression intervals | [`docs/CONFORMAL.md`](docs/CONFORMAL.md) | Exact rank, outward TwoSum, availability, temporal calibration and coverage audit. |
+| Causal confirmed extrema matching | [`docs/DIVERGENCE.md`](docs/DIVERGENCE.md) | Strict leftward correspondence, release time, per-kind reset, complete groups and application evaluation. |
 | Continuous optimization | [`docs/LBFGS.md`](docs/LBFGS.md) | Explicit Plan, limited-memory recursion, oriented strong Wolfe, exact range fallback and atomic result. |
 | Dependent index bootstrap           | [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md)         | Moving/Circular/Stationary laws, exact integer mapping, replay, budget and partial rows.                                         |
 | Sample autocorrelation              | [`docs/ACF.md`](docs/ACF.md)                     | Common/lag-adjusted ACF, full-window centering, Toeplitz PSD proof and numeric limitations.                                      |
@@ -4623,6 +4646,7 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How do I test nonlinear binary interactions?" | `gbdt.Fit` / `FitRows` | Explicit plan, frozen cuts and common matured probability evaluation. |
 | "How do I calibrate an existing binary score without retraining it?" | `isotonic.Fit` / `Predict` | Separate calibration cohort, explicit continuation and exact block statistics. |
 | "How do I expand a frozen regression forecast?" | `conformal.Fit` / `Apply` | Separate mature targets, exact alpha, closed intervals, explicit unavailable state. |
+| "How do I match confirmed price and feature extrema without look-ahead?" | `divergence.Match` | Actual availability, one session, no reused feature; inspect both ledgers and misses. |
 | "How do I validate exact sample cadence and missing slots?"                                    | `series.Validate`                                                    | Signed-nanosecond grid checks; no interpolation.                                                        |
 | "How do I compute causal lag, differences, or returns?"                                        | `series.Lag` / `Difference` / `SimpleReturns` / `LogReturns`         | Length-preserving values and validity masks.                                                            |
 | "How do I smooth a finite signed level without losing an unfinished seed on restart?"          | `ema.ComputeSMA` / `ComputeFirst` / `NewSMA` / `NewFirst`            | Exact affine recurrence, original-index masks and bounded transactional checkpoints.                    |

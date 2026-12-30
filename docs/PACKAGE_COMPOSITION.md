@@ -3,7 +3,7 @@
 
 Architecture reviewed at [`d1eff6f5e73168c4c7d0e78811f6a7196977a906`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906).
 
-Seven data-flow views across all 72 packages. The [eleven domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
+Seven data-flow views across all 73 packages. The [eleven domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -326,6 +326,7 @@ This is caller-side composition, not an import edge. Pair marks at each fill's c
                        ╚═════════════════════════════════════════════╝
 
     [pivots.Stream] ══► [doubleturn] (nested; its own positive closes)
+    [price pivots] + [feature pivots] ──► [divergence] ──► Pair/Event ledgers at actual delivery
     GeometryKnownAt is not BreakAt; a confirmed pivot is not a reversal.
 
     Complete compatible feature windows ──► [dtw] (map 2)
@@ -333,6 +334,8 @@ This is caller-side composition, not an import edge. Pair marks at each fill's c
 ```
 
 `doubleturn` directly uses `pivots.Stream` on its own admitted close stream; do not pass arbitrary external high/low pivots into it. Keep the independent pivot ledger at `KnownAt`; a doubleturn event is available at `BreakAt`, not its third extremum or `GeometryKnownAt`. CandleShape is a per-bar descriptor, not a detector: missing differs from flat, direction is independent of rounded Body. FVG is confirmed on the third bar, not the first. CUSUM crosses relative to a frozen baseline, resets both sums after an alarm or gap, and does not estimate historical shift onset. No joint detector, automatic signal, probability or fill is implied. Intersect relevant flags and use actual publication times.
+
+`divergence` directly imports only `timeseries/pivots`. The caller supplies independently confirmed price and feature extrema on one uninterrupted original-row grid and their actual availability. It consumes each latest eligible left-hand feature once, resets only the missed price kind, and publishes strict geometric witnesses at the second price's availability. RSI and ASOF are optional caller-side artifact flow, not imports of the matching kernel. Read [DIVERGENCE.md](DIVERGENCE.md) and the [composite scenario](../examples/confirmed_extrema.go).
 
 ## 7. Evaluation: realized outcomes and forecast quality
 
@@ -427,6 +430,7 @@ Selected direct implementation relations (consumer → provider), not an exhaust
 | `tfsax` | `sax`, `dtw` | Research ranking and exact alignment evidence. |
 | `keltner` | `ema`, `atr` | Jointly ready mean/range channels. |
 | `doubleturn` | `pivots` | Own nested causal extrema stream. |
+| `divergence` | `pivots` | Confirmed extrema value type; actual delivery is attached by the caller. |
 | `montecarlo`, `bootstrap` | `rng` | Path-indexed streams / replicate streams. |
 | `jumpdiffusion` | `gbm`, `rng` | Shared time-grid/RNG contracts; intensity zero delegates to GBM. |
 | `logistic` | `lbfgs` | Fixed analytic binary objective, bounded search and independent final verification. |

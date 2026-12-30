@@ -62,7 +62,7 @@ func mustMatch(t *testing.T, p, f []divergence.Point, o divergence.Options) *div
 }
 
 // mustFail verifies the all-or-nothing result and the public error classification.
-func mustFail(t *testing.T, ctx context.Context, p, f []divergence.Point, o divergence.Options, want error) {
+func mustFail(ctx context.Context, t *testing.T, p, f []divergence.Point, o divergence.Options, want error) {
 	t.Helper()
 	r, err := divergence.Match(ctx, p, f, o)
 	mustErrorIs(t, err, want)

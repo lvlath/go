@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 72 packages; eleven navigation
+// foundational representations. The catalog contains 73 packages; eleven navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -99,10 +99,11 @@
 //   - rv: Exact rolling realized and bipower variation on scheduled return grids.
 //   - kalman: Causal linear state transition, masked innovations and Joseph covariance.
 //
-// Trend, momentum, range and candle volume (10 packages)
+// Trend, momentum, range and candle volume (11 packages)
 //
 //   - ema: Exact affine exponential average with explicit seed and continuation.
 //   - rsi: Wilder momentum with causal readiness and recoverable streaming.
+//   - divergence: Causal confirmed price/feature extrema matching and geometric evidence.
 //   - macd: SMA-seeded fast/slow momentum and signal/histogram.
 //   - atr: True Range and Wilder smoothing.
 //   - bbands: Current-inclusive exact centered Bollinger bands and derived ratios.
@@ -258,6 +259,7 @@
 //   - ema: Two linear batch passes, O(n) output, fixed 34-limb Push with no internal heap
 //     allocation; snapshot serialization separate.
 //   - rsi: Linear batch and fixed-state Push; no internal heap allocation in documented hot path.
+//   - divergence: O(p+f) admission and matching, O(1) auxiliary space, O(min(p,f)) ledger capacity.
 //   - macd: Linear batch, fixed-state streaming; no hidden history retention.
 //   - atr: Linear batch, O(n) output; fixed 34-limb Push with no internal heap allocation; exact
 //     unsigned seed continuation.
@@ -439,11 +441,15 @@
 //   - kalman: Full R must pass SPD even when no channels are available; never replace Joseph
 //     with a subtractive update or add jitter. Snapshot requires external model identity.
 //
-// Trend, momentum, range and candle volume (10 packages)
+// Trend, momentum, range and candle volume (11 packages)
 //
 //   - ema: SMA versus First readiness differs. Do not substitute rounded-alpha or MACD recurrence.
 //   - rsi: Period counts changes, not bars. Preserve flat-price convention and failed-update
 //     state.
+//   - divergence: Use actual AvailableAt, not Index or mathematical confirmation. Match only
+//     within one continuous original-row session, retire features and reset missed same-kind
+//     chains. Strict thresholds and both finite differences precede publication.
+//     MatchEvents/MatchLatestEvent project full Match; LatestEvent is a nil-safe history query.
 //   - macd: Signal consumes ready Line values, not warmup zero; signed results and separate masks.
 //     Not EMA's exact affine ABI.
 //   - atr: Prior close and independent TR readiness; exact seed continuation. Finite signed OHLC
@@ -591,6 +597,9 @@
 // conformal has no direct algorithm imports; a caller joins frozen regression forecasts
 // and mature calibration targets, then applies the immutable radius to future forecasts.
 // Keep interval coverage, width, missingness, policy selection and execution separate.
+// divergence directly imports timeseries/pivots for confirmed extrema. Independent price/feature
+// detection, availability alignment, session segmentation and policy decisions are caller-side;
+// RSI/ASOF are not dependencies of the matching kernel.
 //
 // Temporal features are not interchangeable. Exact seeds and stateful recurrence
 // belong to their owning package; a rounded seed average cannot reconstruct an
