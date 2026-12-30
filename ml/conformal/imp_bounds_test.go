@@ -62,14 +62,14 @@ func TestIntervalsTouch(t *testing.T) {
 // TestLargeCancellation verifies that an irrelevant opposite-side subtraction cannot overflow.
 // It also tests the explicit failure policy for a non-finite TwoSum intermediate.
 func TestLargeCancellation(t *testing.T) {
-	max := math.MaxFloat64
+	maxFinite := math.MaxFloat64
 	for _, row := range []conformal.Example{
-		{Base: conformal.Bounds{Lower: -max, Upper: max}, Target: max},
-		{Base: conformal.Bounds{Lower: -max, Upper: max}, Target: -max},
-		{Base: conformal.Bounds{Lower: -max, Upper: max / 2}, Target: max},
-		{Base: conformal.Bounds{Lower: -max / 2, Upper: max}, Target: -max},
-		{Base: point(max), Target: math.Nextafter(max, 0)},
-		{Base: point(-max), Target: math.Nextafter(-max, 0)},
+		{Base: conformal.Bounds{Lower: -maxFinite, Upper: maxFinite}, Target: maxFinite},
+		{Base: conformal.Bounds{Lower: -maxFinite, Upper: maxFinite}, Target: -maxFinite},
+		{Base: conformal.Bounds{Lower: -maxFinite, Upper: maxFinite / 2}, Target: maxFinite},
+		{Base: conformal.Bounds{Lower: -maxFinite / 2, Upper: maxFinite}, Target: -maxFinite},
+		{Base: point(maxFinite), Target: math.Nextafter(maxFinite, 0)},
+		{Base: point(-maxFinite), Target: math.Nextafter(-maxFinite, 0)},
 	} {
 		p := plan(1, 2, 1)
 		r := mustFit(t, []conformal.Example{row}, p)
@@ -79,14 +79,14 @@ func TestLargeCancellation(t *testing.T) {
 	// Here the rounded sum is finite but z=s-a rounds to +Inf: b is MaxFloat64,
 	// a=-1.5 ULP at that scale. The contract rejects the intermediate overflow.
 	a := -3 * math.Ldexp(1, 970)
-	if math.IsInf(a+max, 0) || !math.IsInf((a+max)-a, 1) {
+	if math.IsInf(a+maxFinite, 0) || !math.IsInf((a+maxFinite)-a, 1) {
 		t.Fatal("intermediate-overflow fixture is not active")
 	}
-	row := conformal.Example{Base: point(a), Target: -max}
-	if exactScore(row).Cmp(rat(max)) >= 0 {
+	row := conformal.Example{Base: point(a), Target: -maxFinite}
+	if exactScore(row).Cmp(rat(maxFinite)) >= 0 {
 		t.Fatal("fixture's exact distance must be finite")
 	}
-	mustFitError(t, context.Background(), []conformal.Example{row}, plan(1, 2, 1), conformal.ErrNumeric, 0)
+	mustFitError(context.Background(), t, []conformal.Example{row}, plan(1, 2, 1), conformal.ErrNumeric, 0)
 }
 
 // TestOutwardRounding uses exact rational witnesses at both endpoints and score formation.
@@ -155,22 +155,22 @@ func TestRationalEndpointGrid(t *testing.T) {
 // TestNumericOverflow distinguishes ordinary and outward-only overflow, including late rows.
 func TestNumericOverflow(t *testing.T) {
 	ctx := context.Background()
-	max := math.MaxFloat64
+	maxFinite := math.MaxFloat64
 	delta := math.SmallestNonzeroFloat64
-	for _, row := range []conformal.Example{{Base: point(max), Target: -delta}, {Base: point(-max), Target: delta}, {Base: point(-max), Target: max}} {
-		mustFitError(t, ctx, []conformal.Example{{}, row}, plan(1, 2, 2), conformal.ErrNumeric, 1)
+	for _, row := range []conformal.Example{{Base: point(maxFinite), Target: -delta}, {Base: point(-maxFinite), Target: delta}, {Base: point(-maxFinite), Target: maxFinite}} {
+		mustFitError(ctx, t, []conformal.Example{{}, row}, plan(1, 2, 2), conformal.ErrNumeric, 1)
 	}
-	for _, radius := range []float64{delta, max} {
+	for _, radius := range []float64{delta, maxFinite} {
 		model := mustFit(t, points(0, radius), plan(1, 2, 3)).Model
-		for _, b := range []conformal.Bounds{point(-max), point(max)} {
-			mustApplyError(t, ctx, model, []conformal.Bounds{point(0), b}, conformal.ErrNumeric, 1)
+		for _, b := range []conformal.Bounds{point(-maxFinite), point(maxFinite)} {
+			mustApplyError(ctx, t, model, []conformal.Bounds{point(0), b}, conformal.ErrNumeric, 1)
 		}
 		// Full input validation precedes even an obvious arithmetic overflow.
-		mustApplyError(t, ctx, model, []conformal.Bounds{point(max), {Lower: 1, Upper: 0}}, conformal.ErrBounds, 1)
+		mustApplyError(ctx, t, model, []conformal.Bounds{point(maxFinite), {Lower: 1, Upper: 0}}, conformal.ErrBounds, 1)
 	}
 	// Exact MaxFloat64 endpoints are legal; unconditional Nextafter would reject them.
-	r := mustFit(t, points(0, max), plan(1, 2, 1))
-	mustBounds(t, mustApply(t, r.Model, []conformal.Bounds{point(0)}).Intervals[0], conformal.Bounds{Lower: -max, Upper: max})
+	r := mustFit(t, points(0, maxFinite), plan(1, 2, 1))
+	mustBounds(t, mustApply(t, r.Model, []conformal.Bounds{point(0)}).Intervals[0], conformal.Bounds{Lower: -maxFinite, Upper: maxFinite})
 }
 
 // TestInvalidModel and TestApplyAdmission protect precedence and unavailable-model validation.
@@ -178,12 +178,12 @@ func TestInvalidModel(t *testing.T) {
 	ctx := context.Background()
 	var zero conformal.Calibration
 	bad := []conformal.Bounds{{Lower: 1, Upper: 0}}
-	mustApplyError(t, nil, zero, bad, conformal.ErrNilContext, -1)
+	mustApplyError(nil, t, zero, bad, conformal.ErrNilContext, -1)
 	c, cancel := context.WithCancel(ctx)
 	cancel()
-	mustApplyError(t, c, zero, bad, context.Canceled, -1)
-	mustApplyError(t, ctx, zero, bad, conformal.ErrModel, -1)
-	mustApplyError(t, ctx, zero, nil, conformal.ErrModel, -1)
+	mustApplyError(c, t, zero, bad, context.Canceled, -1)
+	mustApplyError(ctx, t, zero, bad, conformal.ErrModel, -1)
+	mustApplyError(ctx, t, zero, nil, conformal.ErrModel, -1)
 }
 
 // TestApplyAdmission verifies all validation classes for both model availability states.
@@ -192,11 +192,11 @@ func TestApplyAdmission(t *testing.T) {
 	for _, p := range []conformal.Plan{plan(1, 2, 2), plan(1, 10, 2)} {
 		r := mustFit(t, points(0, 1), p)
 		bad := conformal.Bounds{Lower: 1, Upper: 0}
-		mustApplyError(t, ctx, r.Model, []conformal.Bounds{bad, bad, bad}, conformal.ErrBudget, -1)
-		mustApplyError(t, ctx, r.Model, []conformal.Bounds{point(0), bad}, conformal.ErrBounds, 1)
+		mustApplyError(ctx, t, r.Model, []conformal.Bounds{bad, bad, bad}, conformal.ErrBudget, -1)
+		mustApplyError(ctx, t, r.Model, []conformal.Bounds{point(0), bad}, conformal.ErrBounds, 1)
 		for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-			mustApplyError(t, ctx, r.Model, []conformal.Bounds{{Lower: v, Upper: 0}}, conformal.ErrBounds, 0)
-			mustApplyError(t, ctx, r.Model, []conformal.Bounds{{Lower: 0, Upper: v}}, conformal.ErrBounds, 0)
+			mustApplyError(ctx, t, r.Model, []conformal.Bounds{{Lower: v, Upper: 0}}, conformal.ErrBounds, 0)
+			mustApplyError(ctx, t, r.Model, []conformal.Bounds{{Lower: 0, Upper: v}}, conformal.ErrBounds, 0)
 		}
 		out := mustApply(t, r.Model, nil)
 		mustEqualBool(t, out.Finite, r.Finite, "empty availability")
@@ -323,7 +323,7 @@ func TestApplyCancellation(t *testing.T) {
 		mustEqualInt(t, probe.calls, want, "Apply checkpoint schedule")
 		for stop := 1; stop <= probe.calls; stop++ {
 			c := newStepContext(stop)
-			mustApplyError(t, c, model, rows, context.Canceled, -1)
+			mustApplyError(c, t, model, rows, context.Canceled, -1)
 			c.cancel()
 		}
 	}
@@ -345,7 +345,7 @@ func TestConcurrentApply(t *testing.T) {
 			for i := 0; i < 64; i++ {
 				r, err := conformal.Apply(context.Background(), m, preds)
 				if err != nil || r == nil || !slices.Equal(r.Intervals, want) {
-					failures <- fmt.Errorf("concurrent apply: %v", err)
+					failures <- fmt.Errorf("concurrent apply: %w", err)
 					return
 				}
 				r.Intervals[0] = point(float64(i))
@@ -393,4 +393,25 @@ func FuzzOutwardBounds(f *testing.F) {
 		mustMinimalOuter(t, out.Intervals[0].Lower, new(big.Rat).Sub(rat(l), rat(radius)), false)
 		mustMinimalOuter(t, out.Intervals[0].Upper, new(big.Rat).Add(rat(u), rat(radius)), true)
 	})
+}
+
+// TestApplyWrapperOverflowAndCancellation checks error identity and atomicity for
+// one-row convenience calls, including finite models whose outward endpoints overflow.
+func TestApplyWrapperOverflowAndCancellation(t *testing.T) {
+	ctx := context.Background()
+	m := mustFit(t, points(0, math.MaxFloat64), plan(1, 2, 1)).Model
+	for _, x := range []float64{-math.MaxFloat64, math.MaxFloat64} {
+		b, ok, err := conformal.ApplyPoint(ctx, m, x)
+		mustErrorIs(t, err, conformal.ErrNumeric)
+		if ok || b != (conformal.Bounds{}) {
+			t.Fatal("overflowed wrapper published an interval")
+		}
+	}
+	c, cancel := context.WithCancel(ctx)
+	cancel()
+	b, ok, err := conformal.ApplyPoint(c, conformal.Calibration{}, math.NaN())
+	mustErrorIs(t, err, context.Canceled)
+	if ok || b != (conformal.Bounds{}) {
+		t.Fatal("canceled wrapper published an interval")
+	}
 }

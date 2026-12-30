@@ -21,6 +21,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Matured binary target | [logistic](../ml/logistic/doc.go) → [forecastscore](../evaluation/forecastscore/doc.go) through a caller adapter | Freeze scaling and model; compare probabilities only on a common later cohort. |
 | Nonlinear binary target | [gbdt](../ml/gbdt/doc.go) → [forecastscore](../evaluation/forecastscore/doc.go) through a caller adapter | Fit observed cuts only on mature train; compare frozen scores with logistic on the same indices. |
 | Frozen score calibration | [isotonic](../ml/isotonic/doc.go) → [forecastscore](../evaluation/forecastscore/doc.go) through a caller adapter | Use a separate matured calibration cohort; preserve range diagnostics and common final test rows. |
+| Regression uncertainty | [ridge](RIDGE.md) or another frozen regressor → [conformal](CONFORMAL.md) through a caller adapter | Separate mature calibration cohort; exact rank, outward bounds, unavailable state and later coverage/width audit. |
 | Fixed smooth scalar objective | [lbfgs](../optim/lbfgs/doc.go) | Supply a complete analytic gradient, explicit Plan and fixed training snapshot; validate the fitted parameters independently. |
 | Market observations                     | [donchian](../indicators/donchian/doc.go), [sessionlevels](../market/sessionlevels/doc.go), [cvd](../market/cvd/doc.go) or [volumeprofile](../market/volumeprofile/doc.go) | Supply the correct window, session boundaries and source fields.                       |
 | Displayed quote depth | [orderbook](../market/orderbook/doc.go) → caller readiness/feature ledger | Certify one L1/L2 cut and grid; keep full ranks, explicit K and missing observations. |
@@ -53,7 +54,7 @@ Rows give example routes, not import chains. See [the seven composition maps](PA
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 71 packages grouped into eleven directions by mathematical objective, not
+The following map contains 72 packages grouped into eleven directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -108,7 +109,7 @@ Domain directory: [`timeseries/`](../timeseries/README.md).
 | `pivots` | [PIVOTS.md](PIVOTS.md) | [doc.go](../timeseries/pivots/doc.go) | Confirmed strict local extrema; distinct Index/KnownAt, mask, batch and replayable stream. |
 | `cusum` | [CUSUM.md](CUSUM.md) | [doc.go](../timeseries/cusum/doc.go) | Correctly rounded two-sided mean-shift detection with frozen baseline, dual reset, gap isolation, sparse Events and v1 Final; transactional scalar/chunk continuation. |
 
-## Fitted models and recurrent inference (7)
+## Fitted models and recurrent inference (8)
 
 Domain directory: [`ml/`](../ml/README.md).
 
@@ -119,6 +120,7 @@ Domain directory: [`ml/`](../ml/README.md).
 | `logistic` | [LOGISTIC.md](LOGISTIC.md) | [doc.go](../ml/logistic/doc.go) | Slope-only L2, explicit balanced intercept anchoring, verified stationarity and immutable binary probability inference. |
 | `gbdt` | [GBDT.md](GBDT.md) | [doc.go](../ml/gbdt/doc.go) | Train-only observed quantiles, ordered second-order binary trees, explicit budgets and immutable predictions. |
 | `isotonic` | [ISOTONIC.md](ISOTONIC.md) | [doc.go](../ml/isotonic/doc.go) | Exact weighted PAVA, immutable maximal plateaus, rational interpolation and explicit boundary treatment. |
+| `conformal` | [CONFORMAL.md](CONFORMAL.md) | [doc.go](../ml/conformal/doc.go) | Nonnegative split-conformal distance, exact uint64 rank, outward interval expansion and explicit unavailable calibration. |
 | `pca`   | [PCA.md](PCA.md)     | [doc.go](../ml/pca/doc.go)   | Immutable training covariance eigenbasis, projection and reconstruction in original units.                       |
 | `lstm`  | [LSTM.md](LSTM.md)   | [doc.go](../ml/lstm/doc.go)  | Frozen single-layer unidirectional PyTorch IFGO recurrent inference over masked batch-first tensors.             |
 

@@ -15,6 +15,7 @@ const (
 	pollStride = 256
 
 	// scoreBytes is the binary64 scratch payload per calibration row.
+	// It governs checked allocation size, not the size of an input Example.
 	scoreBytes = 8
 
 	// boundsBytes is the payload of two adjacent float64 endpoints per output row.
@@ -147,24 +148,14 @@ type Plan struct {
 // Inputs: p, an explicit Plan; count, proposed number of calibration observations.
 // Returns: rank in [1,count+1], or zero and an error on invalid admission.
 // Errors: ErrPlan for invalid fields or negative count; ErrEmpty for zero; ErrBudget above MaxRows.
+// The checked rank conversion cannot fail for an admitted count and fraction.
 // Determinism: exact uint64 quotient/remainder, with no data access.
 // Complexity: Time O(1), Space O(1), including at MaxRowsLimit.
 // Notes: Fit separately checks byte representability, row validity, scores and context.
 // AI-Hints: do not treat a feasible rank as proof of coverage, sufficient RAM or valid calibration data.
 func (p Plan) Rank(count int) (int, error) {
-	// Validate configuration before considering the proposed data count.
-	if !validPlan(p) || count < 0 {
-		return 0, ErrPlan
-	}
-	// Match Fit's nonempty and row-limit admission without requiring a slice.
-	if count == 0 {
-		return 0, ErrEmpty
-	}
-	if count > p.MaxRows {
-		return 0, ErrBudget
-	}
-	// Keep one source of truth for rank arithmetic in the kernel.
-	return rank(count, p.Alpha), nil
+	// Share the complete signed count admission and exact conversion with Fit.
+	return rank(count, p)
 }
 
 // Calibration is the immutable, constant-size state of a successful Fit.

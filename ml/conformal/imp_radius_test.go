@@ -202,33 +202,33 @@ func TestFitValidationPrecedence(t *testing.T) {
 	ctx := context.Background()
 	p := plan(1, 2, 4)
 	bad := []conformal.Example{{Base: conformal.Bounds{Lower: 2, Upper: 1}, Target: math.NaN()}}
-	mustFitError(t, nil, bad, conformal.Plan{}, conformal.ErrNilContext, -1)
+	mustFitError(nil, t, bad, conformal.Plan{}, conformal.ErrNilContext, -1)
 	c, cancel := context.WithCancel(ctx)
 	cancel()
-	mustFitError(t, c, bad, conformal.Plan{}, context.Canceled, -1)
+	mustFitError(c, t, bad, conformal.Plan{}, context.Canceled, -1)
 	deadline, release := context.WithDeadline(ctx, time.Time{})
 	defer release()
-	mustFitError(t, deadline, nil, conformal.Plan{}, context.DeadlineExceeded, -1)
-	for _, invalid := range []conformal.Plan{conformal.Plan{}, plan(0, 5, 4), plan(1, 0, 4), plan(2, 2, 4), plan(3, 2, 4), plan(1, 2, 0), plan(1, 2, -1), plan(1, 2, conformal.MaxRowsLimit+1)} {
-		mustFitError(t, ctx, nil, invalid, conformal.ErrPlan, -1)
+	mustFitError(deadline, t, nil, conformal.Plan{}, context.DeadlineExceeded, -1)
+	for _, invalid := range []conformal.Plan{{}, plan(0, 5, 4), plan(1, 0, 4), plan(2, 2, 4), plan(3, 2, 4), plan(1, 2, 0), plan(1, 2, -1), plan(1, 2, conformal.MaxRowsLimit+1)} {
+		mustFitError(ctx, t, nil, invalid, conformal.ErrPlan, -1)
 	}
-	mustFitError(t, ctx, nil, p, conformal.ErrEmpty, -1)
-	mustFitError(t, ctx, append(bad, bad...), plan(1, 2, 1), conformal.ErrBudget, -1)
-	mustFitError(t, ctx, bad, p, conformal.ErrBounds, 0)
+	mustFitError(ctx, t, nil, p, conformal.ErrEmpty, -1)
+	mustFitError(ctx, t, append(bad, bad...), plan(1, 2, 1), conformal.ErrBudget, -1)
+	mustFitError(ctx, t, bad, p, conformal.ErrBounds, 0)
 	for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-		mustFitError(t, ctx, []conformal.Example{{Base: conformal.Bounds{Lower: v, Upper: 0}}}, p, conformal.ErrBounds, 0)
-		mustFitError(t, ctx, []conformal.Example{{Base: conformal.Bounds{Lower: 0, Upper: v}}}, p, conformal.ErrBounds, 0)
-		mustFitError(t, ctx, points(0, v), p, conformal.ErrValue, 0)
+		mustFitError(ctx, t, []conformal.Example{{Base: conformal.Bounds{Lower: v, Upper: 0}}}, p, conformal.ErrBounds, 0)
+		mustFitError(ctx, t, []conformal.Example{{Base: conformal.Bounds{Lower: 0, Upper: v}}}, p, conformal.ErrBounds, 0)
+		mustFitError(ctx, t, points(0, v), p, conformal.ErrValue, 0)
 	}
 	rows := []conformal.Example{{Base: point(math.MaxFloat64), Target: -math.MaxFloat64}, {Base: point(0), Target: math.NaN()}}
-	mustFitError(t, ctx, rows, p, conformal.ErrValue, 1)
+	mustFitError(ctx, t, rows, p, conformal.ErrValue, 1)
 	rows[1] = bad[0]
-	mustFitError(t, ctx, rows, p, conformal.ErrBounds, 1)
+	mustFitError(ctx, t, rows, p, conformal.ErrBounds, 1)
 	rows[1] = conformal.Example{}
-	mustFitError(t, ctx, rows, p, conformal.ErrNumeric, 0)
-	mustFitError(t, ctx, rows, plan(1, 100, 4), conformal.ErrNumeric, 0)
+	mustFitError(ctx, t, rows, p, conformal.ErrNumeric, 0)
+	mustFitError(ctx, t, rows, plan(1, 100, 4), conformal.ErrNumeric, 0)
 	// First malformed row wins over a different later class.
-	mustFitError(t, ctx, []conformal.Example{{Target: math.NaN()}, bad[0]}, p, conformal.ErrValue, 0)
+	mustFitError(ctx, t, []conformal.Example{{Target: math.NaN()}, bad[0]}, p, conformal.ErrValue, 0)
 }
 
 // TestFitCancellation checks every observed phase checkpoint and all stride positions.
@@ -249,7 +249,7 @@ func TestFitCancellation(t *testing.T) {
 		mustEqualInt(t, probe.calls, want, "Fit checkpoint schedule")
 		for stop := 1; stop <= probe.calls; stop++ {
 			c := newStepContext(stop)
-			mustFitError(t, c, rows, p, context.Canceled, -1)
+			mustFitError(c, t, rows, p, context.Canceled, -1)
 			c.cancel()
 		}
 	}
@@ -275,11 +275,11 @@ func FuzzCalibrationScore(f *testing.F) {
 		rows := []conformal.Example{row}
 		ctx := context.Background()
 		if math.IsInf(l, 0) || math.IsInf(u, 0) || math.IsNaN(l) || math.IsNaN(u) || l > u {
-			mustFitError(t, ctx, rows, p, conformal.ErrBounds, 0)
+			mustFitError(ctx, t, rows, p, conformal.ErrBounds, 0)
 			return
 		}
 		if math.IsInf(y, 0) || math.IsNaN(y) {
-			mustFitError(t, ctx, rows, p, conformal.ErrValue, 0)
+			mustFitError(ctx, t, rows, p, conformal.ErrValue, 0)
 			return
 		}
 		// Determine the required side through exact comparison of the original operands.
@@ -291,11 +291,76 @@ func FuzzCalibrationScore(f *testing.F) {
 			admitted = admitsOuter(y, -u, true)
 		}
 		if !admitted {
-			mustFitError(t, ctx, rows, p, conformal.ErrNumeric, 0)
+			mustFitError(ctx, t, rows, p, conformal.ErrNumeric, 0)
 			return
 		}
 		r := mustFit(t, rows, p)
 		mustOracle(t, rows, p, r)
 		mustMinimalOuter(t, r.Radius, exactScore(row), true)
 	})
+}
+
+// TestRankFullUnsignedDomain compares the checked rank boundary with the independent
+// big.Int complement formula. Random cases span the full uint32 denominator domain;
+// no example slice is constructed, even for a count near the signed 32-bit limit.
+func TestRankFullUnsignedDomain(t *testing.T) {
+	const trials = 4096
+	rng := rand.New(rand.NewSource(53018))
+	for i := 0; i < trials; i++ {
+		// Map arbitrary unsigned bits to an admissible fraction without float conversion.
+		den := rng.Uint32()
+		if den < 2 {
+			den = 2
+		}
+		num := 1 + rng.Uint32()%(den-1)
+		n := 1 + rng.Intn(conformal.MaxRowsLimit)
+		p := plan(num, den, conformal.MaxRowsLimit)
+		got, err := p.Rank(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mustEqualInt(t, got, exactRank(n, p.Alpha), "wide exact rank")
+		// Independently check the finite-rank predicate using the complementary count.
+		wantFinite := (uint64(n)+1)*uint64(num) >= uint64(den)
+		mustEqualBool(t, got <= n, wantFinite, "finite rank threshold")
+	}
+}
+
+// TestRankSignedAdmission exercises both native-int extremes before any narrowing.
+// A negative proposed count is a plan error; a positive over-limit count is a budget error.
+func TestRankSignedAdmission(t *testing.T) {
+	p := plan(1, 2, conformal.MaxRowsLimit)
+	for _, tc := range []struct {
+		count int
+		want  error
+	}{
+		{math.MinInt, conformal.ErrPlan},
+		{math.MaxInt, conformal.ErrBudget},
+	} {
+		rank, err := p.Rank(tc.count)
+		mustErrorIs(t, err, tc.want)
+		mustEqualInt(t, rank, 0, "invalid signed count")
+	}
+}
+
+// TestRankFitParity verifies that no public preflight or kernel computes a different rank.
+// The small fitted samples exercise both finite and unavailable models with many exact fractions.
+func TestRankFitParity(t *testing.T) {
+	for n := 1; n <= 32; n++ {
+		rows := points(0, make([]float64, n)...)
+		for den := uint32(2); den <= 12; den++ {
+			for num := uint32(1); num < den; num++ {
+				p := plan(num, den, n)
+				k, err := p.Rank(n)
+				if err != nil {
+					t.Fatal(err)
+				}
+				f := mustFit(t, rows, p)
+				mustEqualInt(t, f.Rank, k, "Fit and preflight rank")
+				mustEqualBool(t, f.Finite, k <= n, "Fit and preflight availability")
+				r := mustApply(t, f.Model, []conformal.Bounds{point(1)})
+				mustEqualBool(t, r.Finite, f.Finite, "model rank availability")
+			}
+		}
+	}
 }

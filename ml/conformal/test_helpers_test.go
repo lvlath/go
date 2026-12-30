@@ -119,7 +119,7 @@ func mustApply(t *testing.T, m conformal.Calibration, rows []conformal.Bounds) *
 
 // mustFitError checks the no-partial-result rule and optionally the indexed diagnostic.
 // Diagnostic text is never used to decide the error class.
-func mustFitError(t *testing.T, ctx context.Context, rows []conformal.Example, p conformal.Plan, want error, index int) {
+func mustFitError(ctx context.Context, t *testing.T, rows []conformal.Example, p conformal.Plan, want error, index int) {
 	t.Helper()
 	r, err := conformal.Fit(ctx, rows, p)
 	mustNilState(t, r, true, "failed Fit")
@@ -130,7 +130,7 @@ func mustFitError(t *testing.T, ctx context.Context, rows []conformal.Example, p
 }
 
 // mustApplyError checks atomic failure, original source index and preserved error identity.
-func mustApplyError(t *testing.T, ctx context.Context, m conformal.Calibration, rows []conformal.Bounds, want error, index int) {
+func mustApplyError(ctx context.Context, t *testing.T, m conformal.Calibration, rows []conformal.Bounds, want error, index int) {
 	t.Helper()
 	r, err := conformal.Apply(ctx, m, rows)
 	mustNilState(t, r, true, "failed Apply")

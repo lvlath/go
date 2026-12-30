@@ -59,6 +59,7 @@ var scenarios = []scenario{
 	{"realized_regime", []string{"realized_regime.go"}},
 	{"causal_beta", []string{"causal_beta.go"}},
 	{"shift_monitor", []string{"shift_monitor.go"}},
+	{"uncertainty_monitor", []string{"uncertainty_monitor.go"}},
 }
 
 // The original selected-line scenarios are an explicit migration exception.

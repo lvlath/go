@@ -11,9 +11,10 @@ import "context"
 // It selects a nonnegative, outward-rounded order statistic without changing the base forecasts.
 //
 // Implementation:
-//   - Stage 1: admit context, explicit plan, nonempty sample and representable scratch bytes;
-//     validate every row in ascending order, checking its bounds before its target.
-//   - Stage 2: compute the exact one-based rank and the outward-rounded one-sided scores;
+//   - Stage 1: admit context, explicit plan and nonempty count; calculate the exact rank,
+//     check representable scratch bytes and validate every row in ascending order,
+//     checking its bounds before its target.
+//   - Stage 2: compute the outward-rounded one-sided scores for the admitted one-based rank;
 //     sort only the private score buffer and count the selected radius's ties.
 //   - Stage 3: publish the immutable value model and detached diagnostics after a final context check.
 //
@@ -58,13 +59,11 @@ func Fit(ctx context.Context, examples []Example, plan Plan) (*FitResult, error)
 	if err := admitContext(ctx); err != nil {
 		return nil, err
 	}
-	// Validate the explicit error fraction and row limit before using either.
-	if !validPlan(plan) {
-		return nil, ErrPlan
-	}
-	// A rank cannot be calibrated on an empty sample, even if the plan is valid.
-	if len(examples) == 0 {
-		return nil, ErrEmpty
+	// Admit the plan and count together, then compute the exact rank without
+	// touching row data. No score arithmetic or allocation occurs in this phase.
+	k, err := plan.Rank(len(examples))
+	if err != nil {
+		return nil, err
 	}
 	// Check the complete scratch payload before reading or allocating scores.
 	if err := budget(len(examples), plan.MaxRows, scoreBytes); err != nil {
@@ -74,8 +73,8 @@ func Fit(ctx context.Context, examples []Example, plan Plan) (*FitResult, error)
 	if err := validateExamples(ctx, examples); err != nil {
 		return nil, err
 	}
-	// Delegate rank, score, sort and publication to the sole numerical kernel.
-	return fit(ctx, examples, plan)
+	// Delegate score, sort and publication to the sole numerical kernel.
+	return fit(ctx, examples, plan, k)
 }
 
 // Apply expands frozen forecasts by the immutable calibrated radius.

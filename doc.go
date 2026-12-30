@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 71 packages; eleven navigation
+// foundational representations. The catalog contains 72 packages; eleven navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -71,13 +71,14 @@
 //   - cusum: Correctly rounded two-sided mean-shift alarms, fixed baseline and
 //     transactional scalar, batch and chunk continuation.
 //
-// Fitted models and recurrent inference (7 packages)
+// Fitted models and recurrent inference (8 packages)
 //
 //   - ols: Full-rank linear least squares through pivoted QR.
 //   - ridge: Positive-lambda regression via augmented QR.
 //   - logistic: L2-regularized binary probabilities with explicit balanced intercept prior.
 //   - gbdt: Deterministic shallow histogram-based binary logistic trees.
 //   - isotonic: Exact weighted nondecreasing binary calibration of frozen scores.
+//   - conformal: Conservative split-conformal regression intervals with exact rank and outward bounds.
 //   - pca: Fitted covariance-eigen projection and reconstruction.
 //   - lstm: Frozen single-layer IFGO recurrent inference.
 //
@@ -221,6 +222,8 @@
 //     prediction O(1+rows*(d+T*D)) includes full finite-feature admission.
 //   - isotonic: O(n log n) fit, O(n) working space, O(B) retained; O(log B)
 //     query plus bounded rational work only for strict linear gaps.
+//   - conformal: O(n log n) fit, O(n) scratch, O(1) retained model; O(m) application,
+//     O(m) finite output or O(1) unavailable output after complete validation.
 //   - pca: Covariance formation and checked eigenspectrum dominate fit; inference scales with
 //     retained components.
 //   - lstm: Each active step evaluates four input/recurrent affine gates; optional sequence
@@ -386,7 +389,7 @@
 //     Freeze finite Options; reset both sums on event or gap. No onset estimate, posterior,
 //     adaptive baseline or partial batch output; NewFromState validates structure, not history.
 //
-// Fitted models and recurrent inference (7 packages)
+// Fitted models and recurrent inference (8 packages)
 //
 //   - ols: Explicit intercept/origin, no normal-equation inverse or hidden pseudoinverse.
 //     Prediction uses frozen parameters.
@@ -401,6 +404,10 @@
 //   - isotonic: Group equal scores before exact PAVA; merge equal fractions, not
 //     rounded probabilities. Preserve explicit gap/boundary policies, Outside,
 //     detached support, and a calibration cohort distinct from final evaluation.
+//   - conformal: Freeze the predictor, use a separate mature calibration cohort, and
+//     select the exact uint64 rank. Never narrow base bounds or round endpoints inward.
+//     Rank=n+1 is unavailable, not the largest residual; ErrNumeric returns nil.
+//     Marginal coverage under exchangeability is not conditional or selected coverage.
 //   - pca: Freeze basis/center/scale; compare repeated-eigenvalue subspaces. Do not advertise
 //     ThinSVD without an implemented contract.
 //   - lstm: No training or prediction head; preserve gate order, mask behavior and compatible
@@ -581,6 +588,9 @@
 // isotonic also has no direct algorithm imports; fit its map on a later disjoint
 // calibration cohort and freeze it before forecastscore evaluation. Forecastscore
 // reports Brier/Gain/ECE, not strict log loss, which remains caller-side.
+// conformal has no direct algorithm imports; a caller joins frozen regression forecasts
+// and mature calibration targets, then applies the immutable radius to future forecasts.
+// Keep interval coverage, width, missingness, policy selection and execution separate.
 //
 // Temporal features are not interchangeable. Exact seeds and stateful recurrence
 // belong to their owning package; a rounded seed average cannot reconstruct an

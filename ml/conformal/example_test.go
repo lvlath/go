@@ -24,8 +24,12 @@ import (
 //
 // Process:
 //   - Convert paired forecasts and readings into closed point intervals.
-//   - Calibrate at alpha=1/4 and publish bounds on four subsequent forecasts before their readings.
-//   - Count closed-bound coverage on the mature readings and review upper-endpoint exceedances.
+//   - Calibrate at alpha=1/4 and publish twelve subsequent forecasts before their readings.
+//   - Freeze both point-only and interval-based inspection requests before joining outcomes.
+//   - Compare closed-bound coverage, mean width and inspection counts on one common cohort;
+//     report missed threshold observations independently of statistical interval coverage.
+//
+// Complexity: O(n log n) calibration, O(m) application, decision and scoring passes.
 //
 // The records are deterministic synthetic measurements; actual cold-chain acceptance depends on
 // product-specific rules, instrumentation, exposure duration and independent safety procedures.
@@ -51,41 +55,83 @@ func ExampleFit_coldChainTemperature() {
 	}
 	fmt.Printf("cold-chain n=%d rank=%d radius=%.1f C below=%d equal=%d\n", fit.Count, fit.Rank, fit.Radius, fit.Below, fit.Equal)
 
-	// Issue and freeze the four forecasts as a batch, before reading their inspection outcomes.
-	future := []conformal.Bounds{{Lower: 5, Upper: 5}, {Lower: 6.5, Upper: 6.5}, {Lower: 7, Upper: 7}, {Lower: 4, Upper: 4}}
+	// Issue twelve forecasts in scheduled checkpoint order, without consulting their outcomes.
+	future := []conformal.Bounds{
+		{Lower: 5, Upper: 5}, {Lower: 6.5, Upper: 6.5}, {Lower: 7, Upper: 7}, {Lower: 4, Upper: 4},
+		{Lower: 5.5, Upper: 5.5}, {Lower: 8, Upper: 8}, {Lower: 6, Upper: 6}, {Lower: 7.5, Upper: 7.5},
+		{Lower: 5, Upper: 5}, {Lower: 6, Upper: 6}, {Lower: 6.5, Upper: 6.5}, {Lower: 4.5, Upper: 4.5},
+	}
 	intervals, err := conformal.Apply(ctx, fit.Model, future)
-	if err != nil {
-		fmt.Println("apply:", err)
+	if err != nil || !intervals.Finite {
+		fmt.Println("apply unavailable:", err)
 		return
 	}
-	// Only the scoring stage consumes the delayed sensor readings.
-	readings := [...]float64{6, 8, 9, 3.5}
-	covered, inspections := 0, 0
-	for i, y := range readings {
+	// Freeze both inspection policies using only their issued forecast artifacts.
+	type decision struct {
+		bounds                      conformal.Bounds
+		pointReview, intervalReview bool
+	}
+	issued := make([]decision, intervals.Count)
+	var pointReviews, intervalReviews int
+	var width float64
+	for i, p := range future {
 		b, ok := intervals.At(i)
 		if !ok {
 			fmt.Println("missing interval")
 			return
 		}
-		inside := b.Lower <= y && y <= b.Upper
+		issued[i] = decision{b, p.Upper >= inspectionLimit, b.Upper >= inspectionLimit}
+		if issued[i].pointReview {
+			pointReviews++
+		}
+		if issued[i].intervalReview {
+			intervalReviews++
+		}
+		width += b.Upper - b.Lower
+	}
+	// The scoring stage alone consumes these subsequently matured sensor readings.
+	readings := [...]float64{6, 8, 9, 3.5, 6, 8.5, 8, 7.5, 4.5, 5, 7, 4.5}
+	var covered, pointCovered, thresholdHits, pointMisses, intervalMisses int
+	for i, y := range readings {
+		d := issued[i]
+		inside := d.bounds.Lower <= y && y <= d.bounds.Upper
 		if inside {
 			covered++
 		}
-		review := b.Upper >= inspectionLimit
-		if review {
-			inspections++
+		if future[i].Lower == y {
+			pointCovered++
 		}
-		fmt.Printf("checkpoint=%d interval=[%.1f,%.1f] C actual=%.1f covered=%t inspect=%t\n", i+1, b.Lower, b.Upper, y, inside, review)
+		// A measured threshold event is a separate evaluation target, not a conformal guarantee.
+		if y >= inspectionLimit {
+			thresholdHits++
+			if !d.pointReview {
+				pointMisses++
+			}
+			if !d.intervalReview {
+				intervalMisses++
+			}
+		}
+		fmt.Printf("checkpoint=%02d interval=[%.1f,%.1f] C actual=%.1f covered=%t inspect=%t\n", i+1, d.bounds.Lower, d.bounds.Upper, y, inside, d.intervalReview)
 	}
-	fmt.Printf("observed coverage=%d/%d inspections=%d/%d\n", covered, len(readings), inspections, len(readings))
+	fmt.Printf("coverage point=%d/%d conformal=%d/%d mean-width=%.1f C\n", pointCovered, len(readings), covered, len(readings), width/float64(len(readings)))
+	fmt.Printf("inspection requests point=%d conformal=%d; missed threshold events point=%d/%d conformal=%d/%d\n", pointReviews, intervalReviews, pointMisses, thresholdHits, intervalMisses, thresholdHits)
 
 	// Output:
 	// cold-chain n=12 rank=10 radius=1.5 C below=9 equal=2
-	// checkpoint=1 interval=[3.5,6.5] C actual=6.0 covered=true inspect=false
-	// checkpoint=2 interval=[5.0,8.0] C actual=8.0 covered=true inspect=true
-	// checkpoint=3 interval=[5.5,8.5] C actual=9.0 covered=false inspect=true
-	// checkpoint=4 interval=[2.5,5.5] C actual=3.5 covered=true inspect=false
-	// observed coverage=3/4 inspections=2/4
+	// checkpoint=01 interval=[3.5,6.5] C actual=6.0 covered=true inspect=false
+	// checkpoint=02 interval=[5.0,8.0] C actual=8.0 covered=true inspect=true
+	// checkpoint=03 interval=[5.5,8.5] C actual=9.0 covered=false inspect=true
+	// checkpoint=04 interval=[2.5,5.5] C actual=3.5 covered=true inspect=false
+	// checkpoint=05 interval=[4.0,7.0] C actual=6.0 covered=true inspect=false
+	// checkpoint=06 interval=[6.5,9.5] C actual=8.5 covered=true inspect=true
+	// checkpoint=07 interval=[4.5,7.5] C actual=8.0 covered=false inspect=false
+	// checkpoint=08 interval=[6.0,9.0] C actual=7.5 covered=true inspect=true
+	// checkpoint=09 interval=[3.5,6.5] C actual=4.5 covered=true inspect=false
+	// checkpoint=10 interval=[4.5,7.5] C actual=5.0 covered=true inspect=false
+	// checkpoint=11 interval=[5.0,8.0] C actual=7.0 covered=true inspect=true
+	// checkpoint=12 interval=[3.0,6.0] C actual=4.5 covered=true inspect=false
+	// coverage point=2/12 conformal=10/12 mean-width=3.0 C
+	// inspection requests point=1 conformal=5; missed threshold events point=3/4 conformal=1/4
 }
 
 // ExampleFit_deliveryWindows shows conservative calibration of an existing quantile regressor.
@@ -98,8 +144,11 @@ func ExampleFit_coldChainTemperature() {
 //
 // Process:
 //   - Fit nonnegative distance scores on the twelve paired windows and delivery durations.
-//   - Apply the resulting radius to two new route forecasts, preserving their different widths.
-//   - Compare the unchanged upper endpoints to a predeclared staffing cutoff of 60 minutes.
+//   - Apply the resulting radius to six new route forecasts, preserving their different widths.
+//   - Freeze the unchanged upper-endpoint staffing decisions before joining realized durations.
+//   - Report realized coverage and average reserved time-window width independently.
+//
+// Complexity: O(n log n) fit, O(m) independent single-row applications and scoring.
 //
 // These are engineered records, not a claim about the service level of any actual courier.
 func ExampleFit_deliveryWindows() {
@@ -121,19 +170,44 @@ func ExampleFit_deliveryWindows() {
 		return
 	}
 	fmt.Printf("delivery n=%d rank=%d finite=%t radius=%.0f min zero-ties=%d\n", fit.Count, fit.Rank, fit.Finite, fit.Radius, fit.Equal)
-	for i, base := range []conformal.Bounds{{Lower: 31, Upper: 53}, {Lower: 48, Upper: 76}} {
+	// Each upcoming route has an independently predicted window in minutes.
+	future := []conformal.Bounds{{Lower: 31, Upper: 53}, {Lower: 48, Upper: 76}, {Lower: 35, Upper: 60}, {Lower: 20, Upper: 35}, {Lower: 52, Upper: 88}, {Lower: 44, Upper: 65}}
+	issued := make([]conformal.Bounds, len(future))
+	var reserveCount int
+	var width float64
+	for i, base := range future {
 		b, ok, err := conformal.ApplyOne(ctx, fit.Model, base)
 		if err != nil || !ok {
 			fmt.Println("unavailable delivery window:", err)
 			return
 		}
-		fmt.Printf("route=%d unchanged=%t window=[%.0f,%.0f] min reserve-staff=%t\n", i+1, b == base, b.Lower, b.Upper, b.Upper > staffingCutoff)
+		issued[i] = b
+		reserve := b.Upper > staffingCutoff
+		if reserve {
+			reserveCount++
+		}
+		width += b.Upper - b.Lower
+		fmt.Printf("route=%d unchanged=%t window=[%.0f,%.0f] min reserve-staff=%t\n", i+1, b == base, b.Lower, b.Upper, reserve)
 	}
+	// A zero-radius calibration cannot prevent a future route from missing its window.
+	actual := [...]float64{46, 78, 60, 24, 86, 61}
+	covered := 0
+	for i, y := range actual {
+		if issued[i].Lower <= y && y <= issued[i].Upper {
+			covered++
+		}
+	}
+	fmt.Printf("mature coverage=%d/%d reserve-staff=%d/%d mean-width=%.1f min\n", covered, len(actual), reserveCount, len(actual), width/float64(len(actual)))
 
 	// Output:
 	// delivery n=12 rank=12 finite=true radius=0 min zero-ties=12
 	// route=1 unchanged=true window=[31,53] min reserve-staff=false
 	// route=2 unchanged=true window=[48,76] min reserve-staff=true
+	// route=3 unchanged=true window=[35,60] min reserve-staff=false
+	// route=4 unchanged=true window=[20,35] min reserve-staff=false
+	// route=5 unchanged=true window=[52,88] min reserve-staff=true
+	// route=6 unchanged=true window=[44,65] min reserve-staff=true
+	// mature coverage=5/6 reserve-staff=3/6 mean-width=24.5 min
 }
 
 // ExampleFit_rareErrorLevel demonstrates acquisition planning and explicit abstention.

@@ -50,7 +50,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 71 composable packages for graph topology, routing, combinatorial
+One module, 72 composable packages for graph topology, routing, combinatorial
 and continuous optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -66,6 +66,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | Binary event probability | [Logistic](#logistic-binary-event-probabilities) | Verified logit, probability, observed class count and convergence |
 | Nonlinear binary event probability | [GBDT](#gbdt-histogram-binary-boosting) | Train-only thresholds, immutable trees, margin and probability |
 | Calibrate a frozen scalar binary score | [Isotonic](#isotonic-binary-calibration) | Exact weighted plateaus, explicit gap/boundary policies and score-range diagnostics |
+| Expand frozen regression predictions | [Conformal](#conformal-regression-intervals) | Exact alpha, no narrowing, outward binary64 bounds and explicit unavailable rank |
 | Fixed smooth objective and analytic gradient | [LBFGS](#lbfgs-smooth-objectives-with-explicit-budgets) | Stationary parameters, accepted-step and evaluation diagnostics |
 | Model scenarios, conditional forecasts and dependent-data studies | [Stochastic + Econometrics](#stochastic--econometrics) | Paths, quantiles, forecasts, variance, resampled indices |
 | Causal market-feature and execution-data pipelines | [Indicators + Market](#indicators--market) | Index-aligned masks, candle morphology, confirmed events, classified volume, exact price intervals |
@@ -134,13 +135,13 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 Use the explicit `v1.0.0` version after publication; when reviewing the release candidate before the tag exists, use the exact candidate commit instead. Migrating from the flat v0 layout? Read the [migration guide](docs/MIGRATION_V1.md), [changelog](CHANGELOG.md), and [release compatibility policy](docs/RELEASE.md).
 
-The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFGS, Logistic, GBDT, Isotonic, CompetingRisk, TailRisk, RV and Kalman. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
+The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFGS, Logistic, GBDT, Isotonic, CompetingRisk, TailRisk, RV, Kalman, Information and Conformal. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
 
 ---
 
 ## Repository structure
 
-The current repository contains **71 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **72 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and current documentation file. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -180,13 +181,14 @@ lvlath/go/
 │   ├── pivots/                    # Strict confirmed extrema, Index/KnownAt and stream replay
 │   └── cusum/                     # Frozen-baseline mean-shift alarms, gap handling and atomic replay
 │
-├── ml/             (7)            # Regression, dimensionality reduction and recurrent inference
+├── ml/             (8)            # Regression, dimensionality reduction and recurrent inference
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── ols/                       # Full-rank pivoted-QR regression and frozen physical coefficients
 │   ├── ridge/                     # Positive-Lambda L2 regression via protected augmented QR
 │   ├── logistic/                  # Regularized binary probabilities with explicit balanced prior
 │   ├── gbdt/                      # Deterministic histogram-based binary logistic boosting
 │   ├── isotonic/                  # Exact weighted monotone binary calibration
+│   ├── conformal/                 # Exact-rank split-conformal regression intervals
 │   ├── pca/                       # Certified covariance eigenbasis, frozen projection and reconstruction
 │   └── lstm/                      # Frozen IFGO recurrent inference, masked batches and chunk state
 │
@@ -318,6 +320,7 @@ lvlath/go/
 │   ├── LOGISTIC.md                # Binary mean loss, prior anchoring, frozen inference and migration
 │   ├── GBDT.md                    # Train-only quantiles, logistic trees and immutable inference
 │   ├── ISOTONIC.md                # Exact PAVA, rational continuation and independent calibration
+│   ├── CONFORMAL.md               # Nonnegative scores, exact ranks, outward bounds and abstention
 │   ├── RNG.md                     # Pinned stream derivation, distribution transforms and state ownership
 │   ├── RSI.md                     # Wilder momentum, seed/readiness semantics and continuation
 │   ├── SAX.md                     # Symbolic quantization, normalization, encoding identity and Euclidean bounds
@@ -490,6 +493,7 @@ Use the family README to select an algorithm, then the owning package charter an
     [logistic] ──────────────────► binary logit + probability (row-major adapter)
     [gbdt] ──────────────────────► binary margin + probability (train-only cuts)
     Frozen scalar score + later mature labels ──► [isotonic] ──► calibrated probability
+    Frozen regression bounds + mature targets ──► [conformal] ──► expanded regression intervals
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
@@ -503,6 +507,8 @@ Fit optional scaling and PCA on training rows only; PCA factors can enter a down
 For a binary target, `ml/logistic` fits a slope-regularized probability model on admitted row-major features; its actual solver import is `optim/lbfgs`. Score frozen probabilities on the same matured cohort with `evaluation/forecastscore` through a caller adapter. Do not treat a probability as execution or realized return. The independent nonlinear competitor `ml/gbdt` imports only the standard library; score it on the same admitted indices, with a separate explicit leaf-penalty plan.
 
 For either classifier, use `ml/isotonic` only on a disjoint matured calibration cohort. Freeze the model and the interpolation/boundary policies, retain `Outside`, and compare on the same final cohort. These are caller-side artifact routes, not Go imports.
+
+For regression, use `ml/conformal` on a separate mature calibration cohort after freezing the point or interval predictor. Apply the frozen radius before observing test targets. Coverage under exchangeability is marginal, not a selected-subgroup or calendar-period guarantee. The package has no direct algorithm imports.
 
 #### Smooth optimization with caller-owned objective
 
@@ -766,7 +772,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 
 ## Package roles and strengths
 
-71 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
+72 packages, eleven domain directories, one module. Each algorithm package is listed once. Families classify mathematical objectives; import the owning package under its domain directory. See the [physical layout](docs/PACKAGE_LAYOUT.md), [documentation index](docs/README.md) and [composition maps](docs/PACKAGE_COMPOSITION.md).
 
 ### 1. Graph: topology, paths, capacity and discrete optimization (10)
 
@@ -806,7 +812,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`pivots`](timeseries/pivots/doc.go) | Strict scalar extrema with distinct Index and KnownAt; validity mask and v1 replay. | O(n+e) batch, O(min(W,n)) auxiliary, O(e) output; amortized O(1) Push. | Confirmed swings and causal pattern features; [guide](docs/PIVOTS.md). |
 | [`cusum`](timeseries/cusum/doc.go) | Correctly rounded two-sided tabular mean-shift alarms with frozen Center/Scale and explicit k/h. | Dual reset, masked slots, absolute indices, nilable Result with Events/Final and atomic chunk replay; O(1) successful Push, O(n) batch. | Matured forecast-loss monitoring, return-regime diagnostics, sensor and service shifts. |
 
-### 4. Fitted models and recurrent inference (7)
+### 4. Fitted models and recurrent inference (8)
 
 | Package | What it gives you | Concrete strength | Typical scenario |
 | --- | --- | --- | --- |
@@ -815,6 +821,7 @@ Cross-family imports are legitimate; family directories are navigation namespace
 | [`logistic`](ml/logistic/doc.go) | L2-regularized binary regression with explicit balanced intercept prior. | Stable unclipped logits, verified gradient, immutable coefficients and visible single-class status. | Rare payment disputes, observed execution feasibility, overload monitoring. |
 | [`gbdt`](ml/gbdt/doc.go) | Shallow second-order binary logistic trees with observed training quantiles. | Compensated ordered sums, exact ties, immutable ensemble and explicit resource admission. | Execution availability, telemetry quality and nonlinear overload risk. |
 | [`isotonic`](ml/isotonic/doc.go) | Nondecreasing binary calibration of a frozen score with integer multiplicities. | Exact cross-products, compact immutable plateaus, rational gap interpolation and explicit range diagnostics. | Maintenance alarms, dispute risk, SLO misses and rare-event audits. |
+| [`conformal`](ml/conformal/doc.go) | Symmetric conservative split-conformal calibration of frozen regression bounds. | Exact uint64 rank, nonnegative outward scores, conditional TwoSum correction and explicit abstention. | Forecast uncertainty, refrigerated logistics, inventory, delivery and matured risk audits. |
 | [`pca`](ml/pca/doc.go)           | Immutable covariance-based principal components, train-only projection and original-unit reconstruction.                                       | Bounded Jacobi, independent PSD/eigenpair checks, detached loadings and no holdout recentering.                            | Yield-curve factors, turbine residual screening, multichannel telemetry compression.                           |
 | [`lstm`](ml/lstm/doc.go)          | Frozen single-layer IFGO LSTM inference on finite batch-first tensors with optional zero-padded outputs.                                       | Private copied weights, canonical ModelID, exact overflow gating, detached Hidden/Cell and full/chunk replay.              | Fleet telemetry embeddings, order-book features and replayable sensor packets (externally validated model).    |
 
@@ -1625,6 +1632,19 @@ go test -race ./ml/isotonic -count=1
 ```
 
 See the [guide](docs/ISOTONIC.md), [tutorial](docs/TUTORIAL.md#isotonic-foundations), [FAQ](docs/FAQ_%26_TIPS.md#isotonic-faq) and [five operational examples](ml/isotonic/example_test.go). The calibration cohort must follow classifier training and precede the untouched test. `forecastscore` supplies paired Brier/Gain/ECE; strict log loss is a separate caller-side metric. A constant fitted map, range violations or infinite endpoint loss are diagnostics, not evidence for deployment.
+
+<a id="conformal-regression-intervals"></a>
+
+### Conformal: exact-rank regression interval calibration
+
+[`ml/conformal`](ml/conformal/doc.go) expands a frozen point or interval regression forecast using a separate mature calibration sample. Supply exact `Fraction{Num, Den}` and an explicit `MaxRows`. `Plan.Rank` previews the one-based rank without allocation; `Fit` computes the nonnegative radius and exact tie counts. A rank of n+1 yields a valid unavailable model, never the maximum residual. `Apply` publishes detached closed bounds, or nil intervals and the original count; `ApplyOne` and `ApplyPoint` are single-row projections. TwoSum and conditional Nextafter prevent inward rounding; ErrNumeric is distinct from abstention.
+
+```sh
+go test ./ml/conformal -run '^Example' -count=1 -v
+go test -race ./ml/conformal -count=1
+```
+
+See [guide](docs/CONFORMAL.md), [tutorial](docs/TUTORIAL.md#conformal-foundations), [FAQ](docs/FAQ_%26_TIPS.md#conformal-faq) and [operational examples](ml/conformal/example_test.go). Exchangeability is an assumption, not a consequence of temporal admission. Report coverage before and after selection, widths, missing targets and refusals; a valid rank is not evidence of profitable execution or safety.
 
 <a id="lbfgs-smooth-objectives-with-explicit-budgets"></a>
 
@@ -3986,6 +4006,7 @@ See also the [documentation index](docs/README.md) for guide discovery and impor
 | Regularized binary probabilities | [`docs/LOGISTIC.md`](docs/LOGISTIC.md) | Mean-loss normalization, rare-class anchoring, stable gradients, L-BFGS and chronological holdout. |
 | Histogram binary boosting | [`docs/GBDT.md`](docs/GBDT.md) | Train-only quantiles, stable logistic derivatives, deterministic shallow trees and frozen inference. |
 | Exact monotone binary calibration | [`docs/ISOTONIC.md`](docs/ISOTONIC.md) | Weighted PAVA, exact support, rational gaps, range and temporal policies. |
+| Conservative regression intervals | [`docs/CONFORMAL.md`](docs/CONFORMAL.md) | Exact rank, outward TwoSum, availability, temporal calibration and coverage audit. |
 | Continuous optimization | [`docs/LBFGS.md`](docs/LBFGS.md) | Explicit Plan, limited-memory recursion, oriented strong Wolfe, exact range fallback and atomic result. |
 | Dependent index bootstrap           | [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md)         | Moving/Circular/Stationary laws, exact integer mapping, replay, budget and partial rows.                                         |
 | Sample autocorrelation              | [`docs/ACF.md`](docs/ACF.md)                     | Common/lag-adjusted ACF, full-window centering, Toeplitz PSD proof and numeric limitations.                                      |
@@ -4601,6 +4622,7 @@ stable-input batch calls are independent; synchronize shared result mutation.
 | "How do I estimate the probability of one binary event?" | `logistic.Fit` / `FitL2` | Explicit L2 and prior, verified immutable model, common matured holdout. |
 | "How do I test nonlinear binary interactions?" | `gbdt.Fit` / `FitRows` | Explicit plan, frozen cuts and common matured probability evaluation. |
 | "How do I calibrate an existing binary score without retraining it?" | `isotonic.Fit` / `Predict` | Separate calibration cohort, explicit continuation and exact block statistics. |
+| "How do I expand a frozen regression forecast?" | `conformal.Fit` / `Apply` | Separate mature targets, exact alpha, closed intervals, explicit unavailable state. |
 | "How do I validate exact sample cadence and missing slots?"                                    | `series.Validate`                                                    | Signed-nanosecond grid checks; no interpolation.                                                        |
 | "How do I compute causal lag, differences, or returns?"                                        | `series.Lag` / `Difference` / `SimpleReturns` / `LogReturns`         | Length-preserving values and validity masks.                                                            |
 | "How do I smooth a finite signed level without losing an unfinished seed on restart?"          | `ema.ComputeSMA` / `ComputeFirst` / `NewSMA` / `NewFirst`            | Exact affine recurrence, original-index masks and bounded transactional checkpoints.                    |

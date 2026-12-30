@@ -97,12 +97,31 @@ func validatePredictions(ctx context.Context, rows []Bounds) error {
 
 // validModel checks that the private snapshot is usable and consistent with its exact rank.
 // The valid marker separates the zero value from a fitted model, including unavailable models.
-// Short-circuiting admits the count and fraction before invoking rank; O(1) time/space.
+//
+// Implementation:
+//   - Stage 1: reject an unpublished model before reading its configuration.
+//   - Stage 2: re-admit the frozen count and plan via the checked rank boundary.
+//   - Stage 3: require exact rank identity and a finite canonical nonnegative radius.
+//
+// Behavior highlights:
+//   - An unavailable model requires canonical +0; a finite zero radius is valid.
+//
+// Inputs: m, a value copy of the private fitted state.
+// Returns: true only for consistent, published state; no mutation or allocation.
+// Errors: Apply translates false to ErrModel, not a training-plan error.
+// Determinism: fixed field comparisons and exact integer arithmetic.
+// Complexity: Time O(1), Space O(1).
+// Notes: validity is structural, not proof of external model or dataset identity.
+// AI-Hints: do not infer validity or availability from radius alone.
 func validModel(m Calibration) bool {
-	return m.valid &&
-		validPlan(Plan{Alpha: m.alpha, MaxRows: m.limit}) &&
-		m.count > 0 && m.count <= m.limit &&
-		m.rank == rank(m.count, m.alpha) &&
+	// Never admit the uninitialized zero model.
+	if !m.valid {
+		return false
+	}
+	// Recompute the rank from the same frozen configuration used by Fit.
+	k, err := (Plan{Alpha: m.alpha, MaxRows: m.limit}).Rank(m.count)
+	// Reject any count/plan inconsistency or mismatch before reading predictions.
+	return err == nil && m.rank == k &&
 		finite(m.radius) && !math.Signbit(m.radius) &&
 		(m.rank <= m.count || m.radius == 0)
 }

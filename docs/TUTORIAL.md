@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -143,6 +143,10 @@ Welcome to **lvlath**, a pure-Go toolkit for reproducible mathematical computati
 - [66. RV Foundations: Exact Observed Variation and Causal Readiness](#rv-foundations)
 - [67. Kalman Foundations: Causal State Estimation and Missing Observations](#kalman-foundations)
 
+**Regression uncertainty**
+
+- [68. Conformal Foundations: Exact Ranks and Outward Regression Intervals](#conformal-foundations)
+
 ---
 
 <a id="tutorial-introduction"></a>
@@ -157,7 +161,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 71 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
+The library has 72 packages grouped into eleven directions. The [documentation index](README.md) enumerates each once; the composition diagrams below show how their data can interact. The following table identifies result artifacts rather than treating the library as one common numerical kernel.
 
 ```text
 Mathematical object        Package surface             Contract idea
@@ -224,6 +228,8 @@ streaming statistics       *stats.Summary              exact-binary-input mean /
 train-only scaling         *stats.ScaleFitResult       detached fit metadata / immutable model
 full-rank regression       *ols.FitResult              physical beta / intercept / rank / SSE / QR condition
 L2 regularized regression  *ridge.FitResult            physical beta / SSE / penalty / objective
+regression uncertainty     *conformal.FitResult        immutable radius / exact rank / explicit unavailable state
+calibrated intervals       *conformal.IntervalResult   original-order closed bounds / availability
 smooth minimization        *lbfgs.Result               detached point / gradient / stationarity / budgets
 fitted PCA subspace        *pca.FitResult              verified covariance rank / loadings / reconstruction
 causal regime              *hmm.FilterResult           current log posterior / optional causal history
@@ -314,7 +320,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 - **Topology, paths, capacity and discrete optimization (`graph/` target):** [core](CORE.md), [builder](../builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
 - **Dense algebra and numerical statistics (`numeric/` target):** [matrix](MATRICES.md), [stats](STATS.md), [information](INFORMATION.md).
 - **Time, features and alignment (`timeseries/`):** [series](SERIES.md), [asof](ASOF.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](PIVOTS.md), [cusum](CUSUM.md).
-- **Fitted models and recurrent inference (`ml/` target):** [ols](OLS.md), [ridge](RIDGE.md), [logistic](LOGISTIC.md), [gbdt](GBDT.md), [isotonic](ISOTONIC.md), [pca](PCA.md), [lstm](LSTM.md).
+- **Fitted models and recurrent inference (`ml/` target):** [ols](OLS.md), [ridge](RIDGE.md), [logistic](LOGISTIC.md), [gbdt](GBDT.md), [isotonic](ISOTONIC.md), [conformal](CONFORMAL.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling (`stochastic/` target):** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics (`econometrics/` target):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md), [rv](RV.md), [kalman](KALMAN.md).
 - **Trend, momentum, range and candle volume (`indicators/` target):** [ema](EMA.md), [rsi](RSI.md), [macd](MACD.md), [atr](ATR.md), [bbands](BBANDS.md), [keltner](KELTNER.md), [donchian](DONCHIAN.md), [mfi](MFI.md), [obv](OBV.md), [ad](AD.md).
@@ -343,7 +349,7 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 ## 4. Mental Model: How lvlath Is Built
 
-Seven composition views cover all 71 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
+Seven composition views cover all 72 packages. Read the [canonical maps](PACKAGE_COMPOSITION.md), [package index](README.md) and [physical layout](PACKAGE_LAYOUT.md). Import each package from its actual family directory. Choose the mathematical objective before choosing a package; the same package can appear in several workflows without becoming several implementations.
 
 **Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
 
@@ -461,6 +467,7 @@ Seven composition views cover all 71 packages. Read the [canonical maps](PACKAGE
     [logistic] ──────────────────► binary logit + probability (row-major adapter)
     [gbdt] ──────────────────────► binary margin + probability (train-only cuts)
     Frozen scalar score + later mature labels ──► [isotonic] ──► calibrated probability
+    Frozen regression bounds + mature targets ──► [conformal] ──► expanded regression intervals
     [lstm] + external weights ─► recurrent outputs ──► prediction head
 
     Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
@@ -8735,6 +8742,7 @@ Run the five package-local examples in `evaluation/firstpassage/example_test.go`
 | Binary event probability with explicit prior anchoring | `logistic.Fit` / `FitL2` | Positive slope L2, verified stationarity, stable logit and frozen inference. |
 | Nonlinear binary event probability | `gbdt.Fit` / `FitRows` | Train-only observed thresholds, second-order leaves, frozen inference. |
 | Exact monotone calibration of a frozen binary score | `isotonic.Fit` / `Predict` | Separate calibration cohort, exact support and explicit gap/boundary policies. |
+| Expand a frozen regression forecast | `conformal.Fit` / `Apply` | Separate mature calibration rows, exact alpha and explicit unavailable rank. |
 | Smooth unconstrained objective with analytic gradient | `lbfgs.Minimize` | Explicit Plan, bounded correction history and computed gradient stationarity; compare with a specialized solver where applicable. |
 | Fitted regression for future physical inputs | `ols.Fit` / `ols.FitStandardized` | Immutable Model, original-unit coefficients, training SSE, no refit. |
 | Symmetric positive-definite system | `matrix.FactorCholesky` | accepted symmetric midpoint, SPD check, reusable solves. |
@@ -9652,6 +9660,53 @@ go run ./examples/verify.go -only causal_beta -repeat -race
 ```
 
 See [KALMAN.md](KALMAN.md), [FAQ](FAQ_%26_TIPS.md#kalman-faq) and [charter](../econometrics/kalman/doc.go). Ordinary work is cubic in bounded matrix dimensions; exact range replay and MATRIX workspace are separate. No total RSS or latency guarantee follows from the float64 payload ceiling.
+
+---
+
+<a id="conformal-foundations"></a>
+
+## 68. Conformal Foundations: Exact Ranks and Outward Regression Intervals
+
+### 68.1. Separate prediction, calibration and decisions
+
+Train and optionally tune a regression before calibration. Freeze weights, preprocessing, target units and horizon; use a disjoint mature calibration cohort and publish test bounds before observing their targets. `walkforward.Split` provides chronological admission, not exchangeability. `conformal` expands regression bounds, whereas isotonic calibrates binary scores. The caller owns model identity, label readiness and the evaluation policy.
+
+### 68.2. Choose an exact nominal error and check feasibility
+
+For point forecasts use equal endpoints; for quantile forecasts retain their original interval. The score is nonnegative: max(0,l-y,y-u). Calculate only the violated side, so a target inside a wide interval never forces an irrelevant subtraction. The rank is exact, not a percentile interpolation:
+
+$$
+k=\left\lceil(n+1)(1-\alpha)\right\rceil.
+$$
+
+For four calibration targets -2, 0, 1, -1 at base point zero, sorted scores are 0, 1, 1, 2. Alpha 2/5 selects rank 3 and radius 1; 1/5 selects rank 4 and radius 2; 1/10 selects rank 5, unavailable. Use `Plan.Rank` before acquisition; rank feasibility requires (n+1)*Num>=Den, not merely a large-looking sample.
+
+### 68.3. Apply a frozen model
+
+In an error-returning function with an active `ctx`, import `github.com/lvlath/go/ml/conformal` and call:
+
+```go
+rows := []conformal.Example{{Target: -2}, {Target: 0}, {Target: 1}, {Target: -1}}
+plan := conformal.Plan{Alpha: conformal.Fraction{Num: 2, Den: 5}, MaxRows: 4}
+fit, err := conformal.Fit(ctx, rows, plan)
+if err != nil { return err }
+b, ok, err := conformal.ApplyPoint(ctx, fit.Model, 3)
+if err != nil { return err }
+if ok { fmt.Println(b.Lower, b.Upper) } // 2 4
+```
+
+The fragment uses `fmt` and `context` in its enclosing function. The complete program is in [CONFORMAL.md](CONFORMAL.md). For many predictions use `Apply`, and inspect its error and `Finite` before using `At`. Finite zero radius preserves existing bounds; unavailable radius is inactive. TwoSum and a conditional outward Nextafter prevent inward rounding, including 1+2^-54. Unrepresentable arithmetic is ErrNumeric, never abstention.
+
+### 68.4. Audit width and coverage separately
+
+Compare issued point, fixed-width and calibrated bounds on the same mature cohort. Report scheduled, issued, scored, missing and refused counts; report coverage before and after selection with its denominator, mean width and p90 width. In the engineered cold-chain example, interval coverage improves from 2/12 to 10/12 and inspections increase from one to five; one threshold event still goes unflagged. This is a decision-policy illustration, not safety certification or a conditional guarantee. Marginal coverage requires exchangeability, and neither temporal splitting nor a correct rank proves it on a selected week or trade subset.
+
+```sh
+go test ./ml/conformal -run '^Example' -count=1 -v
+go test -race ./ml/conformal -count=1
+```
+
+See [CONFORMAL.md](CONFORMAL.md), [FAQ](FAQ_%26_TIPS.md#conformal-faq), [charter](../ml/conformal/doc.go) and [executable examples](../ml/conformal/example_test.go). Replay Fit with identical immutable calibration input and Plan; changing the model or target definition requires new calibration.
 
 ---
 

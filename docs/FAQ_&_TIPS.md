@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -195,6 +195,10 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 - [71. RV FAQ: Exact Rounding, Gaps and Observed Risk](#rv-faq)
 - [72. Kalman FAQ: Masks, Conditioning, Joseph Form and Replay](#kalman-faq)
 
+**Regression uncertainty**
+
+- [73. Conformal FAQ: Exact Ranks, Bounds and Abstention](#conformal-faq)
+
 ---
 
 <a id="faq-choosing-the-right-package"></a>
@@ -203,7 +207,7 @@ For formal package contracts, read `{package}/doc.go`. For theory, diagrams, and
 
 ### Package navigation by responsibility
 
-The [complete index](README.md) maps all 71 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
+The [complete index](README.md) maps all 72 packages to eleven families. The [physical layout](PACKAGE_LAYOUT.md) is the current family import tree; import the owning package under its family directory. Cross-family composition is legitimate; it does not establish a Go import direction or a universal pipeline.
 
 | Start with the question | Composition map | First contract boundary to verify |
 | --- | --- | --- |
@@ -213,6 +217,7 @@ The [complete index](README.md) maps all 71 packages to eleven families. The [ph
 | Predict one binary event? | [Logistic](LOGISTIC.md) | Mature labels, explicit prior and L2, stable logit and common held-out probability cohort. |
 | Test nonlinear binary interactions? | [GBDT](GBDT.md) | Explicit plan, observed train cuts, independent chronological comparison. |
 | Calibrate an existing scalar binary score? | [Isotonic](ISOTONIC.md) | Separate mature calibration cohort, exact plateaus, explicit range policy. |
+| Expand a frozen point or interval regression forecast? | [Conformal](CONFORMAL.md) | Separate mature calibration cohort, exact rank, outward bounds and explicit abstention. |
 | Minimize a fixed smooth scalar loss? | [Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) · [LBFGS](LBFGS.md) | Same point for value/gradient, explicit Plan, coordinate scaling and independent holdout. |
 | Regime, conditional variance or scenario distribution? | [Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Causal vs retrospective inference, model parameters, time units and logical RNG streams. |
 | Price/range channels or measured execution quantities? | [Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finality, readiness, anchor, session and source/classification policy. |
@@ -335,6 +340,7 @@ Start with the question, not the algorithm name.
 | How do I estimate one binary event probability? | `logistic.Fit` / `FitL2` | Explicit prior, slope-only L2 and verified finite logit; evaluate a later matured cohort. |
 | How do I compare nonlinear binary forecasts? | `gbdt.Fit` / `FitRows` | Freeze train-only cuts, tune on inner folds, score common mature rows. |
 | How do I fit a monotone calibration map? | `isotonic.Fit` / `Predict` | Exact integer counts, explicit continuation and disjoint test. |
+| How do I calibrate a regression interval? | `conformal.Fit` / `Apply` | Exact fractional error, mature calibration cohort separate from training, no narrowing. |
 | “How do I minimize a general smooth loss with a known analytic gradient?” | `lbfgs` | Explicit Plan, strong Wolfe, no partial result; not a statistical model or constrained solver. |
 | “What serial dependence or cycle repeats at a fixed sample-index lag?” | `acf` | One full-window mean, explicit denominator, exact pair counts. |
 | “Which autoregressive lag adds linear dependence after shorter lags are removed?” | `pacf.ComputeCentered` | Durbin-Levinson common-n PACF with order-wise prediction variances. |
@@ -10161,6 +10167,36 @@ No implicit skip/reset exists. A failed Step returns nil and leaves the previous
 ### Q72.6. Does lower dynamic-beta RMS prove a tradable hedge?
 
 No. Fit the baseline on eligible past rows and freeze the regime/noise policy before testing. Compare issued beta(t) on common matured next-interval residuals, never using future BTC for the update. Report missing decisions, regime errors, turnover and costs. See [guide](KALMAN.md), [tutorial](TUTORIAL.md#kalman-foundations) and [checked scenario](../examples/causal_beta.go).
+
+---
+
+<a id="conformal-faq"></a>
+
+## 73. Conformal FAQ: Exact Ranks, Bounds and Abstention
+
+### Q73.1. Is a conformal interval a confidence interval for the regression mean?
+
+No. It expands frozen predictions for a future outcome, under a marginal coverage theorem when the scores are exchangeable. It does not quantify uncertainty of fitted coefficients or guarantee conditional coverage for a particular x, selected trade or calendar week. It is not isotonic binary probability calibration.
+
+### Q73.2. Why is Finite=false successful, and why is Radius zero?
+
+At k=n+1, the requested finite order statistic does not exist. Fit still validates all rows and arithmetic and returns a valid Calibration, inactive +0 radius, Below=n and Equal=0. Apply validates every prediction but returns nil Intervals with Count preserved. A finite zero radius is a different state. Plan.Rank previews feasibility; for alpha=1/100, at least 99 admitted observations are necessary, not sufficient for statistical adequacy. Never use the maximum residual as a fallback.
+
+### Q73.3. Why not use float64 alpha, signed CQR or always call Nextafter?
+
+The exact uint64 quotient/remainder rank handles unreduced fractions and avoids a one-rank error near MaxRowsLimit. Nonnegative scores forbid narrowing; calculate only the violated difference. TwoSum detects which rounded sum was inward, and Nextafter is used only in that direction. Exact sums need no correction; any nonfinite intermediate or corrected endpoint is ErrNumeric, not Finite=false. The signed count and destination checks belong at the conversion boundary, not in linter suppressions.
+
+### Q73.4. Why does a later invalid target beat an earlier overflow?
+
+Fit completely validates every row (Base then Target) before scoring; Apply checks every bound before arithmetic. Row limits and byte representability precede input scans. Use errors.Is; row diagnostics retain only index and error identity. Context checks occur at phase boundaries and every 256 rows, with the standard sort bracketed. No partial artifact survives failure.
+
+### Q73.5. Which fields can I mutate, and what does IsNil mean?
+
+The fitted Calibration is a private value snapshot. Changing public FitResult diagnostics or input slices after return does not change its state; replacing Model itself replaces that value. Apply owns detached intervals; At returns values and safely checks nil, availability and bounds. IsNil tests pointer presence, not readiness. Concurrent immutable model reads are safe; concurrent mutation of borrowed slices is not.
+
+### Q73.6. Can I learn alpha on the final test or infer profit from coverage?
+
+No. Freeze training and tuning before the separate mature calibration period, then issue test intervals without future outcomes. Preserve missingness, count coverage on common mature labels before and after selection, report mean/p90 width and refusals; zero entries or broad intervals do not establish a useful policy. Nominal 100 USDT outcomes differ from executed-volume net results. Reconcile costs, fills and open obligations separately. A missing exit is not zero. See [guide](CONFORMAL.md), [tutorial](TUTORIAL.md#conformal-foundations) and [executable examples](../ml/conformal/example_test.go).
 
 ---
 

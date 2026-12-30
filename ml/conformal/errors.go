@@ -46,7 +46,13 @@ var (
 
 // rowError wraps the originating sentinel with the zero-based source row index.
 // It preserves errors.Is classification and exposes no forecast, target, or residual values.
-// Time and space are bounded by the formatting of one machine integer and fixed sentinel text.
+// Implementation: format the admitted original index and wrap the sentinel with %w.
+// Inputs: i, original row index; err, non-nil package-owned failure class.
+// Returns: an error wrapping err, without any caller-supplied numerical data.
+// Determinism: fixed format and original source index, independent of score ordering.
+// Complexity: Time and Space O(1) for a machine integer and fixed sentinel text.
+// Notes: only the error path formats and allocates diagnostic text.
+// AI-Hints: classify via errors.Is; never replace %w with %v or expose target values.
 func rowError(i int, err error) error {
 	return fmt.Errorf("row %d: %w", i, err)
 }

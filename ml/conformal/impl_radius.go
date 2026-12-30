@@ -10,26 +10,94 @@ import (
 	"sort"
 )
 
-// rank computes ceil((n+1)*(Den-Num)/Den) for an already admitted count and fraction.
-// The integer quotient/remainder is exact, including unreduced fractions and the unavailable rank.
-// Inputs must satisfy 1<=n<=MaxRowsLimit and 0<Num<Den. Time O(1), Space O(1).
-func rank(n int, a Fraction) int {
-	// n+1 <= 2^31-1 and Den-Num <= 2^32-2, so the product is strictly below 2^63.
-	// Convert before adding and multiplying; a signed int need not hold the product.
-	z := (uint64(n) + 1) * uint64(a.Den-a.Num)
-	d := uint64(a.Den)
-	// Quotient plus a nonzero-remainder indicator implements ceiling without overflow.
+// rank admits a proposed calibration count and computes its exact one-based order statistic.
+// It is the sole count-to-rank boundary for Fit, Plan.Rank and model validation.
+//
+// Implementation:
+//   - Stage 1: validate the fraction, row limit and signed count before conversion.
+//   - Stage 2: compute the ceiling by uint64 quotient and remainder.
+//   - Stage 3: check the destination range before returning a machine integer.
+//
+// Behavior highlights:
+//   - Unreduced fractions select the same rank; count+1 remains a successful rank.
+//   - No floating-point approximation, interpolation or allocation is involved.
+//
+// Inputs:
+//   - n: proposed number of rows, not an already narrowed unsigned value.
+//   - p: explicit error fraction and row limit.
+//
+// Returns:
+//   - int: rank in [1,n+1], or zero with an error.
+//
+// Errors:
+//   - ErrPlan for invalid policy or negative n; ErrEmpty for zero; ErrBudget above MaxRows.
+//   - ErrNumeric if the proven output range is violated; unreachable for admitted inputs.
+//
+// Determinism:
+//   - Integer comparisons, multiplication, division and remainder only.
+//
+// Complexity:
+//   - Time O(1), Space O(1).
+//
+// Notes:
+//   - n+1 <= 2^31-1 and Den-Num <= 2^32-2, so the product is below 2^63.
+//   - The output bound is independent of the native int width on supported Go targets.
+//
+// AI-Hints:
+//   - Keep signed admission and unsigned conversion in the same function; never
+//     convert a negative count or round an error fraction through float64.
+func rank(n int, p Plan) (int, error) {
+	// Reject an invalid policy before inspecting or converting the proposed count.
+	if !validPlan(p) {
+		return 0, ErrPlan
+	}
+	// The explicit signed guard dominates the int-to-uint64 conversion below.
+	if n < 0 {
+		return 0, ErrPlan
+	}
+	if n == 0 {
+		return 0, ErrEmpty
+	}
+	// The caller's limit is already bounded by MaxRowsLimit.
+	if n > p.MaxRows {
+		return 0, ErrBudget
+	}
+	// Convert the admitted nonnegative count before adding or multiplying.
+	z := (uint64(n) + 1) * uint64(p.Alpha.Den-p.Alpha.Num)
+	d := uint64(p.Alpha.Den)
+	// Quotient plus a nonzero-remainder indicator implements ceiling exactly.
 	k := z / d
 	if z%d != 0 {
 		k++
 	}
-	// k is in [1,n+1], hence representable even on a 32-bit Go target.
-	return int(k)
+	// Enforce the architecture-independent narrowing bound locally. Valid
+	// plans imply k<=n+1<=MaxRowsLimit+1, so this cannot reject a valid rank.
+	if k > MaxRowsLimit+1 {
+		return 0, ErrNumeric
+	}
+	return int(k), nil
 }
 
 // score evaluates max(0, lower-target, target-upper) on one fully validated example.
 // Only the violated side is evaluated; an interior or touching target yields canonical positive zero.
-// Positive distances are rounded outward through the shared arithmetic kernel. O(1) time/space.
+//
+// Implementation:
+//   - Stage 1: compare the target with the lower endpoint, then the upper endpoint.
+//   - Stage 2: subtract only the violated side via outward; do not form both distances.
+//   - Stage 3: return the least representable upper bound of the positive distance,
+//     or exact +0 when neither endpoint is violated.
+//
+// Behavior highlights:
+//   - A wide interval and a target inside it never require any subtraction.
+//   - This avoids unnecessary overflow of an irrelevant opposite-sign difference.
+//
+// Inputs: r, an admitted finite Example with Base.Lower<=Base.Upper.
+// Returns: finite nonnegative score in the original target units, or zero/error.
+// Errors: ErrNumeric from outward, never an invalid-input sentinel at this stage.
+// Determinism: lower comparison first, then upper; one prescribed TwoSum at most.
+// Complexity: Time O(1), Space O(1), no allocation on success.
+// Notes: the facade validates every row before this function can run.
+// AI-Hints: signed CQR or unconditional computation of both differences changes this contract.
 func score(r Example) (float64, error) {
 	// Below the interval, only lower-target can be positive; do not evaluate target-upper.
 	if r.Target < r.Base.Lower {
@@ -45,15 +113,34 @@ func score(r Example) (float64, error) {
 
 // fit builds a complete Calibration after the facade has admitted the plan, budget and rows.
 // The only working array holds scores; neither forecast rows nor targets are reordered or retained.
-// Implementation: compute rank/scores, sort once, count ties, publish value-only model.
-// Errors: indexed ErrNumeric or ctx.Err; no partial result. Time O(n log n), Space O(n).
-func fit(ctx context.Context, rows []Example, p Plan) (*FitResult, error) {
+//
+// Implementation:
+//   - Stage 1: poll at the phase boundary and allocate the admitted n-score payload.
+//   - Stage 2: evaluate every score in original input order, including unavailable ranks.
+//   - Stage 3: bracket the non-interruptible standard sort with context checks.
+//   - Stage 4: select the one-based rank and count exact predecessors and ties, or
+//     retain the unavailable state without substituting the largest score.
+//   - Stage 5: copy the scalar state into Calibration and publish after the final poll.
+//
+// Behavior highlights:
+//   - Validation has already completed; indexed arithmetic errors retain the source row.
+//   - The unavailable case still validates all arithmetic, not just sample adequacy.
+//
+// Inputs: ctx, active context; rows, borrowed validated examples; p, admitted plan;
+// k, exact rank in [1,len(rows)+1] calculated at the canonical count boundary.
+// Returns: a detached FitResult with value-only Model, or nil on any error.
+// Errors: indexed ErrNumeric or ctx.Err; no partial result or retained work buffer.
+// Determinism: original score traversal, ascending numeric order, exact tie counts.
+// Complexity: Time O(n log n), Space O(n) scratch and O(1) retained state.
+// Notes: polling is bounded by row work except during the standard sort.
+// AI-Hints: do not reorder input rows, interpolate scores or skip an unavailable sample's arithmetic.
+func fit(ctx context.Context, rows []Example, p Plan, k int) (*FitResult, error) {
 	// Stage 1: check the phase boundary before allocating the validated payload.
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	// The rank and scratch length were admitted before any input arithmetic.
 	n := len(rows)
-	k := rank(n, p.Alpha)
 	scores := make([]float64, n)
 	// Stage 2: score all rows, even when k=n+1; numerical errors still matter.
 	for i, r := range rows {
