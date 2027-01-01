@@ -65,12 +65,12 @@ The only direct algorithm dependency of `logistic` is `optim/lbfgs`. Pass frozen
 
 ## Applied workflows
 
-- [Calibration and regimes](../examples/calibration_and_regimes.go) — Fit linear and regularized sensor models with PCA and independent regime evidence.
-- [Masked recurrent monitor](../examples/masked_recurrent_monitor.go) — Apply frozen scaling and supplied recurrent weights; compare full and chunked inference.
-- [Binary probability examples](logistic/example_test.go) — Rare disputes, zero-fill windows, finite separated cooling models, frozen dispatch scale, parallel predictions and a matured execution holdout.
-- [Histogram boosting examples](gbdt/example_test.go) — Quote quality, execution availability, redundant sensors, load drift and unseen operating modes.
-- [Isotonic calibration examples](isotonic/example_test.go) — Fleet maintenance, reversed health-score orientation, payment-review continuation, SLO range shift and independent rare-event scoring.
-- [Conformal calibration examples](conformal/example_test.go) — Refrigerated logistics, delivery windows, rare-level abstention, delayed metering and inventory ties.
+- [Calibration and regimes](../examples/calibration_and_regimes.go) - Fit linear and regularized sensor models with PCA and independent regime evidence.
+- [Masked recurrent monitor](../examples/masked_recurrent_monitor.go) - Apply frozen scaling and supplied recurrent weights; compare full and chunked inference.
+- [Binary probability examples](logistic/example_test.go) - Rare disputes, zero-fill windows, finite separated cooling models, frozen dispatch scale, parallel predictions and a matured execution holdout.
+- [Histogram boosting examples](gbdt/example_test.go) - Quote quality, execution availability, redundant sensors, load drift and unseen operating modes.
+- [Isotonic calibration examples](isotonic/example_test.go) - Fleet maintenance, reversed health-score orientation, payment-review continuation, SLO range shift and independent rare-event scoring.
+- [Conformal calibration examples](conformal/example_test.go) - Refrigerated logistics, delivery windows, rare-level abstention, delayed metering and inventory ties.
 
 From the repository root, `go test ./ml/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

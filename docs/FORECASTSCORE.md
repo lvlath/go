@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 -->
 
-# ForecastScore — exact paired binary probability evaluation
+# ForecastScore - exact paired binary probability evaluation
 
 [Charter](../evaluation/forecastscore/doc.go) · [API](../evaluation/forecastscore/api.go) · [Types](../evaluation/forecastscore/types.go) · [Examples](../evaluation/forecastscore/example_test.go) · [Composite audit](../examples/binary_forecast_audit.go) · [Tutorial](TUTORIAL.md#forecastscore-foundations) · [FAQ](FAQ_%26_TIPS.md#forecastscore-faq)
 

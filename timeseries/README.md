@@ -57,10 +57,10 @@ This directory groups 9 public algorithm packages within one Go module. Import t
 
 ## Applied workflows
 
-- [Telemetry pattern retrieval](../examples/telemetry_pattern_retrieval.go) — Compare representations, exact alignment and research shortlist evidence.
-- [Alignment workflows](../examples/dtw_alignment_workflows.go) — Inspect cost and paths on multiple time-warped signals.
-- [Forecast quality monitor](../examples/forecast_quality_monitor.go) — Monitor matured loss with frozen calibration and original gaps.
-- [Decision-clock audit](../examples/decision_clock.go) — Align delayed feeds, retain gaps and inspect maturity.
+- [Telemetry pattern retrieval](../examples/telemetry_pattern_retrieval.go) - Compare representations, exact alignment and research shortlist evidence.
+- [Alignment workflows](../examples/dtw_alignment_workflows.go) - Inspect cost and paths on multiple time-warped signals.
+- [Forecast quality monitor](../examples/forecast_quality_monitor.go) - Monitor matured loss with frozen calibration and original gaps.
+- [Decision-clock audit](../examples/decision_clock.go) - Align delayed feeds, retain gaps and inspect maturity.
 
 From the repository root, `go test ./timeseries/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

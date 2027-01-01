@@ -29,16 +29,16 @@ independent scalar kernels should not import either for cosmetic reuse.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
-- [`core`](core/doc.go): Graph topology, stable IDs, explicit orientation and weight policy.
-- [`builder`](builder/doc.go): Deterministic graph and numeric fixtures.
-- [`gridgraph`](gridgraph/doc.go): Lattice components, bridge conversions and graph adaptation.
-- [`bfs`](bfs/doc.go): Minimum hop traversal and weak components.
-- [`dfs`](dfs/doc.go): Finish-order forests, cycle witnesses and topological order.
-- [`dijkstra`](dijkstra/doc.go): SSSP and target Dijkstra, bidirectional, consistent A* and balanced bidirectional A*.
-- [`mst`](mst/doc.go): Prim/Kruskal MST or MSF; terminal Steiner approximation and tree-covering walk.
-- [`flow`](flow/doc.go): Maximum flow with residual and min-cut artifacts.
-- [`match`](match/doc.go): Minimum-weight perfect matching on selected even matrix subset.
-- [`tsp`](tsp/doc.go): Exact/approximate Hamiltonian tours and local improvement.
+- [`core`](graph/core/doc.go): Graph topology, stable IDs, explicit orientation and weight policy.
+- [`builder`](graph/builder/doc.go): Deterministic graph and numeric fixtures.
+- [`gridgraph`](graph/gridgraph/doc.go): Lattice components, bridge conversions and graph adaptation.
+- [`bfs`](graph/bfs/doc.go): Minimum hop traversal and weak components.
+- [`dfs`](graph/dfs/doc.go): Finish-order forests, cycle witnesses and topological order.
+- [`dijkstra`](graph/dijkstra/doc.go): SSSP and target Dijkstra, bidirectional, consistent A* and balanced bidirectional A*.
+- [`mst`](graph/mst/doc.go): Prim/Kruskal MST or MSF; terminal Steiner approximation and tree-covering walk.
+- [`flow`](graph/flow/doc.go): Maximum flow with residual and min-cut artifacts.
+- [`match`](graph/match/doc.go): Minimum-weight perfect matching on selected even matrix subset.
+- [`tsp`](graph/tsp/doc.go): Exact/approximate Hamiltonian tours and local improvement.
 
 ### Dense algebra and numerical statistics (3)
 
@@ -50,14 +50,14 @@ independent scalar kernels should not import either for cosmetic reuse.
 
 - [`series`](timeseries/series/doc.go): Exact timestamp grids, causal returns/lags and window ranges.
 - [`asof`](timeseries/asof/doc.go): Causal bitemporal evidence, strict delivery order, revision precedence and event age.
-- [`acf`](acf/doc.go): Fixed-window sample autocorrelation.
-- [`pacf`](pacf/doc.go): Common-n Durbin-Levinson partial correlations.
-- [`paa`](paa/doc.go): Fractional PAA using overlap-weighted segment means.
-- [`sax`](sax/doc.go): Immutable symbolic representation and compatible Euclidean MINDIST.
-- [`dtw`](dtw/doc.go): Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-length squared top-K.
-- [`tfsax`](tfsax/doc.go): Research audit of exact absolute-cost DTW versus classical SAX shortlist.
+- [`acf`](timeseries/acf/doc.go): Fixed-window sample autocorrelation.
+- [`pacf`](timeseries/pacf/doc.go): Common-n Durbin-Levinson partial correlations.
+- [`paa`](timeseries/paa/doc.go): Fractional PAA using overlap-weighted segment means.
+- [`sax`](timeseries/sax/doc.go): Immutable symbolic representation and compatible Euclidean MINDIST.
+- [`dtw`](timeseries/dtw/doc.go): Scalar, cost-matrix and multivariate alignment; bounded alignment and exact fixed-length squared top-K.
+- [`tfsax`](timeseries/tfsax/doc.go): Research audit of exact absolute-cost DTW versus classical SAX shortlist.
 - [`pivots`](timeseries/pivots/doc.go): Strict confirmed local extrema; two-index causality and masked continuation.
-- [`cusum`](cusum/doc.go): Correctly rounded two-sided mean-shift detector; absolute sparse events, frozen baseline and transactional scalar/batch/chunk continuation.
+- [`cusum`](timeseries/cusum/doc.go): Correctly rounded two-sided mean-shift detector; absolute sparse events, frozen baseline and transactional scalar/batch/chunk continuation.
 
 ### Fitted models and recurrent inference (8)
 
@@ -72,15 +72,15 @@ independent scalar kernels should not import either for cosmetic reuse.
 
 ### Stochastic computation and resampling (5)
 
-- [`rng`](rng/doc.go): Versioned logical-path deterministic streams.
-- [`bootstrap`](bootstrap/doc.go): Dependent-data block-index replicates.
-- [`montecarlo`](montecarlo/doc.go): Bounded parallel vector sampling with ordered reduction and optional quantiles.
-- [`gbm`](gbm/doc.go): Exact-in-distribution lognormal path endpoints.
-- [`jumpdiffusion`](jumpdiffusion/doc.go): Merton compound-Poisson jump diffusion.
+- [`rng`](stochastic/rng/doc.go): Versioned logical-path deterministic streams.
+- [`bootstrap`](stochastic/bootstrap/doc.go): Dependent-data block-index replicates.
+- [`montecarlo`](stochastic/montecarlo/doc.go): Bounded parallel vector sampling with ordered reduction and optional quantiles.
+- [`gbm`](stochastic/gbm/doc.go): Exact-in-distribution lognormal path endpoints.
+- [`jumpdiffusion`](stochastic/jumpdiffusion/doc.go): Merton compound-Poisson jump diffusion.
 
 ### Hidden regimes and econometrics (5)
 
-- [`hmm`](hmm/doc.go): Categorical/diagonal-Gaussian hidden states, filtering, smoothing, decoding and learning.
+- [`hmm`](econometrics/hmm/doc.go): Categorical/diagonal-Gaussian hidden states, filtering, smoothing, decoding and learning.
 - [`arima`](econometrics/arima/doc.go): Fixed-order conditional nonseasonal Gaussian model and anchored forecasts.
 - [`gjrgarch`](econometrics/gjrgarch/doc.go): Asymmetric causal conditional variance and QMLE.
 - [`rv`](econometrics/rv/doc.go): Exact rolling realized and bipower variation with independent rounding and explicit readiness.
@@ -88,35 +88,35 @@ independent scalar kernels should not import either for cosmetic reuse.
 
 ### Trend, momentum, range and candle volume (11)
 
-- [`ema`](ema/doc.go): Exact affine exponential average with explicit seed and continuation.
+- [`ema`](indicators/ema/doc.go): Exact affine exponential average with explicit seed and continuation.
 - [`rsi`](indicators/rsi/doc.go): Wilder momentum with causal readiness and recoverable streaming.
 - [`divergence`](indicators/divergence/doc.go): Causal unique confirmed-extrema matching and geometric evidence.
-- [`macd`](macd/doc.go): SMA-seeded fast/slow momentum and signal/histogram.
-- [`atr`](atr/doc.go): True Range and Wilder smoothing.
-- [`bbands`](bbands/doc.go): Current-inclusive exact centered Bollinger bands and derived ratios.
-- [`keltner`](keltner/doc.go): EMA(close) plus Wilder ATR channels.
-- [`donchian`](donchian/doc.go): Observed rolling extrema with include/exclude-current policy.
-- [`mfi`](mfi/doc.go): Rolling compensated typical-price volume flow.
-- [`obv`](obv/doc.go): Cumulative signed current-bar base volume.
-- [`ad`](ad/doc.go): Chaikin close-location weighted volume.
+- [`macd`](indicators/macd/doc.go): SMA-seeded fast/slow momentum and signal/histogram.
+- [`atr`](indicators/atr/doc.go): True Range and Wilder smoothing.
+- [`bbands`](indicators/bbands/doc.go): Current-inclusive exact centered Bollinger bands and derived ratios.
+- [`keltner`](indicators/keltner/doc.go): EMA(close) plus Wilder ATR channels.
+- [`donchian`](indicators/donchian/doc.go): Observed rolling extrema with include/exclude-current policy.
+- [`mfi`](indicators/mfi/doc.go): Rolling compensated typical-price volume flow.
+- [`obv`](indicators/obv/doc.go): Cumulative signed current-bar base volume.
+- [`ad`](indicators/ad/doc.go): Chaikin close-location weighted volume.
 
 ### Market structure and execution evidence (9)
 
-- [`vwap`](vwap/doc.go): Exact anchored price-volume mean.
-- [`cvd`](cvd/doc.go): Exact signed/unknown volume prefixes of preclassified trades.
-- [`volumeprofile`](volumeprofile/doc.go): Exact execution histogram on signed price ticks and unsigned lots.
+- [`vwap`](market/vwap/doc.go): Exact anchored price-volume mean.
+- [`cvd`](market/cvd/doc.go): Exact signed/unknown volume prefixes of preclassified trades.
+- [`volumeprofile`](market/volumeprofile/doc.go): Exact execution histogram on signed price ticks and unsigned lots.
 - [`orderbook`](market/orderbook/doc.go): Complete immutable L1/L2 snapshots, exact spread and rational features, and allocation-free full-rank access.
 - [`impact`](market/impact/doc.go): Exact filled execution price cost and jointly observed horizon attribution on a confirmed ledger.
-- [`sessionlevels`](sessionlevels/doc.go): Previous completed session High/Low/final Close.
-- [`candleshape`](candleshape/doc.go): Exact-input closed OHLC morphology, separate presence and defined flags, original direction and detached row/column results.
-- [`fvg`](fvg/doc.go): Causal three-bar geometric price gaps.
-- [`doubleturn`](doubleturn/doc.go): Exact consecutive-pivot geometry, strict post-confirmation neckline events and replayable masked state.
+- [`sessionlevels`](market/sessionlevels/doc.go): Previous completed session High/Low/final Close.
+- [`candleshape`](market/candleshape/doc.go): Exact-input closed OHLC morphology, separate presence and defined flags, original direction and detached row/column results.
+- [`fvg`](market/fvg/doc.go): Causal three-bar geometric price gaps.
+- [`doubleturn`](market/doubleturn/doc.go): Exact consecutive-pivot geometry, strict post-confirmation neckline events and replayable masked state.
 
 ### Evaluation: risk, realized performance and forecast quality (10)
 
-- [`drawdown`](drawdown/doc.go): Sampled equity depth and one exact maximum episode.
-- [`sharpe`](sharpe/doc.go): Matched-period excess-return mean divided by standard deviation.
-- [`sortino`](sortino/doc.go): Target-relative mean divided by downside deviation.
+- [`drawdown`](evaluation/drawdown/doc.go): Sampled equity depth and one exact maximum episode.
+- [`sharpe`](evaluation/sharpe/doc.go): Matched-period excess-return mean divided by standard deviation.
+- [`sortino`](evaluation/sortino/doc.go): Target-relative mean divided by downside deviation.
 - [`profitfactor`](evaluation/profitfactor/doc.go): Exact gross positive/net-negative trade totals and ratio.
 - [`tailrisk`](evaluation/tailrisk/doc.go): Exact empirical VaR, rational ES and atomic boundary mass.
 - [`pairedloss`](evaluation/pairedloss/doc.go): Exact paired absolute forecast errors; independent coverage, detached trace, fixed-state summary/chunk, exact Merge and PLL1.
@@ -161,7 +161,7 @@ independent scalar kernels should not import either for cosmetic reuse.
 - English GoDoc for every exported symbol; meaningful private-kernel comments for non-obvious arithmetic, state transitions and bounds. Use `gofmt`, idiomatic names and checked errors.
 - Use pure Go and the standard library only in owned production and test code. No `panic`, `recover`, `reflect`, `unsafe`, cgo, `go:embed`, third-party assertion frameworks, required external fixture files or nested modules. Do not add mutable global policy/RNG or test-only production exports. External tools used by CI are not runtime dependencies. Existing exceptions are migration defects, not permission to add new ones.
 - Use external `package <name>_test` and the owning public API for package contract tests. Reusable fixtures/oracles belong in `test_helper_test.go` where that is the package convention; follow existing UES-compatible filenames rather than inventing duplicates. Check fixture setup. Compare errors with `errors.Is`, exact bits only where promised, and tolerance only with justified scale/conditioning.
-- Keep independent oracles, deterministic ties, insertion-order permutations, witnesses, cancellation, input/result ownership, resource admission and race tests appropriate to the package. Never weaken a valid assertion merely to pass CI. Target at least 92% statement coverage per algorithm package and per instrumented production file; noninstrumented files are N/A. A coverage number is not a correctness proof.
+- Keep independent oracles, deterministic ties, insertion-order permutations, witnesses, cancellation, input/result ownership, resource admission and race tests appropriate to the package. Never weaken a valid assertion merely to pass CI. Require at least 92% weighted statement coverage per algorithm package and instrumented production file; noninstrumented files are N/A. Missing profile entries or rounded-up percentages are not passes. A coverage number is not a correctness proof.
 - Keep benchmarks' setup outside the measured loop, use fixed workloads/seeds and `-benchmem`; record toolchain, OS/architecture, CPU, shape, options and command. Include adapter costs in end-to-end regimes, not in mislabeled kernel comparisons.
 
 ### Cross-package verification gates
@@ -191,6 +191,7 @@ go test ./... -count=1 -covermode=set -coverprofile=coverage.out
 go run ./tools/checkcoverage.go -profile coverage.out
 go test -race ./...
 go vet ./...
+go run ./examples/verify.go -list
 go run ./examples/verify.go -repeat
 go run ./examples/verify.go -race
 golangci-lint run
@@ -200,9 +201,11 @@ govulncheck ./...
 For benchmark-sensitive changes use `go test -run '^$' -bench . -benchmem ./path/to/package`.
 For coverage use a fresh instrumented profile and the package's documented gate
 (e.g. VWAP's `LVLATH_VWAP_COVERPROFILE` is an absolute path; do not reuse a stale
-profile). Compile complete documentation examples and compare checked outputs. Standalone scenarios are flat, use explicit file lists, and have a complete deterministic `// Output:` block for every new program. The runner validates AST inventory, three to seven direct algorithm imports, coverage of the package catalogue, exit status and full stdout. Explicitly grandfathered selected-line contracts remain migration debt. Detailed reports are the default. `go test ./...` does not include `//go:build ignore` programs. No extra scenario `_test.go` is required; package-local tests remain mandatory.
+profile). Compile complete documentation examples and compare checked outputs. Standalone scenarios are flat and use explicit file lists. Register Focused (3-5), Integrated (6-10), or justified Research (3-10) profiles; the existing 3-7 migration profile and selected-line exceptions are not available to new programs. Every new program requires a complete verified `// Output:`. Preserve all previous fixtures and independent witnesses until the replacement passes. Report scheduled, issued, matured and paired counts; separate mathematical, numerical, statistical and operational evidence. Never turn modeled sweep quantities into fills or missing marks into zero cost. The runner checks AST inventory, package coverage, exit status and stdout. `go test ./...` excludes ignored mains; run the verifier explicitly. Package-local tests remain mandatory.
 Do not silently refresh frozen source fixtures or label engineered data as
 exchange-audited. Keep live-network, authentication and execution outside kernels.
+
+**Scenario review gate:** `go run ./examples/verify.go -review -only NAME` is an explicitly non-release check for unbaselined registered candidates. It runs twice and compares complete stdout; it never fabricates a golden. Strict runs reject pending candidates. Before promotion verify exact expected results, retain full `// Output:`, remove the pending marker and rerun the strict suite. Do not delete a predecessor until its original data and independent witnesses survive.
 
 ## Package-specific cautions
 
@@ -212,16 +215,16 @@ not every private field or branch. Apply the shared laws to all packages.
 
 ### Graph: topology, paths, capacity and discrete optimization (10)
 
-- **`core`:** Finite stored weights; directed/undirected/mixed/multi/loops are separate capabilities. Live structural aliases and locks are not whole-run snapshot isolation. Read [core charter](core/doc.go).
-- **`builder`:** Check each constructor and preserve seed/shape; generators are not evidence of algorithm correctness. Read [builder charter](builder/doc.go).
-- **`gridgraph`:** Components are keyed by land value; ExpandIsland minimizes converted cells. ToCoreGraph is a weighted full lattice, not a wall graph; use an unweighted view for hops. Read [gridgraph charter](gridgraph/doc.go).
-- **`bfs`:** BFS rejects weighted graphs; use core.UnweightedView for hop queries without altering costs. Visited is discovery; Order is processing; weak components are not SCCs. Read [bfs charter](bfs/doc.go).
-- **`dfs`:** Cycle witness is not enumeration of all cycles; mixed-edge and DAG contracts differ. Read [dfs charter](dfs/doc.go).
-- **`dijkstra`:** Separate unknown, unreachable, cutoff and overflow. Preserve original edge IDs and effective orientation; no first-contact stop or universal epsilon tie law. Read [dijkstra charter](dijkstra/doc.go).
-- **`mst`:** Finite negative weights can be valid for MST but not KMB; unique installed edge cost and repeated passage cost differ. No global walk-optimum claim. Read [mst charter](mst/doc.go).
-- **`flow`:** Capacity is not route cost. Epsilon defines effective capacity; parallel arcs aggregate and undirected links are independent directed arcs. Partial results are not final certificates. Read [flow charter](flow/doc.go).
-- **`match`:** Exact-or-error Blossom; Greedy is explicit, not fallback. Pairs use original indices; do not confuse matching with temporal motif search. Read [match charter](match/doc.go).
-- **`tsp`:** Christofides 1.5 requires symmetric complete metric costs and exact matching. Incumbent, exact solver, completion and proven optimum are different. Read [tsp charter](tsp/doc.go).
+- **`core`:** Finite stored weights; directed/undirected/mixed/multi/loops are separate capabilities. Live structural aliases and locks are not whole-run snapshot isolation. Read [core charter](graph/core/doc.go).
+- **`builder`:** Check each constructor and preserve seed/shape; generators are not evidence of algorithm correctness. Read [builder charter](graph/builder/doc.go).
+- **`gridgraph`:** Components are keyed by land value; ExpandIsland minimizes converted cells. ToCoreGraph is a weighted full lattice, not a wall graph; use an unweighted view for hops. Read [gridgraph charter](graph/gridgraph/doc.go).
+- **`bfs`:** BFS rejects weighted graphs; use core.UnweightedView for hop queries without altering costs. Visited is discovery; Order is processing; weak components are not SCCs. Read [bfs charter](graph/bfs/doc.go).
+- **`dfs`:** Cycle witness is not enumeration of all cycles; mixed-edge and DAG contracts differ. Read [dfs charter](graph/dfs/doc.go).
+- **`dijkstra`:** Separate unknown, unreachable, cutoff and overflow. Preserve original edge IDs and effective orientation; no first-contact stop or universal epsilon tie law. Read [dijkstra charter](graph/dijkstra/doc.go).
+- **`mst`:** Finite negative weights can be valid for MST but not KMB; unique installed edge cost and repeated passage cost differ. No global walk-optimum claim. Read [mst charter](graph/mst/doc.go).
+- **`flow`:** Capacity is not route cost. Epsilon defines effective capacity; parallel arcs aggregate and undirected links are independent directed arcs. Partial results are not final certificates. Read [flow charter](graph/flow/doc.go).
+- **`match`:** Exact-or-error Blossom; Greedy is explicit, not fallback. Pairs use original indices; do not confuse matching with temporal motif search. Read [match charter](graph/match/doc.go).
+- **`tsp`:** Christofides 1.5 requires symmetric complete metric costs and exact matching. Incumbent, exact solver, completion and proven optimum are different. Read [tsp charter](graph/tsp/doc.go).
 
 ### Dense algebra and numerical statistics (3)
 
@@ -271,29 +274,29 @@ not every private field or branch. Apply the shared laws to all packages.
 
 ### Trend, momentum, range and candle volume (11)
 
-- **`ema`:** SMA versus First readiness differs. Do not substitute rounded-alpha or MACD recurrence. Read [ema charter](ema/doc.go).
+- **`ema`:** SMA versus First readiness differs. Do not substitute rounded-alpha or MACD recurrence. Read [ema charter](indicators/ema/doc.go).
 - **`rsi`:** Period counts changes, not bars. Preserve flat-price convention and failed-update state. Read [rsi charter](indicators/rsi/doc.go).
 - **`divergence`:** Match is canonical; MatchEvents/MatchLatestEvent are full projections. LatestEvent and At are nil-safe value queries. Validate context/options/budget, price then feature, each point before order. Preserve original rows, complete equal-delivery groups, latest eligible leftward candidate, permanent retirement, independent peak/trough chains and strict thresholds after both finite-difference checks. A same-kind miss resets the chain; excessive span or no witness still installs a successful pair. Never backdate KnownAt, compress gaps, reuse a feature or add RSI/ASOF/core/matrix imports. External tests only; context is the first argument, no lint suppression or test-only export. Require per-file 92% coverage. Read [charter](indicators/divergence/doc.go), [guide](docs/DIVERGENCE.md) and [scenario](examples/confirmed_extrema.go).
-- **`macd`:** Signal consumes ready Line values, not warmup zero; signed results and separate masks. Not EMA's exact affine ABI. Read [macd charter](macd/doc.go).
-- **`atr`:** Prior close and independent TR readiness; exact seed continuation. Finite signed OHLC geometry is required. Read [atr charter](atr/doc.go).
-- **`bbands`:** DDOF 0/1, P>DDOF and positive multiplier. PercentB uses exact positive variance; Bandwidth uses exact positive mean. Independent masks, batch-only; no rounded-band ratio substitution. Read [bbands charter](bbands/doc.go).
-- **`keltner`:** Actual public EMA and ATR composition. Valid is conjunction; FMA rounds bands once from published dependency values. Batch-only; do not replace with typical-price EMA. Read [keltner charter](keltner/doc.go).
-- **`donchian`:** Exclude-current is prior range. Latest equal extrema bits, exact midpoint, bounded ring storage. Batch-only. Read [donchian charter](donchian/doc.go).
-- **`mfi`:** Period counts transitions; zero volume keeps a slot. Canonical typical-price rounding and complete ring/compensation replay. Read [mfi charter](mfi/doc.go).
-- **`obv`:** First bar zero, prior-close direction; compensated state. No implicit reset by calendar. Read [obv charter](obv/doc.go).
-- **`ad`:** First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law. Read [ad charter](ad/doc.go).
+- **`macd`:** Signal consumes ready Line values, not warmup zero; signed results and separate masks. Not EMA's exact affine ABI. Read [macd charter](indicators/macd/doc.go).
+- **`atr`:** Prior close and independent TR readiness; exact seed continuation. Finite signed OHLC geometry is required. Read [atr charter](indicators/atr/doc.go).
+- **`bbands`:** DDOF 0/1, P>DDOF and positive multiplier. PercentB uses exact positive variance; Bandwidth uses exact positive mean. Independent masks, batch-only; no rounded-band ratio substitution. Read [bbands charter](indicators/bbands/doc.go).
+- **`keltner`:** Actual public EMA and ATR composition. Valid is conjunction; FMA rounds bands once from published dependency values. Batch-only; do not replace with typical-price EMA. Read [keltner charter](indicators/keltner/doc.go).
+- **`donchian`:** Exclude-current is prior range. Latest equal extrema bits, exact midpoint, bounded ring storage. Batch-only. Read [donchian charter](indicators/donchian/doc.go).
+- **`mfi`:** Period counts transitions; zero volume keeps a slot. Canonical typical-price rounding and complete ring/compensation replay. Read [mfi charter](indicators/mfi/doc.go).
+- **`obv`:** First bar zero, prior-close direction; compensated state. No implicit reset by calendar. Read [obv charter](indicators/obv/doc.go).
+- **`ad`:** First bar contributes, flat bar zero. Avoid overflowing naive intermediate expressions; not OBV's seed law. Read [ad charter](indicators/ad/doc.go).
 
 ### Market structure and execution evidence (9)
 
-- **`vwap`:** Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands. Read [vwap charter](vwap/doc.go).
-- **`cvd`:** Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot. Read [cvd charter](cvd/doc.go).
-- **`volumeprofile`:** Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills. Read [volumeprofile charter](volumeprofile/doc.go).
+- **`vwap`:** Explicit resets, positive-weight readiness; retain exact weighted sums. No implicit session calendar or standard-deviation bands. Read [vwap charter](market/vwap/doc.go).
+- **`cvd`:** Integer quantity units, explicit Method/reset/UnknownPolicy; Complete concerns unknown volume, not feed completeness. No classifier, absorption proof, stream or snapshot. Read [cvd charter](market/cvd/doc.go).
+- **`volumeprofile`:** Half-open grid; lowest-index POC tie; contiguous VA grows adjacent left on ties until ceil(total*BPS/10000). No-volume status, no OHLCV-inferred fills. Read [volumeprofile charter](market/volumeprofile/doc.go).
 - **`orderbook`:** All ranks before crossing and prefix carries; exact K, separate checked uint64 side sums, fresh rational metrics. `AnalyzeL1` never fabricates L2; `Counts` is independent of K; `IsNil` checks pointer nilability only. WeightedMid is not a learned micro-price. Preserve source sequence, grid, availability and readiness externally. Read [charter](market/orderbook/doc.go) and [guide](docs/ORDERBOOK.md).
 - **`impact`:** `Measure` is canonical; `MeasureAt` replaces only the cut, `MeasureExact` fixes zero age. Validate the full ledger before allocating rows; keep Sequence/delivery order, not event order. Both quote clocks and event age must fit Decision or Due, never the confirmation cut. Widen prices before doubling or adding; use separate FilledLots and MatchedLots denominators, preserve nil versus 0/1, and detach all Rat words in At. IsNil is pointer identity, not readiness. No simulated sweep Part is a confirmed fill, no causal/P&L claim, no direct dependency on asof/orderbook/sweep/core. Read [charter](market/impact/doc.go), [guide](docs/IMPACT.md) and [book execution audit](examples/book_execution.go).
-- **`sessionlevels`:** Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready. Read [sessionlevels charter](sessionlevels/doc.go).
-- **`candleshape`:** Finite signed OHLC; nonfinite before geometry per admitted row, false mask skips all payload, flat is Valid=true/Defined=false. Exact independent ratios with canonical +0 and original direction. Non-nil empty successful batch, atomic errors, nilable Result and no stream. Column admission includes math.MaxInt/32 bound; retain masks and source revisions, not fabricated continuity. Read [charter](candleshape/doc.go) and [guide](docs/CANDLESHAPE.md).
-- **`fvg`:** Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap. Read [fvg charter](fvg/doc.go).
-- **`doubleturn`:** Positive finite finalized closes; nil mask or exact shape, false resets both layers without shifting indices. Strict consecutive FIFO (including repeated kinds), exact represented-value geometry, inclusive wait from C.KnownAt and strict current-close crossing. Check the old candidate before registering a new one; directional wrappers project the full ledger. Join at BreakAt, restore full v1 state with matching options, authenticate the source/cursor externally. Read [doubleturn charter](doubleturn/doc.go) and [guide](docs/DOUBLETURN.md).
+- **`sessionlevels`:** Caller-supplied adjacent half-open intervals and completion. No calendar or current-session overlay. Earliest equal extrema retain bits; first session unready. Read [sessionlevels charter](market/sessionlevels/doc.go).
+- **`candleshape`:** Finite signed OHLC; nonfinite before geometry per admitted row, false mask skips all payload, flat is Valid=true/Defined=false. Exact independent ratios with canonical +0 and original direction. Non-nil empty successful batch, atomic errors, nilable Result and no stream. Column admission includes math.MaxInt/32 bound; retain masks and source revisions, not fabricated continuity. Read [charter](market/candleshape/doc.go) and [guide](docs/CANDLESHAPE.md).
+- **`fvg`:** Confirm at third bar, exact width threshold, finite endpoints. No lifecycle, future fill probability or trade action; touching is not gap. Read [fvg charter](market/fvg/doc.go).
+- **`doubleturn`:** Positive finite finalized closes; nil mask or exact shape, false resets both layers without shifting indices. Strict consecutive FIFO (including repeated kinds), exact represented-value geometry, inclusive wait from C.KnownAt and strict current-close crossing. Check the old candidate before registering a new one; directional wrappers project the full ledger. Join at BreakAt, restore full v1 state with matching options, authenticate the source/cursor externally. Read [doubleturn charter](market/doubleturn/doc.go) and [guide](docs/DOUBLETURN.md).
 
 ### Evaluation: risk, realized performance and forecast quality (10)
 

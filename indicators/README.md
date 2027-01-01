@@ -54,9 +54,9 @@ Keltner composes only EMA and ATR here; the other packages are independent route
 
 ## Applied workflows
 
-- [Causal channel monitor](../examples/causal_channel_monitor.go) — Join smoothing, volatility and prior-range features with compatible readiness.
-- [Volume feature replay](../examples/volume_feature_replay.go) — Compare independent MFI/OBV/A-D candle features and continuation behavior.
-- [Confirmed extrema](../examples/confirmed_extrema.go) — Wilder RSI, two masked pivot ledgers, independent complete-window checks, first-ready boundary and delayed-feature replay.
+- [Causal channel monitor](../examples/causal_channel_monitor.go) - Join smoothing, volatility and prior-range features with compatible readiness.
+- [Volume feature replay](../examples/volume_feature_replay.go) - Compare independent MFI/OBV/A-D candle features and continuation behavior.
+- [Confirmed extrema](../examples/confirmed_extrema.go) - Wilder RSI, two masked pivot ledgers, independent complete-window checks, first-ready boundary and delayed-feature replay.
 
 From the repository root, `go test ./indicators/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

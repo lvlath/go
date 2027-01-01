@@ -63,12 +63,12 @@ For cohort incidence, adapt proven events to normalized durations and final obse
 
 ## Applied workflows
 
-- [Portfolio risk audit](../examples/portfolio_risk_audit.go) — Reconcile sampled equity, matched returns and closed-cycle results under one accounting policy.
-- [Forecast quality monitor](../examples/forecast_quality_monitor.go) — Score common matured targets, verify exact folds and monitor sustained loss changes.
-- [Causal split audit](../examples/causal_split_audit.go) — Validate an industrial pressure grid, freeze issue-only forecasts, admit final targets and independently verify the last pair and eligible contiguous blocks.
-- [Binary forecast audit](../examples/binary_forecast_audit.go) — Freeze a prior before test, audit separate Brier/MAE evidence, preserve independent masks and compare zero stress on the same cohort.
-- [Sampled event audit](../examples/sampled_event_audit.go) — Reconcile six outcomes, unknown bounds, delayed proof, fixed-risk overlap and common Brier cohort.
-- [Event cohort audit](../examples/event_cohort.go) — Fixed maturity, normalized censor times, ambiguity sensitivity and separate source-version cohorts.
+- [Portfolio risk audit](../examples/portfolio_risk_audit.go) - Reconcile sampled equity, matched returns and closed-cycle results under one accounting policy.
+- [Forecast quality monitor](../examples/forecast_quality_monitor.go) - Score common matured targets, verify exact folds and monitor sustained loss changes.
+- [Causal split audit](../examples/causal_split_audit.go) - Validate an industrial pressure grid, freeze issue-only forecasts, admit final targets and independently verify the last pair and eligible contiguous blocks.
+- [Binary forecast audit](../examples/binary_forecast_audit.go) - Freeze a prior before test, audit separate Brier/MAE evidence, preserve independent masks and compare zero stress on the same cohort.
+- [Sampled event audit](../examples/sampled_event_audit.go) - Reconcile six outcomes, unknown bounds, delayed proof, fixed-risk overlap and common Brier cohort.
+- [Event cohort audit](../examples/event_cohort.go) - Fixed maturity, normalized censor times, ambiguity sensitivity and separate source-version cohorts.
 
 From the repository root, `go test ./evaluation/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

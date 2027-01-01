@@ -7,7 +7,7 @@ Scope: single-timestamp aggregated L1/L2, no feed reconstruction or execution mo
 SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 -->
-# OrderBook — admitted L1/L2 snapshots and exact displayed-liquidity features
+# OrderBook - admitted L1/L2 snapshots and exact displayed-liquidity features
 
 [Package charter](../market/orderbook/doc.go) · [API](../market/orderbook/api.go) · [Types](../market/orderbook/types.go) · [Executable examples](../market/orderbook/example_test.go) · [Package map](README.md) · [Tutorial](TUTORIAL.md#orderbook-snapshot-workflow) · [FAQ](FAQ_%26_TIPS.md#orderbook-faq)
 

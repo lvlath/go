@@ -1235,6 +1235,13 @@ After any contract or implementation change, an audit is mandatory:
 - Fitted scaling, PCA, regression and inference parameters remain frozen on holdout;
   HMM filtering and smoothing are distinct. Forecast variance, scenario distribution,
   causal evidence, realized outcomes and policy decisions are different artifacts.
+- Keep event, availability, issue, fixed exclusive risk endpoint and mature label
+  clocks separate. Require feature availability no later than issue; both risk
+  endpoint and label availability must satisfy the original scoring cutoff.
+  An early event never shortens that endpoint. Equal timestamps require certified
+  ordering. Freeze the fitted transform, model, calibration cohort and prediction
+  rule before test issuance. A changed target version may revise the score but
+  never the earlier forecast. Replay future-only changes to prove this boundary.
 
 26.2 Transactional state
 - Every mutable state has one owner unless its charter provides stronger concurrency
@@ -1294,6 +1301,36 @@ After any contract or implementation change, an audit is mandatory:
   the same experiment as resampling original exact loss inputs. A sampling
   distribution or a sequential alarm is not individual forecast confidence.
 
+26.6 Statistical evidence, censoring and execution
+- Mathematical correctness, numerical correctness, statistical adequacy and
+  operational admission are distinct gates. A numerical success or positive Gain
+  does not certify deployment. Document exchangeability, censoring assumptions,
+  common bin dictionaries and denominator/selection policies where applicable.
+- Report all scheduled opportunities, issued forecasts, matured targets,
+  independent model/baseline masks and common paired rows. Never turn Pending,
+  Ambiguous or Censored into false labels. Right censoring uses the last jointly
+  confirmed event-free tick, not outage arrival time. Both competing causes use
+  pre-event survival; sensitivity scenarios are not statistical intervals.
+- Displayed depth, modeled sweep, confirmed fills, measured markout and settled
+  accounting are separate evidence. Preserve tick/lot/grid identity, exact
+  quantity and unit conversion, fixed cut and horizon eligibility. Missing marks,
+  unfilled quantities and unknown charges never become zero costs. Do not pool
+  losses across differing units or horizons; prove representability before
+  converting a wide integer or rational amount to a bounded integer loss.
+
+26.7 Fitted objectives and state estimation
+- Freeze objective, parameter basis, regularization and normalization; compare
+  solvers only on the same function. Require complete analytic gradients,
+  explicit budgets and documented convergence/error artifacts. Stationarity is
+  not global optimality. Train-only GBDT cuts and immutable coefficients/trees
+  must survive mutation of all future observations. Do not fabricate an incumbent
+  when the API returns nil on error.
+- State-space filters distinguish prior, observed channel subspace, innovation,
+  posterior and covariance. A missing measurement is a masked update, not a
+  zero observation. Preserve the declared SPD/PSD and solve contract, noise
+  factors and condition bounds; no implicit jitter or inverse. Compare only
+  pre-observation predictions against their later mature targets.
+
 ===============================================================================
 27. Stochastic reproducibility
 ===============================================================================
@@ -1322,7 +1359,8 @@ After any contract or implementation change, an audit is mandatory:
 - Use a fresh coverage profile for the declared package list and toolchain. Check
   the profile includes all expected packages/files with executable statements;
   missing coverage is not a pass. Do not round 91.99% into compliance. Use statement
-  weights, not average percentages or counts of covered source lines.
+  weights, not average percentages or counts of covered source lines. Compare
+  covered/total exactly (25*covered >= 23*total, without integer overflow).
 - Cover all reachable public error classes, boundary cases, state transitions,
   independent oracles and critical fast paths. Statement coverage does not imply
   branch coverage or mathematical correctness. No dummy branches or production
@@ -1347,11 +1385,13 @@ After any contract or implementation change, an audit is mandatory:
 - Maintain a deterministic scenario manifest/runner in examples/verify.go. Run
   it explicitly in CI, since go test ./... does not select ignored standalone
   files. The watchdog is an operational limit, not an algorithmic cancellation test.
-- Each new composite scenario uses 3-7 distinct public algorithm packages with
-  substantive data flow and independently checked artifacts. Discover all mains
-  and companion Go files via Go AST and compare to the runner manifest. Across
-  the suite, every algorithm package must be represented; counting imports alone
-  is not proof of meaningful exercise.
+- Register each canonical composite with an explicit profile: Focused (3-5),
+  Integrated (6-10), or Research (3-10 with a documented research objective).
+  A direct algorithm import MUST contribute an admitted artifact, independent
+  witness or substantive computation. Discover all mains and companions via Go
+  AST; every algorithm package MUST be represented across the suite. Import
+  counting alone is not mathematical evidence. Existing 3-7 programs may use
+  a named migration profile only until their substantive rewrite.
 - New scenarios require one complete deterministic // Output: block. The default
   run prints measured values, source coordinates, readiness and diagnostics, not
   solely PASS. Existing selected-line contracts are an explicit migration debt,

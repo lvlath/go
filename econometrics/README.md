@@ -54,10 +54,10 @@ This directory groups 5 public algorithm packages within one Go module. Import t
 
 ## Applied workflows
 
-- [Forecast diagnostics](../examples/forecast_diagnostics.go) — Connect dependence diagnostics, conditional forecasts, held-out errors and variance estimates.
-- [Calibration and regimes](../examples/calibration_and_regimes.go) — Apply hidden-state inference to independently calibrated sensor observations.
-- [Realized regime](../examples/realized_regime.go) — Prepare contiguous returns, measure exact past windows and compare frozen forecasts on matured common targets.
-- [Causal beta audit](../examples/causal_beta.go) — Compare a frozen zero-intercept OLS baseline with an issued dynamic coefficient on matured common residuals.
+- [Forecast diagnostics](../examples/forecast_diagnostics.go) - Connect dependence diagnostics, conditional forecasts, held-out errors and variance estimates.
+- [Calibration and regimes](../examples/calibration_and_regimes.go) - Apply hidden-state inference to independently calibrated sensor observations.
+- [Realized regime](../examples/realized_regime.go) - Prepare contiguous returns, measure exact past windows and compare frozen forecasts on matured common targets.
+- [Causal beta audit](../examples/causal_beta.go) - Compare a frozen zero-intercept OLS baseline with an issued dynamic coefficient on matured common residuals.
 
 From the repository root, `go test ./econometrics/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

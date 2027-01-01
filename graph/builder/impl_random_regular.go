@@ -162,7 +162,7 @@ func RandomRegular(n, d int) Constructor {
 					w = 0
 				}
 
-				// Add edge u—v (undirected semantics handled by core).
+				// Add edge u-v (undirected semantics handled by core).
 				if _, err := g.AddEdge(u, v, w); err != nil {
 					return fmt.Errorf("%s: AddEdge(%s→%s, w=%g): %w",
 						methodRandomRegular, u, v, w, err)

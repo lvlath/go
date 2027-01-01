@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 -->
 
-# WalkForward — causal chronological admission
+# WalkForward - causal chronological admission
 
 [Package charter](../evaluation/walkforward/doc.go) · [API](../evaluation/walkforward/api.go) · [Types](../evaluation/walkforward/types.go) · [Executable examples](../evaluation/walkforward/example_test.go) · [Causal split audit](../examples/causal_split_audit.go) · [Tutorial](TUTORIAL.md#walkforward-foundations) · [FAQ](FAQ_%26_TIPS.md#walkforward-faq)
 

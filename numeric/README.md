@@ -39,9 +39,9 @@ These are alternative input routes, not a mandatory preprocessing chain. Scalar 
 
 ## Applied workflows
 
-- [Calibration and regimes](../examples/calibration_and_regimes.go) — Fit scaling, OLS/Ridge and PCA in a sensor calibration workflow.
-- [Infrastructure resilience](../examples/infrastructure_resilience.go) — Inspect graph-to-matrix conversion and numerical evidence.
-- [Shift monitor](../examples/shift_monitor.go) — Preserve all scheduled availability slots and compare common-ready features and matured errors.
+- [Calibration and regimes](../examples/calibration_and_regimes.go) - Fit scaling, OLS/Ridge and PCA in a sensor calibration workflow.
+- [Infrastructure resilience](../examples/infrastructure_resilience.go) - Inspect graph-to-matrix conversion and numerical evidence.
+- [Shift monitor](../examples/shift_monitor.go) - Preserve all scheduled availability slots and compare common-ready features and matured errors.
 
 From the repository root, `go test ./numeric/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

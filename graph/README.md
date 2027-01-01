@@ -52,9 +52,9 @@ This directory groups 10 public algorithm packages within one Go module. Import 
 
 ## Applied workflows
 
-- [Infrastructure resilience](../examples/infrastructure_resilience.go) — Audit routing, dense graph representation and capacity cuts on a service graph.
-- [Steiner networks](../examples/mst_steiner_networks.go) — Compare installed network cost with covering-walk distance.
-- [Medical dispatch](../examples/tsp_medical_dispatch.go) — Compare pairing and tour optimization under explicit costs.
+- [Infrastructure resilience](../examples/infrastructure_resilience.go) - Audit routing, dense graph representation and capacity cuts on a service graph.
+- [Steiner networks](../examples/mst_steiner_networks.go) - Compare installed network cost with covering-walk distance.
+- [Medical dispatch](../examples/tsp_medical_dispatch.go) - Compare pairing and tour optimization under explicit costs.
 
 From the repository root, `go test ./graph/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

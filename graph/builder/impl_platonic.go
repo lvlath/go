@@ -94,7 +94,7 @@ func PlatonicSolid(name PlatonicName, withCenter bool) Constructor {
 				w = 0
 			}
 
-			// Add shell edge u—v; core interprets directedness/multigraph policy.
+			// Add shell edge u-v; core interprets directedness/multigraph policy.
 			if _, err := g.AddEdge(uID, vID, w); err != nil {
 				return fmt.Errorf("%s: AddEdge(%s→%s, w=%g): %w", methodPlatonicSolid, uID, vID, w, err)
 			}

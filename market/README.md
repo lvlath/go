@@ -55,10 +55,10 @@ For confirmed execution attribution, pair actual confirmation records with calle
 
 ## Applied workflows
 
-- [Execution tape audit](../examples/execution_tape_audit.go) — Combine VWAP, CVD, volume profile, completed sessions and gap evidence.
-- [Market structure surveillance](../examples/market_structure_surveillance.go) — Combine morphology, pivots, confirmed double turns, FVG and causal range context.
-- [Order book scenarios](orderbook/example_test.go) — Compare depths, inspect displayed bands, quarantine a damaged tail, preserve ownership, audit symmetry and measure L1 coverage. Run `go test ./market/orderbook -run '^Example' -count=1`.
-- [Book execution audit](../examples/book_execution.go) — Compare independent synthetic modeled/confirmed ledgers; join 1/15/60-second marks via asof and check fixed-cut replay.
+- [Execution tape audit](../examples/execution_tape_audit.go) - Combine VWAP, CVD, volume profile, completed sessions and gap evidence.
+- [Market structure surveillance](../examples/market_structure_surveillance.go) - Combine morphology, pivots, confirmed double turns, FVG and causal range context.
+- [Order book scenarios](orderbook/example_test.go) - Compare depths, inspect displayed bands, quarantine a damaged tail, preserve ownership, audit symmetry and measure L1 coverage. Run `go test ./market/orderbook -run '^Example' -count=1`.
+- [Book execution audit](../examples/book_execution.go) - Compare independent synthetic modeled/confirmed ledgers; join 1/15/60-second marks via asof and check fixed-cut replay.
 
 From the repository root, `go test ./market/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

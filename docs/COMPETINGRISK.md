@@ -6,7 +6,7 @@
   SPDX-License-Identifier: AGPL-3.0-only
   Copyright (C) 2025-2026 katalvlaran
 -->
-# CompetingRisk — cumulative incidence under competing outcomes
+# CompetingRisk - cumulative incidence under competing outcomes
 
 [Package charter](../evaluation/competingrisk/doc.go) · [API](../evaluation/competingrisk/api.go) · [Examples](../evaluation/competingrisk/example_test.go) · [Tutorial](TUTORIAL.md#competingrisk-foundations) · [FAQ](FAQ_%26_TIPS.md#competingrisk-faq)
 

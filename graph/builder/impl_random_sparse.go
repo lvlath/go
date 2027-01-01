@@ -168,7 +168,7 @@ func RandomSparse(n int, p float64) Constructor {
 							w = 0
 						}
 
-						// Add edge u—v; core interprets it per undirected semantics.
+						// Add edge u-v; core interprets it per undirected semantics.
 						if _, err := g.AddEdge(u, v, w); err != nil {
 							return fmt.Errorf("%s: AddEdge(%s→%s, w=%g): %w",
 								methodRandomSparse, u, v, w, err)

@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2025-2026 katalvlaran
 -->
 
-# ASOF — causal bitemporal evidence alignment
+# ASOF - causal bitemporal evidence alignment
 
 [Package charter](../timeseries/asof/doc.go) · [Public API](../timeseries/asof/api.go) ·
 [Executable examples](../timeseries/asof/example_test.go) ·
@@ -35,7 +35,7 @@ versions, duplicate decision times and equal-availability batches. It rejects
 negative clocks, availability before the event, and non-strict delivery keys.
 It does not infer UTC, exchange calendars, clock offsets or session identity.
 
-## 2. ADR-TS-01-001 — owning package and boundary
+## 2. ADR-TS-01-001 - owning package and boundary
 
 **Decision:** use a separate `timeseries/asof` package with one canonical batch
 facade and narrow delegating conveniences. Retain `timeseries/series` unchanged. The baseline `series.Validate`

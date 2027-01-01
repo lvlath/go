@@ -8,7 +8,7 @@
   Scope: fixed integer grid, joint predicate validity, uncertainty and proof availability.
   License: lvlath is licensed under AGPL-3.0-only. See ../LICENSE.
 -->
-# FirstPassage — first confirmed competing event on a sampled grid
+# FirstPassage - first confirmed competing event on a sampled grid
 
 [Package charter](../evaluation/firstpassage/doc.go) · [API](../evaluation/firstpassage/api.go) · [Types](../evaluation/firstpassage/types.go) · [Examples](../evaluation/firstpassage/example_test.go) · [Evaluation family](../evaluation/README.md)
 

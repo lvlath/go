@@ -8,7 +8,7 @@
   Copyright (C) 2025-2026 katalvlaran
 -->
 
-# RV — exact rolling realized and bipower variation
+# RV - exact rolling realized and bipower variation
 
 [Package charter](../econometrics/rv/doc.go) · [API](../econometrics/rv/api.go) · [Executable examples](../econometrics/rv/example_test.go) · [Composition](../examples/realized_regime.go) · [Tutorial](TUTORIAL.md#rv-foundations) · [FAQ](FAQ_%26_TIPS.md#rv-faq)
 

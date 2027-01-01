@@ -10,6 +10,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"go/ast"
@@ -39,13 +40,7 @@ var scenarios = []scenario{
 	{"portfolio", []string{"portfolio_risk_audit.go"}},
 	{"execution", []string{"execution_tape_audit.go"}},
 	{"structure", []string{"market_structure_surveillance.go"}},
-	{"confirmed_extrema", []string{"confirmed_extrema.go"}},
 	{"quality", []string{"forecast_quality_monitor.go"}},
-	{"causal_split", []string{"causal_split_audit.go"}},
-	{"binary_forecast", []string{"binary_forecast_audit.go"}},
-	{"sampled_event", []string{"sampled_event_audit.go"}},
-	{"event_cohort", []string{"event_cohort.go"}},
-	{"book_execution", []string{"book_execution.go"}},
 	{"channels", []string{"causal_channel_monitor.go"}},
 	{"volume", []string{"volume_feature_replay.go"}},
 	{"patterns", []string{"telemetry_pattern_retrieval.go"}},
@@ -54,17 +49,46 @@ var scenarios = []scenario{
 	{"recurrent", []string{"masked_recurrent_monitor.go"}},
 	{"stress", []string{"stochastic_stress_ensemble.go"}},
 	{"fixtures", []string{"generated_topology_audit.go"}},
-	{"decision_clock", []string{"decision_clock.go"}},
-	{"optimizer_regression", []string{"optimizer_regression.go"}},
-	{"closed_cycle_risk", []string{"closed_cycle_risk.go"}},
-	{"realized_regime", []string{"realized_regime.go"}},
-	{"causal_beta", []string{"causal_beta.go"}},
-	{"shift_monitor", []string{"shift_monitor.go"}},
-	{"uncertainty_monitor", []string{"uncertainty_monitor.go"}},
+	{"calibrated_event_forecast", []string{"calibrated_event_forecast.go"}},
+	{"competing_event_survival", []string{"competing_event_survival.go"}},
+	{"liquidity_execution_audit", []string{"liquidity_execution_audit.go"}},
+	{"adaptive_state_forecasting", []string{"adaptive_state_forecasting.go"}},
+	{"forecast_reliability_monitor", []string{"forecast_reliability_monitor.go"}},
+	{"optimizer_model_comparison", []string{"optimizer_model_comparison.go"}},
+	{"island_task", []string{"island_task.go"}},
 }
 
 // The original selected-line scenarios are an explicit migration exception.
 // Neither of the new scenarios may use this weaker output contract.
+// Composition profiles are independent of stdout migration exceptions.
+// The existing 3-7 import allowance is intentionally restricted to these names.
+var compositionProfiles = map[string]string{
+	"routing": "legacy", "grid": "legacy", "university": "legacy", "steiner": "legacy",
+	"alignment": "legacy", "infrastructure": "legacy", "dispatch": "legacy", "portfolio": "legacy",
+	"execution": "legacy", "structure": "legacy", "quality": "legacy", "channels": "legacy",
+	"volume": "legacy", "patterns": "legacy", "forecast": "legacy", "calibration": "legacy",
+	"recurrent": "legacy", "stress": "legacy", "fixtures": "legacy",
+	"calibrated_event_forecast":    "integrated",
+	"competing_event_survival":     "integrated",
+	"liquidity_execution_audit":    "integrated",
+	"adaptive_state_forecasting":   "integrated",
+	"forecast_reliability_monitor": "integrated",
+	"optimizer_model_comparison":   "integrated",
+	"island_task":                  "focused",
+}
+
+// Review candidates have not yet acquired a verified full transcript. They are
+// not release-eligible. A reviewed migration removes the name and adds Output.
+var reviewCandidates = map[string]bool{
+	"calibrated_event_forecast":    true,
+	"competing_event_survival":     true,
+	"liquidity_execution_audit":    true,
+	"adaptive_state_forecasting":   true,
+	"forecast_reliability_monitor": true,
+	"optimizer_model_comparison":   true,
+	"island_task":                  true,
+}
+
 var legacySelected = map[string]bool{
 	"routing": true, "grid": true, "university": true, "steiner": true, "alignment": true,
 	"infrastructure": true, "dispatch": true, "channels": true, "volume": true, "patterns": true,
@@ -151,11 +175,27 @@ func checkManifest() error {
 				}
 			}
 		}
-		if len(imports) < 3 || len(imports) > 7 {
-			return fmt.Errorf("%s: %d distinct algorithm imports, want 3..7", s.name, len(imports))
+		profile := compositionProfiles[s.name]
+		lo, hi := 3, 7
+		switch profile {
+		case "legacy":
+		case "focused":
+			hi = 5
+		case "integrated":
+			lo, hi = 6, 10
+		case "research":
+			hi = 10
+		default:
+			return fmt.Errorf("%s: missing or invalid composition profile", s.name)
+		}
+		if len(imports) < lo || len(imports) > hi {
+			return fmt.Errorf("%s (%s): %d distinct algorithm imports, want %d..%d", s.name, profile, len(imports), lo, hi)
 		}
 		contract, e := expectedOutput(filepath.Join("examples", s.files[0]))
 		if e != nil {
+			if reviewCandidates[s.name] && errors.Is(e, errMissingOutput) {
+				continue
+			}
 			return e
 		}
 		if !contract.exact && !legacySelected[s.name] {
@@ -184,6 +224,8 @@ type outputContract struct {
 	exact bool
 	lines []string
 }
+
+var errMissingOutput = errors.New("missing output contract")
 
 func expectedOutput(path string) (outputContract, error) {
 	raw, err := os.ReadFile(path)
@@ -216,8 +258,11 @@ func expectedOutput(path string) (outputContract, error) {
 		}
 		result.lines = append(result.lines, strings.TrimPrefix(line, "// "))
 	}
-	if !found || len(result.lines) == 0 {
-		return outputContract{}, fmt.Errorf("%s: missing or empty output contract", path)
+	if !found {
+		return outputContract{}, fmt.Errorf("%s: %w", path, errMissingOutput)
+	}
+	if len(result.lines) == 0 {
+		return outputContract{}, fmt.Errorf("%s: empty output contract", path)
 	}
 	return result, nil
 }
@@ -262,6 +307,8 @@ func run() error {
 	limit := flag.Duration("timeout", 2*time.Minute, "per-scenario watchdog, not a mathematical cancellation test")
 	race := flag.Bool("race", false, "also instrument the scenario with the Go race detector")
 	repeat := flag.Bool("repeat", false, "run twice and compare the entire stdout byte-for-byte")
+	review := flag.Bool("review", false, "run unbaselined candidates; not a release gate")
+	flag.Bool("v", false, "compatibility flag; full stdout is always shown")
 	flag.Parse()
 	if flag.NArg() != 0 || *limit <= 0 {
 		return fmt.Errorf("unexpected argument or nonpositive timeout")
@@ -273,7 +320,15 @@ func run() error {
 	if err := checkManifest(); err != nil {
 		return fmt.Errorf("scenario inventory: %w", err)
 	}
-	count := 0
+	// Fail closed before launching any release run that includes an unreviewed candidate.
+	if !*list && !*review {
+		for _, s := range scenarios {
+			if (*only == "" || *only == s.name) && reviewCandidates[s.name] {
+				return fmt.Errorf("%s: review pending; use -review -only %s (not release verification)", s.name, s.name)
+			}
+		}
+	}
+	count, pending := 0, 0
 	for _, s := range scenarios {
 		if *only != "" && *only != s.name {
 			continue
@@ -293,12 +348,21 @@ func run() error {
 			args = append(args, path)
 		}
 		if *list {
-			fmt.Printf("%s: go %s\n", s.name, strings.Join(args, " "))
+			status := "canonical"
+			if reviewCandidates[s.name] {
+				status = "review-pending"
+			}
+			fmt.Printf("%s [%s, %s]: go %s\n", s.name, compositionProfiles[s.name], status, strings.Join(args, " "))
 			continue
 		}
 		expected, err := expectedOutput(filepath.Join("examples", s.files[0]))
-		if err != nil {
+		unbaselined := *review && reviewCandidates[s.name] && errors.Is(err, errMissingOutput)
+		if err != nil && !unbaselined {
 			return err
+		}
+		if reviewCandidates[s.name] {
+			pending++
+			fmt.Printf("REVIEW-PENDING %s (no release acceptance)\n", s.name)
 		}
 		fmt.Printf("\n=== %s ===\n", s.name)
 		actual, err := execute(args, *limit)
@@ -306,10 +370,14 @@ func run() error {
 			fmt.Fprint(os.Stderr, string(actual))
 			return fmt.Errorf("%s: %w", s.name, err)
 		}
-		if err = expected.check(actual); err != nil {
+		if unbaselined {
+			if len(strings.Split(strings.TrimSpace(string(actual)), "\n")) < 2 {
+				return fmt.Errorf("%s: review requires a numerical report, not a success-only line", s.name)
+			}
+		} else if err = expected.check(actual); err != nil {
 			return fmt.Errorf("%s: %w", s.name, err)
 		}
-		if *repeat {
+		if *repeat || reviewCandidates[s.name] {
 			again, err := execute(args, *limit)
 			if err != nil {
 				return fmt.Errorf("%s repeat: %w", s.name, err)
@@ -324,7 +392,11 @@ func run() error {
 		return fmt.Errorf("unknown scenario %q", *only)
 	}
 	if !*list {
-		fmt.Printf("All %d selected scenario(s) passed.\n", count)
+		if pending != 0 {
+			fmt.Printf("Executed %d scenarios; %d remain review-pending. NOT release verification.\n", count, pending)
+		} else {
+			fmt.Printf("All %d selected scenario(s) passed.\n", count)
+		}
 	}
 	return nil
 }

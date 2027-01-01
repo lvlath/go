@@ -1,438 +1,302 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2025-2026 katalvlaran -->
 # Package composition
 
-Architecture reviewed at [`d1eff6f5e73168c4c7d0e78811f6a7196977a906`](https://github.com/lvlath/go/commit/d1eff6f5e73168c4c7d0e78811f6a7196977a906).
+73 algorithm packages, eleven physical families, one module. This is the canonical composition reference; README and Tutorial reproduce its compact maps. It describes public contracts from the supplied documentation and the reviewed `f2cbe78` source baseline, not a newly verified whole-repository import graph. The box-drawing palette follows [ascii_draw_helper.md](ascii_draw_helper.md).
 
-Seven data-flow views across all 73 packages. The [eleven domain directories](PACKAGE_LAYOUT.md) now group the public algorithm packages on `main`. The families classify objectives, not import layers. The box-drawing palette follows `docs/ascii_draw_helper.md`.
+**How to read the maps.** `──►` denotes caller-owned artifact flow or an optional input; `══►` denotes selected implementation reuse (provider to consumer), not an assertion that the caller passes an intermediate result. A box containing alternatives does not require every algorithm. Family directories are discovery namespaces, not dependency layers. Preserve units, identity, masks, revision, ownership and actual availability at each adapter. The owning charter controls errors and guarantees.
 
-**Reading the maps:** arrows denote data/artifact flow, not Go import direction. `══►` (including double-line joins ending in `►`) marks a selected verified implementation composition; `──►` and single-line branches denote admitted artifact flow, optional caller preparation, or alternative inputs. Boxes and brackets identify named packages or explicit caller stages. Repeated names mark the same package in different roles, not duplicate implementations. These are not an exhaustive Go import DAG. Independent branches need not all be executed. The owning package charter defines input admission, output law and error semantics.
+## Evidence lifecycle
+
+```text
+                    ╔═══════════════════════════════╗
+                    ║  Objective, source cut, units ║
+                    ╚═══════════════╤═══════════════╝
+                                    │
+          ┌─────────────────────────┼─────────────────────────┐
+          ▼                         ▼                         ▼
+┌────────────────────┐   ┌──────────────────────┐   ┌────────────────────┐
+│   core / matrix    │   │    asof / series     │   │        rng         │
+│  topology / cost   │   │    original slots    │   │ explicit model law │
+└─────────┬──────────┘   └──────────┬───────────┘   └─────────┬──────────┘
+          ▼                         ▼                         ▼
+   graph witnesses           issued evidence          scenario samples
+
+   issued evidence ──► walkforward ──► frozen forecasts
+           │                                  │
+           │                        ┌─────────┴──────────┐
+           │                        ▼                    ▼
+           │                later mature target    external policy
+           │                paired score (7)      execution (5)
+           ▼
+   scheduled episode + later evidence
+           │
+           ▼
+   firstpassage ──► label / censor adapter ──► competingrisk
+
+   Scenario samples ──► declared loss adapter ──► sample risk (7)
+   Confirmed accounting ─────────────────────────► ledger risk (7)
+```
+
+Forecast evaluation and external decisions are parallel consumers of issued evidence. An outcome score arrives later; it cannot authorize its own historical forecast. Population incidence, simulated losses, measured cost and settled capital are different targets. See maps 2–7 for the adapters.
 
 ## 1. Graph + Numeric: topology and optimization
 
 ```text
-                 Caller topology / builder fixtures / gridgraph conversion
-                                             │
-                                             ▼
-                           ╔═══════════════════════════════════╗
-                           ║             core.Graph            ║
-                           ║  capabilities + original edge IDs ║
-                           ╚═══════════════════════════════════╝
-                                             │
-      ┌──────────────┬──────────────┬────────┴─────┬───────────────┬─────────────────┐
-      ▼              ▼              ▼              ▼               ▼                 ▼
-┌───────────┐  ┌───────────┐  ┌───────────┐  ┌───────────┐  ┌─────────────┐  ┌───────────────┐
-│    bfs    │  │    dfs    │  │  dijkstra │  │    flow   │  │     mst     │  │     matrix    │
-│  hop view │  │ structure │  │   costs   │  │  capacity │  │ tree/forest │  │ graph adapter │
-└───────────┘  └───────────┘  └───────────┘  └───────────┘  └─────────────┘  └───────────────┘
-    UnweightedView for hops; original graph for costs or capacities.
+                   builder fixtures / gridgraph lattice
+                                     │
+                                     ▼
+                   ╔═══════════════════════════════════╗
+                   ║             core.Graph            ║
+                   ║  capabilities + original edge IDs ║
+                   ╚═════════════════╤═════════════════╝
+                                     │
+     ┌───────────────┬───────────────┼────────────────┬───────────────┐
+     ▼               ▼               ▼                ▼               ▼
+┌──────────┐   ┌───────────┐   ┌────────────┐   ┌───────────┐   ┌───────────┐
+│   bfs    │   │    dfs    │   │  dijkstra  │   │    flow   │   │    mst    │
+│   hops   │   │ structure │   │    cost    │   │  capacity │   │  spanning │
+└────┬─────┘   └─────┬─────┘   └─────┬──────┘   └─────┬─────┘   └─────┬─────┘
+     ▼               ▼               ▼                ▼               ▼
+  layers         cycle/DAG       cost path           cut           MST/MSF
 
-    core.Graph + terminal IDs ─────► [mst: SteinerTree / SteinerWalk]
-    [dijkstra] ═══════════════════► [mst: KMB shortest-path stage]
+   dijkstra ══► mst: KMB shortest paths (internal)
+   core.Graph + terminal IDs ──► mst.SteinerTree ──► SteinerWalk
 
-    Independent dense data ──► [matrix] ◄── graph-to-matrix adapter
-                                   │
-             ┌─────────────────────┴───────────────────────┐
-             ▼                                             ▼
-        Feature matrix                              Admitted cost matrix
-             │                                  ┌──────────┴──────────┐
-             ▼                                  ▼                     ▼
-          [stats]                            [match]                [tsp]
-       Fit / Transform                     Perfect pairs            Tours
-    [match] ══► [tsp: Christofides matching stage]
+   core.Graph ──► matrix ◄── independent dense data
+                    ├──► algebra / factors
+                    ├──► feature matrix ──► stats (optional fit)
+                    └──► admitted cost matrix
+                                 ├──► match (original pair IDs)
+                                 └──► tsp (tour / cost)
+   match ══► tsp: Christofides matching stage
 ```
 
-- BFS uses unweighted topology; create `core.UnweightedView` when appropriate. DFS is not downstream of BFS. Dijkstra requires admitted nonnegative costs; flow consumes capacities, not distances.
-- MST/MSF, KMB Steiner networks, covering walks, perfect matching and Hamiltonian tours solve different objectives. `mst` invokes Dijkstra internally for KMB terminal distances/path recovery; the caller does not pass a precomputed Dijkstra result. TSP consumes a cost matrix; its Christofides branch calls `match`, but exact and local-search solvers do not require a matching. A Steiner walk is not a Hamiltonian tour.
-- `matrix` also accepts independent dense numeric data. Distinguish missing arcs, real zero weights, parallel-edge aggregation, directed incidence loops and closure provenance. `stats` has scalar moments and optional matrix standardization.
+BFS uses `core.UnweightedView` for an explicit hop projection; DFS does not consume BFS output. Flow capacities are not Dijkstra costs. KMB calls Dijkstra internally; a SteinerWalk covers an installed tree, not every vertex exactly once. TSP uses a compatible cost matrix; only the Christofides branch needs matching. Keep zero/absence, parallel-edge policy, orientation, directed-loop incidence and closure provenance explicit. Independent scalar `stats` needs no graph.
 
 ## 2. Time series: observations to representation and retrieval
 
 ```text
-                      Ordered finite observations + explicit time policy
-                                              │
-                                              ▼
-                             ╔═════════════════════════════════╗
-                             ║  series (optional preparation)  ║
-                             ║  grid / lag / returns / windows ║
-                             ╚═════════════════════════════════╝
-                                              │
-         ┌──────────────────┬─────────────────┼───────────────────┬─────────────────┐
-         ▼                  ▼                 ▼                   ▼                 ▼
-┌─────────────────┐  ┌─────────────┐  ┌───────────────┐  ┌─────────────────┐  ┌───────────┐
-│       acf       │  │     pacf    │  │      paa      │  │       sax       │  │    dtw    │
-│  lag dependence │  │ partial lag │  │ segment means │  │  symbolic words │  │ alignment │
-└─────────────────┘  └─────────────┘  └───────────────┘  └─────────────────┘  └───────────┘
-    [acf] ───┐
-             ├──► caller order review ──► [arima] (map 4)
-    [pacf] ──┘
+   revisioned observations + decision clock
+                       │
+                       ▼
+             asof: index / status / age
+                       │
+                       ▼
+                   ╔═══════════════════════════════╗
+                   ║ series: grid + original masks ║
+                   ╚═══════════════╤═══════════════╝
+                                   │
+          ┌────────────────────────┼─────────────────────────┐
+          ▼                        ▼                         ▼
+┌───────────────────┐   ┌──────────────────────┐   ┌────────────────────┐
+│    fixed window   │   │   complete windows   │   │   masked scalar    │
+│     acf / pacf    │   │   paa / sax / dtw    │   │   pivots / cusum   │
+└─────────┬─────────┘   └──────────┬───────────┘   └─────────┬──────────┘
+          ▼                        ▼                         ▼
+   lag diagnostics          representation             event ledger
 
-    [paa] ══► [sax]    internal fractional aggregation
-
-    [sax] ══╗
-            ╠══► [tfsax: research gate] ──► retrieval diagnostics
-    [dtw] ══╝    SAX ranking vs exact DTW truth
-
-    Revisioned deliveries ──► [asof] ──► caller readiness mask ──► [series]
-    Masked scalar slots ──► [pivots] / [cusum] (map 6)
-    Optional matrix feature or cost input ──► [dtw]
+   Already aligned samples ──► series (ASOF is optional)
+   acf / pacf ──► caller order review ──► arima
+   paa ══► sax (internal fractional aggregation)
+   sax ══╗
+         ╠══► tfsax: research ranking versus exact alignment
+   dtw ══╝
+   matrix features / local costs ──► dtw
+   fixed dictionary + occupancy counts ──► information (6)
 ```
 
-`asof` selects evidence on the caller's decision clock, before grid transforms. The readiness mask preserves all scheduled coordinates, including gaps; neither an invalid winner nor late old data permits a fallback. See [ASOF](ASOF.md) and [decision-clock audit](../examples/decision_clock.go). These arrows represent caller-side data flow, not a Go import edge.
-
-`series` is optional caller-side preparation, not a mandatory importer or resampler. ACF and PACF independently analyze complete fixed windows; neither provides an automatically causal feature stream. ACF/PACF can inform caller-selected ARIMA order. SAX invokes fractional PAA internally; do not double-compress a raw sequence by passing the segment means as though they were the original samples. Euclidean MINDIST is not a certified DTW pruning bound. `tfsax` audits exact-DTW truth versus SAX ranking; it is not an admitted new encoder. A heuristic shortlist must not be described as an exact global nearest-neighbor result.
+ASOF chooses original indices by event/revision among available deliveries, not by nearest future timestamp. Invalid winners remain invalid; age and absence are explicit. Series preserves slots; adapt complete contiguous runs instead of compressing gaps. ACF/PACF describe fixed windows, not live causal filters. SAX internally aggregates with PAA; Euclidean MINDIST is not a general DTW bound. TFSAX is a retrieval research gate, not a production encoder or exact shortlist guarantee.
 
 ## 3. Numeric + Machine Learning
 
 ```text
-         Admitted features + separate target
-                          │
-                          ▼
-          ╔═══════════════════════════════╗
-          ║             matrix            ║
-          ║ feature rows + declared units ║
-          ╚═══════════════════════════════╝
-                          │
-         ┌────────────────┴─────────────────┐
-         ▼                                  ▼
-┌─────────────────┐                ┌─────────────────┐
-│      stats      │                │    No scaling   │
-│ fit on training │                │  original units │
-└─────────────────┘                └─────────────────┘
-         │                                  │
-         └────────────────┬─────────────────┘
-                          ▼
-          ╔═══════════════════════════════╗
-          ║ Frozen / declared coordinates ║
-          ╚═══════════════════════════════╝
+   asof / series + target identity ──► walkforward: mature train
+                    │
+                    ▼
+   matrix / row-major inputs + optional stats fitted on train
+                    │
+                    ▼
+                    ╔═════════════════════════════════╗
+                    ║  Frozen or declared coordinates ║
+                    ╚════════════════╤════════════════╝
+                                     │
+       ┌────────────────────┬────────┴───────────┬──────────────────┐
+       ▼                    ▼                    ▼                  ▼
+┌──────────────┐   ┌─────────────────┐   ┌───────────────┐   ┌──────────────┐
+│ ols / ridge  │   │ logistic / gbdt │   │      pca      │   │     lstm     │
+│  regression  │   │    binary fit   │   │  unsupervised │   │ frozen IFGO  │
+└──────┬───────┘   └────────┬────────┘   └───────┬───────┘   └──────┬───────┘
+       ▼                    ▼                    ▼                  ▼
+  base bounds         probabilities           factors             state
 
-    Frozen coordinates feed the selected model-specific adapter.
+   Frozen predictions + separate mature calibration
+             ├──► conformal ──► closed regression intervals
+             └──► isotonic  ──► calibrated binary probabilities
+   New eligible decisions ──► frozen inference ──► later scoring (7)
 
-                       ┌───────────────────────────────┐
-                       │  Model-specific input adapter │
-                       └───────────────────────────────┘
-                                       │
-        ┌───────────────────┬──────────┴─────────┬─────────────────────┐
-        ▼                   ▼                    ▼                     ▼
-┌───────────────┐   ┌───────────────┐   ┌─────────────────┐   ┌─────────────────┐
-│      ols      │   │     ridge     │   │       pca       │   │       lstm      │
-│ QR regression │   │ L2 regression │   │  latent factors │   │ packed sequence │
-└───────────────┘   └───────────────┘   └─────────────────┘   └─────────────────┘
-
-    [pca] ──► frozen factors ──► optional downstream fitted model
-    [ols] / [ridge] ───────────► physical-unit predictions
-    [logistic] ──────────────────► binary logit + probability (row-major adapter)
-    [gbdt] ──────────────────────► binary margin + probability (train-only cuts)
-    Frozen scalar score + later mature labels ──► [isotonic] ──► calibrated probability
-    Frozen regression bounds + mature targets ──► [conformal] ──► expanded regression intervals
-    [lstm] + external weights ─► recurrent outputs ──► prediction head
-
-    Frozen forecasts + reconciled targets ──► [walkforward] ──► [pairedloss] (map 7)
-    Binary probability cohort from walkforward ─► [forecastscore] (map 7)
-    Independent scalar samples ──────────► [stats] (moments)
-    Frozen aligned count dictionaries ───► [information] (discrete JS)
+   fixed loss + analytic gradient ──► lbfgs
+   lbfgs ══► logistic optimizer stage
+   matrix ══► ols / ridge solve stages
 ```
 
-Fit optional scaling and PCA on training rows only; PCA factors can enter a downstream regression or a caller-packed recurrent tensor only under the frozen feature schema. Fit the task model separately; freeze coordinates and model identity before holdout. OLS and Ridge are different objectives. Covariance PCA is not an implicit SVD solver. LSTM provides recurrent inference with external weights, not a trained task-specific forecasting head. Preserve original units at the evaluation boundary.
-
-For a binary target, the caller admits matured labels and row-major features, then passes the frozen `logistic` probabilities to a later common `forecastscore` cohort. `logistic` directly imports `optim/lbfgs`; it does not import matrix, stats or the scoring packages. `isotonic` fits a nondecreasing map of a frozen score using a disjoint matured calibration window, never the final scoring sample. It has no algorithm imports. Freeze its policies and record `Outside`; compare common-cohort probabilities through `forecastscore` and compute strict log loss separately. `gbdt` is a separate nonlinear competitor with no direct algorithm imports; do not share quantiles with any holdout or confuse its summed leaf penalty with logistic's mean-loss penalty.
-
-For regression uncertainty, [conformal](CONFORMAL.md) consumes a separate mature calibration cohort from the same frozen predictor. The exact rank can be unavailable; retain that state instead of substituting a maximum residual. Apply the immutable model before test outcomes, then report coverage, widths and refusals on original indices. No algorithm import is implied; marginal coverage requires exchangeability.
-
-For distribution monitoring, build status histograms across **all** scheduled decisions from [asof](ASOF.md); compare feature histograms on common ready slot classes using [information](INFORMATION.md). Preserve counts, dictionary ID and units. Independently score matured common predictions through [forecastscore](FORECASTSCORE.md), then pass original-index loss and mask to [cusum](CUSUM.md) with frozen baseline. See [shift_monitor](../examples/shift_monitor.go) for refusal rate versus JS versus JS + CUSUM. The arrows are caller-owned artifact routes, not imports by information; JS is symmetric and does not authorize retraining.
-
-### Caller-owned smooth objective and numerical search
-
-```text
-Frozen training design + targets + penalty + units
-                         │
-                         ▼
-               ┌───────────────────┐
-               │  caller Objective │
-               │    f(x), grad f   │
-               └─────────┬─────────┘
-                         ▼
-                ┌─────────────────┐
-                │      lbfgs      │
-                │ two-loop, Wolfe │
-                │ explicit Plan   │
-                └────────┬────────┘
-                         ▼
-           stationary parameters or nil + error
-                         │
-                         ▼
-           independent model / holdout validation
-```
-
-For an origin-constrained quadratic comparison, build one admitted design with `numeric/matrix`, pass it to `ml/ridge.FitThroughOrigin`, and define exactly the same objective and gradient for `optim/lbfgs`. Compare both coefficient vectors against an independent normal-equation witness in [optimizer_regression.go](../examples/optimizer_regression.go). The penalty basis, denominator and absence of intercept must match. These are caller-side artifact routes: `lbfgs` imports only standard-library packages. The specialized linear OLS/Ridge solvers remain independent; `ml/logistic` calls `optim/lbfgs` explicitly for its fixed regularized binary objective. See [LBFGS.md](LBFGS.md).
+Fit transformations, coefficients, trees and any tuning on eligible training data; a PCA basis is fitted without a supervised target, and LSTM imports a frozen IFGO model rather than training it. Matrix-backed regression, row-major binary fits and model-specific recurrent tensors have different admission. Logistic uses L-BFGS; GBDT is not its wrapper. Compare optimizers only on one objective. Isotonic calibrates binary scores on separate mature labels; Conformal expands frozen regression bounds using an exact rank (possibly unavailable). Exchangeability is an assumption, not a consequence of chronology. No test-label refit.
 
 ## 4. Stochastic + Econometrics
 
 ```text
-                   ╔═════════════════════════════╗
-                   ║   Historical observations   ║
-                   ║  series / stats preparation ║
-                   ╚═════════════════════════════╝
-                                  │
-          ┌───────────────────────┼───────────────────────┐
-          ▼                       ▼                       ▼
-┌───────────────────┐    ┌─────────────────┐    ┌───────────────────┐
-│        hmm        │    │      arima      │    │      gjrgarch     │
-│  regime posterior │    │  level forecast │    │ variance forecast │
-└───────────────────┘    └─────────────────┘    └───────────────────┘
-   Filter for live use; Smooth/Decode retrospective. Model fitting is separate.
+                    ╔═════════════════════════════════════╗
+                    ║  Finalized history + declared model ║
+                    ╚══════════════════╤══════════════════╝
+                                       │
+       ┌────────────────┬──────────────┴┬───────────────┬───────────────┐
+       ▼                ▼               ▼               ▼               ▼
+┌──────────────┐   ┌──────────┐   ┌────────────┐   ┌──────────┐   ┌────────────┐
+│     hmm      │   │  arima   │   │  gjrgarch  │   │    rv    │   │   kalman   │
+│ hidden state │   │   mean   │   │  variance  │   │ RV / BPV │   │   state    │
+└──────┬───────┘   └────┬─────┘   └─────┬──────┘   └────┬─────┘   └─────┬──────┘
+       ▼                ▼               ▼               ▼               ▼
+    filter           levels         next step       observed       prior/post
 
-   Closed returns + explicit masks ──► [rv] ──► observed RV / BPV / excess
-   Observed variation is not another additive conditional-variance estimate.
-   Explicit frames + previous posterior ──► [kalman] ──► prior / posterior / innovations
-   [kalman] ══► [matrix]   SPD admission and multi-RHS Cholesky solve (Go import)
-
-     Explicit seed + logical sample IDs
-                     │
-                     ▼
-       ╔═══════════════════════════╗
-       ║            rng            ║
-       ║ versioned logical streams ║
-       ╚═══════════════════════════╝
-                     │
-        ┌────────────┴────────────┐
-        ▼                         ▼
-┌───────────────┐          ┌─────────────┐
-│   bootstrap   │          │  montecarlo │
-│ replicate RNG │          │   path RNG  │
-└───────────────┘          └─────────────┘
-    bootstrap → eligible source-index replicates
-    montecarlo → supplied path RNG → caller Sampler
-
-  ┌─────────────────────────────────────┐
-  │  Sampler: RNG + explicit parameters │
-  │     choose one model / time grid    │
-  └─────────────────────────────────────┘
-                     │
-         ┌───────────┴───────────┐
-         ▼                       ▼
-┌─────────────────┐      ┌───────────────┐
-│       gbm       │      │ jumpdiffusion │
-│  lognormal path │      │  Merton path  │
-└─────────────────┘      └───────────────┘
-         │                       │
-         └───────────┬───────────┘
-                     ▼
-        ╔═════════════════════════╗
-        ║  Complete sample vector ║
-        ╚═════════════════════════╝
-
-   Complete sample vector ──► [montecarlo: ordered reduction]
-                          ──► scenario distribution
-
-   [gbm] ══► [jumpdiffusion]   shared grid / zero-intensity delegation
-   Both models can run independently of Monte Carlo.
+   Forecasts ──► same-horizon mature targets (no RV/forecast confusion)
+   Explicit parameters + rng logical streams
+                         ├──► gbm ────────────┐
+                         └──► jumpdiffusion ──┤
+                                             ▼
+                                        montecarlo
+                                        ordered samples
+   contiguous admitted blocks ──► bootstrap ──► index rows
+   rng ══► bootstrap / montecarlo / gbm / jumpdiffusion
+   gbm ══► jumpdiffusion: zero-intensity path
 ```
 
-HMM filtering is causal; smoothing and Viterbi are retrospective. Conditional GJR-GARCH variance is not a tail quantile. ARIMA's level prediction and innovation variance are distinct. GBM and Merton use explicit units and independently identified random streams. Monte Carlo supplies the path RNG to the caller’s Sampler, which runs the selected model and returns its complete admitted vector. The driver schedules and reduces, not calibrates models. Bootstrap returns indices; the caller chooses a statistically justified resampling design. Intensity zero in jumpdiffusion delegates to GBM under its existing contract.
-
-For observed risk, [rv](RV.md) consumes regular log-return intervals from caller-admitted contiguous price runs. One missing close invalidates two adjacent returns. Its past W-return feature and the separately matured future W-return target may feed a frozen forecast comparison through [pairedloss](PAIREDLOSS.md); see [realized_regime](../examples/realized_regime.go). These are caller-side artifact paths, not direct imports or a combined conditional variance.
-
-For causal linear state estimation, [kalman](KALMAN.md) directly imports [matrix](../numeric/matrix/doc.go) only for SPD admission and solution. An application supplies the time-specific F/G/H/R, owns source availability and checkpoints, and may combine a frozen [ols](OLS.md) baseline with dynamic beta and [pairedloss](PAIREDLOSS.md) on common matured residuals. See [causal_beta](../examples/causal_beta.go). The OLS and evaluation links are caller data flow, not Kalman imports.
+HMM filtering, ARIMA conditional mean, GJR-GARCH conditional variance, observed RV/BPV and Kalman linear state are different mathematical objects. Do not compare an eight-slot realized sum to one-slot forecast variance. Kalman uses the prior for a current measurement forecast; posterior is available after update. Missing observations preserve scheduled indices and require explicit reset/mask policy. GBM/Merton paths are conditional on parameters, not calibrated forecasts; path IDs and ordered reduction preserve replay. Bootstrap returns index rows, not a statistic or confidence interval.
 
 ## 5. Indicators + Market: measured levels and execution evidence
 
 ```text
-                     ╔═══════════════════════════════╗
-                     ║ Finalized market observations ║
-                     ║ source policy + aligned slots ║
-                     ╚═══════════════════════════════╝
-                                     │
-        ┌────────────────────┬───────┴──────────┬─────────────────┐
-        ▼                    ▼                  ▼                 ▼
-┌───────────────┐   ┌─────────────────┐   ┌───────────┐   ┌───────────────┐
-│     Close     │   │      H/L/C      │   │   OHLCV   │   │     Trades    │
-│   ema / rsi   │   │       atr       │   │ mfi / obv │   │      cvd      │
-│ macd / bbands │   │  donchian (H/L) │   │     ad    │   │ volumeprofile │
-└───────────────┘   └─────────────────┘   └───────────┘   └───────────────┘
+                           ╔═════════════════════════════════╗
+                           ║  Finalized market observations  ║
+                           ║  asof / series, units and masks ║
+                           ╚════════════════╤════════════════╝
+                                            │
+        ┌─────────────────┬───────────────┬─┴───────────────┬───────────────────┐
+        ▼                 ▼               ▼                 ▼                   ▼
+┌───────────────┐   ┌───────────┐   ┌───────────┐   ┌───────────────┐   ┌───────────────┐
+│     close     │   │    OHLC   │   │   OHLCV   │   │     trades    │   │    sessions   │
+│   ema / rsi   │   │    atr    │   │ mfi / obv │   │   cvd / vwap  │   │ sessionlevels │
+│ macd / bbands │   │  donchian │   │     ad    │   │ volumeprofile │   │  prior H/L/C  │
+└───────────────┘   └───────────┘   └───────────┘   └───────────────┘   └───────────────┘
 
-    [ema] ══╗
-            ╠══► [keltner] (mean + range; joint readiness)
-    [atr] ══╝
+   ema ══╗
+         ╠══► keltner (joint readiness)
+   atr ══╝
+   Per-feature masks ──► feature / reference ledger ──► map 6
 
-    Price + compatible quantity + anchor ──► [vwap]
-    Final bars + complete session manifest ──► [sessionlevels]
-    OHLC + mask / complete H/L runs ──────────► structural map 6
+   displayed L1/L2 ──► orderbook ──► exact depth metrics
+                           ╚══════► sweep + explicit Request
+                                      └──► modeled parts / stop
 
-┌─────────────────────┐   ┌───────────────────────┐   ┌─────────────────────┐
-│  Indicator channels │   │   Execution evidence  │   │    Session levels   │
-│     ready masks     │   │ flow / profile / VWAP │   │  previous completed │
-└─────────────────────┘   └───────────────────────┘   └─────────────────────┘
-           │                          │                          │
-           └──────────────────────────┼──────────────────────────┘
-                                      ▼
-                      ╔═══════════════════════════════╗
-                      ║ Caller-aligned feature ledger ║
-                      ╚═══════════════════════════════╝
+   confirmed fills + decision quote ──┐
+   horizon quote history ──► asof ────┴──► impact
+                                            └──► cost / move / markout
+                                                 status lots
+   settled external accounting ───────────► ledger risk (7)
 ```
 
-Keltner directly composes EMA(close) and Wilder ATR. MACD’s EMA recurrence is not a claim that callers must feed it an EMA result. Donchian uses highs/lows, BBands uses the admitted price window; each readiness policy is independent. MFI, OBV and A/D are independent volume indicators. CVD requires classified records with an explicit unknown policy; VolumeProfile requires ticks/lots, VWAP requires compatible prices/weights and explicit anchors. Keep observed zero-volume rows, missing slots, readiness and session finality separate. No bar proxy becomes actual execution flow just by using an indicator.
-
-```text
-Caller-certified L1/L2 cut ──► orderbook ──► Counts / Bid / Ask
-                                   │
-                                   └──────► exact M, W, I(K)
-                                                │
-                                                ▼
-                                   caller-aligned feature ledger
-```
-
-This independent displayed-liquidity branch is caller data flow, not an import edge. Record grid, source cut, availability, Method and K. `AnalyzeL1` cannot create deeper levels; `WeightedMid` is a static best-quote statistic, not a learned micro-price or a fill estimate. A rejected observation remains unavailable.
-
-```text
-Caller-certified L1/L2 cut ──► orderbook.SnapshotResult ──► sweep.Compute
-Explicit tick/lot grid + Request ────────────────────────────────┘
-                                                               │
-                                                               ▼
-                                      Modeled parts / nominal / remainder / Stop
-                                                               │
-                                                               ▼
-                                      Caller scenario and reconciliation ledger
-```
-
-`sweep` directly imports `market/orderbook`; the remaining arrows are caller-side data flow. Sweep walks full ranks rather than feature K, floors participation independently, and publishes exact nominal plus rational VWAP and adverse cost relative to the original best quote. The caller owns prior consumed capacity, fee reserve, latency and confirmed exchange fills. See [SWEEP.md](SWEEP.md).
-
-```text
-Caller-certified decision quote ──────┐
-Confirmed fill ledger ────────────────┼──► impact.Measure ──► exact cost / matched move / markout
-Quote history ──► asof ──► paired marks┘                         + pending / missing / matched lots
-```
-This is caller-side composition, not an import edge. Pair marks at each fill's checked DueNS, restore original delivery indices and retain the source status. Model and confirmation ledgers stay independent; see [IMPACT.md](IMPACT.md) and [book_execution.go](../examples/book_execution.go).
+EMA/ATR compose inside Keltner; MACD has its own seed/recurrence. Donchian prior ranges, current bands and previous completed-session levels have different readiness. OHLCV does not reconstruct classified trades or a displayed book. OrderBook stores admitted full depth; feature depth does not cap Sweep. Sweep is a static feasibility calculation, not a fill. Match Impact marks at each due time with a fixed source cut; retain pending/missing/matched lots separately. Executed quantity, markout, fees and settled cash remain distinct.
 
 ## 6. Structural events + sequential change monitoring
 
 ```text
-                          ╔═══════════════════════════════════════╗
-                          ║          Indexed observations         ║
-                          ║  original masks + actual availability ║
-                          ╚═══════════════════════════════════════╝
-                                              │
-        ┌──────────────────┬──────────────────┴┬──────────────────┬──────────────────┐
-        ▼                  ▼                   ▼                  ▼                  ▼
-┌───────────────┐  ┌───────────────┐  ┌─────────────────┐  ┌─────────────┐  ┌─────────────────┐
-│  candleshape  │  │     pivots    │  │    doubleturn   │  │     fvg     │  │      cusum      │
-│  closed OHLC  │  │ scalar window │  │  positive close │  │   H/L runs  │  │ frozen baseline │
-│ Valid/Defined │  │    KnownAt    │  │     BreakAt     │  │ ConfirmedAt │  │   Index/Score   │
-└───────────────┘  └───────────────┘  └─────────────────┘  └─────────────┘  └─────────────────┘
-        │                  │                   │                  │                  │
-        └──────────────────┴──────────────────┬┴──────────────────┴──────────────────┘
-                                              ▼
-                       ╔═════════════════════════════════════════════╗
-                       ║ Availability-aligned feature / event ledger ║
-                       ╚═════════════════════════════════════════════╝
+                         ╔═════════════════════════════════╗
+                         ║ Original slots + actual release ║
+                         ╚════════════════╤════════════════╝
+                                          │
+          ┌──────────────────────┬────────┴────────────┬───────────────────┐
+          ▼                      ▼                     ▼                   ▼
+┌───────────────────┐   ┌─────────────────┐   ┌─────────────────┐   ┌──────────────┐
+│    closed OHLC    │   │ price & feature │   │ scalar evidence │   │  fixed bins  │
+│ candleshape / fvg │   │      pivots     │   │      cusum      │   │ information  │
+└─────────┬─────────┘   └────────┬────────┘   └────────┬────────┘   └──────┬───────┘
+          ▼                      ▼                     ▼                   ▼
+     shape / gap           Index/KnownAt             alarm              JS bins
 
-    [pivots.Stream] ══► [doubleturn] (nested; its own positive closes)
-    [price pivots] + [feature pivots] ──► [divergence] ──► Pair/Event ledgers at actual delivery
-    GeometryKnownAt is not BreakAt; a confirmed pivot is not a reversal.
-
-    Complete compatible feature windows ──► [dtw] (map 2)
-    Matured forecast errors / deltas ──────► [cusum] (map 7)
+   price pivots + feature pivots + delivery ──► divergence
+                                                pairs / misses
+   pivots ══► divergence (public extrema types)
+   pivots ══► doubleturn (own close stream, later BreakAt)
+   Complete event groups ──► actual availability ledger
+                           ├──► eligible features / forecasts
+                           └──► complete DTW windows (2)
+   Matured errors ──► CUSUM; common counts ──► Information
 ```
 
-`doubleturn` directly uses `pivots.Stream` on its own admitted close stream; do not pass arbitrary external high/low pivots into it. Keep the independent pivot ledger at `KnownAt`; a doubleturn event is available at `BreakAt`, not its third extremum or `GeometryKnownAt`. CandleShape is a per-bar descriptor, not a detector: missing differs from flat, direction is independent of rounded Body. FVG is confirmed on the third bar, not the first. CUSUM crosses relative to a frozen baseline, resets both sums after an alarm or gap, and does not estimate historical shift onset. No joint detector, automatic signal, probability or fill is implied. Intersect relevant flags and use actual publication times.
-
-`divergence` directly imports only `timeseries/pivots`. The caller supplies independently confirmed price and feature extrema on one uninterrupted original-row grid and their actual availability. It consumes each latest eligible left-hand feature once, resets only the missed price kind, and publishes strict geometric witnesses at the second price's availability. RSI and ASOF are optional caller-side artifact flow, not imports of the matching kernel. Read [DIVERGENCE.md](DIVERGENCE.md) and the [composite scenario](../examples/confirmed_extrema.go).
+Pivots uses Index and mathematical KnownAt; actual availability is caller-owned. Divergence consumes price/feature pivot ledgers through an explicit adapter and never reuses a feature. Its direct algorithm import is Pivots. DoubleTurn independently uses its nested pivot stream and emits at a later strict BreakAt. FVG is confirmed by the third bar. CandleShape is present/defined morphology, not a detector. CUSUM alarms refer to a frozen scalar baseline and reset at gaps; Information compares counts in a fixed dictionary. Geometry, alarm, distribution shift and predictive evidence are not interchangeable.
 
 ## 7. Evaluation: realized outcomes and forecast quality
 
 ```text
-                        ╔═════════════════════════════╗
-                        ║ Strategy / portfolio ledger ║
-                        ║   caller accounting policy  ║
-                        ╚═════════════════════════════╝
-                                       │
-        ┌───────────────────┬──────────┴─────────┬─────────────────────┐
-        ▼                   ▼                    ▼                     ▼
-┌───────────────┐  ┌─────────────────┐  ┌─────────────────┐  ┌───────────────────┐
-│    drawdown   │  │      sharpe     │  │     sortino     │  │    profitfactor   │
-│  equity marks │  │  excess returns │  │  target returns │  │ net closed cycles │
-└───────────────┘  └─────────────────┘  └─────────────────┘  └───────────────────┘
-        │                   │                    │                     │
-        └───────────────────┴──────────┬─────────┴─────────────────────┘
-                                       ▼
-                    ╔═════════════════════════════════════╗
-                    ║  Risk / realized performance report ║
-                    ╚═════════════════════════════════════╝
+   firstpassage: sampled episodes          walkforward: Issue
+                 │                                   │
+          ┌──────┴───────┐                           ▼
+          ▼              ▼                     frozen forecasts
+   label + KnownAt   normalized subjects             │
+          │          + inclusive censor              │
+          │              └──► competingrisk          │
+          │                   survival / two CIFs    │
+          └────────► target reconciliation ◄─────────┘
+                             │
+                             ▼
+                    walkforward: CanScore
+                             │
+                ┌────────────┴────────────┐
+                ▼                         ▼
+            pairedloss              forecastscore
+            MAE / Gain              Brier / ECE
+                │                         │
+                ├──► PLL1 / disjoint merge│
+                └──────┬──────────────────┘
+                       ▼
+        original masks / loss diagnostics ──► cusum / bootstrap
 
-                  Scheduled Issue + feature evidence + explicit Window
-                                       │
-                                       ▼
-                  ╔═════════════════════════════════════════╗
-                  ║               walkforward               ║
-                  ║       Role + CanIssue (issue view)      ║
-                  ╚═════════════════════════════════════════╝
-                                       │
-                    freeze model / calibrator / forecasts
-                                       │
-                          reconcile final target metadata
-                                       │
-                                       ▼
-                  ╔═════════════════════════════════════════╗
-                  ║               walkforward               ║
-                  ║  Test/CanScore + original-index reasons ║
-                  ╚═════════════════════════════════════════╝
-                                       │
-                  caller aligns target + frozen candidate + baseline
-                                       │
-                                       ▼
-                  ╔═════════════════════════════════════════╗
-                  ║                pairedloss               ║
-                  ║  common target / horizon / unit + masks ║
-                  ╚═════════════════════════════════════════╝
-                                       │
-             ┌─────────────────────────┴┬────────────────────────┐
-             ▼                          ▼                        ▼
-┌─────────────────────────┐   ┌───────────────────┐   ┌─────────────────────┐
-│         Summary         │   │       Trace       │   │     Accumulator     │
-│  coverage / MAEs / gain │   │ RowDelta + Paired │   │ exact sums / counts │
-└─────────────────────────┘   └───────────────────┘   └─────────────────────┘
-
-    Summary ──────────────────────────► forecast-quality report
-    Trace ───┬──► [cusum]     frozen earlier calibration
-             └──► [bootstrap] eligible blocks inside folds
-
-    Accumulator A ──► PLL1 checkpoint ──► restore A (resume, not merge)
-
-    State A (original OR restored) ──┐
-                                     ├──► Merge ──► pooled Summary
-    State B (disjoint observations) ─┘
-
-    Sampled predicates ──► [firstpassage] ──► caller label / maturity / fixed risk
-    Normalized mature cohort ──► [competingrisk] ──► Survival / two CIFs / risk counts
-
-    Reconciled comparable losses ──► [tailrisk] ──► Exact VaR / ES / boundary mass
-    Binary probabilities + reconciled labels ──► [forecastscore] (Brier / Gain / ECE)
-
-    No realized PnL or individual-forecast confidence follows from skill.
+                     ╔═════════════════════════════════╗
+                     ║  Separate reconciled accounting ║
+                     ╚════════════════╤════════════════╝
+                                      │
+       ┌────────────────────┬─────────┴───────────┬───────────────────┐
+       ▼                    ▼                     ▼                   ▼
+┌─────────────┐   ┌───────────────────┐   ┌────────────────┐   ┌──────────────┐
+│    equity   │   │  matched returns  │   │ closed cycles  │   │ signed losses │
+│   drawdown  │   │  sharpe / sortino │   │  profitfactor  │   │   tailrisk   │
+└──────┬──────┘   └─────────┬─────────┘   └───────┬────────┘   └──────┬───────┘
+       ▼                    ▼                     ▼                   ▼
+     depth             risk ratios            net ratio           VaR / ES
 ```
 
-For a chronological three-way experiment, `walkforward.Split` first separates issue eligibility from retrospective target admission: only Role/CanIssue reaches forecasting, while a later audit requires both the predetermined exclusive risk endpoint and final label availability to fit the same period cutoff. An early stop or embargo cannot extend that cutoff. Retain all scheduled Test positions and independent forecast masks. These are caller-owned artifact flows, not mandatory imports.
+Keep the predetermined risk endpoint and label maturity within the original period cutoff; an early event cannot shorten risk. Only valid FirstPassage labels enter binary scoring; Pending, Ambiguous and Censored remain distinct. CompetingRisk uses inclusive last-confirmed censor time and common pre-event survival; a CIF is not a subject forecast. Candidate and baseline losses share exactly the same admitted target cohort. PairedLoss summary/trace have different range obligations; merge only disjoint identities, restore PLL1 only for continuation. ForecastScore has no PLL1 or RowDelta; its Brier/ECE are independent. Preserve gaps and folds when resampling. Marked equity, return ratios, net cycles and signed integer loss tails use distinct units/denominators. ES includes fractional boundary mass, not just strict exceedances.
 
-The two reports are independent: forecast skill is not realized PnL. Risk measures require a cashflow policy, matched return/target fractions or settled closed cycles in a common monetary unit. `pairedloss` compares candidate and baseline on exactly the same three-way admitted cohort; Coverage has its own denominator and defined flag. Exact Gain is rounded independently of both MAEs and the trace. Summary-only and trace requests have different output-range obligations. Merge requires caller-proven disjoint identities and target revisions. PLL1 is a structural continuation frame, not authentication. Feed a finite requested RowDelta or another explicitly defined loss series to CUSUM only after target maturity and frozen calibration; do not confuse rounded trace resampling with exact Gain. Bootstrap blocks must not cross missing slots or independent fold boundaries unless the separately stated model explicitly permits it.
+<a id="caller-owned-smooth-objective-and-numerical-search"></a>
 
-For two frozen probabilities of the same binary event, `forecastscore.ScoreBinary` is an independent caller-selected branch from the same aligned records. It reports the original-index common cohort, exact paired Brier Gain, two independent reliability histograms and ECE. Its output is not a PairedLoss trace or checkpoint. Keep the historical and zero stress comparators on the same mask, and replay disjoint original rows for pooled Brier/ECE.
+**Smooth optimization:** choose a fixed differentiable objective, complete analytic gradient, explicit budgets and original parameter units. Check stationarity independently; it is not a global optimum certificate. See [LBFGS](LBFGS.md), [optimizer comparison](../examples/optimizer_model_comparison.go) and [original 12×3 oracle](../examples/optimizer_regression.go).
 
-`firstpassage.Evaluate` contributes a caller-owned target label and prefix proof availability. Keep uncertainty counts; project only valid labels into WalkForward with checked End+1 and an unchanged declared horizon. This is data flow, not a dependency.
+**Execution composition:** [OrderBook](ORDERBOOK.md) owns snapshot/depth evidence; [Sweep](SWEEP.md) owns feasibility and exact parts; [Impact](IMPACT.md) owns confirmed attribution. Read [book audit](../examples/book_execution.go) and the [integrated candidate](../examples/liquidity_execution_audit.go). Use Due rather than Cut for each mark query; keep full depth independently of K. No simulated part becomes a fill.
 
 ## Actual implementation versus application composition
 
-Selected direct implementation relations (consumer → provider), not an exhaustive import list:
+Selected implementation reuse (consumer → provider); this is not the complete import DAG.
 
-| Consumer | Provider | Meaning |
+| Consumer | Provider | Scope |
 | --- | --- | --- |
-| `mst` | `dijkstra` | KMB terminal shortest paths and path recovery. |
-| `tsp` | `match` | Christofides perfect matching; not every solver. |
-| `sax` | `paa` | Internal fractional aggregation of the transformed sequence. |
-| `tfsax` | `sax`, `dtw` | Research ranking and exact alignment evidence. |
-| `keltner` | `ema`, `atr` | Jointly ready mean/range channels. |
-| `doubleturn` | `pivots` | Own nested causal extrema stream. |
-| `divergence` | `pivots` | Confirmed extrema value type; actual delivery is attached by the caller. |
-| `montecarlo`, `bootstrap` | `rng` | Path-indexed streams / replicate streams. |
-| `jumpdiffusion` | `gbm`, `rng` | Shared time-grid/RNG contracts; intensity zero delegates to GBM. |
-| `logistic` | `lbfgs` | Fixed analytic binary objective, bounded search and independent final verification. |
+| `mst` | `dijkstra` | KMB terminal shortest paths. |
+| `tsp` | `match` | Christofides, not every tour solver. |
+| `sax` | `paa` | Internal fractional aggregation. |
+| `tfsax` | `sax`, `dtw` | Research ranking and truth. |
+| `ols`, `ridge` | `matrix` | Pivoted QR / augmented solve. |
+| `logistic` | `lbfgs` | Fixed analytic binary objective. |
+| `keltner` | `ema`, `atr` | Jointly ready bands. |
+| `doubleturn`, `divergence` | `pivots` | Own stream / public extrema types respectively. |
+| `montecarlo`, `bootstrap` | `rng` | Logical random streams. |
+| `jumpdiffusion` | `gbm`, `rng` | Shared path law; zero intensity delegates to GBM. |
+| `sweep` | `orderbook` | Full admitted immutable snapshot. |
 
-Cross-family imports are legitimate; family directories are navigation namespaces, not dependency layers. Generate the complete import DAG from source on the target checkout. Other arrows describe admitted artifact routes. Keep source time, revision, units, masks, event/target availability, error status and ownership with every boundary. No directory grouping changes a mathematical contract.
+Inspect source imports on the selected checkout for the full DAG. ASOF, WalkForward, FirstPassage, ForecastScore, CompetingRisk, Information and Conformal routes above are explicit caller adapters; sharing a family or a result shape does not create an import. See [layout](PACKAGE_LAYOUT.md), [catalog](README.md) and [runnable scenarios](../examples/README.md).

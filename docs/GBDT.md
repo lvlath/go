@@ -9,7 +9,7 @@
   Copyright (C) 2025-2026 katalvlaran
 -->
 
-# GBDT — deterministic histogram binary logistic boosting
+# GBDT - deterministic histogram binary logistic boosting
 
 **Import:** `github.com/lvlath/go/ml/gbdt` · **Family:** [ML](../ml/README.md) · **Contract:** [doc.go](../ml/gbdt/doc.go) · **API:** [api.go](../ml/gbdt/api.go) · **Examples:** [example_test.go](../ml/gbdt/example_test.go)
 

@@ -48,8 +48,8 @@ The first arrow is a driver-to-factory call; the factory supplies the logical-pa
 
 ## Applied workflows
 
-- [Stochastic stress ensemble](../examples/stochastic_stress_ensemble.go) — Combine path-indexed GBM/Merton simulations, ordered Monte Carlo results and dependent-data resampling.
-- [Forecast quality monitor](../examples/forecast_quality_monitor.go) — Use block-index replicates for matched forecast evidence without bridging missing slots.
+- [Stochastic stress ensemble](../examples/stochastic_stress_ensemble.go) - Combine path-indexed GBM/Merton simulations, ordered Monte Carlo results and dependent-data resampling.
+- [Forecast quality monitor](../examples/forecast_quality_monitor.go) - Use block-index replicates for matched forecast evidence without bridging missing slots.
 
 From the repository root, `go test ./stochastic/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

@@ -20,6 +20,7 @@ import (
 	"github.com/lvlath/go/evaluation/profitfactor"
 	"github.com/lvlath/go/evaluation/sharpe"
 	"github.com/lvlath/go/evaluation/sortino"
+	"github.com/lvlath/go/evaluation/tailrisk"
 	"github.com/lvlath/go/numeric/stats"
 	"github.com/lvlath/go/timeseries/series"
 )
@@ -86,11 +87,25 @@ func run() error {
 	if pf.GrossProfitUnits != "87000" || pf.GrossLossUnits != "53000" || math.Abs(pf.Value-87.0/53) > 1e-14 {
 		return fmt.Errorf("closed-cycle reconciliation: %+v", pf)
 	}
+	losses := make([]int64, len(pnl))
+	for i, v := range pnl {
+		losses[i] = -v
+	}
+	tail, err := tailrisk.Compute(ctx, losses, tailrisk.Level{Numerator: 7, Denominator: 8})
+	if err != nil {
+		return err
+	}
+	// Sorted upper losses: 24000 and 18000 cents. Worst 1.5 observations
+	// have mean (24000 + .5*18000)/1.5 = 22000; quantile rank is 11.
+	if !tail.Defined || tail.N != 12 || tail.Rank != 11 || tail.VaR != 18000 || tail.ESNumerator != "22000" || tail.ESDenominator != "1" {
+		return fmt.Errorf("closed-cycle tail witness")
+	}
 	fmt.Printf("cycles=%d initial=%.0f final=%.0f cents\n", len(pnl), equity[0], equity[len(equity)-1])
 	fmt.Printf("maximum drawdown=%.4f%% peak=%d trough=%d recovery=%d\n", dd.Maximum*100, dd.PeakIndex, dd.TroughIndex, dd.RecoveryIndex)
 	fmt.Printf("profit=%s loss=%s PF=%.4f\n", pf.GrossProfitUnits, pf.GrossLossUnits, pf.Value)
 	fmt.Printf("period Sharpe=%.6f Sortino=%.6f annualized=%t/%t\n", sh.Value, so.Value, sh.AnnualizedValid, so.AnnualizedValid)
 	fmt.Printf("return mean=%.6f%% volatility=%.6f%%\n", 100*moments.Mean, 100*math.Sqrt(moments.Variance))
+	fmt.Printf("cycle loss N=%d level=7/8 VaR=%d ES=%s/%s cents\n", tail.N, tail.VaR, tail.ESNumerator, tail.ESDenominator)
 	fmt.Println("cycle  net PnL    NAV         return%    drawdown%")
 	for i, x := range pnl {
 		fmt.Printf("%5d %8d %10.0f %11.4f %11.4f\n", i+1, x, equity[i+1], 100*returns[i], 100*dd.Depth[i+1])
@@ -109,6 +124,7 @@ func main() {
 	// profit=87000 loss=53000 PF=1.6415
 	// period Sharpe=0.212399 Sortino=0.324565 annualized=false/false
 	// return mean=0.288234% volatility=1.357040%
+	// cycle loss N=12 level=7/8 VaR=18000 ES=22000/1 cents
 	// cycle  net PnL    NAV         return%    drawdown%
 	//     1    12000    1012000      1.2000      0.0000
 	//     2   -18000     994000     -1.7787      1.7787

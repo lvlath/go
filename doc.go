@@ -546,6 +546,40 @@
 // training data and reuse them unchanged. Compare forecasts with matched matured
 // outcomes, not with PnL, drawdown or other unrelated accounting measures.
 //
+// # Decision-time and outcome artifacts
+//
+// ASOF selects a source index/status before Series validates a grid or transforms
+// contiguous ready runs. WalkForward admits issue-time inputs independently from
+// mature targets; fixed exclusive risk is not shortened by early events. Logistic
+// and GBDT freeze predictions before Isotonic fits a separate mature calibration
+// cohort. Conformal expands regression bounds, not binary probabilities.
+// FirstPassage label validity is distinct from CompetingRisk inclusive censor
+// admission. ForecastScore and PairedLoss require common target cohorts; neither
+// measures realized profitability. OrderBook and Sweep provide displayed/modelled
+// liquidity, whereas Impact consumes confirmed fills and eligible due-time marks.
+// TailRisk uses comparable integer losses with exact boundary mass. RV is observed
+// variability; Kalman prior and GJR-GARCH variance refer to pre-observation
+// forecasts. Information and CUSUM diagnose distinct evidence, not causes.
+// See docs/PACKAGE_COMPOSITION.md for the complete set of caller adapters.
+// Keep event, availability, issue, fixed risk endpoint and label clocks distinct.
+// Binary probability fitting, Isotonic calibration, Conformal regression
+// intervals and cohort competing-risk incidence are different objectives.
+// An early event cannot shorten a predeclared evaluation risk endpoint.
+// Displayed depth, modeled sweep, confirmed execution, matched markout and
+// realized accounting are distinct artifacts. Undefined values are not zeros.
+// Mathematical and numerical correctness do not establish statistical adequacy
+// or authorize deployment. See docs/PACKAGE_COMPOSITION.md for caller-side
+// adapters and docs/README.md for version-specific owning charters.
+// Keep event, availability, issue, fixed risk endpoint and label clocks distinct.
+// Binary probability fitting, Isotonic calibration, Conformal regression
+// intervals and cohort competing-risk incidence are different objectives.
+// An early event cannot shorten a predeclared evaluation risk endpoint.
+// Displayed depth, modeled sweep, confirmed execution, matched markout and
+// realized accounting are distinct artifacts. Undefined values are not zeros.
+// Mathematical and numerical correctness do not establish statistical adequacy
+// or authorize deployment. See docs/PACKAGE_COMPOSITION.md for caller-side
+// adapters and docs/README.md for version-specific owning charters.
+//
 // # Streaming continuation and causal composition
 //
 // EMA, ATR and VWAP retain exact bounded arithmetic state; RSI, MACD, MFI, OBV
