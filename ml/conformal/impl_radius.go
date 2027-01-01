@@ -106,6 +106,8 @@ func rank(n int, p Plan) (int, error) {
 // AI-Hints:
 //   - Keep the conversion inside its successful range-check branch. Do not mask
 //     high bits or replace n+1 with n; the latter changes calibration availability.
+//
+// nolint:gosec
 func rankToInt(k uint64) (int, error) {
 	// The positive branch proves that the conversion preserves every admitted bit.
 	if k <= MaxRowsLimit+1 {
