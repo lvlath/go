@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -413,7 +414,7 @@ func TestEstimateWideRationalOracle(t *testing.T) {
 					rows := [3]clockbounds.Probe{a, b, c}
 					// Equal availability is valid; the explicit delivery keys set the order.
 					rows[1].Sequence, rows[2].Sequence = 2, 3
-					before := rows
+					before := slices.Clone(rows[:])
 					want, wantErr := rationalExpected(rows[:], opts)
 					got, err := clockbounds.Estimate(context.Background(), rows[:], opts)
 					if wantErr != nil {
@@ -423,9 +424,7 @@ func TestEstimateWideRationalOracle(t *testing.T) {
 					} else {
 						mustResult(t, got, err, want)
 					}
-					if rows != before {
-						t.Fatalf("input mutated: got %+v want %+v", rows, before)
-					}
+					mustProbesUnchanged(t, rows[:], before)
 					checked++
 				}
 			}
@@ -454,4 +453,141 @@ func TestEstimateRejectedWideProbe(t *testing.T) {
 	rows := []clockbounds.Probe{probe(1, 0, 0, 0, m, m), probe(2, m, m, m, m, 1)}
 	opts := clockbounds.Options{AtNS: m, MaxAgeNS: 0, MaxRTTNS: 1, DriftPPB: 0, MinProbes: 1}
 	estimateWant(t, rows, opts, clockbounds.Result{Status: clockbounds.Bounded, Used: 1, TooOld: 1, LowerIndex: 1, UpperIndex: 1, AtNS: m})
+}
+
+// TestEstimateAt verifies an explicit-cutoff projection rather than a new estimator.
+// The expected result and error categories are fixed independently of delegation.
+func TestEstimateAt(t *testing.T) {
+	ctx := context.Background()
+	rows := []clockbounds.Probe{probe(1, 100, 140, 140, 160, 10), probe(2, 160, 180, 200, 200, 10)}
+	before := slices.Clone(rows)
+	// An obsolete cutoff in a reusable policy is replaced, not validated separately.
+	policy := clockbounds.Options{AtNS: -1, MaxAgeNS: 60, MaxRTTNS: 40, MinProbes: 2}
+	got, err := clockbounds.EstimateAt(ctx, rows, policy, 200)
+	mustResult(t, got, err, clockbounds.Result{Status: clockbounds.Bounded, Used: 2,
+		LowerNS: 20, UpperNS: 49, LowerIndex: 0, UpperIndex: 1, AtNS: 200})
+	mustProbesUnchanged(t, rows, before)
+
+	// Receipt at 180 does not make the second probe available before 200.
+	got, err = clockbounds.EstimateAt(ctx, rows, policy, 199)
+	mustErrorIs(t, err, clockbounds.ErrFuture)
+	mustNilState(t, got, true, "no automatic prefix trimming")
+	got, err = clockbounds.EstimateAt(ctx, rows[:1], policy, 199)
+	mustResult(t, got, err, clockbounds.Result{Status: clockbounds.Insufficient, Used: 1,
+		LowerNS: 20, UpperNS: 69, AtNS: 199})
+
+	// Moving the cutoff by one ns changes age eligibility, not the stored policy.
+	got, err = clockbounds.EstimateAt(ctx, rows, policy, 201)
+	mustResult(t, got, err, clockbounds.Result{Status: clockbounds.Insufficient, Used: 1, TooOld: 1,
+		LowerNS: 20, UpperNS: 49, LowerIndex: 1, UpperIndex: 1, AtNS: 201})
+	got, err = clockbounds.EstimateAt(ctx, rows, policy, -1)
+	mustErrorIs(t, err, clockbounds.ErrOptions)
+	mustNilState(t, got, true, "negative replacement")
+}
+
+// TestEstimateAtFailureParity protects all admission categories, exact range failure,
+// and the original cancellation identity when a reusable policy is projected.
+func TestEstimateAtFailureParity(t *testing.T) {
+	ctx := context.Background()
+	const m = int64(math.MaxInt64)
+	base := clockbounds.Options{AtNS: 99, MaxAgeNS: m, MaxRTTNS: m, MinProbes: 1}
+	cause := errors.New("epoch retired")
+	canceled, cancel := context.WithCancelCause(ctx)
+	cancel(cause)
+	for _, tc := range []struct {
+		name string
+		ctx  context.Context
+		rows []clockbounds.Probe
+		at   int64
+		want error
+	}{
+		{"nil", nil, nil, -1, clockbounds.ErrNilContext},
+		{"cancel", canceled, nil, -1, context.Canceled},
+		{"options", ctx, nil, -1, clockbounds.ErrOptions},
+		{"resource", ctx, make([]clockbounds.Probe, clockbounds.MaxProbes+1), 0, clockbounds.ErrResource},
+		{"shape", ctx, []clockbounds.Probe{{}}, 0, clockbounds.ErrProbe},
+		{"future", ctx, []clockbounds.Probe{probe(1, 0, 0, 1, 0, 1)}, 0, clockbounds.ErrFuture},
+		{"order", ctx, []clockbounds.Probe{probe(0, 0, 0, 0, 0, 1)}, 0, clockbounds.ErrOrder},
+		{"range", ctx, []clockbounds.Probe{probe(1, 0, 0, 0, m, m)}, m, clockbounds.ErrRange},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := clockbounds.EstimateAt(tc.ctx, tc.rows, base, tc.at)
+			mustErrorIs(t, err, tc.want)
+			mustNilState(t, got, true, tc.name)
+			if tc.name == "cancel" {
+				mustErrorIs(t, err, cause)
+			}
+		})
+	}
+	// The wrapper must not introduce extra context polls or skip a canonical one.
+	rows := repeatedProbes(2*checkpointRows + 1)
+	const polls = 8
+	for stop := 1; stop <= polls; stop++ {
+		logical := newPollContext(stop)
+		got, err := clockbounds.EstimateAt(logical, rows, base, 100)
+		mustErrorIs(t, err, context.Canceled)
+		mustNilState(t, got, true, "wrapper polling")
+		// context.Cause may itself call Err for custom contexts; compare the canonical path.
+		canonical := newPollContext(stop)
+		explicit := base
+		explicit.AtNS = 100
+		ref, refErr := clockbounds.Estimate(canonical, rows, explicit)
+		mustErrorIs(t, refErr, context.Canceled)
+		mustNilState(t, ref, true, "canonical cancellation")
+		mustEqualInt(t, logical.calls, canonical.calls, "poll count parity")
+	}
+}
+
+// TestEstimateAtDriftAndConflict proves that replacing the cutoff preserves the
+// nonzero drift and the minimum-count/RTT policies even in contradictory evidence.
+func TestEstimateAtDriftAndConflict(t *testing.T) {
+	rows := []clockbounds.Probe{probe(1, 100, 100, 100, 100, 1), probe(2, 100, 100, 100, 110, 1),
+		probe(3, 98, 100, 100, 100, 1)}
+	policy := clockbounds.Options{MaxAgeNS: 2, MaxRTTNS: 1, DriftPPB: 1, MinProbes: 3}
+	got, err := clockbounds.EstimateAt(context.Background(), rows, policy, 101)
+	mustResult(t, got, err, clockbounds.Result{Status: clockbounds.Conflict, Used: 2, TooSlow: 1,
+		LowerNS: 9, UpperNS: 1, LowerIndex: 1, UpperIndex: 0, AtNS: 101})
+}
+
+// TestFixtureEventAdmission exercises the caller's interval gate at equality and
+// adjacent coordinates; a midpoint or a late decoder cannot rescue the event.
+func TestFixtureEventAdmission(t *testing.T) {
+	for _, tc := range []struct {
+		name                           string
+		low, high, received, available int64
+		want                           bool
+	}{
+		{"inclusive", 90, 100, 100, 100, true},
+		{"late delivery", 90, 99, 99, 101, false},
+		{"partial overlap", 89, 99, 99, 100, false},
+		{"possible future of receipt", 90, 100, 99, 100, false},
+		{"inverted interval", 99, 90, 99, 100, false},
+		{"delivery before receipt", 90, 99, 100, 99, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mustEqualBool(t, fixtureEventReady(tc.low, tc.high, tc.received, tc.available, 100, 90), tc.want, tc.name)
+		})
+	}
+}
+
+// TestRationalOracleEmpty ensures the reference handles absent evidence without
+// synthetic zero extrema or a nil dereference; the public call must agree.
+func TestRationalOracleEmpty(t *testing.T) {
+	opts := clockbounds.Options{AtNS: 200, MaxAgeNS: 20, MaxRTTNS: 20, MinProbes: 1}
+	want, err := rationalExpected(nil, opts)
+	if err != nil || want != (clockbounds.Result{Status: clockbounds.Insufficient, LowerIndex: -1, UpperIndex: -1, AtNS: 200}) {
+		t.Fatalf("invalid empty oracle result: %+v, %v", want, err)
+	}
+	estimateWant(t, nil, opts, want)
+}
+
+// TestEstimateWideWidthIsNotRangeError distinguishes endpoint publication from
+// a caller's later width calculation. Both endpoints fit even when U-L does not.
+func TestEstimateWideWidthIsNotRangeError(t *testing.T) {
+	const m = int64(math.MaxInt64)
+	rows := []clockbounds.Probe{probe(1, 0, m, m, 0, m)}
+	opts := clockbounds.Options{MaxAgeNS: m, MaxRTTNS: m, MinProbes: 1}
+	got, err := clockbounds.EstimateAt(context.Background(), rows, opts, m)
+	mustResult(t, got, err, clockbounds.Result{Status: clockbounds.Bounded, Used: 1,
+		LowerNS: -m, UpperNS: m - 1, AtNS: m})
 }

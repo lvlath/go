@@ -61,6 +61,7 @@ func checkContext(ctx context.Context) error {
 		return nil
 	}
 	// Preserve both identities when the caller attached a distinct reason.
+	// Cause may invoke Err again for custom contexts; this is not a new scan checkpoint.
 	if cause := context.Cause(ctx); cause != nil && !errors.Is(err, cause) {
 		return errors.Join(err, cause)
 	}
@@ -144,12 +145,14 @@ func validateAdmission(ctx context.Context, probes []Probe, opts Options) error 
 // AI-Hints:
 //   - A filtered row must still satisfy all three gates; never sort by send time.
 func validateProbe(p, previous Probe, i int, atNS int64) error {
+	// The chained local inequalities prove nonnegativity of every local coordinate.
 	// Short-circuit before modulo so a nonpositive quantum cannot cause division by zero.
 	if p.SentNS < 0 || p.ReceivedNS < p.SentNS || p.AvailableNS < p.ReceivedNS ||
 		p.StampNS < 0 || p.QuantumNS <= 0 || p.StampNS%p.QuantumNS != 0 {
 		return fmt.Errorf(probeErrorFormat, i, ErrProbe)
 	}
 	// Reject future evidence even when it would later fail age or RTT admission.
+	// This gate also completes the proof that both filter subtractions fit int64.
 	if p.AvailableNS > atNS {
 		return fmt.Errorf(probeErrorFormat, i, ErrFuture)
 	}

@@ -13,6 +13,7 @@ var (
 	ErrNilContext = errors.New("clockbounds: nil context")
 	// ErrOptions identifies a policy field outside the admitted domain.
 	// It is checked before the resource budget and any probe coordinates.
+	// EstimateAt validates the replacement cutoff, not the ignored original AtNS.
 	ErrOptions = errors.New("clockbounds: invalid bounds")
 	// ErrProbe identifies malformed timestamp coordinates or quantization.
 	// Shape errors precede availability and order errors within the same row.
@@ -28,5 +29,6 @@ var (
 	ErrResource = errors.New("clockbounds: probe limit exceeded")
 	// ErrRange identifies a nonrepresentable final signed endpoint.
 	// It never rejects a wide intermediate merely for exceeding int64.
+	// Width is not a published field; a representable pair can have a wide difference.
 	ErrRange = errors.New("clockbounds: endpoint out of range")
 )

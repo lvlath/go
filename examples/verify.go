@@ -56,6 +56,7 @@ var scenarios = []scenario{
 	{"forecast_reliability_monitor", []string{"forecast_reliability_monitor.go"}},
 	{"optimizer_model_comparison", []string{"optimizer_model_comparison.go"}},
 	{"island_task", []string{"island_task.go"}},
+	{"clock_evidence", []string{"clock_evidence.go"}},
 }
 
 // The original selected-line scenarios are an explicit migration exception.
@@ -75,6 +76,7 @@ var compositionProfiles = map[string]string{
 	"forecast_reliability_monitor": "integrated",
 	"optimizer_model_comparison":   "integrated",
 	"island_task":                  "focused",
+	"clock_evidence":               "focused",
 }
 
 // Review candidates have not yet acquired a verified full transcript. They are

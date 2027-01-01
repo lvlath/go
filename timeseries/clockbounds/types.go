@@ -81,6 +81,7 @@ type Probe struct {
 
 // Options fixes the decision coordinates and explicit evidence admission policy.
 // Every field is caller-supplied; no default clock or tolerance is inferred.
+// EstimateAt replaces only the decision coordinate in a value copy of this policy.
 // Implementation:
 //   - Validate all policy fields before inspecting the input length or rows.
 //   - Apply the same immutable age and RTT policy in both scans.
@@ -106,6 +107,7 @@ type Probe struct {
 //
 // Notes:
 //   - MaxAgeNS=0 requires receipt exactly at AtNS; it does not disable filtering.
+//   - AtNS is the sole field ignored by EstimateAt, which takes the cutoff explicitly.
 //
 // AI-Hints:
 //   - DriftPPB=0 is a physical assumption, not an unknown-rate sentinel.
@@ -186,6 +188,7 @@ const (
 //
 // Complexity:
 //   - Space O(1); reading or copying the scalar artifact is O(1).
+//   - A nonempty width may exceed MaxInt64; subtract endpoints in a wide domain.
 //
 // Notes:
 //   - No slices or pointers into input memory. Concurrent reads are safe without writes.

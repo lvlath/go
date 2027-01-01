@@ -13,10 +13,6 @@ import (
 	"github.com/lvlath/go/timeseries/clockbounds"
 )
 
-// benchmarkResult retains the most recent owning artifact across iterations.
-// It is written only by sequential benchmark runs, never by parallel workers.
-var benchmarkResult *clockbounds.Result
-
 // BenchmarkEstimate measures both complete scans, wide arithmetic and publication.
 // The three sizes cover small, working and maximal cohorts, each with no rejections,
 // exactly 50% age/RTT rejections, a conflict in the final accepted row, or a 93-bit product.
@@ -54,10 +50,15 @@ func BenchmarkEstimate(b *testing.B) {
 				b.ResetTimer()
 				for i := 0; i < b.N; i++ {
 					// Measure the canonical operation, preserving the owning result.
-					benchmarkResult, err = clockbounds.Estimate(ctx, rows, opts)
+					got, err = clockbounds.Estimate(ctx, rows, opts)
 					if err != nil {
 						b.Fatal(err)
 					}
+				}
+				// Stop measurement before consuming the last detached artifact.
+				b.StopTimer()
+				if got == nil || *got != want {
+					b.Fatalf("timed result=%+v want=%+v", got, want)
 				}
 			})
 		}

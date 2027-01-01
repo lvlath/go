@@ -2,7 +2,7 @@
 // Copyright (C) 2025-2026 katalvlaran
 
 // Package clockbounds exposes explicit causal offset estimation.
-// This file owns the sole public computational facade and the atomic publication gate.
+// This file owns the canonical computational facade and explicit-cutoff wrapper and the atomic publication gate.
 package clockbounds
 
 import "context"
@@ -82,4 +82,49 @@ func Estimate(ctx context.Context, probes []Probe, opts Options) (*Result, error
 	}
 	// Publish one independent scalar artifact; no input or workspace references escape.
 	return &result, nil
+}
+
+// EstimateAt estimates the offset at a new explicit cutoff under an existing policy.
+// It replaces only AtNS in a value copy of opts; evidence selection remains the caller's responsibility.
+// Implementation:
+//   - Stage 1: replace AtNS in the local policy copy, without reading or changing probes.
+//   - Stage 2: delegate the complete admission, filtering and exact reduction to Estimate.
+//   - Stage 3: return the canonical detached result or the original error unchanged.
+//
+// Behavior highlights:
+//   - MaxAgeNS, MaxRTTNS, DriftPPB and MinProbes remain exactly as supplied.
+//   - The supplied atNS is authoritative; opts.AtNS is ignored, even if negative.
+//   - A future row still rejects the entire call; this wrapper never trims the slice.
+//
+// Inputs:
+//   - ctx: non-nil usable context, with the same cancellation law as Estimate.
+//   - probes: read-only original delivery-order prefix from one identified clock pair and epoch.
+//   - opts: value-copy policy containing explicit age, RTT, drift and minimum count.
+//   - atNS: nonnegative inclusive decision coordinate in local nanoseconds.
+//
+// Returns:
+//   - *Result: detached scalar evidence at atNS; nil on every failure.
+//   - error: exactly the error from Estimate with AtNS replaced.
+//
+// Errors:
+//   - Same sentinels, precedence, context errors and distinct causes as Estimate.
+//
+// Determinism:
+//   - Identical to Estimate on the same rows and the replaced policy; no extra context polls.
+//
+// Complexity:
+//   - Time O(n), Space O(1); the wrapper copies only the fixed-size policy.
+//
+// Notes:
+//   - Repeated calls are independent full reductions, not a streaming continuation.
+//   - Does not mutate opts or probes, or retrospectively revise earlier results.
+//
+// AI-Hints:
+//   - Use a caller-certified available prefix at each cutoff, not the final archive.
+//   - Do not use the wrapper to reissue historical forecasts after newer probes arrive.
+func EstimateAt(ctx context.Context, probes []Probe, opts Options, atNS int64) (*Result, error) {
+	// Replace the cutoff in the local value copy; the caller's policy stays frozen.
+	opts.AtNS = atNS
+	// Preserve all validation, arithmetic, context and ownership laws through one facade.
+	return Estimate(ctx, probes, opts)
 }

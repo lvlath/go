@@ -17,6 +17,7 @@ For the first stable release: [changelog](../CHANGELOG.md) · [v0-to-v1 migratio
 | Nodes, edges, capacities | [core](../graph/core/doc.go) → [bfs](../graph/bfs/doc.go), [dijkstra](../graph/dijkstra/doc.go) or [flow](../graph/flow/doc.go) | Select graph capabilities and edge semantics. |
 | Aligned series | [series](../timeseries/series/doc.go) → [paa](../timeseries/paa/doc.go), [sax](../timeseries/sax/doc.go) or [dtw](../timeseries/dtw/doc.go) | Choose clock, representation and scale before comparing distances. |
 | Irregular, revisioned evidence | [asof](../timeseries/asof/doc.go) → caller readiness mask → [series](../timeseries/series/doc.go) | Keep event and availability clocks distinct; transform contiguous ready runs. |
+| Uncertain remote clock | [clockbounds](CLOCKBOUNDS.md) → caller interval/provenance gate → [asof](ASOF.md) on agreed coordinates | Keep epochs, full offset uncertainty, receipt and actual availability separate; never backdate a decision. |
 | Features and target | [pca](../ml/pca/doc.go), [ols](../ml/ols/doc.go) or [ridge](../ml/ridge/doc.go) | Fit preprocessing and models on eligible training rows. Keep the target maturity time. |
 | Matured binary target | [logistic](../ml/logistic/doc.go) → [forecastscore](../evaluation/forecastscore/doc.go) through a caller adapter | Freeze scaling and model; compare probabilities only on a common later cohort. |
 | Nonlinear binary target | [gbdt](../ml/gbdt/doc.go) → [forecastscore](../evaluation/forecastscore/doc.go) through a caller adapter | Fit observed cuts only on mature train; compare frozen scores with logistic on the same indices. |
@@ -61,7 +62,7 @@ See [the full example manifest](../examples/README.md) for commands and review s
 | Composition view | When to use it |
 | --- | --- |
 | [1. Graph + Numeric](PACKAGE_COMPOSITION.md#1-graph--numeric-topology-and-optimization) | Topology, hop/cost/capacity objectives, graph-to-matrix adapters, matching and tours. |
-| [2. Time series](PACKAGE_COMPOSITION.md#2-time-series-observations-to-representation-and-retrieval) | Bitemporal evidence, ordered grids, dependence, fractional PAA/SAX, alignment and research retrieval. |
+| [2. Time series](PACKAGE_COMPOSITION.md#2-time-series-observations-to-representation-and-retrieval) | Clock-offset evidence, bitemporal evidence, ordered grids, dependence, fractional PAA/SAX, alignment and research retrieval. |
 | [3. Numeric + Machine Learning](PACKAGE_COMPOSITION.md#3-numeric--machine-learning) | Frozen coordinates, fitted regression, PCA, recurrent inference or smooth numerical optimization. |
 | [4. Stochastic + Econometrics](PACKAGE_COMPOSITION.md#4-stochastic--econometrics) | Regimes, conditional forecasts, model paths, RNG and scenario reduction. |
 | [5. Indicators + Market](PACKAGE_COMPOSITION.md#5-indicators--market-measured-levels-and-execution-evidence) | Finalized bar features, quantities, anchor/session policy and execution data. |
@@ -70,7 +71,7 @@ See [the full example manifest](../examples/README.md) for commands and review s
 
 Start with the [repository README](../README.md), [tutorial](TUTORIAL.md),
 [FAQ & Tips](FAQ_%26_TIPS.md), [UES](lvlath_UES.md) and [AGENTS](../AGENTS.md).
-The following map contains 73 packages grouped into eleven directions by mathematical objective, not
+The following map contains 74 packages grouped into eleven directions by mathematical objective, not
 by Go import dependency. Read the owning package charter and public GoDoc at
 the actual module revision before using a result. The root GoDoc is an overview,
 not a re-exporting facade. FVG, CVD, VolumeProfile and CandleShape are independent
@@ -108,7 +109,7 @@ Domain directory: [`numeric/`](../numeric/README.md).
 | `stats` | [STATS.md](STATS.md) | [doc.go](../numeric/stats/doc.go) | Stable scalar moments, Chan merges, immutable fitted column standardization. |
 | `information` | [INFORMATION.md](INFORMATION.md) | [doc.go](../numeric/information/doc.go) | Equal-weight discrete Jensen-Shannon divergence with exact count admission and per-bin evidence. |
 
-## Time, features and alignment (10)
+## Time, features and alignment (11)
 
 Domain directory: [`timeseries/`](../timeseries/README.md).
 
@@ -116,6 +117,7 @@ Domain directory: [`timeseries/`](../timeseries/README.md).
 | --- | --- | --- | --- |
 | `series` | [SERIES.md](SERIES.md) | [doc.go](../timeseries/series/doc.go) | Exact integer-nanosecond grids, causal lag/difference/returns, complete index windows. |
 | `asof` | [ASOF.md](ASOF.md) | [doc.go](../timeseries/asof/doc.go) | Deterministic decision-time evidence, revision precedence, exact age, detached results and explicit readiness. |
+| `clockbounds` | [CLOCKBOUNDS.md](CLOCKBOUNDS.md) | [doc.go](../timeseries/clockbounds/doc.go) | Causal two-way offset envelopes with exact drift ceiling, signed wide extrema, original witnesses and atomic errors. |
 | `acf` | [ACF.md](ACF.md) | [doc.go](../timeseries/acf/doc.go) | Direct fixed-window sample autocorrelation with common or lag-adjusted denominator and pair counts. |
 | `pacf` | [PACF.md](PACF.md) | [doc.go](../timeseries/pacf/doc.go) | Common-n Durbin-Levinson partial autocorrelation and order-wise prediction-error variance. |
 | `paa` | [PAA.md](PAA.md) | [doc.go](../timeseries/paa/doc.go) | Fractional equal-duration compression with exact rational segment geometry and correctly rounded means. |

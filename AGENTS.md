@@ -23,7 +23,7 @@ Use [the component catalog](docs/README.md) as the inventory. When an API or inp
 
 For cross-package examples, identify the producer, concrete data shape, transformation and consumer. Label conceptual arrows as caller data flow. If asserting a Go dependency, verify it in the selected revision's imports. For causal market examples, retain timestamps, windows and masks in the caller and compile the documented example against the same revision. See the [composition acceptance cases](docs/lvlath_UES.md#evidence-for-composing-packages).
 
-The catalog contains 73 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
+The catalog contains 74 packages. The eleven families are the approved navigation convention, not import layering. Import the owning package from its current family directory.
 `core` and `matrix` own foundational graph and dense representations;
 independent scalar kernels should not import either for cosmetic reuse.
 
@@ -46,10 +46,11 @@ independent scalar kernels should not import either for cosmetic reuse.
 - [`stats`](numeric/stats/doc.go): Scalar moments and immutable fitted scaling.
 - [`information`](numeric/information/doc.go): Equal-weight discrete Jensen-Shannon divergence with exact counts, stable per-bin contributions and first maximum.
 
-### Time, features and alignment (10)
+### Time, features and alignment (11)
 
 - [`series`](timeseries/series/doc.go): Exact timestamp grids, causal returns/lags and window ranges.
 - [`asof`](timeseries/asof/doc.go): Causal bitemporal evidence, strict delivery order, revision precedence and event age.
+- [`clockbounds`](timeseries/clockbounds/doc.go): Exact causal clock-offset envelopes, original witnesses and atomic failures.
 - [`acf`](timeseries/acf/doc.go): Fixed-window sample autocorrelation.
 - [`pacf`](timeseries/pacf/doc.go): Common-n Durbin-Levinson partial correlations.
 - [`paa`](timeseries/paa/doc.go): Fractional PAA using overlap-weighted segment means.
@@ -232,10 +233,11 @@ not every private field or branch. Apply the shared laws to all packages.
 - **`stats`:** DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout. Read [stats charter](numeric/stats/doc.go).
 - **`information`:** Preserve ordered admission, exact sums <= 2^53 and exact two-word cross-product difference/sum before binary64 conversion. Taylor-10 at computed d <= 1/8; direct positive-share logs otherwise, larger exact share first. Full Neumaier, first maximum, atomic nil result on failure; no smoothing, rounded-share subtraction or clipping. `MaxContribution` bounds-checks the recorded coordinate. See [charter](numeric/information/doc.go), [guide](docs/INFORMATION.md) and [shift monitor](examples/shift_monitor.go). Own dictionary/version, scheduled and common-ready masks, matured scoring and independent diagnostic threshold validation at the caller.
 
-### Time, features and alignment (10)
+### Time, features and alignment (11)
 
 - **`series`:** No implicit interpolation or gap compression. Keep sample indices, masks, event availability and source revisions separate. Read [series charter](timeseries/series/doc.go).
 - **`asof`:** Validate every row before allocation. Use delivery order (AvailableNS, EventNS, Revision), but maximize (EventNS, Revision, AvailableNS) among eligible rows. Invalid winners mask earlier versions. Use Join for batches, JoinAt for one audit, JoinExact for zero age; all require explicit caps. Preserve source/session identity and original indices. IsNil is pointer presence; At is cell existence; Ready is payload admission. Read [asof charter](timeseries/asof/doc.go).
+- **`clockbounds`:** `Estimate` is canonical; `EstimateAt` replaces only AtNS in copied Options. Context/options/budget, then each original row's shape/future/order before any wide interval arithmetic. Age precedes RTT; ties retain first indices; final-only int64 range; Conflict before Insufficient. No future trimming, midpoint correction, float drift, sorting, dedup, clock identity inference or retrospective recalibration. Bound event-to-estimate drift separately, translate the entire bucket and preserve actual readiness. One clock pair/epoch; IsNil is pointer presence, not readiness. Read [charter](timeseries/clockbounds/doc.go), [guide](docs/CLOCKBOUNDS.md) and [scenario](examples/clock_evidence.go).
 - **`acf`:** Common-n versus lag-adjusted conventions differ; no automatic stationarity test, clipping or causal-prefix claim. Read [acf charter](timeseries/acf/doc.go).
 - **`pacf`:** Nonpositive prediction variance is not silently repaired. Does not fit or select an ARIMA model. Read [pacf charter](timeseries/pacf/doc.go).
 - **`paa`:** Every observation contributes; no integer-bin tail loss, arbitrary padding or caller-hidden normalization. Read [paa charter](timeseries/paa/doc.go).

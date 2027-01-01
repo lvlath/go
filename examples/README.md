@@ -28,6 +28,7 @@ Use an IDE's Go file run configuration (for a companion, include both files), or
 | structure | `go run ./examples/market_structure_surveillance.go` | atr, candleshape, donchian, doubleturn, fvg, pivots, series | Availability-aligned structure ledger; six-to-two consolidation preserves three independent fixtures, plus integrated OHLC, gap-safe runs and restart checks |
 | confirmed_extrema | `go run ./examples/confirmed_extrema.go` | rsi, pivots, divergence | Finalized original rows, RSI readiness, independent strict-window and exact-index checks, first-ready boundary and delayed confirmation replay |
 | decision_clock | `go run ./examples/decision_clock.go` | acf, asof, series | Three asynchronous feeds, original readiness slots, contiguous returns, prefix replay and caller-side label maturity |
+| clock_evidence | `go run ./examples/clock_evidence.go` | clockbounds, asof, orderbook, forecastscore | Focused W01: two clock epochs, causal offset bounds, two displayed books, future-suffix replay and common matured scores. |
 
 ### Models and forecasts
 
@@ -70,7 +71,7 @@ Use an IDE's Go file run configuration (for a companion, include both files), or
 
 ## Review and retirement policy
 
-The supplied inventory has 39 mains and two companions; 32 original scenarios remain registered, seven candidates require review. `-list` checks structure and prints statuses. A strict run that includes a pending candidate fails before execution. `-review -only NAME` executes a pending candidate twice, checks its internal assertions and byte-identical nontrivial stdout, but does not create a golden or certify release readiness. After source review, record the independently checked full output and remove the explicit review marker. A selected canonical scenario may still run independently. No original scenario has been retired.
+The manifest owns registered scenarios, companion files and explicit review candidates. A missing registered file or orphan is an admission failure. `-list` checks structure and prints statuses. A strict run that includes a pending candidate fails before execution. `-review -only NAME` executes a pending candidate twice, checks its internal assertions and byte-identical nontrivial stdout, but does not create a golden or certify release readiness. After source review, record the independently checked full output and remove the explicit review marker. A selected canonical scenario may still run independently after inventory admission.
 
 ## Consolidated structural and forecast evidence
 

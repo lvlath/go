@@ -29,7 +29,7 @@ For previous-window breakouts, open indicators/donchian/api.go and docs/TUTORIAL
 
 ## Package directory
 
-The 73 packages below are grouped by the eleven physical families. Each item links the selected-main source charter, its owning guide and published GoDoc; for an actual answer pin all main URLs to the selected commit or tag. The guide explains mathematics; the source and its tests define the implemented API. [Layout](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md) and [composition](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md) distinguish physical location from caller-side routes.
+The 74 packages below are grouped by the eleven physical families. Each item links the selected-main source charter, its owning guide and published GoDoc; for an actual answer pin all main URLs to the selected commit or tag. The guide explains mathematics; the source and its tests define the implemented API. [Layout](https://github.com/lvlath/go/blob/main/docs/PACKAGE_LAYOUT.md) and [composition](https://github.com/lvlath/go/blob/main/docs/PACKAGE_COMPOSITION.md) distinguish physical location from caller-side routes.
 
 ### graph (10)
 
@@ -50,10 +50,11 @@ The 73 packages below are grouped by the eleven physical families. Each item lin
 - [stats](https://raw.githubusercontent.com/lvlath/go/main/numeric/stats/doc.go): Stable scalar moments, Chan merges, immutable fitted column standardization. [Guide](https://github.com/lvlath/go/blob/main/docs/STATS.md); [GoDoc](https://pkg.go.dev/github.com/lvlath/go/numeric/stats).
 - [information](https://raw.githubusercontent.com/lvlath/go/main/numeric/information/doc.go): Equal-weight discrete Jensen-Shannon divergence with exact count admission and per-bin evidence. [Guide](https://github.com/lvlath/go/blob/main/docs/INFORMATION.md); [GoDoc](https://pkg.go.dev/github.com/lvlath/go/numeric/information).
 
-### timeseries (10)
+### timeseries (11)
 
 - [series](https://raw.githubusercontent.com/lvlath/go/main/timeseries/series/doc.go): Exact integer-nanosecond grids, causal lag/difference/returns, complete index windows. [Guide](https://github.com/lvlath/go/blob/main/docs/SERIES.md); [GoDoc](https://pkg.go.dev/github.com/lvlath/go/timeseries/series).
 - [asof](https://raw.githubusercontent.com/lvlath/go/main/timeseries/asof/doc.go): Deterministic decision-time evidence, revision precedence, exact age, detached results and explicit readiness. [Guide](https://github.com/lvlath/go/blob/main/docs/ASOF.md); [GoDoc](https://pkg.go.dev/github.com/lvlath/go/timeseries/asof).
+- [clockbounds](https://raw.githubusercontent.com/lvlath/go/main/timeseries/clockbounds/doc.go): Conservative remote-minus-local offset evidence from two-way probes. [Guide](https://github.com/lvlath/go/blob/main/docs/CLOCKBOUNDS.md); [GoDoc](https://pkg.go.dev/github.com/lvlath/go/timeseries/clockbounds).
 - [acf](https://raw.githubusercontent.com/lvlath/go/main/timeseries/acf/doc.go): Direct fixed-window sample autocorrelation with common or lag-adjusted denominator and pair counts. [Guide](https://github.com/lvlath/go/blob/main/docs/ACF.md); [GoDoc](https://pkg.go.dev/github.com/lvlath/go/timeseries/acf).
 - [pacf](https://raw.githubusercontent.com/lvlath/go/main/timeseries/pacf/doc.go): Common-n Durbin-Levinson partial autocorrelation and order-wise prediction-error variance. [Guide](https://github.com/lvlath/go/blob/main/docs/PACF.md); [GoDoc](https://pkg.go.dev/github.com/lvlath/go/timeseries/pacf).
 - [paa](https://raw.githubusercontent.com/lvlath/go/main/timeseries/paa/doc.go): Fractional equal-duration compression with exact rational segment geometry and correctly rounded means. [Guide](https://github.com/lvlath/go/blob/main/docs/PAA.md); [GoDoc](https://pkg.go.dev/github.com/lvlath/go/timeseries/paa).
@@ -173,10 +174,11 @@ The 73 packages below are grouped by the eleven physical families. Each item lin
 - [stats contract](https://raw.githubusercontent.com/lvlath/go/main/numeric/stats/doc.go): DDOF and constant-feature policy explicit; train-only fit. Exact mean and scaled moments have separate numeric rules; no refit on holdout.
 - [information contract](https://raw.githubusercontent.com/lvlath/go/main/numeric/information/doc.go): Independent exact masses <= 2^53, 107/108-bit cross-products, Taylor-10/direct logs, Neumaier, first maximum, nil on error; no smoothing or clipping.
 
-### Time, features and alignment (10)
+### Time, features and alignment (11)
 
 - [series contract](https://raw.githubusercontent.com/lvlath/go/main/timeseries/series/doc.go): No implicit interpolation or gap compression. Keep sample indices, masks, event availability and source revisions separate.
 - [asof contract](https://raw.githubusercontent.com/lvlath/go/main/timeseries/asof/doc.go): Strict delivery order; winner maximizes event/revision/availability, Invalid before Stale, no fallback. Join, JoinAt and JoinExact share one kernel. IsNil is pointer presence; At is position existence; Ready is payload admission.
+- [clockbounds contract](https://raw.githubusercontent.com/lvlath/go/main/timeseries/clockbounds/doc.go): Estimate is canonical; EstimateAt replaces only AtNS. Validate complete rows shape/future/order before wide arithmetic; age then RTT; exact wide ceil drift, strict extrema ties, final-only range check, Conflict before Insufficient. Zero used has absent indices. No midpoint, default drift, future trimming, sorting or retrospective recalibration. Bounded is not proof of global feasibility, clock identity or freshness.
 - [acf contract](https://raw.githubusercontent.com/lvlath/go/main/timeseries/acf/doc.go): Common-n versus lag-adjusted conventions differ; no automatic stationarity test, clipping or causal-prefix claim.
 - [pacf contract](https://raw.githubusercontent.com/lvlath/go/main/timeseries/pacf/doc.go): Nonpositive prediction variance is not silently repaired. Does not fit or select an ARIMA model.
 - [paa contract](https://raw.githubusercontent.com/lvlath/go/main/timeseries/paa/doc.go): Every observation contributes; no integer-bin tail loss, arbitrary padding or caller-hidden normalization.
@@ -272,6 +274,7 @@ The 73 packages below are grouped by the eleven physical families. Each item lin
 - Graph: finite edge weights and original IDs; hop BFS requires an unweighted view; capacity and distance have different objectives. Directed loops have no incidence column. Metric closure is not an original edge set.
 - Numeric: matrix rows/columns, policy-aware absence, stable factors and diagnostics; stats fits training-only coordinates, never on holdout.
 - Time series: exact sample indices and grids, missing slots, aligned masks and explicit windows. PAA geometry, SAX encoder identity, DTW local cost and research recall are distinct.
+- Uncertain remote clock → clockbounds on the certified available epoch prefix → caller full translated-event interval plus actual availability → ASOF only on agreed coordinates. Use extra drift for the full event-to-estimate duration and preserve original decision evidence; no execution-policy relaxation.
 - Revisioned deliveries → asof.Join → original-index readiness mask → contiguous series returns. Preserve source/session identity, actual feature availability, and the scheduled denominator. Never call JoinAt repeatedly for a batch, backdate a correction, or infer label maturity from Ready.
 - Sequential change evidence: CUSUM Analyze returns Events and Final; Detect only projects Events. AnalyzeStandardized fixes Center=0/Scale=1; never infer defaults. Preserve both accumulator bits, canonical zeros, absolute cursor and source identity. No gap compression or provisional alarms from a rejected chunk.
 - ML: fitted OLS/ridge coefficients and PCA basis remain frozen. LSTM uses caller-packed IFGO tensors and model-identified states; no training head or hidden inference fit.
@@ -317,13 +320,14 @@ The [scenario inventory](https://github.com/lvlath/go/blob/main/examples/README.
 - [Sampled event audit](https://github.com/lvlath/go/blob/main/examples/sampled_event_audit.go): firstpassage, walkforward and forecastscore; explicit uncertainty, late proof, fixed-risk overlap and common-cohort Brier.
 - [Event cohort audit](https://github.com/lvlath/go/blob/main/examples/event_cohort.go): firstpassage, walkforward, competingrisk; fixed maturity, gaps, ambiguity sensitivity and deployment hold.
 - [Book execution audit](https://github.com/lvlath/go/blob/main/examples/book_execution.go): orderbook, sweep, asof, impact; independent modeled/confirmed branches, explicit 1/15/60-second policies, exact attribution and fixed-cut replay.
+- [Clock evidence replay](https://github.com/lvlath/go/blob/main/examples/clock_evidence.go): clockbounds, asof, orderbook, forecastscore; independent epochs, full interval freshness, late-probe rejection, frozen decisions and common paired scores.
 
 - [Runnable examples](https://github.com/lvlath/go/tree/main/examples): cross-package programs.
 - [CI](https://github.com/lvlath/go/actions) and [coverage](https://codecov.io/github/lvlath/go): actual verification status; not a claim that a local change passed.
 - Use the owning package directory for executable examples, independent tests and benchmarks. Do not assume a particular filename, standalone executable or latest published version. Run `go test ./...`, `go test -race ./...`, `go vet ./...` and the configured lint gate on the required toolchain; measure selected workloads with `-benchmem`. Read the owning coverage gate if applicable. Frozen inputs and external replay/serialization costs must be described honestly.
 
 - [Composite scenario index](https://github.com/lvlath/go/blob/main/examples/README.md): flat standalone Go files; use explicit file lists and `go run ./examples/verify.go` on the matching checkout. A complete `// Output:` block states the independently checked default stdout. New pending candidates require explicit `-review`; strict verification rejects them. Do not infer release success from a review run. Large companion datasets may require local execution; do not invent Playground URLs.
-- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 73 owning directories, including package-local `example_test.go` where present.
+- [Package map and guide index](https://github.com/lvlath/go/blob/main/docs/README.md): all 74 owning directories, including package-local `example_test.go` where present.
 
 ## Optional
 

@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/big"
 
 	"github.com/lvlath/go/timeseries/clockbounds"
 )
@@ -18,15 +19,16 @@ import (
 // whether a temperature sensor's remote event is provably fresh at a local decision.
 //
 // Scenario:
-//   - Twelve replay exchanges model an authenticated a stable sensor link every 250 ms.
+//   - Twelve replay exchanges model an authenticated stable sensor link every 250 ms.
 //   - Forward/return/decoder delays are distinct; stamps have a 1 ms quantum.
 //   - The adapter certifies one clock pair and a relative drift limit of 100 ppb.
 //
 // Process:
 //   - Estimate offset at 3 s with a 3 s receipt age, 30 ms RTT and eight-probe minimum.
-//   - Translate the full remote event bucket, adding the worst possible 100 ms drift.
+//   - Translate the full remote event bucket, adding the drift allowance for an independently certified 200 ms event-to-decision interval.
 //   - Admit the event only if the whole interval is inside a 100 ms freshness window
-//     and the event was actually available by the decision cutoff.
+//     and the event was actually available by the decision cutoff. Compare a fresh reading,
+//     a window-straddling reading, a late decoded reading and an inconsistent receipt.
 //
 // Complexity: O(n) estimation and O(1) scalar event admission, after O(n) fixture preparation.
 // AI-Hints: A fresh-looking midpoint cannot replace full interval containment.
@@ -41,9 +43,9 @@ func ExampleEstimate_industrialTelemetry() {
 		decisionNS = 3000 * nsPerMS
 		freshNS    = 100 * nsPerMS
 		ratePPB    = 100
-		// The controller independently certifies event creation within 100 ms of the decision.
-		// 100 ms at 100 ppb is exactly 10 ns of additional offset uncertainty.
-		eventDriftNS = 10
+		// An independent acquisition trigger bounds the event-to-decision duration by 200 ms.
+		// At 100 ppb this contributes 20 ns, independent of the freshness threshold.
+		eventDriftNS = 20
 	)
 	opts := clockbounds.Options{AtNS: decisionNS, MaxAgeNS: decisionNS, MaxRTTNS: 30 * nsPerMS,
 		DriftPPB: ratePPB, MinProbes: 8}
@@ -60,22 +62,35 @@ func ExampleEstimate_industrialTelemetry() {
 	fmt.Printf("sensor used=%d offset_ns=[%d,%d] witnesses=%d/%d\n",
 		result.Used, result.LowerNS, result.UpperNS, rows[result.LowerIndex].Sequence, rows[result.UpperIndex].Sequence)
 
-	// The event belongs to the same authenticated clock as the probe stamps.
-	// Its whole quantization bucket and separately measured delivery are retained.
-	const (
-		eventStampNS     = 2970 * nsPerMS
-		eventAvailableNS = 2960 * nsPerMS
-	)
-	// The bounded fixture coordinates make these scalar subtractions representable.
-	localEarliest := eventStampNS - result.UpperNS - eventDriftNS
-	localLatest := eventStampNS + stampQuantumNS - 1 - result.LowerNS + eventDriftNS
-	ready := result.Status == clockbounds.Bounded && eventAvailableNS <= decisionNS &&
-		localEarliest >= decisionNS-freshNS && localLatest <= eventAvailableNS
-	fmt.Printf("event local_ns=[%d,%d] ready=%t\n", localEarliest, localLatest, ready)
+	// The events belong to the same authenticated clock as the probe stamps. The last
+	// row intentionally contradicts its receipt coordinate and must not be admitted.
+	for _, event := range []struct {
+		name                             string
+		stampMS, receivedMS, availableMS int64
+	}{
+		{"fresh", 2970, 2955, 2960},
+		{"straddles-window", 2925, 2920, 2930},
+		{"late-decoder", 2980, 2970, 3001},
+		{"inconsistent-receipt", 3010, 2975, 2990},
+	} {
+		// All coordinates of this fixture are small enough for exact signed subtraction.
+		// Real adapters must check representability before narrowing translated endpoints.
+		stampNS := event.stampMS * nsPerMS
+		localEarliest := stampNS - result.UpperNS - eventDriftNS
+		localLatest := stampNS + stampQuantumNS - 1 - result.LowerNS + eventDriftNS
+		// Full containment and actual delivery are independent requirements. A midpoint
+		// inside the window is not sufficient, and a late decoder cannot backdate a reading.
+		ready := fixtureEventReady(localEarliest, localLatest, event.receivedMS*nsPerMS,
+			event.availableMS*nsPerMS, decisionNS, decisionNS-freshNS)
+		fmt.Printf("event=%s local_ns=[%d,%d] ready=%t\n", event.name, localEarliest, localLatest, ready)
+	}
 
 	// Output:
 	// sensor used=12 offset_ns=[21999950,29000074] witnesses=11/10
-	// event local_ns=[2940999916,2949000059] ready=true
+	// event=fresh local_ns=[2940999906,2949000069] ready=true
+	// event=straddles-window local_ns=[2895999906,2904000069] ready=false
+	// event=late-decoder local_ns=[2950999906,2959000069] ready=false
+	// event=inconsistent-receipt local_ns=[2980999906,2989000069] ready=false
 }
 
 // ExampleEstimate_asymmetricRoutes demonstrates a latency monitor with two routes
@@ -123,11 +138,12 @@ func ExampleEstimate_asymmetricRoutes() {
 		return
 	}
 	fmt.Printf("uplink_ns=[%d,%d] downlink_ns=[%d,%d]\n", uplink.LowerNS, uplink.UpperNS, downlink.LowerNS, downlink.UpperNS)
-	// These fixture endpoints are small; width subtraction is safe here, not in general.
-	width := combined.UpperNS - combined.LowerNS
-	fmt.Printf("combined_ns=[%d,%d] width=%d witnesses=%d/%d adequate=%t\n", combined.LowerNS,
-		combined.UpperNS, width, rows[combined.LowerIndex].Sequence, rows[combined.UpperIndex].Sequence,
-		combined.Status == clockbounds.Bounded && width < 10*nsPerMS)
+	// Widen before subtracting: two representable signed endpoints need not have
+	// a representable signed width. The diagnostic tolerance stays an exact integer.
+	width := new(big.Int).Sub(big.NewInt(combined.UpperNS), big.NewInt(combined.LowerNS))
+	fmt.Printf("combined_ns=[%d,%d] width=%s witnesses=%d/%d adequate=%t\n", combined.LowerNS,
+		combined.UpperNS, width.String(), rows[combined.LowerIndex].Sequence, rows[combined.UpperIndex].Sequence,
+		width.Cmp(big.NewInt(10*nsPerMS)) < 0)
 
 	// Output:
 	// uplink_ns=[38000000,72999999] downlink_ns=[8000000,42999999]
@@ -146,6 +162,8 @@ func ExampleEstimate_asymmetricRoutes() {
 //   - Retain all deliveries for the diagnostic counts, without imputing missing probes.
 //   - Inspect the partial numerical evidence but withhold the freshness feature.
 //   - Report the exact reason counts for the gateway's retry/alert policy.
+//   - After a new admitted burst, reuse the same policy at a new cutoff without
+//     changing the earlier withheld feature.
 //
 // Complexity: O(n) time and O(1) own space; no filtered-index array is needed.
 // AI-Hints: Insufficient with nonzero Used still has witnesses, but is not Bounded.
@@ -166,9 +184,37 @@ func ExampleEstimate_gatewayCongestion() {
 		result.TooSlow, opts.MinProbes, result.Status == clockbounds.Insufficient)
 	fmt.Printf("diagnostic_ns=[%d,%d] feature_ready=%t\n", result.LowerNS, result.UpperNS, result.Status == clockbounds.Bounded)
 
+	// Save the old decision before processing an independent, later recovery burst.
+	frozen := *result
+	const (
+		recoveryStartMS    = 1300
+		recoveryDecisionNS = 1650 * nsPerMS
+		lastSequence       = 12
+	)
+	recovered := transportTrace([]transportSample{{4, 3, 1}, {3, 4, 2}, {5, 5, 1}, {2, 3, 2}}, 100, 15)
+	// The recovery fixture is already in the same identified epoch. Translate its
+	// local origin and remote stamp together; continue the certified sequence keys.
+	for i := range recovered {
+		recovered[i].Sequence += lastSequence
+		recovered[i].SentNS += recoveryStartMS * nsPerMS
+		recovered[i].ReceivedNS += recoveryStartMS * nsPerMS
+		recovered[i].AvailableNS += recoveryStartMS * nsPerMS
+		recovered[i].StampNS += recoveryStartMS * nsPerMS
+	}
+	// Retain the original delivered rows so the new result still reports all rejections.
+	rows = append(rows, recovered...)
+	updated, err := clockbounds.EstimateAt(context.Background(), rows, opts, recoveryDecisionNS)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("recovery used=%d old=%d slow=%d feature_ready=%t earlier_unchanged=%t\n",
+		updated.Used, updated.TooOld, updated.TooSlow, updated.Status == clockbounds.Bounded, *result == frozen)
+
 	// Output:
 	// gateway used=2 old=8 slow=2 need=4 insufficient=true
 	// diagnostic_ns=[10000000,19999999] feature_ready=false
+	// recovery used=4 old=12 slow=0 feature_ready=true earlier_unchanged=true
 }
 
 // ExampleEstimate_conflictingSources demonstrates quarantining a mistakenly mixed
@@ -273,7 +319,12 @@ func ExampleEstimate_epochRestart() {
 	// Concatenate in actual delivery order, not by sorting incomparable local clocks.
 	mixed := append(append([]clockbounds.Probe(nil), firstRows...), secondRows...)
 	invalid, err := clockbounds.Estimate(ctx, mixed, opts)
-	fmt.Printf("cross_epoch_rejected=%t\n", invalid.IsNil() && errors.Is(err, clockbounds.ErrOrder))
+	// Check the failure category before inspecting the result; no evidence may escape.
+	if !errors.Is(err, clockbounds.ErrOrder) || invalid != nil {
+		fmt.Printf("unexpected cross-epoch result=%+v error=%v\n", invalid, err)
+		return
+	}
+	fmt.Println("cross_epoch_rejected=true")
 	second, err := clockbounds.Estimate(ctx, secondRows, opts)
 	if err != nil {
 		fmt.Println("error:", err)

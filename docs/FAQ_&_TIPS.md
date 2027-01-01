@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/FAQ_&_TIPS.md
-  Package reference: divergence, conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
+  Package reference: clockbounds, divergence, conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, core, matrix, series, stats, paa, sax, ols, ridge, pca, hmm, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm, pacf, tfsax and the wider lvlath package family
   lvlath - FAQ & Tips
 
   Purpose:
@@ -111,6 +111,7 @@ Read in chapter order or jump to a problem family. Chapter and question numbers 
 **Time admission, dependence and retrieval**
 
 - [15. ASOF FAQ: decision-time evidence and revisions](#faq-asof-decision-clock)
+  - [ClockBounds: remote clock uncertainty and future evidence](#faq-clockbounds)
 - [16. Series FAQ](#faq-series-faq)
 - [17. ACF FAQ - estimators, scaled numerics and fixed windows](#faq-acf-faq---estimators-scaled-numerics-and-fixed-windows)
 - [18. PACF FAQ - covariance, recurrence and safe interpretation](#faq-pacf-faq---covariance-recurrence-and-safe-interpretation)
@@ -307,6 +308,7 @@ Start with the graph objective: hops, cost, capacity, installed connectivity, pa
 | --- | --- | --- |
 | Validate a cadence or preserve causal sample coordinates? | `series.Validate` / `Lag` / `LogReturns` | Gaps, original indices and masks; never invent samples. |
 | Which revision was actually available at issue? | `asof.Join` | Winner by event/revision among available deliveries; Ready only. |
+| Are remote and local event times comparable? | `clockbounds.Estimate` / `EstimateAt` | Conditional outer offset envelope; caller certifies identity, epoch, drift and full event containment. |
 | Compress a fixed-size scalar time-series window? | `paa` | Exact fractional PAA averages with rational boundaries and no dropped tail. |
 | Encode a fixed-length symbolic signature? | `sax` | Fractional PAA + right-bin quantization, compatible Euclidean MINDIST. |
 | Audit exact DTW recall versus a SAX heuristic without claiming a TFSAX encoder? | `tfsax` research gate | Separate exact full scan, TopM SAX ranking and strict-ID family metrics; not production TFSAX. |
@@ -1514,6 +1516,20 @@ a division or logarithm. The latest required input and transformation
 availability determines feature release time. Label maturity is a distinct
 evaluation gate; ASOF alone does not establish it. See the [decision-clock
 scenario](../examples/decision_clock.go) and [tutorial](TUTORIAL.md#tutorial-asof-decision-clock).
+
+<a id="faq-clockbounds"></a>
+
+### Q15.7. Why not subtract half the RTT or use a server Date header directly?
+
+The creation time may be anywhere between send and receipt. A point correction assumes transport symmetry that the observation does not prove. `clockbounds` keeps an inclusive remote-minus-local envelope with exact outward drift rounding. HTTP Date, trade and event clocks need independently verified identity and one continuous epoch; no overlap proves that identity. Read [ClockBounds](CLOCKBOUNDS.md).
+
+### Q15.8. Why does a late or stale probe return ErrFuture instead of being ignored?
+
+Availability is an admission law, before age, RTT and order checks within a row. The caller supplies the original available prefix; `EstimateAt` only replaces `AtNS`, never trims the archive. Keep receipt and availability separate, do not sort or deduplicate deliveries, and never revise an earlier issue using later measurements. A new epoch is a new caller-owned cohort.
+
+### Q15.9. Does Bounded authorize an event or a trading decision?
+
+No. It means that enough outer intervals overlap, not that a common trajectory is feasible or source identity is proved. `Insufficient` with accepted rows retains both witnesses; `Conflict` retains reversed extrema. Zero width is valid. Only final endpoints must fit int64; width and event translation may need wider arithmetic. For diagnostic admission, widen by a separately certified event-to-estimate drift allowance and require the full translated interval inside freshness and receipt, plus actual availability by the cutoff. Keep the existing execution guard unchanged. See [the causal replay](../examples/clock_evidence.go) and [the tutorial](TUTORIAL.md#tutorial-clockbounds).
 
 ---
 

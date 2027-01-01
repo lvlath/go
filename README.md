@@ -57,7 +57,7 @@
 
 **Deterministic, contract-driven algorithm engineering in pure Go.**
 
-One module, 73 composable packages for graph topology, routing, combinatorial
+One module, 74 composable packages for graph topology, routing, combinatorial
 and continuous optimization, dense numerical algebra, time-series analysis, statistical learning,
 sequential change detection, stochastic simulation, econometrics, market
 microstructure, forecast evaluation and risk measurement.
@@ -67,6 +67,7 @@ Import the package that owns the mathematical objective, not a global facade.
 | --- | --- | --- |
 | Resilient routing, service networks, infrastructure | [Graph + Numeric](#graph--numeric-topology-and-optimization) | Original paths, cuts, trees, costs and proof status. |
 | Sensor signatures, confirmed patterns and shift diagnostics | [Time series](#time-series-observations-to-representation-and-retrieval) · [Structural evidence](#structural-events--sequential-change-monitoring) | Grid/masks, alignment, confirmed availability and alarms. |
+| Unsynchronized remote timestamps | [ClockBounds](docs/CLOCKBOUNDS.md) before causal alignment | Conditional offset envelope, original witnesses, actual availability and epoch identity. |
 | Regression, probability, calibration and inference | [Numeric + ML](#numeric--machine-learning) | Frozen coordinates, probabilities, bounds and state. |
 | State models, conditional variability and model scenarios | [Stochastic + Econometrics](#stochastic--econometrics) | Prior/posterior, forecasts, complete paths and sampling evidence. |
 | Completed-bar features, tape, depth and execution review | [Indicators + Market](#indicators--market-measured-levels-and-execution-evidence) | Ready features, classified volume, modeled vs confirmed quantities. |
@@ -153,13 +154,13 @@ Requires Go 1.23.4 or newer. Pure Go. No cgo. No external runtime dependencies.
 
 Use the explicit `v1.0.0` version after publication; when reviewing the release candidate before the tag exists, use the exact candidate commit instead. Migrating from the flat v0 layout? Read the [migration guide](docs/MIGRATION_V1.md), [changelog](CHANGELOG.md), and [release compatibility policy](docs/RELEASE.md).
 
-The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFGS, Logistic, GBDT, Isotonic, CompetingRisk, TailRisk, RV, Kalman, Information and Conformal. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
+The `v1.0.0` tag predates WalkForward, ForecastScore, FirstPassage, Impact, LBFGS, Logistic, GBDT, Isotonic, CompetingRisk, TailRisk, RV, Kalman, Information, Conformal and ClockBounds. To use these packages, pin a reviewed revision or release that contains them; the source inventory below describes `main`, not the contents of the historical tag.
 
 ---
 
 ## Repository structure
 
-The current repository contains **73 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
+The current repository contains **74 algorithm packages in eleven domain directories**, within one Go module (`github.com/lvlath/go`). Family directories are navigation namespaces, not aggregate Go packages or compulsory import layers. Choose the owning package, for example `github.com/lvlath/go/graph/dijkstra` or `github.com/lvlath/go/timeseries/dtw`.
 
 The tree below lists every algorithm package and the main documentation entry points. Package internals (implementation, tests, benchmarks and local notices) are intentionally collapsed; `core/doc.go` illustrates the package-level charter shared by the algorithm directories. Each family's README explains its responsibilities, selection criteria, composition boundaries and applied workflows. See [Package layout](docs/PACKAGE_LAYOUT.md) for the layout rationale and import migration history.
 
@@ -186,10 +187,11 @@ lvlath/go/
 │   ├── stats/                     # Stable Welford/Chan moments and immutable fitted scaling
 │   └── information/               # Equal-weight discrete Jensen-Shannon divergence
 │
-├── timeseries/     (10)            # Ordered data, dependence, representation and causal events
+├── timeseries/     (11)            # Ordered data, dependence, representation and causal events
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── series/                    # Exact timestamp grids, causal transforms and complete index windows
 │   ├── asof/                      # Causal event/availability alignment and revision precedence
+│   ├── clockbounds/               # Causal clock-offset envelopes from two-way probes
 │   ├── acf/                       # Fixed-window sample autocorrelation with denominator and pair counts
 │   ├── pacf/                      # Durbin-Levinson partial autocorrelation and prediction variance
 │   ├── paa/                       # Fractional equal-duration aggregation with exact segment geometry
@@ -426,6 +428,8 @@ BFS requires an explicit unweighted view for hop semantics; DFS finish order is 
 
  Fixed dictionary + occupancy counts ──► information (map 6)
 ```
+
+For uncertain remote clocks, caller-certified probe prefixes first produce a [ClockBounds](docs/CLOCKBOUNDS.md) offset envelope. The caller checks the whole translated event interval and actual availability before selecting any payload; ASOF does not infer clock identity or exact remote event time.
 
 ASOF is optional when data are already aligned; it chooses among available deliveries by event/revision, with invalid winners and age retained. Series preserves supplied slots and does not fill gaps. ACF/PACF use fixed windows; SAX MINDIST is a Euclidean bound, not a general DTW pruning certificate. TFSAX compares research ranking with exact truth; it is not a production encoder.
 
@@ -665,9 +669,11 @@ The eleven namespaces are organized by mathematical responsibility. Each family 
 
 <a id="3-time-features-and-alignment-10"></a>
 
-### 3. Time series (10)
+<a id="3-time-series-10"></a>
 
-**Workflow.**Admit an available source revision, preserve grid/masks, then choose fixed-window lag diagnostics, fractional representation, exact alignment or confirmed event evidence.
+### 3. Time series (11)
+
+**Workflow.**Establish clock evidence when needed, admit an available source revision, preserve grid/masks, then choose fixed-window lag diagnostics, fractional representation, exact alignment or confirmed event evidence.
 
 **Boundary.**Neither ASOF nor series invent missing observations. SAX MINDIST is not a DTW certificate; TFSAX remains research-only.
 
@@ -677,6 +683,7 @@ The eleven namespaces are organized by mathematical responsibility. Each family 
 | --- | --- | --- |
 | [`series`](timeseries/series/doc.go) | Exact integer-nanosecond grids, causal lag/difference/returns, complete index windows. | Telemetry preparation, causal features, window scheduling, signal-quality gates. |
 | [`asof`](timeseries/asof/doc.go) | Deterministic decision-time evidence, revision precedence, exact age, detached results and explicit readiness. | Delayed market frames and corrected telemetry; [guide](docs/ASOF.md). |
+| [`clockbounds`](timeseries/clockbounds/doc.go) | Exact conservative remote-minus-local envelope, causal admission and original witnesses. | Sensor freshness, asymmetric routes, epoch resets; [guide](docs/CLOCKBOUNDS.md). |
 | [`acf`](timeseries/acf/doc.go) | Direct fixed-window sample autocorrelation with common or lag-adjusted denominator and pair counts. | Residual audits, compressor cycles, vibration periodicity, signal pitch. |
 | [`pacf`](timeseries/pacf/doc.go) | Common-n Durbin-Levinson partial autocorrelation and order-wise prediction-error variance. | Candidate AR-order screening, compressor residuals, sensor memory, order-flow diagnostics. |
 | [`paa`](timeseries/paa/doc.go) | Fractional equal-duration compression with exact rational segment geometry and correctly rounded means. | SAX preparation, telemetry compression, fixed-dimensional sequence features. |
@@ -1109,6 +1116,14 @@ Read the [owning guide](docs/SERIES.md) and [`timeseries/series/doc.go`](timeser
 Among deliveries available by DecisionNS, select the maximum (EventNS, Revision, AvailableNS); input must be ordered by (AvailableNS, EventNS, Revision). Invalid winner blocks earlier valid data, and age is measured from the event. `Join` validates even future rows; only Ready admits payload. Use JoinAt for an isolated query, JoinExact for zero age.
 
 Read the [owning guide](docs/ASOF.md) and [`timeseries/asof/doc.go`](timeseries/asof/doc.go) for complete APIs, numerical range, errors and executable package examples.
+
+<a id="clockbounds-causal-offset"></a>
+
+#### ClockBounds: uncertainty before temporal alignment
+
+Use `Estimate(ctx, probes, opts)` or `EstimateAt(ctx, probes, opts, atNS)` with one identified clock pair, one epoch and only the available prefix. The latter replaces only the cutoff. The exact inclusive envelope retains both original witnesses when Used is positive; Conflict outranks Insufficient. Bounded is not proof of trajectory feasibility, source identity or event freshness. Reject later deliveries instead of silently filtering them, and widen signed endpoints before computing their difference.
+
+[Owning guide](docs/CLOCKBOUNDS.md) · [Five executable workflows](timeseries/clockbounds/example_test.go) · [Clock evidence replay](examples/clock_evidence.go).
 
 #### ACF: explicit sample autocorrelation over a fixed observation window
 
@@ -2858,7 +2873,7 @@ Read the [owning guide](docs/LBFGS.md) and [`optim/lbfgs/doc.go`](optim/lbfgs/do
 
 ## Current contract documentation
 
-- [Package catalog](docs/README.md): all 73 packages, exact import paths, guides and source charters.
+- [Package catalog](docs/README.md): all 74 packages, exact import paths, guides and source charters.
 - [Physical layout](docs/PACKAGE_LAYOUT.md) and [composition](docs/PACKAGE_COMPOSITION.md): family map and artifact boundaries.
 - [Tutorial](docs/TUTORIAL.md) and [FAQ](docs/FAQ_%26_TIPS.md): learning and diagnosis, not redundant API reference.
 - [DTW exact search](docs/DTW_SEARCH.md), [migration](docs/MIGRATION_V1.md), [release policy](docs/RELEASE.md): specialised cross-cutting contracts.
@@ -3317,7 +3332,7 @@ Start from the representation and objective; then inspect the owning result's er
 | --- | --- |
 | A weighted graph | BFS only for a deliberate hop view; Dijkstra for nonnegative cost; Flow for capacity; MST/Steiner for connectivity; Match/TSP for pairing/tours. |
 | A feature table | Matrix for representation/factorization; Stats for fitted moments; OLS/Ridge or Logistic/GBDT for fitted objectives; PCA/LSTM for different feature representations. |
-| Timestamped observations | ASOF for availability, Series for exact grid; ACF/PACF for fixed windows; PAA/SAX/DTW for representation/alignment; TFSAX for research only. |
+| Timestamped observations | ClockBounds for uncertain remote offsets; ASOF for availability, Series for exact grid; ACF/PACF for fixed windows; PAA/SAX/DTW for representation/alignment; TFSAX for research only. |
 | A forecasting experiment | WalkForward for eligibility, separate Isotonic or Conformal calibration, paired losses and Brier on common mature targets. |
 | Realized or conditional variability | RV is observed, GJR-GARCH conditional; HMM filters discrete regimes, Kalman continuous state; Monte Carlo conditional model paths. |
 | Market evidence | Distinguish finalized bars, classified tape, displayed depth, modeled parts, confirmed fills and accounting. |

@@ -14,7 +14,7 @@ import (
 // It is local to one call and must not be copied after its first arithmetic operation.
 // Width bound: durations have at most 63 bits, rate at most 30 bits; products
 // use at most 93 bits. Endpoint magnitudes are below 3*MaxInt64, hence at most
-// 65 bits. A fixed number of bounded-width buffers gives O(1) auxiliary space.
+// 65 magnitude bits (plus sign). A fixed number of bounded-width buffers gives O(1) auxiliary space.
 // AI-Hints: Never narrow a per-probe endpoint or share these mutable buffers between calls.
 type intervalWorkspace struct {
 	scale, rate, one   big.Int // Immutable widened policy operands.
@@ -38,11 +38,17 @@ type intervalWorkspace struct {
 // Returns:
 //   - No public value; the workspace's invariant operands are initialized.
 //
+// Determinism:
+//   - Exact integer conversions in a fixed order; no arithmetic depends on machine time.
+//
 // Complexity:
 //   - Time O(1), Space O(1) for a fixed number of bounded-width operands.
 //
 // Notes:
 //   - No shared cache; subsequent rows reuse these values without changing them.
+//
+// AI-Hints:
+//   - Do not retain a workspace across independent estimates or change its fixed operands.
 func (w *intervalWorkspace) init(opts Options) {
 	// All policy conversions are exact; uint32 fits uint64 without narrowing.
 	w.scale.SetInt64(ppbScale)

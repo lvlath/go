@@ -10,6 +10,7 @@ import (
 	"errors"
 	"math"
 	"math/big"
+	"slices"
 	"testing"
 
 	"github.com/lvlath/go/timeseries/clockbounds"
@@ -278,13 +279,21 @@ func rationalEndpoints(p clockbounds.Probe, opts clockbounds.Options) (*big.Int,
 // It is deliberately allocation-heavy test code, not a second production algorithm.
 func rationalExpected(rows []clockbounds.Probe, opts clockbounds.Options) (clockbounds.Result, error) {
 	result := clockbounds.Result{Used: len(rows), AtNS: opts.AtNS, LowerIndex: -1, UpperIndex: -1}
-	var lo, hi *big.Int
-	for i, row := range rows {
-		l, u := rationalEndpoints(row, opts)
-		if lo == nil || l.Cmp(lo) > 0 {
+	// The empty accepted cohort has no numerical endpoints; never dereference absent extrema.
+	if len(rows) == 0 {
+		result.Status = clockbounds.Insufficient
+		return result, nil
+	}
+	// Seed from the first real observation, not a synthetic zero or nil bound.
+	lo, hi := rationalEndpoints(rows[0], opts)
+	result.LowerIndex, result.UpperIndex = 0, 0
+	for i := 1; i < len(rows); i++ {
+		l, u := rationalEndpoints(rows[i], opts)
+		// Strict comparisons retain the earliest witness independently on both sides.
+		if l.Cmp(lo) > 0 {
 			lo, result.LowerIndex = l, i
 		}
-		if hi == nil || u.Cmp(hi) < 0 {
+		if u.Cmp(hi) < 0 {
 			hi, result.UpperIndex = u, i
 		}
 	}
@@ -314,4 +323,28 @@ func wideBenchmarkFixture(n int) ([]clockbounds.Probe, clockbounds.Options, cloc
 	opts := clockbounds.Options{AtNS: m, MaxAgeNS: m, MaxRTTNS: 1, DriftPPB: nsPerSecond - 1, MinProbes: 1}
 	const drift = m - m/nsPerSecond
 	return rows, opts, clockbounds.Result{Status: clockbounds.Bounded, Used: n, LowerNS: -drift, UpperNS: drift, AtNS: m}
+}
+
+// mustProbesUnchanged compares the borrowed backing array with a detached snapshot.
+// It detects reordered, normalized or overwritten evidence through the public call.
+// Complexity: O(n) exact scalar comparisons and O(1) additional comparison storage.
+func mustProbesUnchanged(t *testing.T, got, want []clockbounds.Probe) {
+	t.Helper()
+	if !slices.Equal(got, want) {
+		t.Fatalf("input mutated: got %+v want %+v", got, want)
+	}
+}
+
+// fixtureEventReady applies a caller-owned freshness gate to already translated bounds.
+// It is intentionally restricted to representable, nonnegative local fixture coordinates;
+// it is not an exported clock conversion, nor does it establish source provenance.
+// Implementation: check event availability, then require the entire ordered interval to
+// lie inside the freshness window and no later than physical receipt.
+// Inputs: low/high, received/available and cutoff/window endpoints in local nanoseconds.
+// Returns: true only for complete causal containment; false for missing/invalid evidence.
+// Complexity: O(1) time and space; comparisons do not subtract potentially wide values.
+func fixtureEventReady(low, high, received, available, cutoff, windowStart int64) bool {
+	return low >= 0 && low <= high && windowStart <= cutoff &&
+		received <= available && available <= cutoff &&
+		low >= windowStart && high <= received
 }

@@ -19,7 +19,9 @@
 //
 // Estimate validates context, explicit Options, input count, then every probe
 // in original order (shape, availability, delivery order). Only after complete
-// admission does it intersect the envelopes of accepted probes. Age precedes
+// admission does it intersect the envelopes of accepted probes. EstimateAt only
+// replaces AtNS in a copied policy and delegates to Estimate. It never selects
+// a prefix or changes the other options. Age precedes
 // RTT filtering, both limits are inclusive, and even filtered probes must pass
 // availability and ordering checks. Nil and empty slices are legal.
 //
@@ -27,7 +29,8 @@
 // d = ceil((AtNS-SentNS)*DriftPPB/1e9). The lower endpoint is StampNS-ReceivedNS-d;
 // the upper endpoint is StampNS+QuantumNS-1-SentNS+d. Wide signed arithmetic
 // preserves intermediates; only the maximum lower and minimum upper endpoints
-// must fit int64. Equal extrema retain the earliest original index.
+// must fit int64. Equal extrema retain the earliest original index. The width of
+// a representable pair may itself exceed MaxInt64; widen before subtracting.
 //
 // Conflict outranks Insufficient, which otherwise precedes Bounded. With no
 // accepted evidence, both endpoints are zero and both witnesses are -1. Status
@@ -48,6 +51,22 @@
 // during a call is unsupported. Results are detached, caller-owned values;
 // IsNil only checks pointer presence. No input references or mutable caches
 // survive a call. Typed-nil context implementations are outside the domain.
+//
+// # Caller composition
+//
+// For an identified remote event with inclusive bucket [E0,E1], translate to
+// [E0-U,E1-L] only after widening the offset envelope to account for the full
+// possible separation between the estimate time and event creation. Perform
+// checked or wide arithmetic. Require the entire local interval to fit the
+// freshness window and physical receipt; actual availability is at least receipt
+// and completion of every required dependency. Bounded alone establishes none
+// of these application conditions. ASOF selects evidence on an already agreed
+// local clock; it cannot turn a remote stamp into an exact local event time.
+//
+// Persist method, options, source identity, epoch, original rows and cutoff with
+// issued decisions. On a clock step or reboot start a new caller-owned epoch;
+// a numerically ordered mixed-epoch input may not be detectable by this package.
+// Independent read-only calls are not an incremental estimator.
 //
 // # Non-goals and AI-Hints
 //

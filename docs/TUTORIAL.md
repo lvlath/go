@@ -3,7 +3,7 @@
   Copyright (C) 2025-2026 katalvlaran
 
   File: docs/TUTORIAL.md
-  Package reference: divergence, conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
+  Package reference: clockbounds, divergence, conformal, rv, lbfgs, impact, firstpassage, competingrisk, tailrisk, sweep, orderbook, forecastscore, walkforward, asof, pairedloss, cusum, candleshape, doubleturn, pivots, fvg, cvd, volumeprofile, keltner, bbands, profitfactor, sortino, sharpe, drawdown, sessionlevels, vwap, donchian, atr, ema, matrix, stats, ols, ridge, series, pacf, tfsax, rsi, macd, mfi, obv, ad, montecarlo, gbm, jumpdiffusion, gjrgarch, arima, lstm and the wider lvlath package family
   Contract status: learning guide; package doc.go and source define the public API.
   Scope: graph, matrix, factorization, statistical and temporal workflows, including causal chronological admission, bitemporal evidence and exact paired forecast evaluation and PLL1 replay, correctly rounded two-sided CUSUM mean-shift alarms and atomic continuation, exact closed OHLC morphology, confirmed double-turn neckline events and strict pivot windows, causal three-bar FVG events, composed Keltner bands with joint readiness, current-inclusive exact Bollinger Bands and independent ratios, exact closed-cycle Profit Factor, sampled equity drawdown and recovery, exact excess-return Sharpe and target-relative Sortino with conditional annualization, previous completed session levels, exact anchored VWAP, causal Donchian ranges, exact affine EMA, causal MACD, rolling MFI, cumulative OBV, Chaikin A/D, reproducible parallel Monte Carlo, exact-in-distribution GBM, experimental Merton jump diffusion, GJR-GARCH causal volatility with constrained Gaussian QMLE, and fixed-order conditional Gaussian ARIMA with anchored forecasts, and frozen IFGO LSTM recurrent inference, and finite-window Durbin-Levinson PACF estimation, and the TFSAX research-only DTW-versus-SAX retrieval gate.
   lvlath - Repository Tutorial
@@ -62,6 +62,7 @@ Read in chapter order or jump to a problem family. Chapter and question numbers 
 **Time admission, dependence and retrieval**
 
 - [13. ASOF Foundations: decision-time evidence and revisions](#tutorial-asof-decision-clock)
+  - [ClockBounds: uncertainty before ASOF](#tutorial-clockbounds)
 - [14. Series Foundations: Exact Grids and Causal Features](#tutorial-series-foundations-exact-grids-and-causal-features)
 - [15. ACF Foundations: Fixed-Window Serial Dependence and Estimator Conventions](#tutorial-acf-foundations-fixed-window-serial-dependence-and-estimator-conventions)
 - [16. PACF Foundations: Partial Dependence and Prediction Variance](#tutorial-pacf-foundations-partial-dependence-and-prediction-variance)
@@ -165,7 +166,7 @@ It is built around a simple engineering idea:
 
 > Algorithms should publish results you can explain, test, reproduce, and safely compose.
 
-The library has 73 packages in eleven physical families. The [package index](README.md) names each once, while the [composition maps](PACKAGE_COMPOSITION.md) describe the artifacts that can cross family boundaries. Learn the result contract before selecting an algorithm:
+The library has 74 packages in eleven physical families. The [package index](README.md) names each once, while the [composition maps](PACKAGE_COMPOSITION.md) describe the artifacts that can cross family boundaries. Learn the result contract before selecting an algorithm:
 
 | Artifact | What must survive composition |
 | --- | --- |
@@ -197,7 +198,7 @@ Start with the [complete guide index](README.md), then the owning `doc.go`, per-
 
 - **Topology, paths, capacity and discrete optimization (`graph/`):** [core](CORE.md), [builder](../graph/builder/doc.go), [gridgraph](GRID_GRAPH.md), [bfs](BFS.md), [dfs](DFS.md), [dijkstra](DIJKSTRA.md), [mst](MST.md), [flow](FLOW.md), [match](MATCH.md), [tsp](TSP.md).
 - **Dense algebra and numerical statistics (`numeric/`):** [matrix](MATRICES.md), [stats](STATS.md), [information](INFORMATION.md).
-- **Time, features and alignment (`timeseries/`):** [series](SERIES.md), [asof](ASOF.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](PIVOTS.md), [cusum](CUSUM.md).
+- **Time, features and alignment (`timeseries/`):** [series](SERIES.md), [asof](ASOF.md), [clockbounds](CLOCKBOUNDS.md), [acf](ACF.md), [pacf](PACF.md), [paa](PAA.md), [sax](SAX.md), [dtw](DTW.md), [tfsax](TFSAX.md), [pivots](PIVOTS.md), [cusum](CUSUM.md).
 - **Fitted models and recurrent inference (`ml/`):** [ols](OLS.md), [ridge](RIDGE.md), [logistic](LOGISTIC.md), [gbdt](GBDT.md), [isotonic](ISOTONIC.md), [conformal](CONFORMAL.md), [pca](PCA.md), [lstm](LSTM.md).
 - **Stochastic computation and resampling (`stochastic/`):** [rng](RNG.md), [bootstrap](BOOTSTRAP.md), [montecarlo](MONTECARLO.md), [gbm](GBM.md), [jumpdiffusion](JUMPDIFFUSION.md).
 - **Hidden regimes and econometrics (`econometrics/`):** [hmm](HMM.md), [arima](ARIMA.md), [gjrgarch](GJRGARCH.md), [rv](RV.md), [kalman](KALMAN.md).
@@ -331,6 +332,8 @@ BFS requires an explicit unweighted view for hop semantics; DFS finish order is 
 
  Fixed dictionary + occupancy counts ──► information (map 6)
 ```
+
+When the remote source clock is uncertain, first estimate an outer offset envelope with [ClockBounds](CLOCKBOUNDS.md). The caller verifies source/epoch identity and full local-time containment before passing agreed coordinates and readiness into ASOF or Series. These are caller-side routes, not package imports.
 
 ASOF is optional when data are already aligned; it chooses among available deliveries by event/revision, with invalid winners and age retained. Series preserves supplied slots and does not fill gaps. ACF/PACF use fixed windows; SAX MINDIST is a Euclidean bound, not a general DTW pruning certificate. TFSAX compares research ranking with exact truth; it is not a production encoder.
 
@@ -1851,6 +1854,20 @@ time and later label maturity separate from source availability. Run the
 [three-feed decision clock](../examples/decision_clock.go) for a complete
 composition with series and a descriptive ACF of readiness, and see the
 [five executable examples](../timeseries/asof/example_test.go).
+
+<a id="tutorial-clockbounds"></a>
+
+### Before ASOF: ClockBounds and uncertain remote clocks
+
+A remote timestamp is not a local event time. An observed send/receipt pair bounds its unknown creation instant; `AvailableNS` separately records when the observation can be used. The caller must identify the clock pair, certify one continuous epoch and provide a quantization width and relative drift bound.
+
+For a decision at `AtNS=200`, two available probes `(send,receipt,stamp)=(100,140,160)` and `(160,180,200)`, quantum 10 and explicit zero drift yield `[20,69]` and `[20,49]`. Their outer intersection is `[20,49]`, with original witnesses 0 and 1. A third probe received at 200 but available at 220 must stay outside this prefix; passing it at 200 returns `ErrFuture` even when it is stale or slow.
+
+Use `EstimateAt(ctx, prefix, policy, cut)` when reusing an explicit policy at a new decision. It changes only `AtNS` and never truncates input. Use `Estimate` for the canonical all-fields call. Inspect `Status` and both witnesses: `Conflict` can outrank a count shortfall, and `Insufficient` may still carry bounds. `IsNil` is not a readiness test.
+
+For an event on the same remote clock, widen the estimate for a separately certified event-to-estimate duration, then translate the entire remote bucket with wide arithmetic. Admit only when the whole possible local interval fits freshness and receipt and the actual dependency availability is no later than the decision. Do not use a midpoint, impose an unknown drift of zero or infer clock identity from overlap.
+
+Run the [complete four-package replay](../examples/clock_evidence.go) with `go run ./examples/clock_evidence.go`: two displayed books, five scheduled decisions, a clock restart, a future-suffix mutation and two common forecast rows. ClockBounds supplies uncertainty, ASOF the receipt witness, OrderBook the displayed imbalance and ForecastScore the paired diagnostic. Keep missing forecasts in the scheduled denominator. See the [owning guide](CLOCKBOUNDS.md) for the complete compilable minimal example, proof, error precedence and safe event translation.
 
 ---
 

@@ -6,7 +6,7 @@ This family turns ordered observations into usable time-series evidence. It sepa
 
 A timestamp grid, a representation and a distance are different contracts. Choose whether the task is to preserve a causal observation, estimate serial dependence, retrieve a similar window or detect a confirmed change. The caller owns sampling units, gap policy, alignment of features and actual availability.
 
-This directory groups 9 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/timeseries/<package>`; the family itself is a navigation directory, not an aggregate API.
+This directory groups 11 public algorithm packages within one Go module. Import the selected package as `github.com/lvlath/go/timeseries/<package>`; the family itself is a navigation directory, not an aggregate API.
 
 ## Choose a package
 
@@ -14,6 +14,7 @@ This directory groups 9 public algorithm packages within one Go module. Import t
 | --- | --- | --- | --- |
 | [`series`](series/doc.go) | Integer-nanosecond grid checks, length-preserving lag/difference/return transforms and complete index windows. | Validate time and retain masks before consuming ordered observations. | [Guide](../docs/SERIES.md) |
 | [`asof`](asof/doc.go) | Causal bitemporal alignment, revision precedence and exact event age. | Determine which original evidence was known; keep Missing, Invalid and Stale separate. | [Guide](../docs/ASOF.md) |
+| [`clockbounds`](clockbounds/doc.go) | Exact conservative clock-offset envelopes from two-way probes, with causal cutoff and original witnesses. | Diagnose uncertain remote timestamps, reject late evidence, and separate epoch changes. | [Guide](../docs/CLOCKBOUNDS.md) |
 | [`acf`](acf/doc.go) | Direct fixed-window sample autocorrelation with explicit denominator and pair counts. | Measure serial dependence at selected lags. | [Guide](../docs/ACF.md) |
 | [`pacf`](pacf/doc.go) | Common-n Durbin-Levinson partial autocorrelation and prediction-error variance. | Inspect conditional lag contributions; not an automatic ARIMA order selector. | [Guide](../docs/PACF.md) |
 | [`paa`](paa/doc.go) | Fractional equal-duration aggregation with exact segment geometry. | Compress a uniformly sampled window without dropping remainder contributions. | [Guide](../docs/PAA.md) |
@@ -26,6 +27,8 @@ This directory groups 9 public algorithm packages within one Go module. Import t
 ## How these packages compose
 
 ```text
+        Two-way probes ──► clockbounds ──► caller interval/provenance gate
+        Agreed local event coordinates and actual availability
         Revisioned deliveries ──► asof ──► caller readiness mask
 
                   Ordered observations
@@ -61,6 +64,7 @@ This directory groups 9 public algorithm packages within one Go module. Import t
 - [Alignment workflows](../examples/dtw_alignment_workflows.go) - Inspect cost and paths on multiple time-warped signals.
 - [Forecast quality monitor](../examples/forecast_quality_monitor.go) - Monitor matured loss with frozen calibration and original gaps.
 - [Decision-clock audit](../examples/decision_clock.go) - Align delayed feeds, retain gaps and inspect maturity.
+- [Clock evidence replay](../examples/clock_evidence.go) - Conservative clock bounds, two displayed books, causal feature masks and common matured Brier scores.
 
 From the repository root, `go test ./timeseries/...` runs this family's package tests. See [runnable scenarios](../examples/README.md) for standalone commands and expected outputs.
 

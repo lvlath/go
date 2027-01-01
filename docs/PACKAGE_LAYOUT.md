@@ -3,7 +3,7 @@
 
 # Package layout - eleven domain families
 
-**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic`, `ml/gbdt`, `ml/isotonic`, `evaluation/competingrisk`, `evaluation/tailrisk`, `econometrics/rv`, `econometrics/kalman`, `numeric/information`, `ml/conformal` and `indicators/divergence`. Current inventory: 73 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
+**Status:** grouped layout implemented on `main` by [the architecture merge](https://github.com/lvlath/go/commit/01a72abbc76614f854b81efc60823d4540d507bf) and extended with `optim/lbfgs`, `ml/logistic`, `ml/gbdt`, `ml/isotonic`, `evaluation/competingrisk`, `evaluation/tailrisk`, `econometrics/rv`, `econometrics/kalman`, `numeric/information`, `ml/conformal`, `indicators/divergence` and `timeseries/clockbounds`. Current inventory: 74 algorithm packages, one module and eleven objective-based domain directories. The root package documentation is not counted as an algorithm package. This establishes source layout, not certification of every migration test or of downstream release compatibility.
 
 The classification is about discoverability and mathematical responsibility, not dependency layering. Import the algorithm itself; a family directory contains a navigation README, not an aggregate Go API. See [composition maps](PACKAGE_COMPOSITION.md) for actual and caller-side use.
 
@@ -13,7 +13,7 @@ The classification is about discoverability and mathematical responsibility, not
 | --- | --- | --- |
 | `graph/` (10) | `core`, `builder`, `gridgraph`, `bfs`, `dfs`, `dijkstra`, `mst`, `flow`, `match`, `tsp` | Topology, traversal, path costs, spanning structures, flows, matching, tours. |
 | `numeric/` (3) | `matrix`, `stats`, `information` | Dense representations, factorization, solves, SVD, stable moments, fitted scaling and discrete distribution comparison. |
-| `timeseries/` (10) | `series`, `asof`, `acf`, `pacf`, `paa`, `sax`, `dtw`, `tfsax`, `pivots`, `cusum` | Grid validation, causal transforms, dependence, representation, alignment, confirmed extrema and mean-shift alarms. |
+| `timeseries/` (11) | `series`, `asof`, `clockbounds`, `acf`, `pacf`, `paa`, `sax`, `dtw`, `tfsax`, `pivots`, `cusum` | Clock-offset evidence, grid validation, causal transforms, dependence, representation, alignment, confirmed extrema and mean-shift alarms. |
 | `ml/` (8) | `ols`, `ridge`, `logistic`, `gbdt`, `isotonic`, `conformal`, `pca`, `lstm` | Fitted linear regression and binary models, monotone binary calibration, conformal regression intervals, PCA and frozen recurrent inference. |
 | `stochastic/` (5) | `rng`, `bootstrap`, `montecarlo`, `gbm`, `jumpdiffusion` | Reproducible random streams, index resampling, simulation drivers and process paths. |
 | `econometrics/` (5) | `hmm`, `arima`, `gjrgarch`, `rv`, `kalman` | Hidden state, conditional forecasts, asymmetric conditional variance, observed variation and linear state estimation. |
@@ -48,10 +48,11 @@ lvlath/go/
 │   ├── stats/                     # Stable Welford/Chan moments and immutable fitted scaling
 │   └── information/               # Exact-count discrete Jensen-Shannon divergence and per-bin evidence
 │
-├── timeseries/     (10)            # Ordered data, dependence, representation and causal events
+├── timeseries/     (11)            # Ordered data, dependence, representation and causal events
 │   ├── README.md                  # Scope, package selection, composition and workflows
 │   ├── series/                    # Exact timestamp grids, causal transforms and complete index windows
 │   ├── asof/                      # Causal event/availability alignment and revision precedence
+│   ├── clockbounds/               # Causal clock-offset envelopes from two-way probes
 │   ├── acf/                       # Fixed-window sample autocorrelation with denominator and pair counts
 │   ├── pacf/                      # Durbin-Levinson partial autocorrelation and prediction variance
 │   ├── paa/                       # Fractional equal-duration aggregation with exact segment geometry
@@ -161,6 +162,7 @@ Retain every package directory as a unit: implementation, exported names, error 
 - `numeric` owns domain-independent numerical representations and reusable statistics, rather than time or market-specific estimators. `stats` does not require every scalar operation to be a matrix operation.
 - `information` has no algorithm imports. It consumes caller-aligned count vectors, not graph or matrix objects; causal admission, scoring and sequential alarms compose at the caller.
 - `timeseries` holds general ordered-data kernels. `pivots` accepts scalar observations and is useful outside finance; `cusum` is a general sequential mean-shift monitor, not a market pattern or a risk measure. `tfsax` remains a research gate, not a released trend encoder. `dtw` also serves nonfinancial alignment and matrix inputs.
+- `clockbounds` owns scalar two-way offset envelopes in one identified epoch. It uses only the standard library. ASOF, OrderBook and ForecastScore composition is caller-side, not an import dependency.
 - `ml` separates fitted or externally parameterized models from descriptive statistics. `pca` is an unsupervised model/projection, not a replacement for matrix SVD; `lstm` provides inference, not a full training framework.
 - `logistic` owns binary mean-loss statistics, an immutable model and independent post-solve verification. It imports `optim/lbfgs` for numerical search; scaling, temporal admission and scoring remain caller responsibilities.
 - `gbdt` owns observed train-only quantiles, ordered histogram reductions and immutable binary logistic trees. It uses only standard-library imports; scoring and chronological admission are caller-side artifact routes.

@@ -7,7 +7,7 @@
 // This is a repository overview, not a re-exporting facade. Import the owning
 // subpackage under github.com/lvlath/go. The selected go.mod defines the minimum
 // toolchain (Go 1.23.4 at the reviewed revision). Core and matrix own independent
-// foundational representations. The catalog contains 73 packages; eleven navigation
+// foundational representations. The catalog contains 74 packages; eleven navigation
 // families are actual domain directories, not dependency layers or facade
 // packages. From v1, import github.com/lvlath/go/<family>/<package>.
 // The module path is unchanged; see docs/MIGRATION_V1.md for the old paths.
@@ -56,10 +56,12 @@
 //   - stats: Scalar moments and immutable fitted scaling.
 //   - information: Equal-weight discrete Jensen-Shannon divergence, exact masses and per-bin evidence.
 //
-// Time, features and alignment (10 packages)
+// Time, features and alignment (11 packages)
 //
 //   - series: Exact timestamp grids, causal returns/lags and window ranges.
 //   - asof: Causal event/availability alignment, revision precedence and exact evidence age.
+//   - clockbounds: Conservative remote-minus-local clock-offset envelopes with explicit cutoff,
+//     exact drift, original witnesses and detached scalar evidence.
 //   - acf: Fixed-window sample autocorrelation.
 //   - pacf: Common-n Durbin-Levinson partial correlations.
 //   - paa: Fractional PAA using overlap-weighted segment means.
@@ -195,6 +197,8 @@
 //     depends on stride/length.
 //   - asof: O(n+q) complete validation and prefix maximum; O(1) working space beyond
 //     detached O(q) matches. JoinAt is for one cutoff, not a repeated batch scan.
+//   - clockbounds: O(n) time in two original-order scans and O(1) fixed-width scratch;
+//     independent EstimateAt calls repeat the complete canonical calculation.
 //   - acf: O(n(m+1)) time and O(n+m) additional storage for maximum lag m.
 //   - pacf: Direct lag products O(n(m+1)) plus O(m^2) recursion; no FFT assumption.
 //   - paa: Overlap traversal rather than an all-pairs matrix; output size w, arithmetic cost
@@ -366,13 +370,16 @@
 //     and common-ready counts; use matured scoring and frozen CUSUM at the caller, not JS alone
 //     as an alarm or retraining instruction.
 //
-// Time, features and alignment (10 packages)
+// Time, features and alignment (11 packages)
 //
 //   - series: No implicit interpolation or gap compression. Keep sample indices, masks, event
 //     availability and source revisions separate.
 //   - asof: Strict delivery keys differ from winner keys; invalid winners block earlier
 //     versions. Preserve session and payload coordinates. IsNil tests pointer presence,
 //     At tests cell existence, and Ready controls payload admission.
+//   - clockbounds: One identified clock pair/epoch; reject every future delivery before
+//     filtering. Exact wide endpoints, earliest ties, conflict before count. EstimateAt
+//     replaces only the cutoff; no midpoint, implicit drift or historical recalibration.
 //   - acf: Common-n versus lag-adjusted conventions differ; no automatic stationarity test,
 //     clipping or causal-prefix claim.
 //   - pacf: Nonpositive prediction variance is not silently repaired. Does not fit or select an
@@ -547,6 +554,10 @@
 // outcomes, not with PnL, drawdown or other unrelated accounting measures.
 //
 // # Decision-time and outcome artifacts
+//
+// ClockBounds bounds uncertain remote offsets before caller-side full-interval freshness
+// admission. The caller owns source identity, epoch, actual availability and extra drift.
+// No exact local event time or trading permission follows from Bounded.
 //
 // ASOF selects a source index/status before Series validates a grid or transforms
 // contiguous ready runs. WalkForward admits issue-time inputs independently from

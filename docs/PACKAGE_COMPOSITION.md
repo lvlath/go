@@ -95,6 +95,8 @@ BFS uses `core.UnweightedView` for an explicit hop projection; DFS does not cons
           ▼                        ▼                         ▼
    lag diagnostics          representation             event ledger
 
+   Two-way probes ──► clockbounds ──► caller interval/provenance gate
+   Agreed local coordinates + actual availability ──► asof
    Already aligned samples ──► series (ASOF is optional)
    acf / pacf ──► caller order review ──► arima
    paa ══► sax (internal fractional aggregation)
@@ -104,6 +106,8 @@ BFS uses `core.UnweightedView` for an explicit hop projection; DFS does not cons
    matrix features / local costs ──► dtw
    fixed dictionary + occupancy counts ──► information (6)
 ```
+
+ClockBounds accepts only the available prefix of one clock pair/epoch. A conditional envelope is not an exact converted event timestamp; the caller must bound additional drift and check full freshness/receipt containment and actual availability. ASOF and ClockBounds do not import each other. [Clock evidence replay](../examples/clock_evidence.go) composes receipt witnesses, displayed-book features and common forecast scores without changing execution admission.
 
 ASOF chooses original indices by event/revision among available deliveries, not by nearest future timestamp. Invalid winners remain invalid; age and absence are explicit. Series preserves slots; adapt complete contiguous runs instead of compressing gaps. ACF/PACF describe fixed windows, not live causal filters. SAX internally aggregates with PAA; Euclidean MINDIST is not a general DTW bound. TFSAX is a retrieval research gate, not a production encoder or exact shortlist guarantee.
 
