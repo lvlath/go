@@ -8,6 +8,7 @@ Import the owning package within the root `github.com/lvlath/go` module.
 | Package | Input | Result and use |
 |---|---|---|
 | [`sweep`](sweep/doc.go) · [Guide](../docs/SWEEP.md) | Immutable admitted `market/orderbook.SnapshotResult` plus explicit side, lots, participation and optional limits | Static visible-depth witness; exact integer nominal, rational VWAP and adverse cost, original-rank parts, remaining quantity and stop. |
+| [`shortfall`](shortfall/doc.go) · [Guide](../docs/SHORTFALL.md) | Fixed `impact.Order`, confirmed fills, explicit cut, horizon, grid and evidence | Exact comparative cost with independently owned rational components and explicit completeness. |
 
 `sweep` imports `market/orderbook`; no graph or dense-matrix dependency is
 required. Feature depth does not bound execution ranks. Source synchronization,

@@ -227,11 +227,12 @@ Domain directory: [`optim/`](../optim/README.md).
 | --- | --- | --- | --- |
 | `lbfgs` | [LBFGS.md](LBFGS.md) | [doc.go](../optim/lbfgs/doc.go) | Smooth unconstrained minimization with bounded curvature history, strong Wolfe search and explicit stationarity/budget laws. |
 
-## Execution: deterministic feasibility and witnesses (1)
+## Execution: deterministic feasibility and witnesses (2)
 
 Domain directory: [`execution/`](../execution/README.md).
 
 | Package | Guide | Source charter | Objective |
 | --- | --- | --- | --- |
 | `sweep` | [SWEEP.md](SWEEP.md) | [doc.go](../execution/sweep/doc.go) | Exact full-side modeled consumption with independent participation, inclusive price and buy budget; original-rank witness, rational prices and explicit remaining quantity. |
+| `shortfall` | [SHORTFALL.md](SHORTFALL.md) | [doc.go](../execution/shortfall/doc.go) | Exact fixed-quantity comparative cost with independent evidence masks. |
 

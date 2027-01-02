@@ -130,9 +130,10 @@ independent scalar kernels should not import either for cosmetic reuse.
 
 - [`lbfgs`](optim/lbfgs/doc.go): Fixed smooth unconstrained objective, analytic gradient, bounded curvature ring, oriented strong Wolfe search, explicit budgets and atomic result.
 
-### Execution: deterministic feasibility and witnesses (1)
+### Execution: deterministic feasibility and witnesses (2)
 
 - [`sweep`](execution/sweep/doc.go): Static full-side visible-depth witness, exact nominal, rational VWAP/adverse price and remaining lots with explicit stop.
+- [`shortfall`](execution/shortfall/doc.go): Fixed pre-trade Q, exclusive EndNS, independent completeness and fee masks, widened exact atoms, detached rationals. Never infer a confirmed fill from a modeled part or debit comparative cost again from P&L. [Guide](docs/SHORTFALL.md).
 
 ## Repository-wide laws
 

@@ -65,6 +65,7 @@ Use an IDE's Go file run configuration (for a companion, include both files), or
 | --- | --- | --- | --- |
 | execution | `go run ./examples/execution_tape_audit.go` | cvd, fvg, series, sessionlevels, volumeprofile, vwap | Trade tape coverage, exact volume profile/CVD/VWAP, previous-session and confirmed gaps |
 | book_execution | `go run ./examples/book_execution.go` | orderbook, sweep, asof, impact | Separate modeled and confirmed evidence, 1/15/60-second horizon attribution, independent exact witnesses and future-suffix isolation |
+| intent_cost | `go run ./examples/intent_cost.go` | Focused: orderbook, sweep, impact, shortfall | Synthetic fixed-quantity cost, late confirmation and fee masks |
 | liquidity_execution_audit | `go run ./examples/liquidity_execution_audit.go` | tailrisk, sweep, cvd, impact, orderbook, volumeprofile, vwap, asof | REVIEW - Independent depth, tape and confirmed fills; exact risk and cut partitions |
 | portfolio | `go run ./examples/portfolio_risk_audit.go` | drawdown, profitfactor, series, sharpe, sortino, stats, tailrisk | Cashflow-free NAV and closed-cycle reconciliation; independent Sharpe/Sortino moments and exact empirical tail loss |
 | closed_cycle_risk | `go run ./examples/closed_cycle_risk.go` | drawdown, profitfactor, tailrisk | Separate closed-cycle and full-capital-period losses, fractional boundary ES, unrecovered drawdown |

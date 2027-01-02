@@ -21,7 +21,7 @@ The classification is about discoverability and mathematical responsibility, not
 | `market/` (9) | `vwap`, `cvd`, `volumeprofile`, `orderbook`, `impact`, `sessionlevels`, `candleshape`, `fvg`, `doubleturn` | Bar geometry, session levels, executed volume, displayed order books, confirmed execution attribution and confirmed market-structure events. |
 | `evaluation/` (10) | `drawdown`, `sharpe`, `sortino`, `profitfactor`, `pairedloss`, `walkforward`, `forecastscore`, `firstpassage`, `competingrisk`, `tailrisk` | Sampled equity risk, risk-adjusted returns, realized trade-cycle performance, chronological admission, paired absolute loss, binary probability scoring, sampled competing-event labeling, competing-risk cohort incidence and exact empirical tail risk. |
 | `optim/` (1) | `lbfgs` | General smooth unconstrained minimization; caller-owned objective and analytic gradient. |
-| `execution/` (1) | `sweep` | Static visible-depth quantity and cost feasibility on an admitted immutable order book, with exact witnesses. |
+| `execution/` (2) | `sweep`, `shortfall` | Static visible-depth feasibility and exact fixed-quantity comparative execution cost. |
 
 ## Current physical tree
 
@@ -132,9 +132,10 @@ lvlath/go/
 │   ├── README.md                  # Objective, plan and solver selection
 │   └── lbfgs/                     # Limited-memory BFGS, strong Wolfe and checked arithmetic
 │
-├── execution/      (1)            # Deterministic execution feasibility and witnesses
+├── execution/      (2)            # Deterministic execution feasibility and witnesses
 │   ├── README.md                  # Scope and application boundaries
-│   └── sweep/                     # Full-side sweep, exact nominal and rational prices
+│   ├── sweep/                     # Full-side sweep, exact nominal and rational prices
+│   └── shortfall/                 # Exact fixed-quantity intent cost
 │
 ├── examples/                      # flat programs; optional companion dataset
 ├── docs/                          # existing guides, index, UES and maps
